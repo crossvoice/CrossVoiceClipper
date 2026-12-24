@@ -19,7 +19,9 @@ export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'r
   // M6.2: the assistant with a fake wiki on this PC.
   | 'wiki'
   // D292: the assistant's fake model that reads images; one that does not; one whose image reader is missing.
-  | 'images' | 'images-model' | 'images-missing';
+  | 'images' | 'images-model' | 'images-missing'
+  // M9: the assistant's fake model that does what the question says after «>> », over the library's project and the Compositor's.
+  | 'itself' | 'itself-composer';
 export type Clipper = { launch: string; web: string; key: string; library: string; data: string; process: ChildProcess; stop: () => Promise<void> };
 
 const windows = process.platform === 'win32';

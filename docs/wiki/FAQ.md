@@ -24,7 +24,8 @@ No audio, transcripts, voice profiles or clips ever leave it. Clipper sends no e
 - an anonymous check for a newer release on GitHub, once per start;
 - the YouTube or Twitch links you add yourself, which it downloads to your PC;
 - the update of the tool that downloads those links (yt-dlp): only when you use a link, and at most once a day, or once an hour if a link fails;
-- the pages and searches for an [assistant's template](The-assistant#a-template-from-a-wiki) or a question about lines, with the permission of **Internet, to search wikis and pages** you choose: wikis first, and Steam's guides and other pages only when you let it; never sites whose rules don't let a program read them, with no keys or accounts, with the search's words (taken from your messages in that conversation and from the pages it reads), the page's title or address and nothing of your projects, except what you write yourself.
+- the pages and searches for an [assistant's template](The-assistant#a-template-from-a-wiki) or a question about the series, the game, its characters or its actors, with the permission of **Internet, to search wikis and pages** you choose: wikis first, and Steam's guides and other pages only when you let it; never sites whose rules don't let a program read them, with no keys or accounts, with the search's words (taken from your messages in that conversation and from the pages it reads), the page's title or address and nothing of your projects, except what you write yourself;
+- Clipper's page on GitHub (its releases and its issues), when you ask the assistant about them and with that same permission. It carries no word of yours.
 
 The language model that classifies the clips, proposes lines and runs [the assistant](The-assistant) works on your PC: what you write to it does not leave it, except the words it uses when it searches the internet.
 
@@ -50,7 +51,7 @@ No. Clipper exports [CrossVoice Overlay](https://over9th.com/crossvoice/) Profil
 
 ## Can I use it offline?
 
-Yes, once the first start has downloaded and checked the engine and the models. After that, files and folders on your PC are processed without a connection. You only need the internet to add YouTube or Twitch links, to download a different language model, for the release check, and for the assistant to look for a template in a wiki; offline, you paste the text to it.
+Yes, once the first start has downloaded and checked the engine and the models. After that, files and folders on your PC are processed without a connection. You only need the internet to add YouTube or Twitch links, to download a different language model, for the release check, and for what the assistant looks up on the internet: a template from a wiki, which you can paste to it offline, or a fact about the series.
 
 ## Where are my clips?
 
@@ -65,6 +66,6 @@ Clipper checks it for you: it compares what is said in each project's files and 
 
 ## What is the license?
 
-Clipper is free and open source under the Apache License 2.0: you can use, copy and modify it. Its source code is on [GitHub](https://github.com/crossvoice/CrossVoiceClipper). The CrossVoice name and logo are not covered by the license. The licenses of the components it includes or downloads are in «Settings» › «Licenses».
+Clipper is free and open source under the Apache License 2.0: you can use, copy and modify it. Its source code is on [GitHub](https://github.com/crossvoice/CrossVoiceClipper). The CrossVoice name and logo are not covered by the license. The licenses of the components it includes or downloads are in «Settings» › «Licenses». What it is made of and how to take part: [How it works inside](How-it-works-inside).
 
 *[Español](Preguntas-frecuentes)*

@@ -8,7 +8,7 @@ Cada clip tiene un estado:
 
 - **Publicado**: listo para exportar. Pasó todas las comprobaciones, o lo aprobaste o editaste tú.
 - **Dudoso** (**● Dudoso**): te espera. La columna **Estado** de la tabla dice por qué, por ejemplo «Voz dudosa», «La categoría no está clara», «Bordes dudosos» o «Sonido: falta saber de quién es».
-- **Rechazado**: lo rechazaste. Nunca se exporta ni vuelve con una extracción posterior, pero puedes recuperarlo.
+- **Rechazado**: lo rechazaste. Nunca se exporta ni vuelve con una extracción posterior, pero puedes recuperarlo, o borrarlo del todo.
 
 Solo se exportan los clips publicados (consulta [Exportar](Exportar)).
 
@@ -123,6 +123,15 @@ Aprobar y rechazar funcionan como en cualquier clip. Consulta [El Compositor](El
 2. Elige el clip.
 3. Pulsa **Recuperar**. Vuelve a estar dudoso y puedes aprobarlo.
 
+## Borrar clips rechazados
+
+Un clip que no quieres ni entre los rechazados se borra del todo. Solo se borran los rechazados: así ninguno se va sin que lo hayas decidido dos veces.
+
+- Uno solo: ábrelo en **Rechazados** y pulsa **Borrar**, al lado de **Recuperar**.
+- Todos a la vez: con el filtro **Rechazados** puesto, el botón de la derecha de la barra borra los que se ven. Si has filtrado por un personaje o una categoría, o has buscado algo, solo esos.
+
+Clipper pregunta antes cuántos son. Su audio va a la Papelera, pero en Clipper no se puede deshacer, y volver a extraer la fuente no los trae otra vez. Lo que ya habías exportado se queda en su carpeta hasta la próxima exportación.
+
 ## Reclasificar los dudosos tras cambiar de modelo
 
 Si cambias el modelo de lenguaje activo en **Modelos**, o editas el texto de una categoría, algunos dudosos se clasificaron con el anterior. La Biblioteca muestra entonces un aviso con **Reclasificar**. También puedes usar el botón **⋯** del proyecto (**Más acciones**) con la Biblioteca abierta y elegir **Reclasificar los dudosos…**.
@@ -134,7 +143,7 @@ Al reclasificar, cada clip conserva sus bordes y su personaje y se le pregunta d
 Para rehacer todos los clips de un proyecto, por ejemplo con un modelo nuevo, usa **⋯** > **Volver a extraer toda la Biblioteca…**. En **De quién** elige **Todos los personajes** o uno solo. La confirmación ofrece dos opciones:
 
 - **Conservar lo que revisaste**: los clips que aprobaste, editaste o rechazaste se quedan como están; solo se rehacen los automáticos.
-- **Borrar todo**: se borran todos los clips con su audio, también los que revisaste, y las fuentes se extraen de nuevo. No se puede deshacer.
+- **Borrar todo**: se borran todos los clips con su audio, también los que revisaste, y las fuentes se extraen de nuevo. No se puede deshacer. Empieza de cero, así que pueden volver a salir también los clips que habías borrado.
 
 Para un solo personaje solo vale **Conservar lo que revisaste**: sus frases se vuelven a extraer en todas las fuentes, también las que ahora se reconocen como suyas después de confirmar más de su voz, y se sustituyen sus clips automáticos. Los clips de los demás personajes y las frases compuestas no se tocan.
 

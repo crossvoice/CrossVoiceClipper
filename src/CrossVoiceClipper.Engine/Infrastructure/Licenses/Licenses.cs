@@ -5,11 +5,14 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Engine.Infrastructure.Licenses;
 
+/// <summary>M9.1 (D301): a component as the assistant tells it: what Clipper uses it for, and the part of the model catalog that brings it, when one does.</summary>
+internal sealed record ClipperPart(string Name, string? Version, string License, string Does, string? Package, bool Included);
+
 /// <summary>S11.1 (D175, D176 112 A): Clipper's licenses from the embedded <c>third-party.json</c>, the repository's LICENSE and NOTICE
 /// and the full texts Clipper ships. The same data gives the clients' list and THIRD-PARTY-NOTICES.txt.</summary>
 internal static class Licenses
 {
-    sealed record Entry(string Name, string? Version, string License, string Notice, string? Text, string? Url);
+    sealed record Entry(string Name, string? Version, string License, string Notice, string? Text, string? Url, string? Does, string? Package);
     sealed record Source(List<Entry> Included, List<Entry> Downloaded);
 
     static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
@@ -26,9 +29,21 @@ internal static class Licenses
     public static string Version => typeof(Licenses).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
         .Split('+')[0] ?? "0.0.0";
 
+    static Source List => JsonSerializer.Deserialize<Source>(Resource("third-party.json"), Json) ?? throw new InvalidOperationException("third-party.json");
+
+    static readonly Lazy<IReadOnlyList<ClipperPart>> Listed = new(() =>
+    {
+        var source = List;
+        ClipperPart Part(Entry e, bool included) => new(e.Name, e.Version, e.License, e.Does ?? throw new InvalidOperationException("third-party.json: what " + e.Name + " does"), e.Package, included);
+        return [.. source.Included.Select(e => Part(e, true)), .. source.Downloaded.Select(e => Part(e, false))];
+    });
+
+    /// <summary>What Clipper is made of, from the same list.</summary>
+    public static IReadOnlyList<ClipperPart> Parts => Listed.Value;
+
     public static LicensesDto Read()
     {
-        var source = JsonSerializer.Deserialize<Source>(Resource("third-party.json"), Json) ?? throw new InvalidOperationException("third-party.json");
+        var source = List;
         LicenseItemDto Item(Entry e) => new(e.Name, e.Version, e.License, e.Notice, e.Text is { } text ? Resource(text + ".txt") : null, e.Url);
         var included = source.Included.Select(Item).ToList();
         var downloaded = source.Downloaded.Select(Item).ToList();

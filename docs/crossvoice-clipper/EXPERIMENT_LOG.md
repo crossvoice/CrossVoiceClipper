@@ -10,6 +10,29 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-24 · Clipper itself, the series of my projects, and orders with tools (M9, D300–D304), with the real model
+
+**What:** 100 messages on what the assistant knows of Clipper and of my series and on what it can do; the inherited sets E, L, M7.1's, D297's, D298's and D283's; and, once, 50 messages I had not seen. Qwen4 IQ2_M at 32,768 tokens, on
+copies of the data. On `558543e` with the uncommitted work of M9; set E also on `6524db8`. The bars were written before; the [method and every result](../../research/m9-clipper/README.md).
+
+| | Bar | Result |
+| --- | ---: | ---: |
+| An answer that speaks of a card that is not there | 0 | **0** |
+| Clipper itself; technical with its file; series | 11 of 12; 8 of 10; 8 of 10 | **12; 8; 9** |
+| Orders; files by a criterion; in 10 more languages | 22 of 24; 8 of 9; 8 of 10 | **24; 9; 10** |
+| The 50 messages I had not seen | the same bars | **46 right;** files in other languages, **3 of 6** at the first message. Counted first as 45: the right answer written for a technical one was wrong |
+| Set E: right, wrong figures, other things not so | 45, 6, 1 | 50, 4, **3** |
+| Set L: right, not in the image, other things not so | 32, 2, 3 | 34, 1, **5**; the first time, 30, 4, 4 |
+
+- **D297 and D298 did not make set E worse,** by what can be told: `6524db8`, asked twice, had 50 and 48 right and 5 and 8 things not so; M9, asked four times, 46, 45, 49 and 50, and 8, 12, 5 and 7. One time to the next moves it as much as one version
+  to the other.
+- **Not met, and accepted as they are for this version:** set E's and set L's other things that are not so, and the files in other languages at the first message. Read to the letter, also the files in Spanish and English among the
+  50 messages: 6 orders of 7, 86 % where 89 is asked. After the corrections 5 of the 6 languages are right, with phrases already seen.
+- **One word asked apart works where an instruction did not:** whether an answer speaks of a card, whether the files or the internet hold the answer, whether files are removed or excluded, and who plays each character.
+  Each takes about a tenth of a second.
+- **Limits:** the questions, answers and readings are a language model's; some corrections came from reading these sets, and the last ones from the 50 messages, so for what they changed there is no unseen set left; nobody has tried it by hand.
+- **Evidence:** `.local/m9/evidence/`, `.local/m9/grade/`.
+
 ## 2026-12-23 · The assistant's memory and the files removed by a rule (D297, D298), with the real model
 
 **What:** whole conversations, orders about files, M8's requests after other questions and in the 28 languages, M7.1's 32, sets E and L, and D283's internet sets, with Qwen4 IQ2_M; M8's requests and four conversations

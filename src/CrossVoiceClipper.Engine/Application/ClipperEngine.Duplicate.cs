@@ -98,7 +98,7 @@ public sealed partial class ClipperEngine
                     : chosen is null ? null : new ProjectTemplateLink(chosen.Id, chosen.Name, new Dictionary<string, bool>()));
                 _duplicateStaging = staging = Path.Combine(root, ProjectName.ToFolderName(name)) + CopyingMarker + Guid.NewGuid().ToString("N")[..8];
             }
-            progress = new CopyProgress(id, SharesAudio(root));
+            _copyProgress = progress = new CopyProgress(id, SharesAudio(root));
             var files = CopyFiles(folder, parts);
             progress.Database = parts.Sources ? FileLength(ProjectStore.DatabasePath(folder)) : 0;
             progress.Plan(files);
@@ -183,6 +183,7 @@ public sealed partial class ClipperEngine
         finally
         {
             _duplicateStaging = null;
+            _copyProgress = null;
             lock (_duplicateSync) _duplicating = null;
         }
     }
@@ -433,6 +434,9 @@ public sealed partial class ClipperEngine
         if (IsDiskFull(ex)) return NoSpace(Path.GetDirectoryName(staging) ?? staging, needed);
         return ex as ClipperException ?? new ClipperException(ErrorCodes.ProjectCopyFailed, ex.Message, ClipperException.Arg("name", name), ex);
     }
+
+    /// <summary>The copy going on, for the assistant's card.</summary>
+    volatile CopyProgress? _copyProgress;
 
     sealed class CopyProgress(Guid project, bool share)
     {

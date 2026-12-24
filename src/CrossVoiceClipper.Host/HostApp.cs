@@ -452,6 +452,9 @@ public static class HostApp
         api.MapPost("/projects/{id:guid}/clips/{clipId}/reject", (Guid id, string clipId) => engine.RejectClip(id, clipId));
         api.MapPost("/projects/{id:guid}/clips/{clipId}/recover", (Guid id, string clipId) => engine.RecoverClip(id, clipId));
         api.MapPost("/projects/{id:guid}/clips/{clipId}/undo", (Guid id, string clipId) => engine.UndoClip(id, clipId));
+        // M9.5 (D302): deleting clips already rejected.
+        api.MapPost("/projects/{id:guid}/clips/delete/check", (Guid id, ClipIdsRequest request) => engine.CheckDeleteClips(id, request));
+        api.MapPost("/projects/{id:guid}/clips/delete", (Guid id, ClipIdsRequest request) => engine.DeleteClips(id, request));
         api.MapPost("/projects/{id:guid}/clips/reclassify", (Guid id) => engine.RequestReclassify(id));
         api.MapPost("/projects/{id:guid}/clips/reextract", (Guid id, LibraryReextractRequest request) => engine.ReextractLibrary(id, request));
 
@@ -546,6 +549,8 @@ public static class HostApp
         api.MapPost("/assistant/conversations/{id:guid}/ask", (HttpContext context, Guid id, AssistantAskRequest request) => engine.AskAssistant(id, request with { Browser = Tab(context) is not null }));
         api.MapPost("/assistant/conversations/{id:guid}/cancel", (Guid id) => engine.CancelAssistant(id));
         api.MapPost("/assistant/conversations/{id:guid}/cards/{card:guid}/run", (Guid id, Guid card, AssistantRunRequest request) => engine.RunAssistantCard(id, card, request));
+        // M9.5 (257 A): «Más» on the Compositor's phrases.
+        api.MapPost("/assistant/conversations/{id:guid}/cards/{card:guid}/more", (Guid id, Guid card) => engine.MoreOfAssistantCard(id, card));
         api.MapPost("/assistant/conversations/{id:guid}/cards/{card:guid}/dismiss", (Guid id, Guid card) => engine.DismissAssistantCard(id, card));
         api.MapPost("/assistant/conversations/{id:guid}/steps/{step:guid}/undo", (Guid id, Guid step) => engine.UndoAssistantStepAsync(id, step));
         api.MapPost("/assistant/conversations/{id:guid}/steps/{step:guid}/stop", (Guid id, Guid step) => engine.StopAssistantStep(id, step));
@@ -577,6 +582,10 @@ public static class HostApp
         web.MapPost("/keep", (Guid id, Guid web) => engine.WidenWeb(id, web, false));
         web.MapPost("/more", (Guid id, Guid web) => engine.MoreWeb(id, web, true));
         web.MapPost("/enough", (Guid id, Guid web) => engine.MoreWeb(id, web, false));
+        // M9.3 (D300): the same at the limit of the looks at my projects: going on, or answering with what it found.
+        var looks = api.MapGroup("/assistant/conversations/{id:guid}/looks/{look:guid}");
+        looks.MapPost("/more", (Guid id, Guid look) => engine.MoreLooks(id, look, true));
+        looks.MapPost("/enough", (Guid id, Guid look) => engine.MoreLooks(id, look, false));
 
         api.MapGet("/diagnostics", () => engine.ReadDiagnostics());
         api.MapGet("/diagnostics/folder", () => Results.Json(engine.DiagnosticsFolder, HostClient.Json));

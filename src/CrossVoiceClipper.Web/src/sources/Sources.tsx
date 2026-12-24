@@ -353,6 +353,8 @@ export function SourcesTab({ projectId, workPaused, onCountChanged, addRequest =
         if (folder || impact.phrases + impact.clips > 0) lost = tf(folder ? 'Sources.Remove.FolderLost' : 'Sources.Remove.Lost', {
           files: number(source.items.length), phrases: number(impact.phrases), clips: number(impact.clips), published: number(impact.published),
         });
+        // M9.6: and the voice samples that are its files'.
+        if (impact.samples > 0) lost += (lost ? ' ' : '') + plural('Sources.Remove.Samples', impact.samples);
       }
     } catch (failed) { setError(failure(failed)); return; }
     const size = source.audioBytes;

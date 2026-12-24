@@ -310,6 +310,19 @@ internal static partial class ProjectStore
                ALTER TABLE clips ADD COLUMN model_reason TEXT NULL;
                ALTER TABLE clips ADD COLUMN check_reason TEXT NULL;
                """),
+        // M9.5 (D302): where the clips deleted by hand were (a file and its moment, or a character and its composed line), so they do not come back.
+        new(13, """
+               CREATE TABLE deleted_clips (
+                   id INTEGER PRIMARY KEY AUTOINCREMENT,
+                   item_id TEXT NULL REFERENCES source_items(id) ON DELETE CASCADE,
+                   start_ms INTEGER NULL,
+                   end_ms INTEGER NULL,
+                   voice_id TEXT NULL,
+                   line_key TEXT NULL,
+                   deleted_utc TEXT NOT NULL
+               );
+               CREATE INDEX deleted_clips_item ON deleted_clips(item_id);
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

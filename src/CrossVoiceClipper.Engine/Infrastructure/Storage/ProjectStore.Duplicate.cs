@@ -106,7 +106,7 @@ internal static partial class ProjectStore
                 ("$id", record.Id.ToString("D")), ("$name", record.Name), ("$created", record.CreatedUtc.ToString("O", CultureInfo.InvariantCulture)));
             Clear("export_files", "export_numbers", "exports");
             // The clips go before the characters, which would otherwise be taken off each clip one by one.
-            if (!parts.Clips) Clear("clip_edits", "clips", "composed_clips", "extractions", "extraction_memo");
+            if (!parts.Clips) Clear("clip_edits", "clips", "composed_clips", "extractions", "extraction_memo", "deleted_clips");
             if (!parts.Voices)
             {
                 Clear("phrase_labels", "source_answers", "voices");

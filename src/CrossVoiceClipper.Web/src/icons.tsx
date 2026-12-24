@@ -57,6 +57,7 @@ const paths = {
   chevronLeft: 'M15,6 l-6,6 l6,6',
   home: 'M3,11 l9,-7 l9,7 M5,10 v10 h14 V10',
   doc: 'M6,3 h8 l4,4 v14 H6 z M14,3 v4 h4',
+  code: 'M9,7 l-5,5 l5,5 M15,7 l5,5 l-5,5',
   desktop: 'M3,4 h18 v12 h-18 z M8,20 h8 M12,16 v4',
   box: 'M3,7 l9,-4 l9,4 v10 l-9,4 l-9,-4 z M3,7 l9,4 l9,-4 M12,11 v10',
   power: 'M12,3 v9 M6.3,7.5 a8,8 0 1 0 11.4,0',

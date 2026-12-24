@@ -309,6 +309,7 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
         MainCommand = new RelayCommand(() => _ = _owner.SaveAsync(this), () => CanMain);
         SkipCommand = new RelayCommand(() => _owner.Skip(this), () => !_saving);
         RejectCommand = new RelayCommand(() => _ = _owner.RejectAsync(this), () => !_saving && !IsRejected);
+        DeleteCommand = new RelayCommand(() => _ = _owner.DeleteRejectedAsync([Id]), () => !_saving && IsRejected);
         // S9: «Reintentar» repeats what failed: a rejection or an undo, not a save (a save approved a pending clip).
         RetryCommand = new RelayCommand(() => _ = (_retry ?? (() => _owner.SaveAsync(this)))(), () => !_saving);
         DiscardCommand = new RelayCommand(Reset);
@@ -354,6 +355,8 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     public ICommand MainCommand { get; }
     public ICommand SkipCommand { get; }
     public ICommand RejectCommand { get; }
+    /// <summary>M9.5 (252 C): «Borrar» of a rejected clip, for good.</summary>
+    public ICommand DeleteCommand { get; }
     public ICommand RetryCommand { get; }
     public ICommand DiscardCommand { get; }
 
@@ -1159,6 +1162,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         ReadyCleaning = () => shell.Client.ReadyCleaningAsync(project.Item.Id);
         LevelSource = (clip, stop) => shell.Client.ClipLevelAsync(project.Item.Id, clip, stop);
         ComposedSource = request => shell.Client.ComposedAudioAsync(project.Item.Id, request);
+        DeleteCheck = ids => shell.Client.CheckDeleteClipsAsync(project.Item.Id, new ClipIdsRequest(ids));
         _character = new FilterOption(null, "Clips.Filter.AllCharacters", null);
         _category = new FilterOption(null, "Clips.Filter.AllCategories", null);
         Characters = [_character];
@@ -1168,6 +1172,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         _reason = Reasons[0];
         ShowExtractionCommand = new RelayCommand(() => project.IsExtractionTab = true);
         SearchAllCommand = new RelayCommand(() => SetState(ClipStateFilter.All));
+        DeleteRejectedCommand = new RelayCommand(() => _ = DeleteRejectedAsync([.. Rows.Select(r => r.Id)]), () => ShowRejectedBar);
         ClearSearchCommand = new RelayCommand(() => Search = "");
         ReclassifyCommand = new RelayCommand(() => _ = ReclassifyAsync(), () => _data is { Due: > 0, Reclassifying: null });
         ReextractCommand = new RelayCommand(() => _ = ReextractAsync(), () => _data is { Clips.Count: > 0 });
@@ -1235,6 +1240,7 @@ public sealed partial class LibraryViewModel : ObservableObject
     public ObservableCollection<FilterOption> Reasons { get; private set; } = [new FilterOption(null, "Clips.Filter.AllReasons", null)];
     public ICommand ShowExtractionCommand { get; }
     public ICommand SearchAllCommand { get; }
+    public ICommand DeleteRejectedCommand { get; }
     public ICommand ClearSearchCommand { get; }
     public ICommand ReclassifyCommand { get; }
     public ICommand ReextractCommand { get; }
@@ -1446,6 +1452,87 @@ public sealed partial class LibraryViewModel : ObservableObject
         else if (reset && chosenShown) Raise(nameof(Selected));
         Raise(nameof(NoMatches));
         Raise(nameof(ShowSearchAll));
+        SizeRejected();
+    }
+
+    // ------------------------------------------------------------------ deleting rejected clips (M9.5, 252 C, 253 A)
+
+    long? _rejectedBytes;
+    string _sized = "";
+
+    /// <summary>«Rechazados» shows some: the bar over them, with what their audio takes and one button for all of them.</summary>
+    public bool ShowRejectedBar => _state == ClipStateFilter.Rejected && Rows.Count > 0;
+    public string RejectedBarText => _rejectedBytes is { } size ? Loc.Format("Clips.Delete.Bar", ("size", Display.Bytes(size))) : Loc.Text("Clips.Delete.Checking");
+    public string DeleteRejectedText => Loc.Plural("Clips.Delete.All", Rows.Count);
+
+    /// <summary>What the clips listed take, read again when they are others.</summary>
+    void SizeRejected()
+    {
+        List<string> ids = _state == ClipStateFilter.Rejected ? [.. Rows.Select(r => r.Id)] : [];
+        var key = string.Join(' ', ids.Order(StringComparer.Ordinal));
+        if (key != _sized)
+        {
+            _sized = key;
+            _rejectedBytes = null;
+            if (ids.Count > 0) _ = SizeAsync(ids, key);
+        }
+        foreach (var name in new[] { nameof(ShowRejectedBar), nameof(RejectedBarText), nameof(DeleteRejectedText) }) Raise(name);
+    }
+
+    /// <summary>Where the size of some clips comes from; the off-screen renders give theirs.</summary>
+    public Func<IReadOnlyList<string>, Task<ClipDeleteCheckDto>> DeleteCheck { get; set; }
+
+    async Task SizeAsync(IReadOnlyList<string> ids, string key)
+    {
+        // Several filters at once ask once.
+        await Task.Delay(150);
+        if (key != _sized) return;
+        try
+        {
+            var check = await DeleteCheck(ids);
+            if (key != _sized) return;
+            _rejectedBytes = check.SizeBytes;
+            Raise(nameof(RejectedBarText));
+        }
+        catch (HostApiException) { if (key == _sized) _sized = ""; }
+    }
+
+    /// <summary>«Borrar» of the open rejected clip, or of every one listed: it asks first, with where their audio goes, and nothing brings them back.</summary>
+    bool _deleting;
+
+    public async Task DeleteRejectedAsync(IReadOnlyList<string> ids)
+    {
+        if (ids.Count == 0 || _deleting || Detail is { Saving: true }) return;
+        ClipDeleteCheckDto check;
+        // A second press while it looks at what would go does not ask twice.
+        _deleting = true;
+        try { check = await DeleteCheck(ids); }
+        catch (HostApiException ex)
+        {
+            _shell.ShowError(ex);
+            RefreshSoon();
+            return;
+        }
+        finally { _deleting = false; }
+        var consequence = Loc.Format(check.FitsRecycleBin ? "Clips.Delete.Recycled" : "Clips.Delete.Forever", ("size", Display.Bytes(check.SizeBytes))) + " " + Loc.Plural("Clips.Delete.NoUndo", check.Clips);
+        if (check.Exported > 0) consequence += "\n\n" + Loc.Plural("Assistant.Do.ClipsDelete.Exported", check.Exported);
+        await _shell.Dialogs.ConfirmAsync(_shell, Loc.Text("Clips.Edit.Delete"), Loc.Plural("Clips.Delete.Question", check.Clips), consequence, Loc.Plural("Assistant.Button.DeleteClips.Marked", check.Clips), true, async () =>
+        {
+            Stop();
+            var index = _selected is null ? -1 : Rows.IndexOf(_selected);
+            try
+            {
+                // The editor of another clip with a draft stays as it is.
+                var from = Detail is { Dirty: true } draft && !ids.Contains(draft.Id) ? null : Detail;
+                ApplyChange(await _shell.Client.DeleteClipsAsync(ProjectId, new ClipIdsRequest(ids)), index, from);
+                SetNotice(Loc.Plural("Clips.Notice.Deleted", ids.Count), null);
+            }
+            catch (HostApiException)
+            {
+                RefreshSoon();
+                throw;
+            }
+        });
     }
 
     /// <summary>The character and category choices follow the clips; a choice that still exists stays.</summary>

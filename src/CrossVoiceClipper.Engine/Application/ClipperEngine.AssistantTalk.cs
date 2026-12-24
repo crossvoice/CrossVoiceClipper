@@ -113,6 +113,18 @@ public sealed partial class ClipperEngine
             throw;
         }
         End(answer.Whole);
+        // M9.7: this answer comes with no card: what it says of one goes.
+        if (writer.Lines.Count > 0 && writer.Text is { Length: > 0 } text && await WithoutClaimsAsync(turn, text, token).ConfigureAwait(false) is var left && left != text)
+        {
+            var kept = RichLines.Of(left, facts.Scene.Categories);
+            lock (_assistantSync)
+            {
+                var at = turn.Blocks.FindIndex(b => b.Block?.Lines is not null);
+                turn.Blocks = [.. turn.Blocks.Take(at), kept.Count > 0 ? new AssistantPiece(new AssistantBlockDto(Lines: kept)) : Say(Tx("Assistant.Say.NothingReady")), .. turn.Blocks.Skip(at + 1)];
+                turn.Told = kept.Count > 0 ? left : "said that nothing was prepared, and asked what they want done";
+                turn.Written++;
+            }
+        }
         SafeLog(DiagnosticLevels.Info, EventCodes.AssistantChecked, new Dictionary<string, string>
         {
             ["shown"] = writer.Shown.ToString(CultureInfo.InvariantCulture), ["left"] = string.Join(',', writer.Left.Select(l => l.Why)), ["sections"] = string.Join(',', talking.Used.Select(s => s.Id)),
@@ -216,6 +228,8 @@ public sealed partial class ClipperEngine
         Add(AssistantTopics.Models, ModelLine(models) + (models.Runtime is { State: LlmRuntimeState.Loaded, GpuMemoryBytes: { } used } ? $", using {Size(used)} of the card" : "")
             + $"; extra memory {(models.ExtraMemoryMib == 0 ? "none" : Size(models.ExtraMemoryMib * 1024L * 1024))}" + (models.Gpu.Name is { } gpu ? $"; graphics card {gpu}" : "")
             + (models.Gpu.MemoryBytes is { } card ? $" with {Math.Round(card / 1073741824.0)} GB" : ""));
+        // M9.1: what Clipper is made of, in a line: this model has no tool to look it up.
+        Add("clipper", ClipperInShort());
         IEnumerable<string> told = lines.OrderBy(l => l.About == "" ? 0 : l.About == topic ? 1 : 2).Select(l => l.Line);
         // In another language than the screen's, the pages keep the names they have on it (D262).
         static bool Written(string code) => code is Languages.Spanish or Languages.English;

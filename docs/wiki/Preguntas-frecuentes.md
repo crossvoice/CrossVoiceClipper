@@ -24,7 +24,8 @@ El audio, las transcripciones, los perfiles de voz y los clips nunca salen de é
 - una comprobación anónima de si hay una versión nueva en GitHub, una vez en cada inicio;
 - los enlaces de YouTube o Twitch que añades tú, que descarga a tu equipo;
 - la actualización de la herramienta que descarga esos enlaces (yt-dlp): solo cuando usas un enlace, y una vez al día como mucho, o una por hora si un enlace falla;
-- las páginas y búsquedas para una [plantilla del asistente](El-asistente#una-plantilla-desde-una-wiki) o una pregunta sobre frases, con el permiso de **Internet, para buscar en wikis y páginas** que elijas: primero en wikis, y en las guías de Steam y otras páginas solo si se lo dejas; nunca en sitios cuyas normas no dejan leer a un programa, sin claves ni cuentas, con las palabras de la búsqueda (sacadas de tus mensajes en esa conversación y de las páginas que lee), el título o la dirección de la página y nada de tus proyectos, salvo lo que escribas tú.
+- las páginas y búsquedas para una [plantilla del asistente](El-asistente#una-plantilla-desde-una-wiki) o una pregunta sobre la serie, el juego, sus personajes o sus actores, con el permiso de **Internet, para buscar en wikis y páginas** que elijas: primero en wikis, y en las guías de Steam y otras páginas solo si se lo dejas; nunca en sitios cuyas normas no dejan leer a un programa, sin claves ni cuentas, con las palabras de la búsqueda (sacadas de tus mensajes en esa conversación y de las páginas que lee), el título o la dirección de la página y nada de tus proyectos, salvo lo que escribas tú;
+- la página de Clipper en GitHub (sus versiones y sus incidencias), cuando le preguntas al asistente por ellas y con ese mismo permiso. No lleva ninguna palabra tuya.
 
 El modelo de lenguaje que clasifica los clips, propone frases y mueve [el asistente](El-asistente) funciona en tu equipo: lo que le escribes no sale de él, salvo las palabras que use cuando busca en internet.
 
@@ -50,7 +51,7 @@ No. Clipper exporta Profiles de [CrossVoice Overlay](https://over9th.com/crossvo
 
 ## ¿Puedo usarlo sin conexión?
 
-Sí, una vez que el primer inicio ha descargado y comprobado el motor y los modelos. A partir de ahí, los archivos y las carpetas de tu equipo se procesan sin conexión. Solo necesitas internet para añadir enlaces de YouTube o Twitch, para descargar otro modelo de lenguaje, para la comprobación de versiones y para que el asistente busque una plantilla en una wiki; sin conexión, le pegas el texto.
+Sí, una vez que el primer inicio ha descargado y comprobado el motor y los modelos. A partir de ahí, los archivos y las carpetas de tu equipo se procesan sin conexión. Solo necesitas internet para añadir enlaces de YouTube o Twitch, para descargar otro modelo de lenguaje, para la comprobación de versiones y para lo que el asistente busca en internet: una plantilla de una wiki, que sin conexión puedes pegarle, o un dato de la serie.
 
 ## ¿Dónde están mis clips?
 
@@ -65,6 +66,6 @@ Clipper lo comprueba por ti: compara lo que se dice en los archivos de cada proy
 
 ## ¿Qué licencia tiene?
 
-Clipper es gratuito y de código abierto, con la licencia Apache 2.0: puedes usarlo, copiarlo y modificarlo. Su código fuente está en [GitHub](https://github.com/crossvoice/CrossVoiceClipper). El nombre y el logotipo de CrossVoice no están cubiertos por la licencia. Las licencias de los componentes que incluye o descarga están en «Ajustes» › «Licencias».
+Clipper es gratuito y de código abierto, con la licencia Apache 2.0: puedes usarlo, copiarlo y modificarlo. Su código fuente está en [GitHub](https://github.com/crossvoice/CrossVoiceClipper). El nombre y el logotipo de CrossVoice no están cubiertos por la licencia. Las licencias de los componentes que incluye o descarga están en «Ajustes» › «Licencias». De qué está hecho y cómo participar, en [Cómo funciona por dentro](Como-funciona-por-dentro).
 
 *[English](FAQ)*

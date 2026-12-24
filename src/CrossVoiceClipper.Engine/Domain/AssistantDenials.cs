@@ -15,6 +15,11 @@ internal static partial class AssistantDenials
     [GeneratedRegex(@"\b(?:no puedo|i can t|i cannot|i can not|i m not able to|i am not able to)(?: \w+){0,3} " + Done + @"\b", RegexOptions.CultureInvariant)]
     private static partial Regex Cannot();
 
+    /// <summary>The same of exporting and extracting (M9), when that is all it says: «I haven't exported anything: I can't do that», but not «I can't export to TikTok».</summary>
+    [GeneratedRegex(@"\b(?:no puedo|i can t|i cannot|i can not)(?: (?:run|do|make|start|hacer|lanzar|empezar)(?: \w+)?)? (?:exports?|extract(?:ions?)?|exportar|extraer|exportaciones|extracciones)(?: (?:anything|clips|them|it|nada))?(?: (?:myself|for you|por ti))?$"
+        + @"|\b(?:haven t|have not|didn t|did not) (?:export|extract)(?:ed)?\b.* (?:i can t|i cannot|i can not) do (?:that|it|this)(?: (?:myself|for you))?$|\bno he (?:exportado|extraido)\b.* no puedo hacerlo(?: por ti)?$", RegexOptions.CultureInvariant)]
+    private static partial Regex CannotRun();
+
     [GeneratedRegex(@"\b" + Done + @"\b", RegexOptions.CultureInvariant)]
     private static partial Regex Does();
 
@@ -34,7 +39,7 @@ internal static partial class AssistantDenials
     public static bool In(string sentence)
     {
         var key = AssistantLanguage.Key(sentence);
-        return (Cannot().IsMatch(key) || ByHand().IsMatch(key) && Does().IsMatch(key) && !Can().IsMatch(key)) && !Unless().IsMatch(key);
+        return (Cannot().IsMatch(key) || CannotRun().IsMatch(key) || ByHand().IsMatch(key) && Does().IsMatch(key) && !Can().IsMatch(key)) && !Unless().IsMatch(key);
     }
 
     /// <summary>An answer without the sentences that deny it, and whether there was one.</summary>

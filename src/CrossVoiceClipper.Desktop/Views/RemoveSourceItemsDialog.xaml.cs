@@ -57,6 +57,8 @@ public partial class RemoveSourceItemsDialog : Window
             var impact = await _shell.Client.ItemsImpactAsync(_project, _source.Id, new SourceItemsRequest(_files.Select(f => f.Id).ToList()));
             Summary.Text = Loc.Plural(AllGone ? "Sources.RemoveItems.GoneText" : "Sources.RemoveItems.Text", _files.Count, ("names", Names), ("source", _source.Name),
                 ("phrases", N(impact.Phrases)), ("clips", N(impact.Clips)), ("published", N(impact.Published)), ("composed", N(impact.Composed)));
+            SamplesText.Text = SourceText.Samples(impact);
+            SamplesText.Visibility = impact.Samples > 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         catch (HostApiException ex)
         {

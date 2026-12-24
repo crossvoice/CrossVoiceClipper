@@ -146,8 +146,9 @@ public sealed record SourceItemsRequest(IReadOnlyList<Guid> ItemIds);
 public sealed record SourceItemsExcludeRequest(IReadOnlyList<Guid> ItemIds, bool Excluded);
 
 /// <summary>D235: what some files of a folder source hold, for the selection bar and «Quitar del proyecto»: their phrases, their clips
-/// (<see cref="Published"/> of them published) and the composed lines that use a piece of theirs, counted in one query.</summary>
-public sealed record SourceItemsImpactDto(int Items, int Phrases, int Clips, int Published, int Composed);
+/// (<see cref="Published"/> of them published), the composed lines that use a piece of theirs and the voice samples confirmed in them
+/// (M9.6), counted in one query.</summary>
+public sealed record SourceItemsImpactDto(int Items, int Phrases, int Clips, int Published, int Composed, int Samples);
 
 public sealed record ProjectSourcesDto(
     Guid ProjectId,

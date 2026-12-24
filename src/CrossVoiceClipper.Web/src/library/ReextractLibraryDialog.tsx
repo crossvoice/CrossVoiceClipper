@@ -37,9 +37,9 @@ export function ReextractLibraryDialog({ projectId, projectName, library, onDone
   // «Borrar todo» is for the whole Library only.
   const wipeText = voice
     ? t('Clips.Reextract.WipeVoice')
-    : kept === 0
+    : (kept === 0
       ? tf('Clips.Reextract.WipeNone', { total: number(clips.length) })
-      : tf('Clips.Reextract.WipeText', { total: number(clips.length), kept: number(kept) });
+      : tf('Clips.Reextract.WipeText', { total: number(clips.length), kept: number(kept) })) + ' ' + t('Clips.Reextract.WipeDeleted');
   const keeping = keep || voice !== '';
 
   const act = async () => {

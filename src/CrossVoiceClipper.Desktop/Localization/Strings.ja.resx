@@ -2968,7 +2968,6 @@
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>ページのテキストを入力欄に貼り付けて（Ctrl + V）、何をしたいか入力してください。</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>ウィキを検索中</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>ウィキを検索済み</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>リクエスト {used}/{most} 回</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>モデルが各ページを全文読み、状況を自ら選びます。Clipper が各リクエストを確認します：対象は、規約でプログラムによる読み取りが許可されているサイトだけです。</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>検索</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>ページ</value></data>
@@ -3052,21 +3051,20 @@
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>インターネットを検索中</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>インターネットを検索済み</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>リクエスト {used} 回</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>読み取れるウィキには見つかりませんでした。Steam のガイドやその他のページを検索しますか？</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>お使いの PC から送信されるのは、Steam への検索語と、読み取る各ページのアドレス、および Clipper の名前だけです。あなた自身が書いた内容を除き、プロジェクトの情報は一切送信されません。</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>いいえ、テキストを貼り付ける</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>他のページを検索</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>リクエストを {count} 回行いましたが、まだ終わっていません。続けますか？</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>これまでに読んだ内容で下書きを作成できます。続ける場合、リクエストは最大であと {more} 回です。上限は「モデル」で変更できます。</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>{count} 回参照しましたが、まだ終わっていません。続けますか？</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>これまでに読んだ内容で下書きを作成できます。続ける場合、参照は最大であと {more} 回です。上限は「モデル」で変更できます。</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>これまでに読んだ内容で下書きを作成できます。続ける場合、ここからは上限がありません：「停止」で終了します。</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>読んだ内容で作成</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>続ける（あと {more} 回）</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>上限なしで続ける</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>ブラウザーで検索</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>出典：</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>インターネットへのリクエスト</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>アシスタントが 1 つのテンプレートまたは質問に対して、続けるかどうかを確認するまでに行うインターネットへのリクエストの最大回数です。30 回以上で設定します。</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>アシスタントの参照回数</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>アシスタントが、続けるかどうかを確認するまでに行う参照の最大回数です。プロジェクトとインターネットの両方に適用され、回数はそれぞれ別に数えます。</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>上限なし</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>上限に達すると、続けるかどうかを確認します</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>「停止」を押すか、新しい情報が見つからなくなると停止します</value></data>
@@ -3121,4 +3119,172 @@
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>フォルダー「{name}」全体を削除しますか？</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>このフォルダーのすべてのファイル（{files} 件）が、フレーズ（{phrases} 件）とクリップ（{clips} 個、うち公開済み {published} 個）とともにプロジェクトから削除されます。この操作は元に戻せません。</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>フレーズ（{phrases} 件）とクリップ（{clips} 個、うち公開済み {published} 個）も削除されます。この操作は元に戻せません。</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>複製</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>プロファイルを削除</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>移動</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>合成</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>ライブラリへ送信</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>{count} 個をライブラリへ送信</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>削除</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>{count} 個のクリップを削除</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>プロジェクト {count} 件</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>何も準備していません。してほしいことを教えてください。確認できるようにカードで表示します。</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Clipper に用意されているカテゴリにはぴったり合うものがないため、新しく書きました。追加する前に、ここで直接修正できます。</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>{name} の定義を変更</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>{name} の定義を書く</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>テンプレート「{template}」の定義です。保存する前に、ここで直接修正できます。</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>公開済みのクリップはそのまま残ります。要確認のクリップは再分類できます。</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>{name} の定義を「{template}」に保存しました</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>含むもの</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>例（1 行に 1 つ）</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>含まないもの</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>現在の内容</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>何を含むかを書いてください。書かないと、このカテゴリは検出の対象になりません。</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>「{name}」を複製</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources}とそのファイル、テンプレートと設定、{voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources}とそのファイル、テンプレートと設定、{voices}、{clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}（空き {free}）</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>現在のプロジェクトは変わりません。</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>「{name}」を「{copy}」として複製しました</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>音声フォルダー</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · ロスレス · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>CrossVoice Overlay 用のファイル（キャラクター 1 人）</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>エクスポートプロファイル「{name}」を作成</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>エクスポートプロファイル「{name}」を作成しました</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>エクスポートプロファイル「{name}」を変更</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>エクスポートプロファイル「{to}」を変更しました</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>エクスポートプロファイル「{name}」を削除</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>このプロファイルですでにエクスポートしたものは、今の場所に残ります。</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>エクスポートプロファイル「{name}」を削除しました</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>ライブラリを移動</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>ライブラリに別のフォルダーを使用</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>コピーと検証が完了してから、現在のフォルダーから削除されます。元の場所に戻すには、もう一度移動します。</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>新しいフォルダーは同じドライブにあるため、ライブラリはコピーせずに移動します。元の場所に戻すには、もう一度移動します。</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>現在のプロジェクトは今の場所に残り、元のフォルダーに戻すまで表示されなくなります。</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>ライブラリは現在 {to} にあります</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>ライブラリのフォルダーは現在 {to} です</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>{name} のフレーズを合成</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>コンポジターが合成します。使いたいものを選ぶまで、ライブラリには何も追加されません。</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>{name} のフレーズを合成しました</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>{name} の良いフレーズはできませんでした。別の内容で依頼してみてください。</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>{name} の良いフレーズはほかにできませんでした</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{name} 自身の言葉を組み合わせたフレーズ {count} 個</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>最低スコアに達したフレーズはありません。これらが最も良かったものです。</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>再生して、良いものだけチェックを残してください。数字はモデルが付けたスコアです。</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>コンポジターから送るときと同じく、要確認・カテゴリなしでライブラリに追加されます。</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{name} のフレーズ {count} 個をライブラリへ送信しました</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>さらに提案</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} 個の断片</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>開始中…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done}/{total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>ラウンド {round}/{rounds} · 良好：{good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>不採用のクリップ {count} 個を削除</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>ほかに {count} 個は、不採用になっていないため対象外です。先に不採用にする必要があります。</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>削除されるのは、すでに不採用になっているものだけです。ここで不採用にしてから、削除を依頼してください。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} 個はすでにエクスポート済みです。そのファイルは、次にエクスポートするまでエクスポート先のフォルダーに残ります。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>音声（{size}）はごみ箱に移動します。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>音声（{size}）はゴミ箱に移動します。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>音声（{size}）はごみ箱に入りきらないため、完全に削除されます。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>音声（{size}）はゴミ箱に移動できないため、完全に削除されます。</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>削除したものは、抽出を行っても再び作成されません。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>{count} 個のクリップを削除しました</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>不採用のクリップはエクスポートされず、抽出を行っても再び作成されません。使用量は {size} です。</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>不採用の {count} 個を削除</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>この不採用のクリップを削除</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>{count} 個のクリップを削除しますか？</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>音声はごみ箱に移動し、抽出を行っても再び作成されません。</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>音声はゴミ箱に移動し、抽出を行っても再び作成されません。</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>音声（{size}）はごみ箱に入りきらないため、完全に削除されます。抽出を行っても再び作成されません。</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>音声（{size}）はゴミ箱に移動できないため、完全に削除されます。抽出を行っても再び作成されません。</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Clipper では元に戻せません。迷う場合は「不採用」に残しておいてください。そこから復元できます。</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>削除される内容を確認中…</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} 個のクリップを削除しました。</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>クリップを削除できませんでした</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>音声ファイルの 1 つを移動できません。別のプログラムで開かれている可能性があります。ファイルを閉じて、もう一度お試しください。何も削除されていません。</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>不採用のクリップを削除しました：{count} 個</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>ボイスサンプル {count} 個が失われます。該当するキャラクターは、残りのサンプルで認識されます。</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>ボイスサンプル {count} 個も失われます。該当するキャラクターは、残りのサンプルで認識されます。</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>ライブラリはすでにそのフォルダーにあります。</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>プロファイル「{name}」はすでにその内容になっています。</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>コンポジターはすでに作業中です。終了するまで待つか、停止してください。</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>先にプロジェクトを開いてください。フレーズは、開いているプロジェクトのボイスで合成されます。</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>フレーズの組み立てに使える {name} の単語がまだありません。コンポジターは、Clipper が本人のものと認識した単語を使います。先に「ボイス」で声のサンプルを追加してください。</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>モデルは {name} の定義を書けませんでした。もう一度依頼するか、「カテゴリ」で自分で書いてください。</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>クリップが {count} 個ありますが、1 枚のカードに入るのは {max} 個までです。{names} のクリップです。どのキャラクターか、またはカテゴリやいくつかの言葉を指定してください。</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>フォルダーの完全なパスを入力してください。</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>参照 {count} 回</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>{count} 回参照しましたが、まだ終わっていません。続けますか？</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>これまでに確認した内容で回答するか、あと {more} 回参照できます。上限は「モデル」で変更できます。</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>これまでに確認した内容で回答するか、上限なしで続けることができます：「停止」で終了します。</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>確認した内容で回答</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>これまでに読んだ内容で回答するか、あと {more} 回参照できます。上限は「モデル」で変更できます。</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>これまでに読んだ内容で回答するか、上限なしで続けることができます：「停止」で終了します。</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>読んだ内容で回答</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Clipper の内部を確認中</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>コード</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>ファイル</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>バージョン、エンジン、モデル、グラフィックカード</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} 行</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>インストールされている Clipper {version} のコードより</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>GitHub で開く（{from}–{to} 行目）</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>インターネットがオフのため、お使いの PC から何も送信されません。また、この質問に記憶だけで答えることはしません。下のメニューでインターネットの許可を変更できます。</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Wikipedia など、Clipper が読み取れるウィキで調べることができます。</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>ウィキで調べます。送信されるのは検索語とページ名だけで、あなた自身が書いた内容を除き、プロジェクトの情報は一切送信されません。</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>ページを読みましたが、モデルが回答を書けませんでした。もう一度質問できます。</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>それについてはお手伝いできません。インターネットで調べるのは、あなたが扱っているシリーズ、映画、ゲーム、チャンネルと、Clipper に関することだけです。</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>読んだページでは見つかりませんでした：{what}。</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>それが書かれているページは見つかりませんでした。この質問に記憶だけで答えることはしません。</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>出典のページで確認できなかった {count} 件を除外しました。</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>このプロジェクトでは、{first} と {last} は別々のキャラクターです。同じ声のため、Clipper は両者の区別に迷いやすくなります。それぞれにサンプルを追加し、要確認のクリップを見直してください。</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>何も送信されていません。この質問に記憶だけで答えることはしません。</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>モデルが各ページを全文読み、回答の各情報にはそれぞれの出典ページが付きます。Clipper が各リクエストを確認します：対象は、規約でプログラムによる読み取りが許可されているサイトだけです。</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>読んだ内容をもとに回答を書く</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>読み取れるウィキには見つかりませんでした。その他のページを確認しますか？</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>お使いの PC から送信されるのは、読み取る各ページのアドレスと Clipper の名前だけです。あなた自身が書いた内容を除き、プロジェクトの情報は一切送信されません。</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>いいえ、やめておく</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>GitHub の Clipper のページを確認中</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>GitHub の Clipper のページを確認済み</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>GitHub の Clipper のページを確認しますか？</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>お使いの PC から送信されるのは、リリースと公開されている問題を取得するためのリクエストと、Clipper の名前だけです。あなたの言葉は一切送信されません。</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>読み取るのは、Clipper のリリースと、ユーザーがそこに公開した問題だけです。あなたの言葉は一切送信されません。</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>確認する</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>確認しない</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>GitHub の Clipper のページで確認できます。</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>GitHub の Clipper のページで確認します。送信されるのは、リリースと公開されている問題を取得するためのリクエストだけで、あなたの言葉は一切送信されません。</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub は現在応答していません：接続ごとに、1 時間あたり少数のリクエストしか受け付けません。</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>GitHub の Clipper のページにはありません。</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>GitHub の Clipper のページでは見つかりませんでした：{what}。</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>GitHub の Clipper のページには書かれていません。</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>新しい名前</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>コピーする</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>コピーしない</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>必要な容量</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>出力先</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>形式</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>今の場所</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>新しい場所</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>移動する</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>既存の内容</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>確認した点</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>フォルダーだけ変更</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>クリップとエクスポート</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>エクスポート</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>空き容量は {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>フォルダーに書き込める</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>あなたのプロジェクトと同じ名前のプロジェクトはそこにない</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>もう一つのコピー「{name}」が残る · {clips}、{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>これらの断片を使った合成フレーズも失われます: 最大 {count} 件。</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>検索にはプロジェクトの名前が伝わりません。その作品のことであれば、「{project}」とだけ答えてください。</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>送る前に再生して確認してください。数字はモデルが付けたスコアです。</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>最低スコアには達していませんが、できた中では最も良いものです。</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>プロジェクトにある次の名前は、メッセージに書かれていないため検索していません：{names}。これらも検索してほしい場合は、書いてください。</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>この回答ではインターネットを検索していません。別のメッセージで頼んでもらえれば検索します。</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>以前に削除したクリップが、再び出てくることがあります。</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>停止しました。途中までの結果は残っていません。</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>コンポジターから送るときと同じく、要確認・カテゴリなしでライブラリに追加されます。</value></data>
 </root>

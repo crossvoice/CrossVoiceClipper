@@ -8,7 +8,7 @@ Each clip has one state:
 
 - **Published**: ready to export. It passed every check, or you approved or edited it.
 - **Doubtful** (**● Doubtful**): waiting for you. The table's **State** column says why, for example "Doubtful voice", "The category isn't clear", "Doubtful edges" or "Sound: unsure whose it is".
-- **Rejected**: you rejected it. It is never exported and never comes back with a later extraction, but you can recover it.
+- **Rejected**: you rejected it. It is never exported and never comes back with a later extraction, but you can recover it, or delete it for good.
 
 Only published clips are exported (see [Exporting](Exporting)).
 
@@ -123,6 +123,15 @@ Approving and rejecting work as for any clip. See [The Compositor](The-Composito
 2. Choose the clip.
 3. Select **Recover**. It becomes doubtful again, and you can approve it.
 
+## Deleting rejected clips
+
+A clip you do not want even among the rejected ones can be deleted for good. Only rejected clips are deleted, so none goes without your having decided it twice.
+
+- One: open it in **Rejected** and select **Delete**, beside **Recover**.
+- All at once: with the **Rejected** filter on, the button on the right of the bar deletes the ones you see. If you filtered by a character or a category, or searched for something, only those.
+
+Clipper asks first, with how many there are. Their audio goes to the Recycle Bin, but it can't be undone in Clipper, and extracting the source again does not bring them back. What you had already exported stays in its folder until the next export.
+
 ## Reclassifying doubtful clips after a model change
 
 If you change the active language model in **Models**, or edit the text of a category, some doubtful clips were classified with the old one. The Library then shows a notice with **Reclassify**. You can also use the project's **⋯** button (**More actions**) while the Library is open and choose **Reclassify the doubtful clips…**.
@@ -134,7 +143,7 @@ Reclassifying keeps each clip's edges and character and asks the active model ag
 To redo every clip of a project, for example with a new model, use **⋯** > **Extract the whole Library again…**. Under **Whose clips** choose **Every character** or one character. The confirmation offers two choices:
 
 - **Keep what you reviewed**: clips you approved, edited or rejected stay as they are; only the automatic ones are made again.
-- **Delete everything**: every clip is deleted with its audio, including the ones you reviewed, and the sources are extracted again. This can't be undone.
+- **Delete everything**: every clip is deleted with its audio, including the ones you reviewed, and the sources are extracted again. This can't be undone. It starts from nothing, so the clips you had deleted can come out again too.
 
 For one character only **Keep what you reviewed** applies: their lines are extracted again in every source, including the phrases now recognized as theirs after you confirmed more of their voice, and their automatic clips are replaced. Other characters' clips and composed lines are not touched.
 

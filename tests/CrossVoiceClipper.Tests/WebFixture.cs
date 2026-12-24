@@ -6,6 +6,7 @@ using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Categories;
+using CrossVoiceClipper.Engine.Infrastructure.Guide;
 using CrossVoiceClipper.Engine.Infrastructure.Inference;
 using CrossVoiceClipper.Engine.Infrastructure.Models;
 using CrossVoiceClipper.Host;
@@ -132,6 +133,9 @@ static class WebFixture
             Encoder.GateAfterFiles = 1;
             exportsOptions = new ExportOptions { DefaultFolder = Path.Combine(data, "Exportaciones"), Encoder = Encoder };
         }
+        // M9: the assistant with its tools over the library's project or the Compositor's (below).
+        var itself = scenario is "itself" or "itself-composer";
+        if (itself) scenario = scenario == "itself" ? "library" : "composer";
         if (scenario == "composer")
         {
             voices = new VoicesOptions { Preparer = ComposerPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
@@ -189,6 +193,21 @@ static class WebFixture
                 Images = scenario == "images-model" ? AssistantImageStates.Model : scenario == "images-missing" ? AssistantImageStates.Missing : AssistantImageStates.Ready,
             };
             scenario = "library";
+        }
+        // M9: «itself», the library's with a fake model at 32,768 tokens that does what the question says after its «>> » (<see cref="ItselfTools"/>), the fake wiki and a small
+        // package of Clipper's code; «itself-composer» is the same over the Compositor's project.
+        if (itself)
+        {
+            Wiki = WikiTests.Wiki();
+            Wiki.Pages["fake"]["Mando"] = "Mando is a hunter.\n\n== Dubbing ==\nIn Spanish he is voiced by Invented Actor since the first season.";
+            Assistant.Answer = (scene, question) => question.Contains(">> DO", StringComparison.Ordinal) ? AssistantAnswer(scene, question) : "ASKED: x\nABOUT other\n" + (scene.Language == "es" ? "Hola." : "Hello.");
+            Assistant.Context = AssistantTables.LeastContext;
+            Assistant.Tools = ItselfTools;
+            assistant = new AssistantOptions
+            {
+                Model = Assistant, Ability = ClipperEngine.AssistantAbility.Alone, Wikis = Wiki.Sites, WikiLoopback = true, WikiTimeout = TimeSpan.FromSeconds(3), GitHubApi = $"http://127.0.0.1:{Wiki.Port}/github",
+            };
+            Environment.SetEnvironmentVariable(SourceBook.OverrideVariable, SmallSource(data));
         }
         if (scenario.StartsWith("assistant", StringComparison.Ordinal))
         {
@@ -359,6 +378,14 @@ static class WebFixture
                     Console.Out.WriteLine("held-compose");
                     Console.Out.Flush();
                 }
+                // M9.5: the Compositor's next requests bring one line, below the score it needs.
+                if (line.Trim() == "low-compose")
+                {
+                    Composer.Lines = _ => ["follow me now thanks for the help friend"];
+                    Composer.Scores = _ => 3;
+                    Console.Out.WriteLine("low-composed");
+                    Console.Out.Flush();
+                }
                 if (line.Trim() == "release-compose")
                 {
                     var held = ComposeGate;
@@ -426,6 +453,35 @@ static class WebFixture
         if (prompt.Tools is not null && done < steps.Length) return new AssistantToolAnswer("", [new AssistantToolCall($"c{done}", steps[done].Name, steps[done].Arguments)], true, 100, 10);
         var spanish = prompt.Messages.Any(m => ((string?)m["content"])?.Contains("(ANSWER IN SPANISH", StringComparison.Ordinal) == true);
         return new AssistantToolAnswer(spanish ? "Casi todos los clips son de **Mando**." : "Nearly all the clips are **Mando**'s.", [], true, 100, 20);
+    }
+
+    /// <summary>M9: what the «itself» scenario's model does: the steps after the question's «>> », separated by «;;», each one or more calls («tool {arguments}») joined by « | »; the last one is
+    /// its answer. After «##», what it does on the internet once it is let. Its own check changes nothing.</summary>
+    static AssistantToolAnswer ItselfTools(AssistantToolsPrompt prompt)
+    {
+        if (prompt.Tools is null && ((string?)prompt.Messages[^1]["content"])?.StartsWith("(Before your answer is shown", StringComparison.Ordinal) == true) return new AssistantToolAnswer("none", [], true, 100, 5);
+        var asked = (string)prompt.Messages.Last(m => (string?)m["role"] == "user" && ((string?)m["content"])?.Contains(">> ", StringComparison.Ordinal) == true)["content"]!;
+        var parts = asked[(asked.LastIndexOf(">> ", StringComparison.Ordinal) + 3)..].Split("\n\n(")[0].Split(" ## ");
+        var steps = (asked.Contains("(WRITE THE FACTS IN", StringComparison.Ordinal) ? parts[^1] : parts[0]).Split(";;", StringSplitOptions.TrimEntries);
+        // Many looks at once: «look 31» is as many different queries.
+        if (steps[0].StartsWith("look ", StringComparison.Ordinal))
+            steps = [.. Enumerable.Range(1, int.Parse(steps[0][5..], System.Globalization.CultureInfo.InvariantCulture)).Select(i => $"query {{\"sql\": \"SELECT count(*) AS n{(char)('a' + i % 26)}{(i < 26 ? "" : "z")} FROM clips\"}}"), .. steps[1..]];
+        var done = prompt.Messages.SkipWhile(m => (string?)m["content"] != asked).Count(m => m["tool_calls"] is not null);
+        if (prompt.Tools is null || done >= steps.Length - 1) return new AssistantToolAnswer(steps[^1], [], true, 100, 20);
+        return new AssistantToolAnswer("", [.. steps[done].Split(" | ").Select((call, i) => new AssistantToolCall($"i{done}-{i}", call[..call.IndexOf(' ', StringComparison.Ordinal)], call[(call.IndexOf(' ', StringComparison.Ordinal) + 1)..]))], true, 100, 10);
+    }
+
+    /// <summary>M9.1: a package of Clipper's code with one file, packed from a commit that is not one.</summary>
+    static string SmallSource(string data)
+    {
+        Directory.CreateDirectory(data);
+        var path = Path.Combine(data, "small-source.zip");
+        using var zip = System.IO.Compression.ZipFile.Open(path, System.IO.Compression.ZipArchiveMode.Create);
+        var entry = zip.CreateEntry("src/CrossVoiceClipper.Engine/Domain/ExtractionRules.cs");
+        entry.Comment = new string('a', 40);
+        using var to = new StreamWriter(entry.Open());
+        to.Write("namespace CrossVoiceClipper.Engine.Domain;\n\n/// <summary>How a clip is cut.</summary>\npublic static class ExtractionRules\n{\n    public const int LeadMs = 100;\n    public const int TailMs = 250;\n}\n");
+        return path;
     }
 
     /// <summary>D292: what holds the «images» scenario's model after its zoom.</summary>

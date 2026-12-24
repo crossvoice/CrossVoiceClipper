@@ -6,7 +6,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { api, ApiError, sendKeepalive } from '../api';
 import { CoverError, readImage } from '../covers/image';
 import { AssistantImageStates, AssistantPages, ErrorCodes, type AssistantCardDto, type AssistantConversationDto, type AssistantDraftCategoryRequest, type AssistantDto, type AssistantPlaceDto,
-  type AssistantTurnDto } from '../generated/contracts';
+  type AssistantStepDto, type AssistantTurnDto, type CategoryTextDto } from '../generated/contracts';
 
 /** 195: the panel's width: its smallest, the usual one a double click goes back to, and what the page keeps for itself, which is what it has in
  * the smallest window (1180 pixels with the 180 of the navigation). */
@@ -35,6 +35,10 @@ function stored(storage: Storage, key: string): string | null {
 function store(storage: Storage, key: string, value: string) {
   try { storage.setItem(key, value); } catch { /* a convenience only */ }
 }
+
+/** M9.5 (256 C): what is written in the boxes of a category's text on a card; the examples, one per line. */
+export type Written = { definition: string; examples: string; exclude: string };
+const writtenOf = (text: CategoryTextDto): Written => ({ definition: text.definition, examples: text.examples.join('\n'), exclude: text.exclude });
 
 /** A clip's mark on a step of a card. */
 export const clipMark = (step: string, clip: string) => `${step}/${clip}`;
@@ -103,6 +107,9 @@ function unusable(failure: unknown): string {
   return problem === 'NotImage' ? 'Assistant.Image.Unusable.Type' : problem === 'TooLarge' ? 'Assistant.Image.Unusable.Big' : 'Assistant.Image.Unusable.Read';
 }
 
+const textOf = (written: Written): CategoryTextDto =>
+  ({ definition: written.definition.trim(), examples: written.examples.split('\n').map(e => e.trim()).filter(e => e.length > 0), exclude: written.exclude.trim() });
+
 export class AssistantModel {
   open = stored(window.sessionStorage, OpenKey) === '1';
   width = Math.max(MinWidth, Number(stored(window.localStorage, WidthKey)) || UsualWidth);
@@ -131,6 +138,8 @@ export class AssistantModel {
   loadingSince = new Map<string, number>();
   /** Per card, the steps and the clips I took the mark off. */
   readonly unmarked = new Map<string, Set<string>>();
+  /** 256 C: the boxes I changed on a card, by step. */
+  private readonly written = new Map<string, Written>();
   where: Where = { page: AssistantPages.Projects, projectId: null, projectName: null, clipId: null };
   /** Opens a place of Clipper; the shell sets it. */
   onGo: ((place: AssistantPlaceDto) => void) | null = null;
@@ -414,6 +423,7 @@ export class AssistantModel {
     this.talk = { id: this.id, turns: [] };
     this.went.clear();
     this.unmarked.clear();
+    this.written.clear();
     this.error = null;
     // The images wait in the old conversation's memory, which goes with it.
     this.images = [];
@@ -446,6 +456,8 @@ export class AssistantModel {
   stopWeb(web: string) { return this.act(() => api.stopWeb(this.id, web)); }
   widenWeb(web: string, widen: boolean) { return this.act(() => api.widenWeb(this.id, web, widen)); }
   moreWeb(web: string, more: boolean) { return this.act(() => api.moreWeb(this.id, web, more)); }
+  /** M9.3 (255 A): at the limit of the looks at my projects: on, or the answer with what it has seen. */
+  moreLooks(look: string, more: boolean) { return this.act(() => api.moreLooks(this.id, look, more)); }
   /** «Pegar el texto»: the box, ready for the page's text, with a line that says so. */
   pasteHere() { this.pasteHint = true; this.focusRequests++; this.changed(); }
   /** The hint of «Pegar el texto», until something is written or pasted. */
@@ -453,10 +465,22 @@ export class AssistantModel {
 
   // ------------------------------------------------------------------ cards
 
-  isMarked(card: AssistantCardDto, id: string) { return !this.unmarked.get(card.id)?.has(id); }
+  /** Marked at first, but for the Compositor's phrases that did not reach its bar (257 A), unless there is only one, which has no mark to put. */
+  private off(card: AssistantCardDto): Set<string> {
+    return this.unmarked.get(card.id) ?? new Set(card.steps.flatMap(s => (s.phrases ?? []).filter((p, _, all) => p.lowScore && all.length > 1).map(p => clipMark(s.id, p.id))));
+  }
+
+  isMarked(card: AssistantCardDto, id: string) { return !this.off(card).has(id); }
+
+  /** 256 C: a category's text as it is in its boxes. */
+  writtenIn(step: AssistantStepDto): Written { return this.written.get(step.id) ?? writtenOf(step.words!.text); }
+  write(step: AssistantStepDto, change: Partial<Written>) {
+    this.written.set(step.id, { ...this.writtenIn(step), ...change });
+    this.changed();
+  }
 
   mark(card: AssistantCardDto, id: string, on: boolean) {
-    const off = this.unmarked.get(card.id) ?? new Set<string>();
+    const off = this.off(card);
     if (on) off.delete(id); else off.add(id);
     this.unmarked.set(card.id, off);
     this.changed();
@@ -467,13 +491,17 @@ export class AssistantModel {
     return card.steps.filter(s => this.isMarked(card, s.id))
       .map(s => ({
         step: s.id,
-        clips: s.clips?.filter(c => this.isMarked(card, clipMark(s.id, c.id))).map(c => c.id) ?? null,
+        clips: (s.clips ?? s.phrases)?.filter(c => this.isMarked(card, clipMark(s.id, c.id))).map(c => c.id) ?? null,
         files: s.files?.filter(f => this.isMarked(card, clipMark(s.id, f.id))).map(f => f.id) ?? null,
+        text: s.words ? textOf(this.writtenIn(s)) : null,
       }))
-      .filter(s => (s.clips === null || s.clips.length > 0) && (s.files === null || s.files.length > 0));
+      .filter(s => (s.clips === null || s.clips.length > 0) && (s.files === null || s.files.length > 0) && (s.text === null || s.text.definition.length > 0));
   }
 
-  run(card: AssistantCardDto) { return this.act(() => api.runAssistantCard(this.id, card.id, { steps: this.marked(card) })); }
+  /** «other»: the card's second button, which does it another way (258). */
+  run(card: AssistantCardDto, other = false) { return this.act(() => api.runAssistantCard(this.id, card.id, { steps: this.marked(card), other })); }
+  /** «Más» (257 A). */
+  more(card: AssistantCardDto) { return this.act(() => api.moreOfAssistantCard(this.id, card.id)); }
 
   dismiss(card: AssistantCardDto) { return this.act(() => api.dismissAssistantCard(this.id, card.id)); }
   undo(step: string) { return this.act(() => api.undoAssistantStep(this.id, step)); }

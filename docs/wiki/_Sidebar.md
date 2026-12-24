@@ -13,6 +13,7 @@
 - [The assistant](The-assistant)
 - [Settings](Settings)
 - [Using it in the browser](Using-it-in-the-browser)
+- [How it works inside](How-it-works-inside)
 - [Troubleshooting and reporting](Troubleshooting-and-reporting)
 - [FAQ](FAQ)
 
@@ -31,5 +32,6 @@
 - [El asistente](El-asistente)
 - [Ajustes](Ajustes)
 - [Usarlo en el navegador](Usarlo-en-el-navegador)
+- [Cómo funciona por dentro](Como-funciona-por-dentro)
 - [Problemas e informes](Problemas-e-informes)
 - [Preguntas frecuentes](Preguntas-frecuentes)

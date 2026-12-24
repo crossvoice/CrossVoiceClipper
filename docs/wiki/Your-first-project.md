@@ -45,7 +45,7 @@ The project keeps its own copy of each file's audio, so a file you move out of a
 
 - **Keep the selected ones and stop telling me**: they stay as they are, without the notice.
 - **Exclude the selected ones…**: they are no longer prepared or extracted, their voices don't count, and they are not copied again if they come back. Their phrases and clips are kept, and **Include the selected ones again** undoes it.
-- **Remove the selected ones…**: their audio copy, phrases and clips, published ones too, are deleted, with the composed lines that use their pieces. Clipper tells you first how many there are. This can't be undone.
+- **Remove the selected ones…**: their audio copy, phrases and clips, published ones too, are deleted, with the composed lines that use their pieces and the voice samples you assigned from them. Clipper tells you first how many there are. This can't be undone.
 
 For a single file, use the **⋯** button of its row or a right click on it: **Exclude from the project…** and **Remove from the project…** act on that file alone, and the red bin of the row under the pointer removes it too. A file you remove does not come in again while it is still in the watched folder; if you want it back, add it with **Add source** > **Files**.
 

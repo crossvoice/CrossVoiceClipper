@@ -72,7 +72,9 @@ export function RemoveItemsDialog({ projectId, source, files, onDone, onClose }:
         <button type="button" className={'radio' + (remove ? ' on' : '')} disabled={busy} onClick={() => setRemove(true)} aria-pressed={remove} data-testid="RemoveItemsRemove">
           <span className="dot" />
           <span><span className="strong" style={{ display: 'block' }}>{plural('Sources.RemoveItems.Remove', files.length)}</span>
-            <span className="small secondary" style={{ display: 'block', marginTop: 3 }}>{t('Sources.RemoveItems.RemoveText')}</span></span>
+            <span className="small secondary" style={{ display: 'block', marginTop: 3 }}>{t('Sources.RemoveItems.RemoveText')}</span>
+            {/* M9.6: the voice samples that are theirs go with them. */}
+            {impact !== null && impact.samples > 0 && <span className="small secondary" style={{ display: 'block', marginTop: 3 }} data-testid="RemoveItemsSamples">{plural('Sources.Remove.Samples', impact.samples)}</span>}</span>
         </button>
       </div>
       <div style={{ marginTop: 10 }}><ErrorText message={error} testId="RemoveItemsError" /></div>

@@ -5,20 +5,20 @@
 import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode, type ClipboardEvent as ReactClipboardEvent, type DragEvent as ReactDragEvent, type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent } from 'react';
 import { api } from '../api';
-import { PcmPlayer } from '../audio';
 import { Bar, Button } from '../components';
 import { AssistantModes, AssistantSpanStyles, HostEventKinds, type AssistantBlockDto, type AssistantCardDto, type AssistantClipDto, type AssistantFileDto, type AssistantFiguresDto, type AssistantGuideDto, type AssistantGuideLinkDto, type AssistantGuideSectionDto, type AssistantLinkDto, type AssistantStepDto,
   type AssistantTurnDto } from '../generated/contracts';
 import { errorHelp, errorTitle, has, inLanguage, number, plural, prepare, supported, t, textDirection, tf } from '../i18n';
 import { Icon, type IconName } from '../icons';
 import { useConnection, useHostEvents } from '../live';
+import { Code, Phrases, PlayMark, Rows, Words, followed, markOf, useListPlayer } from './Cards';
 import { Draft } from './Draft';
 import { BoxImages, DropImages, ImageButton, ImageProblem, ImageViewer, PrivateImages, QuestionImages, ReplacedImages } from './Images';
 import { Looks, looking } from './Looks';
-import { PasteText, Sources, Web } from './Web';
+import { PasteText, SearchInBrowser, Sources, Web } from './Web';
 import { MinWidth, RailWidth, UsualWidth, assistant, clipMark, imagesIn, linesOf, pageMinWidth, sideWidth, useAssistant, waiting, type AssistantModel } from './model';
 import { Spoken, Stay, spoken } from './spoken';
-import { Lines, plainText, say, span } from './text';
+import { Lines, buttonText, plainText, say, span } from './text';
 
 const ModeIcons: Record<string, IconName> = { off: 'ban', ask: 'hand', auto: 'shield' };
 
@@ -303,6 +303,8 @@ const Block = spoken(({ model, block, project = true, images = false }: { model:
   if (block.looks) return <Looks model={model} looks={block.looks} project={project} images={images} />;
   if (block.paste) return <PasteText model={model} address={block.open ?? null} search={block.search ?? null} />;
   if (block.sources && block.sources.length > 0) return <Sources pages={block.sources} />;
+  if (block.code) return <Code code={block.code} />;
+  if (block.search) return <SearchInBrowser search={block.search} />;
   return null;
 });
 
@@ -379,26 +381,31 @@ const Figures = spoken(({ model, figures }: { model: AssistantModel; figures: As
 // ------------------------------------------------------------------ cards
 
 const Card = spoken(({ model, card }: { model: AssistantModel; card: AssistantCardDto }): ReactNode => {
-  const single = card.steps.length === 1 ? card.steps[0]! : null;
+  const single = card.steps.length === 1 ? followed(model, card, card.steps[0]!) : null;
   // A card is used in the project it was made for.
   const elsewhere = card.open && card.projectId !== null && card.projectId.toLowerCase() !== model.project?.toLowerCase();
   if (single && !card.open) return <DoneStep model={model} step={single} />;
   const marked = model.marked(card);
   const ready = marked.length > 0 && !elsewhere;
+  const listed = single?.clips ?? single?.phrases ?? single?.files ?? null;
   if (single) return (
     <div className={'assistant-card ' + (card.deletes ? 'delete' : 'ask')} data-testid="AssistantCard" data-action={single.action} data-deletes={card.deletes}>
-      <div className="ct"><Icon name={card.deletes ? 'trash' : 'hand'} size={17} color={card.deletes ? 'var(--error)' : 'var(--accent)'} /><b data-testid="AssistantStepTitle">{say(single.title)}</b>
+      <div className="ct"><Icon name={card.deletes ? 'trash' : markOf(single.action)} size={17} color={card.deletes ? 'var(--error)' : 'var(--accent)'} /><b data-testid="AssistantStepTitle">{say(single.title)}</b>
         {single.files && single.files.length > 1 && <span className="grow small secondary" style={{ textAlign: 'end' }} data-testid="AssistantFilesMarked">
           {tf('Assistant.Card.Marked', { marked: number(marked[0]?.files?.length ?? 0), total: number(single.files.length) })}</span>}</div>
       <Details step={single} />
+      {single.words && <Words model={model} step={single} />}
+      {single.phrases && <Phrases model={model} card={card} step={single} phrases={single.phrases} />}
       {single.clips && <Clips model={model} card={card} step={single.id} clips={single.clips} />}
       {single.files && <Files model={model} card={card} step={single.id} files={single.files} />}
       <Elsewhere show={elsewhere} />
       <div className="buttons">
         <Button kind="compact" onClick={() => void model.dismiss(card)} testId="AssistantCardCancel">{t('Assistant.Card.Cancel')}</Button>
-        <Button kind={card.deletes ? 'compact danger' : 'compact primary'} icon={card.deletes ? 'trash' : undefined} disabled={!ready} onClick={() => void model.run(card)} testId="AssistantCardRun">
-          {say(single.button)}{single.clips !== null && single.clips.length > 1 ? ' ' + number(marked[0]?.clips?.length ?? 0) : ''}
-          {single.files !== null && single.files.length > 1 ? ' ' + number(marked[0]?.files?.length ?? 0) : ''}
+        {/* 257 A: other phrases like these; 258: the same another way. */}
+        {single.phrases && <Button kind="compact" disabled={elsewhere} onClick={() => void model.more(card)} testId="AssistantCardMore">{t('Assistant.Card.Phrases.More')}</Button>}
+        {single.other && <Button kind="compact" disabled={!ready} onClick={() => void model.run(card, true)} testId="AssistantCardOther">{say(single.other)}</Button>}
+        <Button kind={card.deletes ? 'compact danger' : 'compact primary'} icon={card.deletes ? 'trash' : single.words ? 'check' : undefined} disabled={!ready} onClick={() => void model.run(card)} testId="AssistantCardRun">
+          {buttonText(single.button, listed !== null && listed.length > 1 ? (marked[0]?.clips ?? marked[0]?.files ?? []).length : null)}
         </Button>
       </div>
     </div>
@@ -433,13 +440,15 @@ const Details = spoken(({ step }: { step: AssistantStepDto }): ReactNode => {
   const details = step.details.filter(d => !d.key.startsWith('Assistant.Can.'));
   return (
     <>
+      {step.rows && <Rows rows={step.rows} />}
       {details.length > 0 && <div className="cs" data-testid="AssistantDetails">{details.map((d, i) => <span key={i}>{i > 0 && ' '}{say(d)}</span>)}</div>}
       {notes.length > 0 && <div className="cn" data-testid="AssistantNote">{notes.map((d, i) => <span key={i}>{i > 0 && ' '}{say(d)}</span>)}</div>}
     </>
   );
 });
 
-const PlanStep = spoken(({ model, card, step }: { model: AssistantModel; card: AssistantCardDto; step: AssistantStepDto }): ReactNode => {
+const PlanStep = spoken(({ model, card, step: whole }: { model: AssistantModel; card: AssistantCardDto; step: AssistantStepDto }): ReactNode => {
+  const step = followed(model, card, whole);
   return (
     <div className="step" data-testid="AssistantStep" data-state={step.state} data-action={step.action}>
       {step.state === 'Waiting' ? (
@@ -447,7 +456,10 @@ const PlanStep = spoken(({ model, card, step }: { model: AssistantModel; card: A
       ) : <StepMark step={step} />}
       <div className="grow">
         <b data-testid="AssistantStepTitle">{say(step.title)}</b>
+        {step.state === 'Waiting' && step.rows && <Rows rows={step.rows} />}
         {step.state === 'Waiting' && <div className="cs">{step.details.map((d, i) => <span key={i}>{i > 0 && ' '}{say(d)}</span>)}</div>}
+        {step.state === 'Waiting' && step.words && <Words model={model} step={step} />}
+        {step.state === 'Waiting' && step.phrases && <Phrases model={model} card={card} step={step} phrases={step.phrases} />}
         {step.state === 'Waiting' && step.clips && <Clips model={model} card={card} step={step.id} clips={step.clips} />}
         {step.state === 'Waiting' && step.files && <Files model={model} card={card} step={step.id} files={step.files} />}
         <Outcome step={step} />
@@ -526,6 +538,8 @@ const Files = spoken(({ model, card, step, files }: { model: AssistantModel; car
             aria-label={file.name} data-testid="AssistantFileMark" /> : <span />}
           {/* D298: on a card that deletes, what stays of a file and what is lost is never cut. */}
           <span className="t" title={`${file.name}\n${plainText(file.note)}`}><span className="ellipsis">{file.name}</span><em className={card.deletes ? 'wraps' : 'ellipsis'}>{say(file.note)}</em></span>
+          {/* M9.6: how long it is. */}
+          <span className="s">{file.durationMs === null ? '' : span(Math.round(file.durationMs / 1000))}</span>
         </div>
       ))}
     </div>
@@ -534,32 +548,23 @@ const Files = spoken(({ model, card, step, files }: { model: AssistantModel; car
 
 // ------------------------------------------------------------------ the clips of a card (203 A)
 
-const player = new PcmPlayer();
-
 const Clips = spoken(({ model, card, step, clips }: { model: AssistantModel; card: AssistantCardDto; step: string; clips: AssistantClipDto[] }): ReactNode => {
-  const [playing, setPlaying] = useState<string | null>(null);
+  const { playing, play } = useListPlayer();
   const project = card.projectId;
-  useEffect(() => () => player.stop(), []);
-  const play = (clip: AssistantClipDto) => {
-    if (project === null) return;
-    if (playing === clip.id) { player.stop(); setPlaying(null); return; }
-    player.stop();
-    player.onEnded = () => setPlaying(null);
-    player.onFailed = () => setPlaying(null);
-    setPlaying(clip.id);
-    player.play((start, length, signal) => api.clipAudio(project, clip.id, start, length, signal), 0, clip.durationMs);
-  };
+  // 258: on a card that deletes them, whose it is, its category and its state.
+  const under = (clip: AssistantClipDto) => clip.state !== null ? [clip.voiceName, clip.categoryName, t(`Clips.State.${clip.state}`)].filter(Boolean).join(' · ')
+    : clip.translation ?? (clip.voiceName ? [clip.voiceName, clip.categoryName].filter(Boolean).join(' · ') : null);
   return (
     <div className="clips" data-testid="AssistantClips">
       {clips.map(clip => (
         <div key={clip.id} className="clip" data-testid="AssistantClip">
           {clips.length > 1 ? <input type="checkbox" checked={model.isMarked(card, clipMark(step, clip.id))} onChange={e => model.mark(card, clipMark(step, clip.id), e.currentTarget.checked)} aria-label={clip.text} data-testid="AssistantClipMark" />
             : <span />}
-          <button type="button" className={'play' + (playing === clip.id ? ' on' : '')} onClick={() => play(clip)} title={t('Assistant.Card.Clips.Play')} aria-label={t('Assistant.Card.Clips.Play')}
-            data-testid="AssistantClipPlay"><Icon name={playing === clip.id ? 'stop' : 'play'} size={11} /></button>
+          <PlayMark playing={playing === clip.id} testId="AssistantClipPlay"
+            onClick={() => { if (project) play(clip.id, (start, length, signal) => api.clipAudio(project, clip.id, start, length, signal), clip.durationMs); }} />
           <span className="t">
             <span className="ellipsis">{clip.text.length > 0 ? tf('Voices.Quote', { text: clip.text }) : clip.categoryName ?? ''}</span>
-            {(clip.translation ?? clip.voiceName) && <em className="ellipsis">{clip.translation ?? [clip.voiceName, clip.categoryName].filter(Boolean).join(' · ')}</em>}
+            {under(clip) && <em className="ellipsis">{under(clip)}</em>}
           </span>
           <span className="s">{number(clip.durationMs / 1000, 1)} s</span>
         </div>

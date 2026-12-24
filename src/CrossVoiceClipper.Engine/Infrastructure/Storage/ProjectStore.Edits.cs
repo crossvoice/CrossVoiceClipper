@@ -152,6 +152,8 @@ internal static partial class ProjectStore
             DeleteMemoIn(connection, transaction, null);
             foreach (var clip in removed) Run(connection, transaction, "DELETE FROM clips WHERE id = $id;", ("$id", clip.Id));
             Run(connection, transaction, "DELETE FROM extractions;");
+            // M9.5: starting from nothing forgets what I had deleted too.
+            if (!keepReviewed) Run(connection, transaction, "DELETE FROM deleted_clips;");
             var edits = QueryIn(connection, transaction, "SELECT id, item_id, kind, before, after, created_utc FROM clip_edits ORDER BY id;", ReadEdit);
             // Every edit a remaining clip can be undone through stays, the whole chain back (review 1); the rest goes.
             var kept = keepReviewed ? Reachable(edits, clips.Except(removed).Select(c => c.Id)) : [];

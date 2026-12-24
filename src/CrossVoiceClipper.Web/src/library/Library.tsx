@@ -12,7 +12,8 @@ import { Button, ErrorText, Pill, type PillKind } from '../components';
 import { LibraryColumns, type ClipDto } from '../generated/contracts';
 import { ComposedMark, ComposedWave, PieceRow } from '../composer/parts';
 import { composedMeta, piecesChip } from '../composer/text';
-import { locale, t, textDirection, tf, number, useLanguage } from '../i18n';
+import { bytes } from '../display';
+import { locale, plural, t, textDirection, tf, number, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { drawnRows, RowHeights } from '../windowing';
 import { ClipWave } from './ClipWave';
@@ -173,6 +174,14 @@ function Filters({ model }: { model: LibraryModel }) {
           {model.reasons.map(r => <option key={r} value={r}>{reasonText(r)}</option>)}
         </select>
       </div>
+      {/* M9.5 (252 C): the rejected ones listed, deleted together. */}
+      {model.state === 'rejected' && model.rows.length > 0 && (
+        <div className="inline-info rejected-bar" data-testid="LibraryRejectedBar">
+          <Icon name="alert" size={16} color="var(--secondary)" />
+          <span className="grow">{model.rejectedBytes === null ? t('Clips.Delete.Checking') : tf('Clips.Delete.Bar', { size: bytes(model.rejectedBytes) })}</span>
+          <Button kind="compact danger" icon="trash" onClick={() => void model.deleteRejected(model.rows.map(r => r.id))} testId="LibraryDeleteRejected">{plural('Clips.Delete.All', model.rows.length)}</Button>
+        </div>
+      )}
       {model.hasDue && (
         <div className="inline-info" data-testid="LibraryDue">
           <Icon name="refresh" size={16} color="var(--accent)" />
@@ -255,7 +264,7 @@ function ClipList({ model }: { model: LibraryModel }) {
   });
 
   return (
-    <div ref={list} className="clip-list" role="listbox" aria-label={t('Project.Tab.Library')} tabIndex={0} data-testid="LibraryClips" data-rows={rows.length}
+    <div ref={list} className="clip-list" role="listbox" aria-label={t('Project.Tab.Library')} tabIndex={0} data-focus-back data-testid="LibraryClips" data-rows={rows.length}
       aria-activedescendant={model.selectedId ? 'clip-' + model.selectedId : undefined}
       onScroll={e => { const el = e.currentTarget; atEnd.current = el.scrollTop > 0 && el.scrollTop + el.clientHeight >= el.scrollHeight - 1 ? rows : null; scrolled(); }}
       onKeyDown={e => {
@@ -437,6 +446,7 @@ function ComposedEditor({ model, draft, onAdjust }: { model: LibraryModel; draft
           <Button kind="compact primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
           {draft.isPending && <Button kind="compact" icon="skip" onClick={() => model.skip()} disabled={draft.saving} testId="EditorSkip">{t('Clips.Edit.Skip')}</Button>}
           {!draft.isRejected && <Button kind="compact danger" icon="close" onClick={() => void model.reject()} disabled={draft.saving} testId="EditorReject">{t('Clips.Edit.Reject')}</Button>}
+          {draft.isRejected && <Button kind="compact danger" icon="trash" onClick={() => void model.deleteRejected([draft.id])} disabled={draft.saving} title={t('Clips.Edit.Delete.Tip')} testId="EditorDelete">{t('Clips.Edit.Delete')}</Button>}
           <span className="grow" />
           {clip.voiceId !== null && <Button kind="compact" icon="grid" onClick={() => onAdjust(clip)} disabled={draft.saving} testId="EditorAdjust">{t('Clips.Composed.Adjust')}</Button>}
         </div>
@@ -662,6 +672,7 @@ function Editor({ model, draft }: { model: LibraryModel; draft: ClipDraft }) {
             <Button kind="compact primary" icon={draft.isRejected ? 'undo' : 'check'} onClick={() => void model.save()} disabled={!draft.canMain} testId="EditorMain">{draft.mainText}</Button>
             {draft.isPending && <Button kind="compact" icon="skip" onClick={() => model.skip()} disabled={draft.saving} testId="EditorSkip">{t('Clips.Edit.Skip')}</Button>}
             {!draft.isRejected && <Button kind="compact danger" icon="close" onClick={() => void model.reject()} disabled={draft.saving} testId="EditorReject">{t('Clips.Edit.Reject')}</Button>}
+            {draft.isRejected && <Button kind="compact danger" icon="trash" onClick={() => void model.deleteRejected([draft.id])} disabled={draft.saving} title={t('Clips.Edit.Delete.Tip')} testId="EditorDelete">{t('Clips.Edit.Delete')}</Button>}
             {hint && <span className="warn-text" style={{ fontSize: 13 }} data-testid="EditorHint">{hint}</span>}
           </div>
         </div>

@@ -641,7 +641,9 @@ static partial class AssistantTests
             var turn = AskWeb(a);
             Assert.True(turn.Blocks[0].Text?.Key == "Assistant.Web.Search.Auto" && turn.Blocks.Any(b => b.Web is { Auto: true, Asks: false }), "it starts by itself");
             a.S.WaitUntil(() => WebDraftIn(a) is { Writing: false }, "the draft", 15);
-            Assert.True(WaitWeb(a, w => w.Ended, "ended").Used == 2 && a.Engine.GetAssistant().Internet == AssistantModes.Ask, "it ends with the draft; the next template asks");
+            Assert.Equal(2, WaitWeb(a, w => w.Ended, "ended").Used, "it ends with the draft");
+            // The setting goes back an instant after the search ends.
+            a.S.WaitUntil(() => a.Engine.GetAssistant().Internet == AssistantModes.Ask, "the next template asks");
             a.Engine.DiscardDraft(a.Id, WebDraftIn(a)!.Id);
             // While one goes in automatic, another template asks.
             a.Engine.SetAssistantInternet(AssistantModes.Auto);

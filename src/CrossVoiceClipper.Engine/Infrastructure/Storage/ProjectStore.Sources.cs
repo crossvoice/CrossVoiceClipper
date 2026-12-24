@@ -65,9 +65,9 @@ internal static class SourceItemFlags
     public const string Excluded = "excluded";
 }
 
-/// <summary>D235: what removing some files would take with them: their phrases, their clips (published ones among them) and the
-/// composed lines that use a piece of theirs.</summary>
-internal sealed record ItemsImpact(int Phrases, int Clips, int Published, int Composed);
+/// <summary>D235: what removing some files would take with them: their phrases, their clips (published ones among them), the
+/// composed lines that use a piece of theirs and the voice samples confirmed in them (M9.6).</summary>
+internal sealed record ItemsImpact(int Phrases, int Clips, int Published, int Composed, int Samples);
 
 /// <summary>The sources of a project and their files (S3).</summary>
 internal sealed record ProjectSources(IReadOnlyList<SourceRecord> Sources, IReadOnlyList<SourceItemRecord> Items)
@@ -180,7 +180,7 @@ internal static partial class ProjectStore
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
         var version = SqliteStore.CurrentVersion(connection);
-        if (version < VoicesVersion || itemIds.Count == 0) return new ItemsImpact(0, 0, 0, 0);
+        if (version < VoicesVersion || itemIds.Count == 0) return new ItemsImpact(0, 0, 0, 0, 0);
         var clips = version >= 6;
         var composed = version >= ComposedVersion;
         using var command = connection.CreateCommand();
@@ -189,12 +189,13 @@ internal static partial class ProjectStore
             SELECT (SELECT COUNT(*) FROM phrases WHERE item_id IN (SELECT id FROM sel)),
                    {(clips ? "(SELECT COUNT(*) FROM clips WHERE item_id IN (SELECT id FROM sel))" : "0")},
                    {(clips ? "(SELECT COUNT(*) FROM clips WHERE item_id IN (SELECT id FROM sel) AND state = 'Published')" : "0")},
-                   {(composed ? ComposedUsingSelection : "0")};
+                   {(composed ? ComposedUsingSelection : "0")},
+                   (SELECT COUNT(*) FROM phrase_labels WHERE item_id IN (SELECT id FROM sel) AND kind = 'Voice');
             """;
         command.Parameters.AddWithValue("$ids", JsonSerializer.Serialize(itemIds.Select(Id)));
         using var reader = command.ExecuteReader();
         reader.Read();
-        return new ItemsImpact(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3));
+        return new ItemsImpact(reader.GetInt32(0), reader.GetInt32(1), reader.GetInt32(2), reader.GetInt32(3), reader.GetInt32(4));
     });
 
     /// <summary>M7.4: the clips of these files, all and published, for Clipper's choice of which copy of a repeated episode stays. Read without migrating.</summary>
@@ -212,6 +213,27 @@ internal static partial class ProjectStore
         using var reader = command.ExecuteReader();
         while (reader.Read()) counts[Guid.Parse(reader.GetString(0))] = (reader.GetInt32(1), reader.GetInt32(2));
         return counts;
+    });
+
+    /// <summary>M9.6: what goes with each of these files, for a card whose totals follow the ones left marked. Read without migrating.</summary>
+    public static IReadOnlyDictionary<Guid, ItemsImpact> ReadImpactOfEach(string projectFolder, IReadOnlyCollection<Guid> itemIds) => SqliteStore.Guard("source items impact read by file", () =>
+    {
+        var each = itemIds.ToDictionary(i => i, _ => new ItemsImpact(0, 0, 0, 0, 0));
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        var version = SqliteStore.CurrentVersion(connection);
+        if (version < VoicesVersion || itemIds.Count == 0) return each;
+        void Count(string sql, Func<ItemsImpact, SqliteDataReader, ItemsImpact> with)
+        {
+            using var command = connection.CreateCommand();
+            command.CommandText = "WITH sel(id) AS (SELECT value FROM json_each($ids)) " + sql;
+            command.Parameters.AddWithValue("$ids", JsonSerializer.Serialize(itemIds.Select(Id)));
+            using var reader = command.ExecuteReader();
+            while (reader.Read()) if (Guid.Parse(reader.GetString(0)) is var id) each[id] = with(each[id], reader);
+        }
+        Count("SELECT item_id, COUNT(*) FROM phrases WHERE item_id IN (SELECT id FROM sel) GROUP BY item_id;", (i, r) => i with { Phrases = r.GetInt32(1) });
+        Count("SELECT item_id, COUNT(*) FROM phrase_labels WHERE item_id IN (SELECT id FROM sel) AND kind = 'Voice' GROUP BY item_id;", (i, r) => i with { Samples = r.GetInt32(1) });
+        if (version >= 6) Count("SELECT item_id, COUNT(*), SUM(state = 'Published') FROM clips WHERE item_id IN (SELECT id FROM sel) GROUP BY item_id;", (i, r) => i with { Clips = r.GetInt32(1), Published = r.GetInt32(2) });
+        return each;
     });
 
     /// <summary>The composed lines with a piece cut from a file of «sel».</summary>

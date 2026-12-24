@@ -731,6 +731,7 @@ public sealed partial class ClipperEngine
                 var mine = ProjectStore.ReadComposed(folder).Where(c => c.VoiceId == cell.VoiceId).ToList();
                 avoid = mine.Select(c => c.LineKey).ToHashSet();
                 foreach (var retired in ReadRetired(folder).GetValueOrDefault(cell.VoiceId.ToString("N")) ?? []) avoid.Add(retired);
+                foreach (var line in ProjectStore.ReadDeletedLines(folder, cell.VoiceId)) avoid.Add(line);
                 siblings = mine.Where(c => c.CategoryId == cell.Category.Id && c.State != ClipState.Rejected).Select(c => c.LineKey).ToList();
                 maxMs = Composition.MaxComposedMs;
                 model = ActiveLlmName();
@@ -1097,6 +1098,7 @@ public sealed partial class ClipperEngine
             if (ComposerBlocked() == "noModels") throw new ClipperException(ErrorCodes.ComposerNotReady, "no language model", ClipperException.Arg("reason", "noModels"));
             avoid = ProjectStore.ReadComposed(ProjectFolder(projectId)).Where(c => c.VoiceId == request.VoiceId && c.State == ClipState.Rejected)
                 .Select(c => c.LineKey).ToHashSet();
+            foreach (var line in ProjectStore.ReadDeletedLines(ProjectFolder(projectId), request.VoiceId)) avoid.Add(line);
             foreach (var key in request.Exclude ?? []) avoid.Add(Composition.LineKey(key));
             maxMs = Composition.MaxComposedMs;
             model = ActiveLlmName();

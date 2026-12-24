@@ -674,7 +674,8 @@ static partial class AssistantTests
             a.Model.Answer = (_, _) => "ASKED: x\nABOUT other\nHola.";
             a.Engine.AskAssistant(a.Id, new AssistantAskRequest("hola"));
             a.Wait();
-            Assert.Equal(0, a.Model.Filled.Count, "a question is as it was");
+            // M9.7: Clipper's check that an answer speaks of no card is asked of every answer.
+            Assert.Equal(0, a.Model.Filled.Count(f => f.Kind != AssistantForm.Claims), "a question is as it was");
         });
 
         t.Add("assistant draft: any model can write one, with the permission off too, and with the 4B it says which writes better", () =>

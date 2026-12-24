@@ -274,6 +274,13 @@ public sealed record ClipLevelDto(bool Levelled, double GainDb);
 /// field is the whole Library's; the client puts them in place of its own. Otherwise it is the whole Library.</summary>
 public sealed record ClipChangeDto(ClipLibraryDto Library, IReadOnlyList<string> Produced, bool Partial = false);
 
+/// <summary>Rejected clips by their ids, to delete them (M9.5, D302).</summary>
+public sealed record ClipIdsRequest(IReadOnlyList<string> Ids);
+
+/// <summary>What deleting some rejected clips would take (M9.5): how many they are, how many of them are still in an exported folder, how big their audio is, and whether it fits in the
+/// Recycle Bin (when it does not, it is deleted for good, which the question says).</summary>
+public sealed record ClipDeleteCheckDto(int Clips, int Exported, long SizeBytes, bool FitsRecycleBin);
+
 /// <summary>«Volver a extraer toda la Biblioteca» (D109): keep the clips the user reviewed, or delete everything. D226:
 /// with a character, only that character's part of the Library, keeping what was reviewed.</summary>
 public sealed record LibraryReextractRequest(bool KeepReviewed, Guid? VoiceId = null);

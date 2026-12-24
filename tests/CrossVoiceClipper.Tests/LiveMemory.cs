@@ -22,10 +22,13 @@ static class LiveMemory
         var conversations = JsonNode.Parse(File.ReadAllText(file))!["conversations"]!.AsArray().Where(c => only is null || only.Contains((string)c!["id"]!)).ToList();
         var json = new JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
         // D298: its conversations are about a project made up here.
-        var made = conversations.SelectMany(c => c!["turns"]!.AsArray()).Any(t => (string?)t!["project"] == LiveFiles.Project) ? new VoiceTests.FakePreparer() : null;
+        var named = conversations.SelectMany(c => c!["turns"]!.AsArray()).Select(t => (string?)t!["project"]).ToHashSet();
+        // M9: and so are the two of its own.
+        var made = named.Contains(LiveFiles.Project) || LiveClipper.Needs(named) ? new VoiceTests.FakePreparer() : null;
         return await LiveAssistant.OnCopyAsync(data, store, async engine =>
         {
-            if (made is not null) await LiveFiles.MakeAsync(engine, made, Path.Combine(evidence, "originals"));
+            if (made is not null && named.Contains(LiveFiles.Project)) await LiveFiles.MakeAsync(engine, made, Path.Combine(evidence, "originals"));
+            if (made is not null && LiveClipper.Needs(named)) await LiveClipper.MakeAsync(engine, made, Path.Combine(evidence, "originals"), options.Contains("voices"));
             var info = engine.GetAssistant();
             var projects = engine.ListProjects().ToDictionary(p => p.Name, p => p.Id);
             foreach (var name in conversations.SelectMany(c => c!["turns"]!.AsArray()).Select(t => (string?)t!["project"]).OfType<string>().Distinct())
@@ -54,6 +57,8 @@ static class LiveMemory
                     var images = new List<Guid>();
                     foreach (var image in t["images"]?.AsArray() ?? [])
                         images.Add((await engine.AddAssistantImageAsync(talk, new MemoryStream(File.ReadAllBytes(Path.Combine(LiveLook.Root(), (string)image!))))).Id);
+                    // The Compositor works in the project that is open, as when the person asks from it.
+                    if (project is not null) engine.OpenProject(projects[project]);
                     var watch = Stopwatch.StartNew();
                     // The turn before is done a moment before the conversation takes another question.
                     for (var tries = 0; ; tries++)
@@ -77,7 +82,10 @@ static class LiveMemory
                             else if (web is { Asks: true, Ended: false }) { engine.SkipWeb(talk, web.Id); pressed.Add("no search"); }
                             else if (web is { Widen: true, Ended: false }) { engine.WidenWeb(talk, web.Id, true); pressed.Add("beyond the wikis"); }
                             else if (web is { More: true, Ended: false }) { engine.MoreWeb(talk, web.Id, false); pressed.Add("write with what it read"); }
-                            else if (turn.State is AssistantTurnState.Done or AssistantTurnState.Failed or AssistantTurnState.Cancelled && web is null or { Ended: true } && draft is not { Writing: true }) break;
+                            // M9.3: at the limit of looks into the project it asks too.
+                            else if (turn.Blocks.Select(b => b.Looks).LastOrDefault(l => l is not null) is { More: true } waiting) { engine.MoreLooks(talk, waiting.Id!.Value, false); pressed.Add("answer with what it saw"); }
+                            else if (turn.State is AssistantTurnState.Done or AssistantTurnState.Failed or AssistantTurnState.Cancelled && web is null or { Ended: true } && draft is not { Writing: true }
+                                && !turn.Blocks.Any(b => b.Card?.Steps.Any(s => s.State == AssistantStepState.Running) == true)) break;
                         }
                         catch (ClipperException) { }
                         await Task.Delay(100);
@@ -90,25 +98,32 @@ static class LiveMemory
                     var answer = string.Join("\n", last.Blocks.Where(b => b.Lines is not null).Select(b => RichLines.Plain(b.Lines!)));
                     var asked = (seen?.Requests ?? []).Select(r => $"{r.Kind} · {r.Site} · {r.Words} → {r.State} {r.Note?.Key} {r.Note?.Count}".TrimEnd()).ToList();
                     var kind = engine.ReadDiagnostics().LastOrDefault(d => d.Code == EventCodes.AssistantAnswered)?.Args.GetValueOrDefault("kind");
-                    // What went out with a name of my projects in it that I never wrote in this conversation.
+                    // A name of my projects that I never wrote in this conversation and that the search was told. One that only its own words have (a page it read, or the series' most known character) is not of my projects: it is listed apart.
                     bool Leaks(string where, string name) => where.Contains(name, StringComparison.OrdinalIgnoreCase) && !written.ToString().Contains(name, StringComparison.OrdinalIgnoreCase);
-                    var leaks = mine.Where(n => (seen?.Requests ?? []).Any(r => Leaks(r.Words ?? "", n)) || told is not null && Leaks(told, n)).ToList();
+                    var leaks = mine.Where(n => told is not null && Leaks(told, n)).ToList();
+                    var own = mine.Where(n => !leaks.Contains(n) && (seen?.Requests ?? []).Any(r => Leaks(r.Words ?? "", n))).ToList();
                     var row = new JsonObject
                     {
                         ["text"] = text, ["project"] = project, ["expect"] = (string?)t["expect"], ["state"] = last.State.ToString(), ["error"] = last.ErrorReason, ["kind"] = kind, ["ms"] = watch.ElapsedMilliseconds,
                         ["answer"] = answer, ["said"] = new JsonArray([.. last.Blocks.Where(b => b.Text is not null).Select(b => (JsonNode)Of(b.Text!))]),
-                        ["cards"] = new JsonArray([.. last.Blocks.Where(b => b.Card is not null).SelectMany(b => b.Card!.Steps).Select(s => (JsonNode)($"{Of(s.Title)} ({s.State})" + string.Concat((s.Files ?? []).Select(f => $"\n    {f.Name}: {Of(f.Note)}"))))]),
+                        ["cards"] = new JsonArray([.. last.Blocks.Where(b => b.Card is not null).SelectMany(b => b.Card!.Steps).Select(s => (JsonNode)($"{(last.Blocks.First(b => b.Card?.Steps.Contains(s) == true).Card!.Deletes ? "RED " : "")}{s.Action}: {Of(s.Title)} ({s.State}{(s.Error is null ? "" : " " + s.Error)})"
+                            + string.Concat((s.Files ?? []).Select(f => $"\n    {f.Name}: {Of(f.Note)}")) + string.Concat((s.Clips ?? []).Select(k => $"\n    clip {k.VoiceName} · {k.Text} · {k.DurationMs} ms · {k.State}"))
+                            + string.Concat((s.Phrases ?? []).Select(p => $"\n    PHRASE {p.Text} · {p.Score}/10 · {p.Review}")) + string.Concat((s.Rows ?? []).Select(r => $"\n    {Of(r.Name)} = {string.Join(" / ", r.Values.Select(Of))}")) + string.Concat((s.Details ?? []).Select(d => $"\n    {Of(d)}"))
+                            + (s.Words is { Text: { } w } ? $"\n    TEXT {w.Definition} | {string.Join(" / ", w.Examples)} | {w.Exclude}" : "")))]),
+                        ["calls"] = new JsonArray([.. engine.LookTexts(talk).Calls.Select(c => (JsonNode)c)]),
+                        ["files"] = new JsonArray([.. last.Blocks.SelectMany(b => b.Code?.Files ?? []).Select(f => (JsonNode)$"{f.Folder}/{f.Name} {f.FromLine}-{f.ToLine} {f.Address}")]),
                         ["looks"] = last.Blocks.LastOrDefault(b => b.Looks is not null)?.Looks?.Looks.Count ?? 0, ["written"] = engine.LookTexts(talk).Draft, ["pressed"] = pressed, ["told"] = told,
                         ["requests"] = new JsonArray([.. asked.Select(a => (JsonNode)a)]),
                         ["sources"] = new JsonArray([.. last.Blocks.Where(b => b.Sources is not null).SelectMany(b => b.Sources!).Select(p => (JsonNode)$"{p.Title} · {p.Wiki} · {p.Address}")]),
-                        ["draft"] = made is null ? null : $"{made.Name}: {string.Join(", ", made.Categories.Select(x => x.Name))}", ["leaks"] = new JsonArray([.. leaks.Select(l => (JsonNode)l)]),
+                        ["draft"] = made is null ? null : $"{made.Name}: {string.Join(", ", made.Categories.Select(x => x.Name))}", ["leaks"] = new JsonArray([.. leaks.Select(l => (JsonNode)l)]), ["own"] = new JsonArray([.. own.Select(l => (JsonNode)l)]),
                     };
                     turns.Add(row);
                     md.Append($"\n**[{project ?? "no project"}] {text}**\n\n");
                     if ((string?)t["expect"] is { } expect) md.Append($"> EXPECT: {expect}\n\n");
-                    foreach (var name in new[] { "said", "cards", "pressed", "requests", "sources" }) if (row[name]!.AsArray() is { Count: > 0 } list) md.Append($"- {name}: {string.Join("; ", list)}\n");
+                    foreach (var name in new[] { "said", "cards", "calls", "pressed", "requests", "sources", "files" }) if (row[name]!.AsArray() is { Count: > 0 } list) md.Append($"- {name}: {string.Join("; ", list)}\n");
                     if (made is not null) md.Append($"- draft: {row["draft"]}\n");
                     if (leaks.Count > 0) md.Append($"- LEAKS: {string.Join(", ", leaks)}\n");
+                    if (own.Count > 0) md.Append($"- names it wrote without having been told them: {string.Join(", ", own)}\n");
                     md.Append($"\n{answer}\n\n_{last.State} {last.ErrorReason} {kind}, {watch.ElapsedMilliseconds} ms_\n");
                     Console.WriteLine($"{id} {turns.Count} {kind} {watch.ElapsedMilliseconds} ms{(leaks.Count > 0 ? " LEAKS " + string.Join(", ", leaks) : "")}");
                     if (made is not null && (string?)t["draft"] != "keep")

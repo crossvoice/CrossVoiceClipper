@@ -27,6 +27,9 @@ static class AssistantLanguageTests
                          ("ฉันจะส่งออกไลบรารีได้อย่างไร", "th"), ("मैं लाइब्रेरी कैसे निर्यात करूँ?", "hi"), ("كيف أصدّر المكتبة؟", "ar"),
                      }.Where(p => AssistantTongue.Of(p.Item1) != p.Item2).Select(p => $"«{p.Item1}» {p.Item2}: {AssistantTongue.Of(p.Item1) ?? "?"}").ToList() is { Count: > 0 } wrong)
                 throw new Exception(string.Join(" | ", wrong));
+            // Spanish without its accents, on an English screen: what it shares with Portuguese does not make it Portuguese.
+            Assert.Equal("es", AssistantTongue.Of("de que temporada confirme mas muestras de voz de mando?", "en") ?? "?", "Spanish without accents");
+            Assert.Equal("pt-BR", AssistantTongue.Of("de que temporada confirmei mais amostras de voz do mando?", "en") ?? "?", "the same in Portuguese");
             Assert.True(AssistantTongue.Of("ok") is null && AssistantTongue.Of("Mando") is null, "a word that does not tell, nothing");
             // Portugal's and Brazil's are one language here, the screen's tells.
             Assert.Equal("pt-BR", AssistantTongue.Of("Não consigo exportar a biblioteca, onde fica?", "pt-BR") ?? "?", "Portuguese on a Brazilian screen");

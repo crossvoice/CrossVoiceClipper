@@ -76,6 +76,7 @@ public partial class ReextractLibraryDialog : Window
             WipeText.Text = kept == 0
                 ? Loc.Format("Clips.Reextract.WipeNone", ("total", N(clips.Count)))
                 : Loc.Format("Clips.Reextract.WipeText", ("total", N(clips.Count)), ("kept", N(kept)));
+            WipeText.Text += " " + Loc.Text("Clips.Reextract.WipeDeleted");
             WipeOption.IsEnabled = !_busy;
             return;
         }

@@ -322,8 +322,12 @@ public sealed partial class ClipperEngine
         ended = true;
         var denied = false;
         if (CanActNow()) (answer, denied) = AssistantDenials.Without(answer);
+        // M9.7: it has no tool that makes a card, so nothing it says of one is so.
+        var before = answer;
+        answer = await WithoutClaimsAsync(turn, answer, token).ConfigureAwait(false);
+        var claimed = before.Length > 0 && answer.Trim().Length == 0;
         var lines = RichLines.Of(answer, facts.Scene.Categories);
-        var blocks = new List<AssistantPiece> { lines.Count > 0 ? new(new AssistantBlockDto(Lines: lines)) : Say(Tx(denied ? "Assistant.Say.CanAsk" : "Assistant.Say.Unknown")) };
+        var blocks = new List<AssistantPiece> { lines.Count > 0 ? new(new AssistantBlockDto(Lines: lines)) : Say(Tx(claimed ? "Assistant.Say.NothingReady" : denied ? "Assistant.Say.CanAsk" : "Assistant.Say.Unknown")) };
         // A search in the wikis goes without images (249): it is answered with them, and the answer says so.
         if (web) blocks.Add(new(new AssistantBlockDto(Note: Tx("Assistant.Image.NoWeb"))));
         if (looks.Count > 0) blocks.Add(new(new AssistantBlockDto(Looks: new AssistantLooksDto(false, false, true, looks.Count, AssistantImages.MostSteps, [.. looks.Select(l => l.Dto())]))));
@@ -331,14 +335,14 @@ public sealed partial class ClipperEngine
         // Before the answer is given as done: another question may come at once.
         SafeLog(DiagnosticLevels.Info, EventCodes.AssistantChecked, new Dictionary<string, string>
         {
-            ["lines"] = lines.Count.ToString(CultureInfo.InvariantCulture), ["changed"] = "0",
+            ["shown"] = lines.Count.ToString(CultureInfo.InvariantCulture), ["lines"] = lines.Count.ToString(CultureInfo.InvariantCulture), ["changed"] = "0",
             ["looks"] = looks.Count.ToString(CultureInfo.InvariantCulture), ["seconds"] = watch.Elapsed.TotalSeconds.ToString("0.0", CultureInfo.InvariantCulture),
             ["images"] = images.Count.ToString(CultureInfo.InvariantCulture), ["zooms"] = zooms.ToString(CultureInfo.InvariantCulture),
         });
         lock (_assistantSync)
         {
             turn.Blocks = blocks;
-            turn.Told = lines.Count > 0 ? answer : denied ? "said that it can be asked for" : "said it did not find it";
+            turn.Told = lines.Count > 0 ? answer : claimed ? "said that nothing was prepared, and asked what they want done" : denied ? "said that it can be asked for" : "said it did not find it";
             turn.LookDraft = turn.LookShown = answer;
             turn.LookCalls = called;
             turn.Zooms = zooms;

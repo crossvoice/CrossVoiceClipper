@@ -16,6 +16,15 @@ internal sealed record AssistantCommand(string Verb, IReadOnlyDictionary<string,
 
     /// <summary>D298: the other lines of the same order about files, which go on the same card.</summary>
     public IReadOnlyList<AssistantCommand> Also { get; init; } = [];
+
+    /// <summary>M9.6 (D303): how a command that came from a tool is told later in the conversation; the first request's have their own form.</summary>
+    public string? Said { get; init; }
+
+    /// <summary>M9.6: the files or the clips it is about, by their ids, when a query found them; null when it names them with a rule or a set.</summary>
+    public IReadOnlySet<string>? Ids { get; init; }
+
+    /// <summary>M9.5: the texts written for the category it is about, before its card shows them.</summary>
+    public DraftCategory? Made { get; init; }
 }
 
 /// <summary>The model's answer, read back from the grammar's text: a topic with its text, commands, or a reason it cannot.</summary>
@@ -65,7 +74,12 @@ internal static class AssistantVerbs
         ModelUse = "models.use", ModelRelease = "models.release", ModelMemory = "models.memory", Language = "settings.language",
         ShowClips = "open.clips", OpenPage = "open.page",
         ProjectDelete = "projects.delete", SourceDelete = "sources.delete", VoiceDelete = "voices.delete", TemplateDelete = "templates.delete",
-        TemplateRemoveCategory = "templates.remove_category", ModelDelete = "models.delete", RedoLibrary = "library.redo", RedoComposed = "composed.redo";
+        TemplateRemoveCategory = "templates.remove_category", ModelDelete = "models.delete", RedoLibrary = "library.redo", RedoComposed = "composed.redo",
+        // M9 (D302, D303): what is ordered with a tool of the looks (see AssistantTables.Orders): never in the first request's table, whose words are the measured ones.
+        ClipsDelete = "clips.delete", ProjectCopy = "projects.copy", CategoryDefine = "templates.define", ProfileCreate = "profiles.create", ProfileChange = "profiles.change",
+        ProfileDelete = "profiles.delete", LibraryFolder = "settings.library", PhraseCompose = "composer.phrase",
+        // Clipper's own, once the Compositor has phrases: the card that sends them to the Library.
+        PhrasesSave = "composer.save";
 
     /// <summary>In the order the prompt shows them.</summary>
     public static readonly IReadOnlyList<AssistantVerb> All =
@@ -128,7 +142,7 @@ internal static class AssistantVerbs
     /// <summary>The verbs that delete or discard work: always on a card of their own (D256).</summary>
     public static readonly IReadOnlySet<string> Deletes = new HashSet<string>
     {
-        ProjectDelete, SourceDelete, FilesRemove, VoiceDelete, TemplateDelete, TemplateRemoveCategory, ModelDelete, RedoLibrary, RedoComposed,
+        ProjectDelete, SourceDelete, FilesRemove, VoiceDelete, TemplateDelete, TemplateRemoveCategory, ModelDelete, RedoLibrary, RedoComposed, ClipsDelete, ProfileDelete,
     };
 
     /// <summary>The verbs that change nothing: they take me to a page or filter the Library, without a card.</summary>
@@ -733,6 +747,7 @@ internal static partial class AssistantLanguage
     {
         // Clipper's own command (M7.4) has no form in the table.
         if (command.Verb == AssistantVerbs.ExcludeRepeats) return "exclude the repeated files";
+        if (command.Said is { } said) return string.Join("; ", command.Also.Select(Write).Prepend(said));
         string Value(string slot) => slot == "clips"
             ? command["set"] + (command["voice"] is { } v ? $" of \"{v}\"" : "") + (command["category"] is { } c ? $" in \"{c}\"" : "") + (command["saying"] is { } t ? $" saying \"{t}\"" : "")
             : Fixed.ContainsKey(slot) || slot is "page" or "spoken" ? command[slot] ?? "" : $"\"{command[slot]}\"";

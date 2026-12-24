@@ -3266,7 +3266,6 @@ Vaše klipy.</value></data>
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Vložte text stránky do poľa (Ctrl + V) a povedzte, čo chcete.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Hľadá sa vo wiki</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Prehľadané wiki</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} z {most} požiadaviek</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Každú stránku číta celú a situácie si vyberá sám. Clipper kontroluje každú požiadavku: len stránky, ktorých pravidlá dovoľujú programu, aby ich čítal.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Vyhľadávanie</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Stránka</value></data>
@@ -3364,21 +3363,20 @@ Vaše klipy.</value></data>
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Hľadá sa na internete</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Prehľadaný internet</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Požiadavky: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Nie sú vo wiki, ktoré môžem čítať. Mám hľadať v návodoch na Steame a na iných stránkach?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Váš počítač by opustili len slová vyhľadávania, odoslané na Steam, a adresa každej čítanej stránky spolu s názvom Clippera. Nič z vašich projektov, okrem toho, čo sami napíšete.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nie, vložím text</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Hľadať na iných stránkach</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Mám za sebou {count} požiadaviek a ešte to nie je hotové. Mám pokračovať?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Z toho, čo som doteraz prečítal, môžem napísať koncept. Ak budem pokračovať, odošlem najviac {more} ďalších požiadaviek; limit sa mení na stránke Modely.</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Mám za sebou {count} dopytov a ešte to nie je hotové. Mám pokračovať?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Z toho, čo som doteraz prečítal, môžem napísať koncept. Ak budem pokračovať, urobím najviac {more} ďalších dopytov; limit sa mení na stránke Modely.</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Z toho, čo som doteraz prečítal, môžem napísať koncept. Ak budem pokračovať, už neplatí žiadny limit: ukončí to „Zastaviť“.</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Napísať z prečítaného</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Pokračovať, ešte {more}</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Pokračovať bez limitu</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Hľadať v prehliadači</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>Zdroj:</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Požiadavky na internet</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Koľko požiadaviek na internet asistent najviac odošle pre šablónu alebo otázku, kým sa vás opýta, či má pokračovať. Najmenej 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Dopyty asistenta</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Koľko dopytov asistent najviac urobí, kým sa vás opýta, či má pokračovať. Platí pre vaše projekty aj pre internet, oboje sa počíta zvlášť.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Bez limitu</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Po dosiahnutí limitu sa opýta, či má pokračovať</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Skončí po stlačení „Zastaviť“ alebo keď už nenachádza nič nové</value></data>
@@ -3437,4 +3435,210 @@ Vaše klipy.</value></data>
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Odobrať celý priečinok „{name}“?</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Všetky jeho súbory ({files}) sa odoberú z projektu aj so svojimi frázami ({phrases}) a klipmi ({clips}, zverejnené: {published}). Túto akciu nemožno vrátiť späť.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>Odstránia sa aj jeho frázy ({phrases}) a klipy ({clips}, zverejnené: {published}). Túto akciu nemožno vrátiť späť.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Duplikovať</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Odstrániť profil</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Presunúť</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Zložiť</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Odoslať do Knižnice</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.One" xml:space="preserve"><value>Odoslať 1 do Knižnice</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Few" xml:space="preserve"><value>Odoslať {count} do Knižnice</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>Odoslať {count} do Knižnice</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Odstrániť</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.One" xml:space="preserve"><value>Odstrániť 1 klip</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Few" xml:space="preserve"><value>Odstrániť {count} klipy</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>Odstrániť {count} klipov</value></data>
+  <data name="Assistant.Unit.Projects.One" xml:space="preserve"><value>1 projekt</value></data>
+  <data name="Assistant.Unit.Projects.Few" xml:space="preserve"><value>{count} projekty</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} projektov</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Nič som nepripravil. Povedzte mi, čo mám urobiť, a ukážem vám to na karte na potvrdenie.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Žiadna z kategórií, ktoré Clipper ponúka, celkom nesedí, preto som napísal novú. Skôr než ju pridáte, môžete ju upraviť priamo tu.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Zmeniť definíciu kategórie {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Napísať definíciu kategórie {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>V šablóne „{template}“. Skôr než ju uložíte, môžete ju upraviť priamo tu.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>Zverejnené klipy zostanú, ako sú; neisté možno znova klasifikovať.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Definícia kategórie {name} uložená do šablóny „{template}“</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>ČO SEM PATRÍ</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>PRÍKLADY, KAŽDÝ NA VLASTNOM RIADKU</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>ČO SEM NEPATRÍ</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>Súčasné znenie</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Napíšte, čo sem patrí: bez toho sa kategória nehľadá.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>Duplikovať „{name}“</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} aj so súbormi, šablóna, nastavenia a {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} aj so súbormi, šablóna, nastavenia, {voices} a {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}; voľných je {free}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>Súčasný projekt sa nezmení.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>Projekt „{name}“ duplikovaný ako „{copy}“</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Priečinok so zvukmi</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · bezstratový · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>Súbor pre CrossVoice Overlay, s jednou postavou</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Vytvoriť profil exportu „{name}“</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Profil exportu „{name}“ vytvorený</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Zmeniť profil exportu „{name}“</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Profil exportu „{to}“ zmenený</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Odstrániť profil exportu „{name}“</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>Čo ste s ním už exportovali, zostane tam, kde je.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Profil exportu „{name}“ odstránený</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>Presunúť Knižnicu</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Použiť pre Knižnicu iný priečinok</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>Skopíruje sa, skontroluje a až potom sa odoberie z aktuálneho priečinka. Späť ju vrátite ďalším presunom.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>Nový priečinok je na tom istom disku, takže sa Knižnica presunie bez kopírovania. Späť ju vrátite ďalším presunom.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>Súčasné projekty zostanú tam, kde sú, a neuvidíte ich, kým sa nevrátite k ich priečinku.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>Knižnica je teraz v {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>Knižnicou je teraz priečinok {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Zložiť vety postavy {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>Urobí to Kompozitor. Do Knižnice sa nič nedostane, kým nevyberiete vety, ktoré chcete.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Vety postavy {name} zložené</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Pre postavu {name} nevznikla žiadna dobrá veta. Skúste požiadať o niečo iné.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Pre postavu {name} nevznikla žiadna ďalšia dobrá veta</value></data>
+  <data name="Assistant.Do.Phrases.Title.One" xml:space="preserve"><value>1 veta postavy {name}, poskladaná z jej slov</value></data>
+  <data name="Assistant.Do.Phrases.Title.Few" xml:space="preserve"><value>{count} vety postavy {name}, poskladané z jej slov</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} viet postavy {name}, poskladaných z jej slov</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Žiadna nedosiahla potrebné hodnotenie; tieto sú najlepšie.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Vypočujte si ich a nechajte označené len tie dobré. Číslo je hodnotenie, ktoré im dáva model.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Do Knižnice pôjdu ako neisté a bez kategórie, rovnako ako z Kompozitora.</value></data>
+  <data name="Assistant.Do.Phrases.Done.One" xml:space="preserve"><value>1 veta postavy {name} odoslaná do Knižnice</value></data>
+  <data name="Assistant.Do.Phrases.Done.Few" xml:space="preserve"><value>{count} vety postavy {name} odoslané do Knižnice</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{count} viet postavy {name} odoslaných do Knižnice</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Ďalšie</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.One" xml:space="preserve"><value>1 kúsok</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Few" xml:space="preserve"><value>{count} kúsky</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} kúskov</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Spúšťa sa…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} z {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Kolo {round} z {rounds} · dobré: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.One" xml:space="preserve"><value>Odstrániť 1 zamietnutý klip</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Few" xml:space="preserve"><value>Odstrániť {count} zamietnuté klipy</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>Odstrániť {count} zamietnutých klipov</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.One" xml:space="preserve"><value>Ešte 1 sa vynechá, lebo nie je zamietnutý: najprv ho treba zamietnuť.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Few" xml:space="preserve"><value>Ďalšie {count} sa vynechajú, lebo nie sú zamietnuté: najprv ich treba zamietnuť.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>Ďalších {count} sa vynechá, lebo nie sú zamietnuté: najprv ich treba zamietnuť.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Odstraňujú sa iba klipy, ktoré sú už zamietnuté. Zamietnite ich tu a potom ma požiadajte, aby som ich odstránil.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.One" xml:space="preserve"><value>1 klip je už exportovaný: jeho súbor zostane v priečinku exportu, kým nebudete znova exportovať.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Few" xml:space="preserve"><value>{count} klipy sú už exportované: ich súbory zostanú v priečinku exportu, kým nebudete znova exportovať.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} klipov je už exportovaných: ich súbory zostanú v priečinku exportu, kým nebudete znova exportovať.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>Ich zvuk ({size}) sa presunie do Koša.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>Ich zvuk ({size}) sa presunie do Koša.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>Ich zvuk ({size}) sa nezmestí do Koša: odstráni sa natrvalo.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>Ich zvuk ({size}) sa nemôže presunúť do Koša: odstráni sa natrvalo.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>Čo sa odstráni, to extrakcia znova nevytvorí.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.One" xml:space="preserve"><value>Odstránený 1 klip</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Few" xml:space="preserve"><value>Odstránené {count} klipy</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>Odstránených {count} klipov</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>Zamietnuté klipy sa neexportujú a extrakcia ich znova nevytvorí. Zaberajú {size}.</value></data>
+  <data name="Clips.Delete.All.One" xml:space="preserve"><value>Odstrániť zamietnutý klip</value></data>
+  <data name="Clips.Delete.All.Few" xml:space="preserve"><value>Odstrániť {count} zamietnuté klipy</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>Odstrániť {count} zamietnutých klipov</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Odstrániť</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Odstrániť tento zamietnutý klip</value></data>
+  <data name="Clips.Delete.Question.One" xml:space="preserve"><value>Odstrániť 1 klip?</value></data>
+  <data name="Clips.Delete.Question.Few" xml:space="preserve"><value>Odstrániť {count} klipy?</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>Odstrániť {count} klipov?</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>Zvuk sa presunie do Koša a extrakcia ho znova nevytvorí.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>Zvuk sa presunie do Koša a extrakcia ho znova nevytvorí.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>Zvuk ({size}) sa nezmestí do Koša: odstráni sa natrvalo a extrakcia ho znova nevytvorí.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>Zvuk ({size}) sa nemôže presunúť do Koša: odstráni sa natrvalo a extrakcia ho znova nevytvorí.</value></data>
+  <data name="Clips.Delete.NoUndo.One" xml:space="preserve"><value>V Clipperi sa to nedá vrátiť späť; ak váhate, nechajte klip v časti „Zamietnuté“: odtiaľ sa dá obnoviť.</value></data>
+  <data name="Clips.Delete.NoUndo.Few" xml:space="preserve"><value>V Clipperi sa to nedá vrátiť späť; ak váhate, nechajte klipy v časti „Zamietnuté“: odtiaľ sa dajú obnoviť.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>V Clipperi sa to nedá vrátiť späť; ak váhate, nechajte klipy v časti „Zamietnuté“: odtiaľ sa dajú obnoviť.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Zisťuje sa, čo by sa odstránilo…</value></data>
+  <data name="Clips.Notice.Deleted.One" xml:space="preserve"><value>Klip odstránený.</value></data>
+  <data name="Clips.Notice.Deleted.Few" xml:space="preserve"><value>{count} klipy odstránené.</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} klipov odstránených.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>Klipy sa nepodarilo odstrániť</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Jeden z ich zvukových súborov sa nedá presunúť; možno je otvorený v inom programe. Zatvorte ho a skúste to znova. Nič sa neodstránilo.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Odstránené zamietnuté klipy: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.One" xml:space="preserve"><value>Stratí sa 1 vzorka hlasu: jej postava sa bude rozpoznávať podľa tých, ktoré jej zostanú.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Few" xml:space="preserve"><value>Stratia sa {count} vzorky hlasu: ich postavy sa budú rozpoznávať podľa tých, ktoré im zostanú.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>Stratí sa {count} vzoriek hlasu: ich postavy sa budú rozpoznávať podľa tých, ktoré im zostanú.</value></data>
+  <data name="Sources.Remove.Samples.One" xml:space="preserve"><value>Stratí sa aj 1 vzorka hlasu: jej postava sa bude rozpoznávať podľa tých, ktoré jej zostanú.</value></data>
+  <data name="Sources.Remove.Samples.Few" xml:space="preserve"><value>Stratia sa aj {count} vzorky hlasu: ich postavy sa budú rozpoznávať podľa tých, ktoré im zostanú.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>Stratí sa aj {count} vzoriek hlasu: ich postavy sa budú rozpoznávať podľa tých, ktoré im zostanú.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>Knižnica už je v tomto priečinku.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>Profil „{name}“ už taký je.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>Kompozitor už pracuje. Počkajte, kým skončí, alebo ho zastavte.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Najprv otvorte projekt: vety sa skladajú z hlasov toho, ktorý je otvorený.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Zatiaľ tu nie sú žiadne slová postavy {name}, z ktorých by sa dali poskladať vety. Kompozitor používa tie, ktoré Clipper rozpozná ako jej, preto jej najprv pridajte ukážky hlasu v časti Hlasy.</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>Modelu sa nepodarilo napísať definíciu kategórie {name}. Požiadajte ma znova alebo ju napíšte sami v Kategóriách.</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>Počet klipov: {count}, no na kartu sa ich zmestí {max}. Patria postavám: {names}. Povedzte mi postavu, kategóriu alebo pár slov.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Napíšte celú cestu k priečinku.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.One" xml:space="preserve"><value>1 dopyt</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Few" xml:space="preserve"><value>{count} dopyty</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} dopytov</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Mám za sebou {count} dopytov a ešte to nie je hotové. Mám pokračovať?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Môžem odpovedať z toho, čo som si doteraz prezrel, alebo urobiť {more} ďalších dopytov. Limit sa mení na stránke Modely.</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Môžem odpovedať z toho, čo som si doteraz prezrel, alebo pokračovať bez limitu: ukončí to „Zastaviť“.</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Odpovedať z prezretého</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Môžem odpovedať z toho, čo som doteraz prečítal, alebo urobiť {more} ďalších dopytov. Limit sa mení na stránke Modely.</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Môžem odpovedať z toho, čo som doteraz prečítal, alebo pokračovať bez limitu: ukončí to „Zastaviť“.</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Odpovedať z prečítaného</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Prezerá Clipper zvnútra</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Kód</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>Súbor</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>verzia, jadrá, modely a grafická karta</value></data>
+  <data name="Assistant.Looks.Lines.One" xml:space="preserve"><value>1 riadok</value></data>
+  <data name="Assistant.Looks.Lines.Few" xml:space="preserve"><value>{count} riadky</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} riadkov</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Z kódu Clippera {version}, teda verzie, ktorú máte nainštalovanú</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Otvoriť na GitHube, riadky {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>Internet je vypnutý, takže nič neopustí váš počítač, a na toto z pamäti neodpoviem. Povolenie internetu môžete zmeniť v ponuke nižšie.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Môžem to vyhľadať vo wiki, ktoré smie Clipper čítať, vrátane Wikipédie.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Vyhľadám to vo wiki. Odchádzajú len slová vyhľadávania a názvy stránok; nič z vašich projektov, okrem toho, čo sami napíšete.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Prečítal som stránky, ale modelu sa nepodarilo napísať odpoveď. Môžete sa opýtať znova.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>S tým vám nepomôžem. Na internete vyhľadávam len informácie o seriáloch, filmoch, hrách a kanáloch, s ktorými pracujete, a o Clipperi.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>Na stránkach, ktoré som prečítal, som nenašiel toto: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Nenašiel som žiadnu stránku, ktorá to uvádza, a na toto z pamäti neodpoviem.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.One" xml:space="preserve"><value>Vynechal som 1 údaj, ktorý sa mi nepodarilo overiť na jeho stránke.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Few" xml:space="preserve"><value>Vynechal som {count} údaje, ktoré sa mi nepodarilo overiť na ich stránkach.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Vynechal som {count} údajov, ktoré sa mi nepodarilo overiť na ich stránkach.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>Vo vašom projekte sú {first} a {last} rôzne postavy. Keď majú rovnaký hlas, Clipper bude medzi nimi viac váhať: pridajte každej z nich ďalšie vzorky a skontrolujte ich neisté klipy.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Nič sa neodoslalo. Na toto z pamäti neodpoviem.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Každú stránku číta celú a pri každom údaji uvedie stránku, z ktorej pochádza. Clipper kontroluje každú požiadavku: len stránky, ktorých pravidlá dovoľujú programu, aby ich čítal.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>odpoveď z toho, čo prečítal</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Vo wiki, ktoré môžem čítať, to nie je. Mám sa pozrieť na iné stránky?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>Váš počítač by opustila len adresa každej čítanej stránky spolu s názvom Clippera. Nič z vašich projektov, okrem toho, čo sami napíšete.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Nie, nechať tak</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>Prezerá stránku Clippera na GitHube</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>Prezretá stránka Clippera na GitHube</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Mám sa pozrieť na stránku Clippera na GitHube?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>Váš počítač by opustila len požiadavka na verzie Clippera a na zverejnené hlásenia spolu s názvom Clippera. Žiadne z vašich slov.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Číta len verzie Clippera a hlásenia, ktoré tam ľudia zverejnili. Žiadne z vašich slov sa neodosiela.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Pozrieť sa</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Nepozerať sa</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Môžem sa pozrieť na stránku Clippera na GitHube.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Pozriem sa na stránku Clippera na GitHube. Odchádza len požiadavka na jeho verzie a zverejnené hlásenia, žiadne z vašich slov.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub teraz neodpovedá: z každého pripojenia prijíma len niekoľko požiadaviek za hodinu.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Na stránke Clippera na GitHube to nie je.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>Na stránke Clippera na GitHube som nenašiel toto: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>Stránka Clippera na GitHube to neuvádza.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Nový názov</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>Kopíruje sa</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Nekopíruje sa</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Zaberie</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Cieľ</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Formát</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>Z</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>Do</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Presunie sa</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Teraz tam je</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Skontrolované</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Iba zmeniť priečinok</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>Klipy a exporty</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>Exporty</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>voľných je {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>do priečinka sa dá zapisovať</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>žiadny projekt v tomto priečinku sa nevolá rovnako ako niektorý z vašich</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>Zostáva „{name}“, jeho druhá kópia · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Zložené frázy s ich kúskami, ktoré sa tiež stratia: najviac {count}.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>Vyhľadávanie nepozná názov vášho projektu. Ak je to on, stačí odpovedať „{project}“.</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Skôr než ju odošlete, vypočujte si ju. Číslo je hodnotenie, ktoré jej dáva model.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Potrebné hodnotenie nedosiahla, ale je to najlepšia, ktorá vznikla.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Tieto mená z vášho projektu sa nehľadali, pretože ste ich nenapísali: {names}. Napíšte ich, ak mám vyhľadať aj ich.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Táto odpoveď vznikla bez hľadania na internete. Požiadajte ma o to v samostatnej správe a vyhľadám to.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Klipy, ktoré ste predtým odstránili, sa môžu znova objaviť.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Zastavili ste to: nič z toho nezostalo.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Do Knižnice pôjde ako neistá a bez kategórie, rovnako ako z Kompozitora.</value></data>
 </root>

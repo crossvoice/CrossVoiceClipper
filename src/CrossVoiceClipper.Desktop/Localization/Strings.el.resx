@@ -3117,7 +3117,6 @@
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Επικολλήστε το κείμενο της σελίδας στο πλαίσιο (Ctrl + V) και πείτε τι θέλετε.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Αναζήτηση σε βίκι</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Έγινε αναζήτηση σε βίκι</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} από {most} αιτήματα</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Διαβάζει κάθε σελίδα ολόκληρη και επιλέγει μόνος του τις καταστάσεις. Το Clipper ελέγχει κάθε αίτημα: μόνο ιστότοποι των οποίων οι κανόνες επιτρέπουν σε πρόγραμμα να τους διαβάσει.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Αναζήτηση</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Σελίδα</value></data>
@@ -3208,21 +3207,20 @@
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Ιστός</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Αναζήτηση στο διαδίκτυο</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Έγινε αναζήτηση στο διαδίκτυο</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>Αιτήματα: {used}</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Δεν βρίσκονται στα βίκι που μπορώ να διαβάσω. Να κάνω αναζήτηση στους οδηγούς του Steam και σε άλλες σελίδες;</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαιναν μόνο οι λέξεις της αναζήτησης, προς το Steam, και η διεύθυνση κάθε σελίδας που διαβάζει ο βοηθός, μαζί με το όνομα του Clipper. Τίποτα από τα έργα σας, εκτός από όσα γράφετε εσείς.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Όχι, θα επικολλήσω το κείμενο</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Αναζήτηση σε άλλες σελίδες</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Έκανα {count} αιτήματα χωρίς να ολοκληρώσω. Να συνεχίσω;</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Με όσα διάβασα μέχρι τώρα μπορώ να γράψω το πρόχειρο. Αν συνεχίσω, θα κάνω το πολύ {more} ακόμη· το όριο αλλάζει στα Μοντέλα.</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Έκανα {count} ερωτήματα χωρίς να ολοκληρώσω. Να συνεχίσω;</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Με όσα διάβασα μέχρι τώρα μπορώ να γράψω το πρόχειρο. Αν συνεχίσω, θα κάνω το πολύ {more} ερωτήματα ακόμη· το όριο αλλάζει στα Μοντέλα.</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Με όσα διάβασα μέχρι τώρα μπορώ να γράψω το πρόχειρο. Αν συνεχίσω, δεν υπάρχει πλέον όριο: η «Διακοπή» τερματίζει την αναζήτηση.</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Σύνταξη με όσα διαβάστηκαν</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Συνέχεια, {more} ακόμη</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Συνέχεια χωρίς όριο</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Αναζήτηση στο πρόγραμμα περιήγησης</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>Από</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Αιτήματα στο διαδίκτυο</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Πόσα αιτήματα στο διαδίκτυο κάνει το πολύ ο βοηθός για ένα πρότυπο ή μια ερώτηση πριν σας ρωτήσει αν θα συνεχίσει. Τουλάχιστον 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Ερωτήματα του βοηθού</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Πόσα ερωτήματα κάνει το πολύ ο βοηθός πριν σας ρωτήσει αν θα συνεχίσει. Ισχύει για τα έργα σας και για το διαδίκτυο, με χωριστή μέτρηση για το καθένα.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Χωρίς όριο</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Όταν φτάσει εκεί, ρωτά αν θα συνεχίσει</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Σταματά με τη «Διακοπή» ή όταν δεν βρίσκει τίποτα νέο</value></data>
@@ -3279,4 +3277,191 @@
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Αφαίρεση ολόκληρου του φακέλου «{name}»;</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Όλα τα αρχεία του ({files}) αφαιρούνται από το έργο, μαζί με τις φράσεις τους ({phrases}) και τα κλιπ τους ({clips}, δημοσιευμένα: {published}). Δεν μπορεί να αναιρεθεί.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>Διαγράφονται επίσης οι φράσεις της ({phrases}) και τα κλιπ της ({clips}, δημοσιευμένα: {published}). Δεν μπορεί να αναιρεθεί.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Δημιουργία αντιγράφου</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Διαγραφή προφίλ</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Μετακίνηση</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Σύνθεση</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Αποστολή στη Βιβλιοθήκη</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.One" xml:space="preserve"><value>Αποστολή 1 στη Βιβλιοθήκη</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>Αποστολή {count} στη Βιβλιοθήκη</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.One" xml:space="preserve"><value>Διαγραφή 1 κλιπ</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>Διαγραφή {count} κλιπ</value></data>
+  <data name="Assistant.Unit.Projects.One" xml:space="preserve"><value>1 έργο</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} έργα</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Δεν έχω ετοιμάσει τίποτα. Πείτε μου τι θέλετε να κάνω και θα σας το δείξω σε μια κάρτα για να το επιβεβαιώσετε.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Καμία από τις κατηγορίες που προτείνει το Clipper δεν ταιριάζει απόλυτα, οπότε έγραψα μία. Μπορείτε να τη διορθώσετε εδώ, πριν την προσθέσετε.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Αλλαγή του ορισμού της κατηγορίας {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Σύνταξη του ορισμού της κατηγορίας {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>Στο πρότυπο «{template}». Μπορείτε να διορθώσετε τον ορισμό εδώ, πριν τον αποθηκεύσετε.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>Τα ήδη δημοσιευμένα κλιπ μένουν ως έχουν· τα αμφίβολα μπορούν να ταξινομηθούν ξανά.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Ο ορισμός της κατηγορίας {name} αποθηκεύτηκε στο «{template}»</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>ΤΙ ΠΕΡΙΛΑΜΒΑΝΕΙ</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>ΠΑΡΑΔΕΙΓΜΑΤΑ, ΕΝΑ ΑΝΑ ΓΡΑΜΜΗ</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>ΤΙ ΔΕΝ ΠΕΡΙΛΑΜΒΑΝΕΙ</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>Τι λέει τώρα</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Γράψτε τι περιλαμβάνει: χωρίς αυτό, η κατηγορία δεν αναζητείται.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>Αντιγραφή του «{name}»</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} (με τα αρχεία), το πρότυπο, οι ρυθμίσεις και {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} (με τα αρχεία), το πρότυπο, οι ρυθμίσεις, {voices} και {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}· {free} ελεύθερα</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>Το τρέχον έργο δεν αλλάζει.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>Δημιουργήθηκε αντίγραφο του «{name}»: «{copy}»</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Φάκελος ήχου</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · χωρίς απώλειες · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>Αρχείο για το CrossVoice Overlay, με έναν χαρακτήρα</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Δημιουργία του προφίλ εξαγωγής «{name}»</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Το προφίλ εξαγωγής «{name}» δημιουργήθηκε</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Αλλαγή του προφίλ εξαγωγής «{name}»</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Το προφίλ εξαγωγής «{to}» άλλαξε</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Διαγραφή του προφίλ εξαγωγής «{name}»</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>Όσα έχετε ήδη εξαγάγει με αυτό μένουν στη θέση τους.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Το προφίλ εξαγωγής «{name}» διαγράφηκε</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>Μετακίνηση της βιβλιοθήκης</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Χρήση άλλου φακέλου για τη βιβλιοθήκη</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>Αντιγράφεται, ελέγχεται και μόνο τότε αφαιρείται από τον τρέχοντα φάκελο. Για να επιστρέψει, πρέπει να μετακινηθεί ξανά.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>Ο νέος φάκελος είναι στον ίδιο δίσκο, οπότε η βιβλιοθήκη μετακινείται χωρίς αντιγραφή. Για να επιστρέψει, πρέπει να μετακινηθεί ξανά.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>Τα τρέχοντα έργα μένουν στη θέση τους και δεν εμφανίζονται μέχρι να επιστρέψετε στον φάκελό τους.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>Η βιβλιοθήκη βρίσκεται πλέον στο {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>Ο φάκελος της βιβλιοθήκης είναι πλέον ο {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Σύνθεση φράσεων του χαρακτήρα {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>Το αναλαμβάνει ο Συνθέτης. Τίποτα δεν φτάνει στη Βιβλιοθήκη μέχρι να επιλέξετε τις φράσεις που θέλετε.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Οι φράσεις του χαρακτήρα {name} συντέθηκαν</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Δεν προέκυψε καμία καλή φράση του χαρακτήρα {name}. Δοκιμάστε να ζητήσετε κάτι άλλο.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Δεν προέκυψε άλλη καλή φράση του χαρακτήρα {name}</value></data>
+  <data name="Assistant.Do.Phrases.Title.One" xml:space="preserve"><value>1 φράση του χαρακτήρα {name}, φτιαγμένη από δικές του λέξεις</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} φράσεις του χαρακτήρα {name}, φτιαγμένες από δικές του λέξεις</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Καμία δεν έφτασε την ελάχιστη βαθμολογία· αυτές είναι οι καλύτερες.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Ακούστε τις και αφήστε επιλεγμένες μόνο τις καλές. Ο αριθμός είναι η βαθμολογία που τους δίνει το μοντέλο.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Πηγαίνουν στη Βιβλιοθήκη ως αμφίβολες και χωρίς κατηγορία, όπως και από τον Συνθέτη.</value></data>
+  <data name="Assistant.Do.Phrases.Done.One" xml:space="preserve"><value>1 φράση του χαρακτήρα {name} στάλθηκε στη Βιβλιοθήκη</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{count} φράσεις του χαρακτήρα {name} στάλθηκαν στη Βιβλιοθήκη</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Περισσότερες</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.One" xml:space="preserve"><value>1 κομμάτι</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} κομμάτια</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Έναρξη…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} από {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Γύρος {round} από {rounds} · καλές: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.One" xml:space="preserve"><value>Διαγραφή 1 απορριμμένου κλιπ</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>Διαγραφή {count} απορριμμένων κλιπ</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.One" xml:space="preserve"><value>Μένει εκτός 1 ακόμη, επειδή δεν είναι απορριμμένο: πρέπει πρώτα να απορριφθεί.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>Μένουν εκτός {count} ακόμη, επειδή δεν είναι απορριμμένα: πρέπει πρώτα να απορριφθούν.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Διαγράφονται μόνο όσα είναι ήδη απορριμμένα. Απορρίψτε τα εδώ και μετά ζητήστε μου να τα διαγράψω.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.One" xml:space="preserve"><value>1 έχει ήδη εξαχθεί: το αρχείο του μένει στον φάκελο εξαγωγής μέχρι την επόμενη φορά που θα κάνετε εξαγωγή.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} έχουν ήδη εξαχθεί: τα αρχεία τους μένουν στον φάκελο εξαγωγής μέχρι την επόμενη φορά που θα κάνετε εξαγωγή.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>Ο ήχος ({size}) πηγαίνει στον Κάδο Ανακύκλωσης.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>Ο ήχος ({size}) πηγαίνει στον Κάδο απορριμμάτων.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>Ο ήχος ({size}) δεν χωρά στον Κάδο Ανακύκλωσης: διαγράφεται οριστικά.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>Ο ήχος ({size}) δεν μπορεί να μεταφερθεί στον Κάδο απορριμμάτων: διαγράφεται οριστικά.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>Η εξόρυξη δεν επαναφέρει όσα διαγράφονται.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.One" xml:space="preserve"><value>1 κλιπ διαγράφηκε</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>{count} κλιπ διαγράφηκαν</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>Τα απορριμμένα δεν εξάγονται και η εξόρυξη δεν τα επαναφέρει. Καταλαμβάνουν {size}.</value></data>
+  <data name="Clips.Delete.All.One" xml:space="preserve"><value>Διαγραφή του απορριμμένου</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>Διαγραφή των {count} απορριμμένων</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Διαγραφή</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Διαγραφή αυτού του απορριμμένου κλιπ</value></data>
+  <data name="Clips.Delete.Question.One" xml:space="preserve"><value>Διαγραφή 1 κλιπ;</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>Διαγραφή {count} κλιπ;</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>Ο ήχος πηγαίνει στον Κάδο Ανακύκλωσης και η εξόρυξη δεν τον επαναφέρει.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>Ο ήχος πηγαίνει στα Απορρίμματα και η εξόρυξη δεν τον επαναφέρει.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>Ο ήχος ({size}) δεν χωρά στον Κάδο Ανακύκλωσης: διαγράφεται οριστικά και η εξόρυξη δεν τον επαναφέρει.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>Ο ήχος ({size}) δεν μπορεί να μεταφερθεί στα Απορρίμματα: διαγράφεται οριστικά και η εξόρυξη δεν τον επαναφέρει.</value></data>
+  <data name="Clips.Delete.NoUndo.One" xml:space="preserve"><value>Στο Clipper δεν μπορεί να αναιρεθεί· αν έχετε αμφιβολίες, αφήστε το στα «Απορριμμένα»: από εκεί μπορεί να ανακτηθεί.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Στο Clipper δεν μπορεί να αναιρεθεί· αν έχετε αμφιβολίες, αφήστε τα στα «Απορριμμένα»: από εκεί μπορούν να ανακτηθούν.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Έλεγχος για το τι θα διαγραφεί…</value></data>
+  <data name="Clips.Notice.Deleted.One" xml:space="preserve"><value>Το κλιπ διαγράφηκε.</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} κλιπ διαγράφηκαν.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>Δεν ήταν δυνατή η διαγραφή των κλιπ</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Ένα από τα αρχεία ήχου τους δεν μπορεί να μετακινηθεί· ίσως είναι ανοιχτό σε άλλο πρόγραμμα. Κλείστε το και δοκιμάστε ξανά. Δεν διαγράφηκε τίποτα.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Απορριμμένα κλιπ που διαγράφηκαν: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.One" xml:space="preserve"><value>Χάνεται 1 δείγμα φωνής: ο χαρακτήρας του θα αναγνωρίζεται με όσα του απομένουν.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>Χάνονται {count} δείγματα φωνής: οι χαρακτήρες τους θα αναγνωρίζονται με όσα τους απομένουν.</value></data>
+  <data name="Sources.Remove.Samples.One" xml:space="preserve"><value>Χάνεται επίσης 1 δείγμα φωνής: ο χαρακτήρας του θα αναγνωρίζεται με όσα του απομένουν.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>Χάνονται επίσης {count} δείγματα φωνής: οι χαρακτήρες τους θα αναγνωρίζονται με όσα τους απομένουν.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>Η βιβλιοθήκη βρίσκεται ήδη σε αυτόν τον φάκελο.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>Το προφίλ «{name}» είναι ήδη έτσι.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>Ο Συνθέτης εργάζεται ήδη. Περιμένετε να ολοκληρώσει ή διακόψτε τον.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Ανοίξτε πρώτα το έργο: οι φράσεις συντίθενται με τις φωνές του έργου που είναι ανοιχτό.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Δεν υπάρχουν ακόμη λέξεις του χαρακτήρα {name} για να φτιαχτούν φράσεις. Ο Συνθέτης χρησιμοποιεί όσες το Clipper αναγνωρίζει ως δικές του, οπότε προσθέστε πρώτα δείγματα της φωνής του στις Φωνές.</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>Το μοντέλο δεν κατάφερε να γράψει τον ορισμό της κατηγορίας {name}. Ζητήστε το μου ξανά ή γράψτε τον εσείς στις Κατηγορίες.</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>Είναι {count} κλιπ, ενώ μια κάρτα χωρά {max}. Είναι των χαρακτήρων: {names}. Πείτε μου ποιον χαρακτήρα θέλετε, μια κατηγορία ή κάποιες λέξεις.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Γράψτε ολόκληρη τη διαδρομή του φακέλου.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.One" xml:space="preserve"><value>1 ερώτημα</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} ερωτήματα</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Έκανα {count} ερωτήματα χωρίς να ολοκληρώσω. Να συνεχίσω;</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Μπορώ να απαντήσω με όσα εξέτασα μέχρι τώρα ή να κάνω {more} ερωτήματα ακόμη. Το όριο αλλάζει στα Μοντέλα.</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Μπορώ να απαντήσω με όσα εξέτασα μέχρι τώρα ή να συνεχίσω χωρίς όριο: η «Διακοπή» τερματίζει την εξέταση.</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Απάντηση με όσα εξετάστηκαν</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Μπορώ να απαντήσω με όσα διάβασα μέχρι τώρα ή να κάνω {more} ερωτήματα ακόμη. Το όριο αλλάζει στα Μοντέλα.</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Μπορώ να απαντήσω με όσα διάβασα μέχρι τώρα ή να συνεχίσω χωρίς όριο: η «Διακοπή» τερματίζει την αναζήτηση.</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Απάντηση με όσα διαβάστηκαν</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Εξετάζει το Clipper από μέσα</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Κώδικας</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>Αρχείο</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>έκδοση, μηχανές, μοντέλα και κάρτα γραφικών</value></data>
+  <data name="Assistant.Looks.Lines.One" xml:space="preserve"><value>1 γραμμή</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} γραμμές</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Από τον κώδικα του Clipper {version}, της έκδοσης που έχετε εγκατεστημένη</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Άνοιγμα στο GitHub, γραμμές {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>Η πρόσβαση στο διαδίκτυο είναι απενεργοποιημένη, οπότε τίποτα δεν φεύγει από τον υπολογιστή σας, και σε αυτό δεν απαντώ από μνήμης. Μπορείτε να αλλάξετε την άδεια διαδικτύου στο μενού παρακάτω.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Μπορώ να το αναζητήσω στα βίκι που επιτρέπεται να διαβάζει το Clipper, μεταξύ των οποίων και η Βικιπαίδεια.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Θα το αναζητήσω στα βίκι. Βγαίνουν μόνο οι λέξεις των αναζητήσεων και τα ονόματα των σελίδων· τίποτα από τα έργα σας, εκτός από όσα γράφετε εσείς.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Διάβασα μερικές σελίδες, αλλά το μοντέλο δεν κατάφερε να γράψει την απάντηση. Μπορείτε να ρωτήσετε ξανά.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>Δεν μπορώ να βοηθήσω με αυτό. Στο διαδίκτυο αναζητώ μόνο πληροφορίες για τις σειρές, τις ταινίες, τα παιχνίδια και τα κανάλια με τα οποία δουλεύετε, καθώς και για το Clipper.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>Δεν το βρήκα στις σελίδες που διάβασα: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Δεν βρήκα καμία σελίδα που να το λέει, και σε αυτό δεν απαντώ από μνήμης.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.One" xml:space="preserve"><value>Άφησα εκτός 1 στοιχείο που δεν μπόρεσα να επαληθεύσω στη σελίδα του.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Άφησα εκτός {count} στοιχεία που δεν μπόρεσα να επαληθεύσω στις σελίδες τους.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>Στο έργο σας, {first} και {last} είναι διαφορετικοί χαρακτήρες. Με την ίδια φωνή, το Clipper θα αμφιβάλλει περισσότερο μεταξύ τους: δώστε περισσότερα δείγματα στον καθένα και ελέγξτε τα αμφίβολα κλιπ τους.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Δεν στάλθηκε τίποτα. Σε αυτό δεν απαντώ από μνήμης.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Διαβάζει κάθε σελίδα ολόκληρη, και κάθε στοιχείο που σας δίνει θα συνοδεύεται από τη δική του σελίδα. Το Clipper ελέγχει κάθε αίτημα: μόνο ιστότοποι των οποίων οι κανόνες επιτρέπουν σε πρόγραμμα να τους διαβάσει.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>την απάντηση με όσα διάβασε</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Δεν βρίσκεται στα βίκι που μπορώ να διαβάσω. Να κοιτάξω σε άλλες σελίδες;</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαινε μόνο η διεύθυνση κάθε σελίδας που διαβάζει ο βοηθός, μαζί με το όνομα του Clipper. Τίποτα από τα έργα σας, εκτός από όσα γράφετε εσείς.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Όχι, δεν χρειάζεται</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>Έλεγχος της σελίδας του Clipper στο GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>Έγινε έλεγχος της σελίδας του Clipper στο GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Να ελέγξω τη σελίδα του Clipper στο GitHub;</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>Από τον υπολογιστή σας θα έβγαινε μόνο το αίτημα για τις εκδόσεις του Clipper και τα δημοσιευμένα προβλήματα, μαζί με το όνομα του Clipper. Καμία δική σας λέξη.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Διαβάζει μόνο τις εκδόσεις του Clipper και τα προβλήματα που έχουν δημοσιεύσει εκεί οι χρήστες. Δεν βγαίνει καμία δική σας λέξη.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Έλεγχος</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Χωρίς έλεγχο</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Μπορώ να ελέγξω τη σελίδα του Clipper στο GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Θα ελέγξω τη σελίδα του Clipper στο GitHub. Βγαίνει μόνο το αίτημα για τις εκδόσεις του και τα δημοσιευμένα προβλήματα, καμία δική σας λέξη.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>Το GitHub δεν απαντά αυτή τη στιγμή: δέχεται μόνο λίγα αιτήματα την ώρα από κάθε σύνδεση.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Δεν υπάρχει στη σελίδα του Clipper στο GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>Δεν το βρήκα στη σελίδα του Clipper στο GitHub: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>Η σελίδα του Clipper στο GitHub δεν το αναφέρει.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Θα ονομάζεται</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>Αντιγράφονται</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Δεν αντιγράφονται</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Θα καταλάβει</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Προορισμός</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Μορφή</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>Από</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>Προς</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Μετακίνηση</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Τώρα εκεί</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Έλεγξα</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Μόνο αλλαγή φακέλου</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>Τα κλιπ και οι εξαγωγές</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>Οι εξαγωγές</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>{free} ελεύθερα</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>η εγγραφή στον φάκελο είναι δυνατή</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>κανένα έργο εκεί δεν έχει το ίδιο όνομα με δικό σας</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>Μένει το «{name}», το άλλο του αντίγραφο · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Συντεθειμένες φράσεις με κομμάτια τους, που χάνονται κι αυτές: {count} το πολύ.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>Η αναζήτηση δεν γνωρίζει το όνομα του έργου σας. Αν είναι αυτό, απαντήστε απλώς «{project}».</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Ακούστε την πριν τη στείλετε. Ο αριθμός είναι η βαθμολογία που της δίνει το μοντέλο.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Δεν έφτασε την ελάχιστη βαθμολογία, αλλά είναι η καλύτερη που βγήκε.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Δεν αναζήτησα αυτά τα ονόματα του έργου σας, επειδή δεν τα έχετε γράψει: {names}. Γράψτε τα αν θέλετε να τα αναζητήσω κι αυτά.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Για αυτή την απάντηση δεν έκανα αναζήτηση στο διαδίκτυο. Ζητήστε το μου σε ξεχωριστό μήνυμα και θα το κάνω.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Τα κλιπ που είχατε διαγράψει παλιότερα μπορεί να εμφανιστούν ξανά.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Το σταματήσατε: δεν έμεινε τίποτα από αυτό.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Πηγαίνει στη Βιβλιοθήκη ως αμφίβολη και χωρίς κατηγορία, όπως και από τον Συνθέτη.</value></data>
 </root>

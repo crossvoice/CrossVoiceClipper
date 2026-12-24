@@ -19,6 +19,8 @@ internal static partial class WebSources
         "minecraft.wiki", "runescape.wiki", "wiki.leagueoflegends.com", "wiki.playvalorant.com", "weirdgloop.org", // Weird Gloop's terms: no automated use without consent
         "wikia.nocookie.net",                                              // Fandom's files
         "wiki.teamfortress.com", "liquipedia.net", "uesp.net", "bulbagarden.net",
+        // Copies of other sites' pages under an address that does not say whose they are: they may be of any of these.
+        "archive.today", "archive.ph", "archive.is", "archive.li", "archive.vn", "archive.fo", "archive.md",
     ];
 
     /// <summary>A search engine's own pages: Clipper never reads them; «Buscar en el navegador» opens them for me. The list cannot hold every engine, so a host named
@@ -27,7 +29,7 @@ internal static partial class WebSources
     [
         "google.com", "google.es", "bing.com", "duckduckgo.com", "brave.com", "yahoo.com", "yandex.com", "yandex.ru", "baidu.com", "ecosia.org", "startpage.com", "mojeek.com",
         "qwant.com", "marginalia.nu", "kagi.com", "naver.com", "sogou.com", "seznam.cz", "metager.org", "swisscows.com", "presearch.com", "you.com", "ask.com", "aol.com",
-        "perplexity.ai", "yep.com", "dogpile.com", "searx.be",
+        "perplexity.ai", "yep.com", "dogpile.com", "searx.be", "translate.goog", "googleusercontent.com",
     ];
 
     static bool Ends(string host, string end) => host == end || host.EndsWith("." + end, StringComparison.Ordinal);
@@ -44,11 +46,19 @@ internal static partial class WebSources
         return null;
     }
 
-    /// <summary>Why a page is never asked: its host's (<see cref="Never"/>), or it is a search's results, by a path part `search` or a `q`, `query` or `search` in its
+    [GeneratedRegex(@"[a-z0-9-]+(?:\.[a-z0-9-]+)+", RegexOptions.IgnoreCase)]
+    private static partial Regex Hosts();
+
+    /// <summary>The site whose rules refuse a program that an address reads through another one, as the Wayback Machine's «/web/2024/https://….fandom.com/…»: a copy of its page is its page (seen in M9's
+    /// run of set C, where the model went that way after being refused). Null when there is none.</summary>
+    public static string? CopyOf(Uri uri) => Hosts().Matches(Uri.UnescapeDataString(uri.PathAndQuery)).Select(m => m.Value.ToLowerInvariant()).FirstOrDefault(h => Never(h) == "rules");
+
+    /// <summary>Why a page is never asked: its host's (<see cref="Never"/>), or that of the site it copies (<see cref="CopyOf"/>), or it is a search's results, by a path part `search` or a `q`, `query` or `search` in its
     /// query; a wiki's search goes through the wiki's API, and Steam's through its own tool.</summary>
     public static string? NeverPage(Uri uri)
     {
         if (Never(uri.Host) is { } why) return why;
+        if (CopyOf(uri) is not null) return "rules";
         if (uri.AbsolutePath.Split('/').Any(p => p.Equals("search", StringComparison.OrdinalIgnoreCase))) return "engine";
         foreach (var pair in uri.Query.TrimStart('?').Split('&'))
         {

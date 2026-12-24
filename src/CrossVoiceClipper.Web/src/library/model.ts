@@ -14,11 +14,12 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { api, ApiError } from '../api';
 import { PcmPlayer } from '../audio';
 import type { ConfirmRequest } from '../confirm';
+import { bytes } from '../display';
 import {
   ClipReasons, ErrorCodes, HostEventKinds, type ClipChangeDto, type ClipDto, type ClipLibraryDto, type ComposedPieceDto, type ComposedPieceRef, type AssistantPlaceDto,
   type LibraryOrderDto,
 } from '../generated/contracts';
-import { errorHelp, errorTitle, language, number, t, tf } from '../i18n';
+import { errorHelp, errorTitle, forPlatform, language, number, plural, t, tf } from '../i18n';
 import { useConnection, useHostEvents } from '../live';
 import { voiceError } from '../voices/text';
 import { ClipDraft, type JoinCheck } from './editor';
@@ -164,6 +165,9 @@ export class LibraryModel {
     this.alive = false;
     this.stop();
     for (const timer of [this.soon, this.noticeTimer]) if (timer !== null) window.clearTimeout(timer);
+    if (this.sizing !== null) window.clearTimeout(this.sizing);
+    this.sizing = null;
+    this.sized = '';
     this.edgeDraft = null;
     this.soon = null;
     this.noticeTimer = null;
@@ -272,6 +276,7 @@ export class LibraryModel {
   private filter() {
     this.countCategories();
     this.rows = this.ordered(this.all.filter(c => this.matches(c)));
+    this.sizeRejected();
     // A draft stays in the editor even when a filter, the search or a refresh takes its clip out of the list (D112 point 11, the
     // Desktop's review 2); a save then says what changed.
     if ((this.selectedId === null || !this.rows.some(r => r.id === this.selectedId)) && !this.hasDraft) this.choose(this.rows[0]?.id ?? null);
@@ -663,6 +668,66 @@ export class LibraryModel {
     } finally {
       draft.setSaving(false);
     }
+  }
+
+  // ------------------------------------------------------------------ deleting rejected clips (M9.5, 252 C, 253 A)
+
+  /** What the audio of the rejected clips shown takes, for the bar over them; null until it is read. */
+  rejectedBytes: number | null = null;
+  private sized = '';
+  private sizing: number | null = null;
+
+  /** «Rechazados» shows: the bar says what the ones listed take, read again when they are others. */
+  private sizeRejected() {
+    const ids = this.state === 'rejected' ? this.rows.map(r => r.id) : [];
+    const key = [...ids].sort().join(' ');
+    if (key === this.sized) return;
+    this.sized = key;
+    this.rejectedBytes = null;
+    if (this.sizing !== null) window.clearTimeout(this.sizing);
+    this.sizing = ids.length === 0 ? null : window.setTimeout(() => {
+      this.sizing = null;
+      api.checkDeleteClips(this.projectId, ids).then(check => {
+        if (this.sized !== key) return;
+        this.rejectedBytes = check.sizeBytes;
+        this.changed();
+      }, () => { if (this.sized === key) this.sized = ''; });
+    }, 150);
+  }
+
+  private deleting = false;
+
+  /** «Borrar» of the open rejected clip, or of every one listed: it asks first, with where their audio goes, and nothing brings them back. */
+  async deleteRejected(ids: string[]) {
+    if (ids.length === 0 || !this.ask || this.deleting || this.draft?.saving) return;
+    let check;
+    // A second press while it looks at what would go does not ask twice.
+    this.deleting = true;
+    try { check = await api.checkDeleteClips(this.projectId, ids); } catch (failure) {
+      this.showError(failure);
+      this.refreshSoon();
+      return;
+    } finally { this.deleting = false; }
+    const size = bytes(check.sizeBytes);
+    const consequence = [
+      tf(forPlatform(check.fitsRecycleBin ? 'Clips.Delete.Recycled' : 'Clips.Delete.Forever'), { size }), plural('Clips.Delete.NoUndo', check.clips),
+    ].join(' ') + (check.exported > 0 ? '\n\n' + plural('Assistant.Do.ClipsDelete.Exported', check.exported) : '');
+    await this.ask({
+      caption: t('Clips.Edit.Delete'), question: plural('Clips.Delete.Question', check.clips), consequence, action: plural('Assistant.Button.DeleteClips.Marked', check.clips), danger: true,
+      run: async () => {
+        this.stop();
+        const index = this.rows.findIndex(r => r.id === this.selectedId);
+        try {
+          // The editor of another clip with a draft stays as it is.
+          const from = this.draft?.dirty && !ids.includes(this.draft.id) ? null : this.draft;
+          this.applyChange(await api.deleteClips(this.projectId, ids), index, from);
+          this.setNotice(plural('Clips.Notice.Deleted', ids.length), null);
+        } catch (failure) {
+          this.refreshSoon();
+          throw failure;
+        }
+      },
+    });
   }
 
   /** «Saltar»: the next clip of the list, without changes (a draft asks first). */

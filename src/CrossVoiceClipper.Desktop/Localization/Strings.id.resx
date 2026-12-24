@@ -2968,7 +2968,6 @@ Klip Anda.</value></data>
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Tempel teks halaman di kotak (Ctrl + V) dan katakan apa yang Anda inginkan.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Mencari di wiki</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Pencarian di wiki</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} dari {most} permintaan</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Model membaca setiap halaman secara utuh dan memilih situasinya sendiri. Clipper memeriksa setiap permintaan: hanya situs yang aturannya mengizinkan program membacanya.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Pencarian</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Halaman</value></data>
@@ -3052,21 +3051,20 @@ Klip Anda.</value></data>
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Mencari di internet</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Pencarian di internet</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} permintaan</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Dialognya tidak ada di wiki yang dapat saya baca. Perlukah saya mencari di panduan Steam dan halaman lain?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Yang akan keluar dari PC Anda hanya kata pencarian, ke Steam, dan alamat setiap halaman yang dibaca, dengan nama Clipper. Tidak ada apa pun dari proyek Anda, kecuali yang Anda tulis sendiri.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Tidak, saya tempel teksnya</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Cari di halaman lain</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Saya sudah membuat {count} permintaan dan belum selesai. Perlukah saya lanjutkan?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Dengan yang sudah saya baca, saya bisa menulis draf. Jika lanjut, saya akan membuat paling banyak {more} permintaan lagi; batasnya diubah di halaman Model.</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Saya sudah melakukan {count} kueri dan belum selesai. Perlukah saya lanjutkan?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Dengan yang sudah saya baca, saya bisa menulis draf. Jika lanjut, saya akan melakukan paling banyak {more} kueri lagi; batasnya diubah di halaman Model.</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Dengan yang sudah saya baca, saya bisa menulis draf. Jika lanjut, tidak ada batas lagi: “Hentikan” mengakhirinya.</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Tulis dengan yang sudah dibaca</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Lanjutkan, {more} lagi</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Lanjutkan tanpa batas</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Cari di peramban</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>Dari</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Permintaan ke internet</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Jumlah maksimum permintaan ke internet yang dibuat asisten untuk satu templat atau pertanyaan sebelum bertanya kepada Anda apakah perlu dilanjutkan. Minimal 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Kueri asisten</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Jumlah maksimum kueri yang dilakukan asisten sebelum bertanya kepada Anda apakah perlu dilanjutkan. Berlaku untuk proyek Anda dan untuk internet, masing-masing dengan hitungannya sendiri.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Tanpa batas</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Saat mencapainya, asisten bertanya apakah perlu dilanjutkan</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Berhenti dengan “Hentikan”, atau saat tidak menemukan hal baru lagi</value></data>
@@ -3121,4 +3119,172 @@ Klip Anda.</value></data>
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>Hapus seluruh folder “{name}”?</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Semua file di dalamnya ({files}) dihapus dari proyek, beserta frasa ({phrases}) dan klipnya ({clips}, dipublikasikan: {published}). Tindakan ini tidak dapat diurungkan.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>Frasa ({phrases}) dan klipnya ({clips}, dipublikasikan: {published}) juga dihapus. Tindakan ini tidak dapat diurungkan.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Duplikat</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Hapus profil</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Pindahkan</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Susun</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Kirim ke Pustaka</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>Kirim {count} ke Pustaka</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Hapus</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>Hapus {count} klip</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} proyek</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Saya belum menyiapkan apa pun. Katakan apa yang ingin Anda minta, dan saya akan menaruhnya di kartu untuk Anda konfirmasi.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Tidak ada kategori bawaan Clipper yang benar-benar cocok, jadi saya menulis satu. Anda bisa memperbaikinya di sini sebelum menambahkannya.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Ubah definisi {name}</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Tulis definisi {name}</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>Di templat “{template}”. Anda bisa memperbaikinya di sini sebelum menyimpannya.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>Klip yang sudah dipublikasikan tetap seperti semula; yang meragukan bisa diklasifikasi ulang.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Definisi {name} disimpan di “{template}”</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>YANG TERMASUK</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>CONTOH, SATU PER BARIS</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>YANG TIDAK TERMASUK</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>Isinya saat ini</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Tulis apa yang termasuk: tanpa itu, kategori ini tidak dicari.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>Duplikat “{name}”</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} beserta filenya, templat dan pengaturan, serta {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} beserta filenya, templat dan pengaturan, {voices}, serta {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}; tersedia {free}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>Proyek Anda yang sekarang tidak berubah.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>“{name}” diduplikasi sebagai “{copy}”</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Folder audio</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · tanpa kehilangan kualitas · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>File untuk CrossVoice Overlay, berisi satu karakter</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Buat profil ekspor “{name}”</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Profil ekspor “{name}” dibuat</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Ubah profil ekspor “{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Profil ekspor “{to}” diubah</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Hapus profil ekspor “{name}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>Yang sudah Anda ekspor dengan profil ini tetap ada di tempatnya.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Profil ekspor “{name}” dihapus</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>Pindahkan Pustaka</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Gunakan folder lain untuk Pustaka</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>Pustaka disalin, diperiksa, dan baru kemudian dihapus dari folder saat ini. Untuk mengembalikannya, Pustaka dipindahkan lagi.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>Folder barunya ada di disk yang sama, jadi Pustaka dipindahkan tanpa disalin. Untuk mengembalikannya, Pustaka dipindahkan lagi.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>Proyek saat ini tetap di tempatnya dan tidak terlihat sampai Anda kembali ke foldernya.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>Pustaka sekarang ada di {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>Pustaka sekarang adalah folder {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Susun frasa {name}</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>Penyusun yang mengerjakannya. Tidak ada yang masuk ke Pustaka sampai Anda memilih frasa yang Anda inginkan.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Frasa {name} selesai disusun</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Tidak dihasilkan frasa {name} yang bagus. Coba minta yang lain.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Tidak dihasilkan frasa {name} lain yang bagus</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} frasa {name}, dirangkai dari kata-katanya sendiri</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Tidak ada yang mencapai nilai minimum; inilah yang terbaik.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Dengarkan dan biarkan hanya yang bagus yang tetap dicentang. Angkanya adalah nilai yang diberikan model.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Frasa masuk ke Pustaka sebagai meragukan dan tanpa kategori, sama seperti dari Penyusun.</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{count} frasa {name} dikirim ke Pustaka</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Lainnya</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} potongan</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Memulai…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} dari {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Putaran {round} dari {rounds} · bagus: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>Hapus {count} klip yang ditolak</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>{count} lainnya tidak disertakan karena tidak ditolak: klip itu harus ditolak terlebih dahulu.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Hanya yang sudah ditolak yang dihapus. Tolak klipnya di sini, lalu minta saya untuk menghapusnya.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} sudah diekspor: filenya tetap ada di folder ekspor sampai Anda mengekspor lagi.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>Audionya ({size}) dipindahkan ke Keranjang Sampah.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>Audionya ({size}) dipindahkan ke Tempat Sampah.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>Audionya ({size}) tidak muat di Keranjang Sampah: audio itu dihapus permanen.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>Audionya ({size}) tidak bisa dipindahkan ke Tempat Sampah: audio itu dihapus permanen.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>Ekstraksi tidak mengembalikan yang sudah dihapus.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>{count} klip dihapus</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>Klip yang ditolak tidak diekspor dan ekstraksi tidak mengembalikannya. Klip ini memakan {size}.</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>Hapus {count} klip yang ditolak</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Hapus</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Hapus klip yang ditolak ini</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>Hapus {count} klip?</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>Audionya dipindahkan ke Keranjang Sampah dan ekstraksi tidak mengembalikannya.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>Audionya dipindahkan ke Tong Sampah dan ekstraksi tidak mengembalikannya.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>Audionya ({size}) tidak muat di Keranjang Sampah: audio itu dihapus permanen, dan ekstraksi tidak mengembalikannya.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>Audionya ({size}) tidak bisa dipindahkan ke Tong Sampah: audio itu dihapus permanen, dan ekstraksi tidak mengembalikannya.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Clipper tidak bisa mengurungkannya; jika ragu, biarkan klipnya di “Ditolak”: dari sana klip bisa dipulihkan.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Memeriksa apa yang akan dihapus…</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} klip dihapus.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>Klip tidak dapat dihapus</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Salah satu file audionya tidak dapat dipindahkan; mungkin sedang terbuka di program lain. Tutup file itu lalu coba lagi. Tidak ada yang dihapus.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Klip yang ditolak dihapus: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>{count} sampel suara hilang: karakternya akan dikenali dengan sampel yang tersisa.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>{count} sampel suara juga hilang: karakternya akan dikenali dengan sampel yang tersisa.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>Pustaka sudah ada di folder itu.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>Profil “{name}” sudah seperti itu.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>Penyusun sedang bekerja. Tunggu sampai selesai, atau hentikan.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Buka proyeknya dulu: frasa disusun dengan suara dari proyek yang terbuka.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Belum ada kata-kata {name} untuk merangkai frasa. Penyusun memakai kata-kata yang dikenali Clipper sebagai milik karakter ini, jadi tambahkan dulu sampel suaranya di Suara.</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>Model tidak berhasil menulis definisi {name}. Minta lagi kepada saya, atau tulis sendiri di Kategori.</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>Ada {count} klip, sedangkan satu kartu hanya memuat {max}. Klip itu dari {names}. Sebutkan karakter yang mana, kategori, atau beberapa kata.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Tulis jalur lengkap foldernya.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} kueri</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Saya sudah melakukan {count} kueri dan belum selesai. Perlukah saya lanjutkan?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Saya bisa menjawab dengan yang sudah saya lihat, atau melakukan {more} kueri lagi. Batasnya diubah di halaman Model.</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Saya bisa menjawab dengan yang sudah saya lihat, atau lanjut tanpa batas: “Hentikan” mengakhirinya.</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Jawab dengan yang sudah dilihat</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Saya bisa menjawab dengan yang sudah saya baca, atau melakukan {more} kueri lagi. Batasnya diubah di halaman Model.</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Saya bisa menjawab dengan yang sudah saya baca, atau lanjut tanpa batas: “Hentikan” mengakhirinya.</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Jawab dengan yang sudah dibaca</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Melihat bagian dalam Clipper</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Kode</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>File</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>versi, mesin, model, dan kartu grafis</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} baris</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Dari kode Clipper {version}, versi yang Anda pasang</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Buka di GitHub, baris {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>Internet dinonaktifkan, jadi tidak ada yang keluar dari PC Anda, dan saya tidak akan menjawab itu dari ingatan. Anda bisa mengubah izin internet di menu di bawah.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Saya bisa mencarinya di wiki yang boleh dibaca Clipper, termasuk Wikipedia.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Saya akan mencarinya di wiki. Hanya kata pencarian dan nama halaman yang dikirim keluar; tidak ada apa pun dari proyek Anda, kecuali yang Anda tulis sendiri.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Saya sudah membaca beberapa halaman, tetapi model tidak berhasil menulis jawabannya. Anda bisa bertanya lagi.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>Saya tidak bisa membantu soal itu. Di internet, saya hanya mencari hal-hal tentang serial, film, game, dan kanal yang Anda kerjakan, serta tentang Clipper.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>Saya tidak menemukan ini di halaman yang saya baca: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Saya tidak menemukan halaman yang menyebutkannya, dan saya tidak akan menjawab itu dari ingatan.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Saya mengeluarkan {count} hal yang tidak bisa saya periksa di halamannya.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>Di proyek Anda, {first} dan {last} adalah karakter yang berbeda. Dengan suara yang sama, Clipper akan lebih sering ragu di antara keduanya: beri masing-masing lebih banyak sampel dan tinjau klip meragukannya.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Tidak ada yang dikirim. Saya tidak akan menjawab itu dari ingatan.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Model membaca setiap halaman secara utuh, dan setiap fakta yang diberikannya akan disertai halaman asalnya. Clipper memeriksa setiap permintaan: hanya situs yang aturannya mengizinkan program membacanya.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>jawaban dari yang telah dibaca</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Ini tidak ada di wiki yang dapat saya baca. Perlukah saya melihat halaman lain?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>Yang akan keluar dari PC Anda hanya alamat setiap halaman yang dibaca, dengan nama Clipper. Tidak ada apa pun dari proyek Anda, kecuali yang Anda tulis sendiri.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Tidak, biarkan saja</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>Melihat halaman Clipper di GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>Halaman Clipper di GitHub sudah dilihat</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Perlukah saya melihat halaman Clipper di GitHub?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>Yang akan keluar dari PC Anda hanya permintaan untuk melihat rilis Clipper dan masalah yang dipublikasikan di sana, dengan nama Clipper. Tidak satu pun kata Anda.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Hanya membaca rilis Clipper dan masalah yang dipublikasikan orang di sana. Tidak satu pun kata Anda dikirim keluar.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Lihat</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Jangan lihat</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Saya bisa melihat halaman Clipper di GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Saya akan melihat halaman Clipper di GitHub. Hanya permintaan untuk melihat rilisnya dan masalah yang dipublikasikan yang dikirim keluar, tidak satu pun kata Anda.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub tidak menjawab saat ini: GitHub hanya menerima beberapa permintaan per jam dari setiap koneksi.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Ini tidak ada di halaman Clipper di GitHub.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>Saya tidak menemukan ini di halaman Clipper di GitHub: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>Halaman Clipper di GitHub tidak menyebutkannya.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Akan dinamai</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>Disalin</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Tidak disalin</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Memakan</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Tujuan</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Format</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>Dari</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>Ke</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Dipindahkan</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Isi di sana saat ini</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Sudah saya periksa</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Hanya ganti folder</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>Klip dan hasil ekspor</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>Hasil ekspor</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>tersedia {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>folder itu bisa ditulisi</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>tidak ada proyek di sana yang namanya sama dengan proyek Anda</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>“{name}”, salinan lainnya, tetap ada · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Frasa susunan yang memakai potongannya, yang juga akan hilang: paling banyak {count}.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>Pencarian tidak tahu nama proyek Anda. Jika memang itu, cukup jawab “{project}”.</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Dengarkan sebelum mengirimnya. Angkanya adalah nilai yang diberikan model.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Frasa ini tidak mencapai nilai minimum, tetapi inilah yang terbaik dari hasilnya.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Saya tidak mencari nama-nama dari proyek Anda ini karena Anda belum menuliskannya: {names}. Tuliskan jika Anda ingin saya mencarinya juga.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Untuk jawaban ini saya tidak mencari di internet. Mintalah dalam pesan tersendiri dan saya akan mencarinya.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Klip yang pernah Anda hapus bisa muncul lagi.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Anda menghentikannya: tidak ada yang tersisa darinya.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Frasa ini masuk ke Pustaka sebagai meragukan dan tanpa kategori, sama seperti dari Penyusun.</value></data>
 </root>

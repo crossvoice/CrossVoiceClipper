@@ -79,6 +79,8 @@ export function Dialog({ children, onClose, width = 760, busy = false, testId, l
     return () => {
       openDialogs.splice(openDialogs.indexOf(me), 1);
       previous?.focus?.();
+      // What was done may take away the button that opened it (the bar that deletes the rejected clips): the page's list, then, not the top of the page.
+      setTimeout(() => { if (document.activeElement === document.body) document.querySelector<HTMLElement>('[data-focus-back]')?.focus({ preventScroll: true }); }, 0);
     };
   }, []);
   useEffect(() => {

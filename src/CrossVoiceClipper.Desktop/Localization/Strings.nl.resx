@@ -3117,7 +3117,6 @@ Jouw clips.</value></data>
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>Plak de tekst van de pagina in het vak (Ctrl + V) en zeg wat je wilt.</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>Wiki's doorzoeken</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>Wiki's doorzocht</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used} van {most} verzoeken</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>Hij leest elke pagina helemaal en kiest zelf de situaties. Clipper controleert elk verzoek: alleen sites waarvan de regels toestaan dat een programma ze leest.</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>Zoekopdracht</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>Pagina</value></data>
@@ -3208,21 +3207,20 @@ Jouw clips.</value></data>
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>Web</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>Internet doorzoeken</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>Internet doorzocht</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} verzoeken</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>Ze staan niet in de wiki's die ik kan lezen. Zal ik in de gidsen van Steam en op andere pagina's zoeken?</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>Alleen de zoekwoorden (naar Steam) en het adres van elke gelezen pagina zouden je pc verlaten, met de naam van Clipper. Niets van je projecten, behalve wat je zelf schrijft.</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>Nee, ik plak de tekst</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>Andere pagina's doorzoeken</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Ik heb {count} verzoeken gedaan en ben nog niet klaar. Zal ik doorgaan?</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Met wat ik tot nu toe heb gelezen, kan ik het concept schrijven. Als ik doorga, doe ik hoogstens nog {more} verzoeken; de limiet wijzig je in Modellen.</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>Ik heb {count} opvragingen gedaan en ben nog niet klaar. Zal ik doorgaan?</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>Met wat ik tot nu toe heb gelezen, kan ik het concept schrijven. Als ik doorga, doe ik hoogstens nog {more} opvragingen; de limiet wijzig je in Modellen.</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>Met wat ik tot nu toe heb gelezen, kan ik het concept schrijven. Als ik doorga, is er geen limiet meer: ‘Stoppen’ maakt er een eind aan.</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>Schrijven met wat is gelezen</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>Doorgaan, nog {more}</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>Doorgaan zonder limiet</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>Zoeken in de browser</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>Uit</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Verzoeken aan internet</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Hoeveel verzoeken aan internet de assistent hoogstens doet voor een sjabloon of een vraag voordat hij je vraagt of hij moet doorgaan. Minimaal 30.</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>Opvragingen van de assistent</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>Hoeveel opvragingen de assistent hoogstens doet voordat hij je vraagt of hij moet doorgaan. Dit geldt voor je projecten en voor internet, elk met een eigen telling.</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>Geen limiet</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>Bij de limiet vraagt hij of hij moet doorgaan</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>Hij stopt als je ‘Stoppen’ kiest, of als hij niets nieuws meer vindt</value></data>
@@ -3279,4 +3277,191 @@ Jouw clips.</value></data>
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>De hele map ‘{name}’ verwijderen?</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>Alle bestanden erin ({files}) gaan uit het project, met hun zinnen ({phrases}) en hun clips ({clips}, gepubliceerd: {published}). Dit kan niet ongedaan worden gemaakt.</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>Ook de zinnen ({phrases}) en de clips ({clips}, gepubliceerd: {published}) ervan worden gewist. Dit kan niet ongedaan worden gemaakt.</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>Dupliceren</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>Profiel verwijderen</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>Verplaatsen</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>Componeren</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>Naar de Bibliotheek sturen</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.One" xml:space="preserve"><value>1 naar de Bibliotheek sturen</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>{count} naar de Bibliotheek sturen</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.One" xml:space="preserve"><value>1 clip verwijderen</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>{count} clips verwijderen</value></data>
+  <data name="Assistant.Unit.Projects.One" xml:space="preserve"><value>1 project</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} projecten</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>Ik heb niets klaargezet. Zeg me wat je wilt dat ik doe, dan zet ik het op een kaart die jij kunt bevestigen.</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Geen van de categorieën die Clipper meebrengt, past helemaal, dus ik heb er een geschreven. Je kunt die hier meteen corrigeren voordat je die toevoegt.</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>Definitie van {name} wijzigen</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>Definitie van {name} schrijven</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>In het sjabloon ‘{template}’. Je kunt de definitie hier meteen corrigeren voordat je die opslaat.</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>De al gepubliceerde clips blijven zoals ze zijn; de twijfelachtige kunnen opnieuw worden geclassificeerd.</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>Definitie van {name} opgeslagen in ‘{template}’</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>WAT ERBIJ HOORT</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>VOORBEELDEN, ÉÉN PER REGEL</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>WAT ER NIET BIJ HOORT</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>Wat er nu staat</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>Schrijf wat erbij hoort: zonder dat wordt er niet naar de categorie gezocht.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>‘{name}’ dupliceren</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources} met de bijbehorende bestanden, het sjabloon en de instellingen, en {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources} met de bijbehorende bestanden, het sjabloon en de instellingen, {voices} en {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}; er is {free} vrij</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>Het huidige project verandert niet.</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>‘{name}’ gedupliceerd als ‘{copy}’</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>Een audiomap</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · verliesvrij · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>Een bestand voor CrossVoice Overlay, van één personage</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>Exportprofiel ‘{name}’ aanmaken</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>Exportprofiel ‘{name}’ aangemaakt</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>Exportprofiel ‘{name}’ wijzigen</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>Exportprofiel ‘{to}’ gewijzigd</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>Exportprofiel ‘{name}’ verwijderen</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>Wat je er al mee hebt geëxporteerd, blijft waar het is.</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>Exportprofiel ‘{name}’ verwijderd</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>De Bibliotheek verplaatsen</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>Een andere map gebruiken voor de Bibliotheek</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>De Bibliotheek wordt gekopieerd, gecontroleerd en pas daarna uit de huidige map gehaald. Om terug te gaan, moet je de Bibliotheek opnieuw verplaatsen.</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>De nieuwe map staat op dezelfde schijf, dus de Bibliotheek wordt verplaatst zonder te worden gekopieerd. Om terug te gaan, moet je de Bibliotheek opnieuw verplaatsen.</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>De huidige projecten blijven waar ze zijn en zijn niet te zien totdat je teruggaat naar hun map.</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>De Bibliotheek staat nu in {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>De Bibliotheek is nu de map {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>Zinnen van {name} componeren</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>Dat doet de Componist. Er komt niets in de Bibliotheek totdat jij de zinnen kiest die je wilt.</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>Zinnen van {name} gecomponeerd</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>Er is geen goede zin van {name} uitgekomen. Probeer iets anders te vragen.</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>Er is geen andere goede zin van {name} uitgekomen</value></data>
+  <data name="Assistant.Do.Phrases.Title.One" xml:space="preserve"><value>1 zin van {name}, gemonteerd uit de woorden van het personage</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{count} zinnen van {name}, gemonteerd uit de woorden van het personage</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>Geen enkele haalde de minimumscore; dit zijn de beste.</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>Beluister ze en laat alleen de goede aangevinkt. Het getal is de score die het model ze geeft.</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>Ze gaan als twijfelachtig en zonder categorie naar de Bibliotheek, net als vanuit de Componist.</value></data>
+  <data name="Assistant.Do.Phrases.Done.One" xml:space="preserve"><value>1 zin van {name} naar de Bibliotheek gestuurd</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>{count} zinnen van {name} naar de Bibliotheek gestuurd</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>Meer</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.One" xml:space="preserve"><value>1 stuk</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} stukken</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>Starten…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done} van {total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>Ronde {round} van {rounds} · goede: {good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.One" xml:space="preserve"><value>1 afgewezen clip verwijderen</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>{count} afgewezen clips verwijderen</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.One" xml:space="preserve"><value>Er blijft er nog 1 buiten omdat die niet is afgewezen: die moet eerst worden afgewezen.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>Er blijven er nog {count} buiten omdat ze niet zijn afgewezen: ze moeten eerst worden afgewezen.</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>Alleen wat al is afgewezen, wordt verwijderd. Wijs ze hier af en vraag me daarna om ze te verwijderen.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.One" xml:space="preserve"><value>1 is al geëxporteerd: het bestand ervan blijft in de exportmap tot je weer exporteert.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} zijn al geëxporteerd: hun bestanden blijven in de exportmap tot je weer exporteert.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>Hun audio ({size}) gaat naar de Prullenbak.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>Hun audio ({size}) gaat naar de Prullenbak.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>Hun audio ({size}) past niet in de Prullenbak: de audio wordt definitief verwijderd.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>Hun audio ({size}) kan niet naar de Prullenbak: de audio wordt definitief verwijderd.</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>Wat wordt verwijderd, brengt de extractie niet terug.</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.One" xml:space="preserve"><value>1 clip verwijderd</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>{count} clips verwijderd</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>De afgewezen clips worden niet geëxporteerd en de extractie brengt ze niet terug. Ze nemen {size} in beslag.</value></data>
+  <data name="Clips.Delete.All.One" xml:space="preserve"><value>De afgewezen clip verwijderen</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>De {count} afgewezen clips verwijderen</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>Verwijderen</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>Deze afgewezen clip verwijderen</value></data>
+  <data name="Clips.Delete.Question.One" xml:space="preserve"><value>1 clip verwijderen?</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>{count} clips verwijderen?</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>De audio gaat naar de Prullenbak en de extractie brengt die niet terug.</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>De audio gaat naar de Prullenbak en de extractie brengt die niet terug.</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>De audio ({size}) past niet in de Prullenbak: de audio wordt definitief verwijderd en de extractie brengt die niet terug.</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>De audio ({size}) kan niet naar de Prullenbak: de audio wordt definitief verwijderd en de extractie brengt die niet terug.</value></data>
+  <data name="Clips.Delete.NoUndo.One" xml:space="preserve"><value>In Clipper kan dit niet ongedaan worden gemaakt; laat hem bij twijfel in ‘Afgewezen’ staan: daar kun je hem herstellen.</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>In Clipper kan dit niet ongedaan worden gemaakt; laat ze bij twijfel in ‘Afgewezen’ staan: daar kun je ze herstellen.</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>Nagaan wat er zou worden verwijderd…</value></data>
+  <data name="Clips.Notice.Deleted.One" xml:space="preserve"><value>Clip verwijderd.</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>{count} clips verwijderd.</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>De clips konden niet worden verwijderd</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>Een van hun audiobestanden kan niet worden verplaatst; misschien is het in een ander programma geopend. Sluit het en probeer het opnieuw. Er is niets verwijderd.</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>Afgewezen clips verwijderd: {count}</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.One" xml:space="preserve"><value>Er gaat 1 stemfragment verloren: het personage ervan wordt dan herkend met de stemfragmenten die het nog heeft.</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>Er gaan {count} stemfragmenten verloren: de personages ervan worden dan herkend met de stemfragmenten die ze nog hebben.</value></data>
+  <data name="Sources.Remove.Samples.One" xml:space="preserve"><value>Er gaat ook 1 stemfragment verloren: het personage ervan wordt dan herkend met de stemfragmenten die het nog heeft.</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>Er gaan ook {count} stemfragmenten verloren: de personages ervan worden dan herkend met de stemfragmenten die ze nog hebben.</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>De Bibliotheek staat al in die map.</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>Het profiel ‘{name}’ is al zo.</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>De Componist is al bezig. Wacht tot hij klaar is, of stop hem.</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>Open eerst het project: de zinnen worden gecomponeerd met de stemmen van het project dat open is.</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>Er zijn nog geen woorden van {name} om zinnen mee te monteren. De Componist gebruikt de woorden die Clipper aan dit personage toekent. Voeg dus eerst stemvoorbeelden toe bij Stemmen.</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>Het is het model niet gelukt de definitie van {name} te schrijven. Vraag het me opnieuw, of schrijf die zelf in Categorieën.</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>Het zijn {count} clips, en op een kaart passen er {max}. Ze zijn van {names}. Zeg me welk personage, of noem een categorie of een paar woorden.</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>Schrijf het volledige pad van de map.</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.One" xml:space="preserve"><value>1 opvraging</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} opvragingen</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>Ik heb {count} opvragingen gedaan en ben nog niet klaar. Zal ik doorgaan?</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>Ik kan antwoorden met wat ik tot nu toe heb gezien, of nog {more} opvragingen doen. De limiet wijzig je in Modellen.</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>Ik kan antwoorden met wat ik tot nu toe heb gezien, of doorgaan zonder limiet: ‘Stoppen’ maakt er een eind aan.</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>Antwoorden met wat is bekeken</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>Ik kan antwoorden met wat ik tot nu toe heb gelezen, of nog {more} opvragingen doen. De limiet wijzig je in Modellen.</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>Ik kan antwoorden met wat ik tot nu toe heb gelezen, of doorgaan zonder limiet: ‘Stoppen’ maakt er een eind aan.</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>Antwoorden met wat is gelezen</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>Clipper vanbinnen bekijken</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>Code</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>Bestand</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>versie, engines, modellen en videokaart</value></data>
+  <data name="Assistant.Looks.Lines.One" xml:space="preserve"><value>1 regel</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} regels</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>Uit de code van Clipper {version}, de versie die je hebt geïnstalleerd</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>Openen op GitHub, regels {from}–{to}</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>Internet staat uit, dus er verlaat niets je pc, en dat beantwoord ik niet uit mijn hoofd. Je kunt de internettoestemming wijzigen in het menu hieronder.</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>Ik kan het opzoeken in de wiki's die Clipper mag lezen, waaronder Wikipedia.</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>Ik zoek het op in de wiki's. Alleen de zoekwoorden en de namen van de pagina's worden verstuurd; niets van je projecten, behalve wat je zelf schrijft.</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>Ik heb pagina's gelezen, maar het is het model niet gelukt het antwoord te schrijven. Je kunt het opnieuw vragen.</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>Daar kan ik je niet mee helpen. Op internet zoek ik alleen dingen op over de series, films, games en kanalen waarmee je werkt, en over Clipper.</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>Dit heb ik niet gevonden op de pagina's die ik heb gelezen: {what}.</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>Ik heb geen pagina gevonden waar het op staat, en dat beantwoord ik niet uit mijn hoofd.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.One" xml:space="preserve"><value>Ik heb 1 ding weggelaten dat ik niet kon controleren op de pagina ervan.</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>Ik heb {count} dingen weggelaten die ik niet kon controleren op de pagina's ervan.</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>In je project zijn {first} en {last} verschillende personages. Met dezelfde stem zal Clipper vaker twijfelen tussen die twee: geef ze allebei meer stemfragmenten en controleer hun twijfelachtige clips.</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>Er is niets verzonden. Dat beantwoord ik niet uit mijn hoofd.</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>Hij leest elke pagina helemaal, en bij elk gegeven dat hij je geeft, staat de pagina ervan. Clipper controleert elk verzoek: alleen sites waarvan de regels toestaan dat een programma ze leest.</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>het antwoord met wat er is gelezen</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>Het staat niet in de wiki's die ik kan lezen. Zal ik op andere pagina's kijken?</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>Alleen het adres van elke gelezen pagina zou je pc verlaten, met de naam van Clipper. Niets van je projecten, behalve wat je zelf schrijft.</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>Nee, laat maar</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>GitHub-pagina van Clipper bekijken</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>GitHub-pagina van Clipper bekeken</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>Zal ik op de GitHub-pagina van Clipper kijken?</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>Alleen het verzoek om de versies van Clipper en de gepubliceerde problemen zou je pc verlaten, met de naam van Clipper. Geen enkel woord van jou.</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>Hij leest alleen de versies van Clipper en de problemen die mensen daar hebben gepubliceerd. Er wordt geen enkel woord van jou verstuurd.</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>Kijken</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>Niet kijken</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>Ik kan op de GitHub-pagina van Clipper kijken.</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>Ik kijk op de GitHub-pagina van Clipper. Alleen het verzoek om de versies en de gepubliceerde problemen wordt verstuurd, geen enkel woord van jou.</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub antwoordt nu niet: het accepteert maar een paar verzoeken per uur van elke verbinding.</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>Dat staat niet op de GitHub-pagina van Clipper.</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>Dit heb ik niet gevonden op de GitHub-pagina van Clipper: {what}.</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>Op de GitHub-pagina van Clipper staat het niet.</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>Gaat heten</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>Gekopieerd</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>Niet gekopieerd</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>Ruimte nodig</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>Doel</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>Formaat</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>Van</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>Naar</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>Te verplaatsen</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>Nu daar</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>Gecontroleerd</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>Alleen van map wisselen</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>De clips en de exports</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>De exports</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>er is {free} vrij</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>er kan in de map worden geschreven</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>geen project daar heeft dezelfde naam als een van jouw projecten</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>‘{name}’, de andere kopie, blijft · {clips}, {published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>Samengestelde zinnen met stukken ervan, die ook verloren gaan: hoogstens {count}.</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>De zoekopdracht kent de naam van je project niet. Is dat het, antwoord dan gewoon ‘{project}’.</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>Beluister de zin voordat je hem verstuurt. Het getal is de score die het model eraan geeft.</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>Deze haalde de minimumscore niet, maar is de beste die eruit kwam.</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>Deze namen uit je project heb ik niet opgezocht, omdat je ze niet zelf hebt geschreven: {names}. Schrijf ze als je wilt dat ik ze ook opzoek.</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>Voor dit antwoord heb ik niet op internet gezocht. Vraag het me in een apart bericht, dan doe ik het.</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>De clips die je eerder had verwijderd, kunnen weer tevoorschijn komen.</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Je hebt het gestopt: er is niets van over.</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>De zin gaat als twijfelachtig en zonder categorie naar de Bibliotheek, net als vanuit de Componist.</value></data>
 </root>

@@ -75,6 +75,18 @@ internal sealed class ProjectTables : IDisposable
         return result;
     }
 
+    /// <summary>M9.6 (D303): every value of a query's first column in the open project, for a card about what it finds: its files or its clips, by their ids.</summary>
+    public (IReadOnlySet<string> Ids, string? Error) Ids(string sql, CancellationToken cancellation)
+    {
+        if (Name is null) return (new HashSet<string>(), "no project is open");
+        var rows = Rows(Db(null)!, sql, MostIds, guarded: true, cancellation);
+        if (rows.Error is { } error) return (new HashSet<string>(), error);
+        if (rows.Total > rows.Rows.Count) return (new HashSet<string>(), $"it finds {rows.Total} rows, too many");
+        return (rows.Rows.Select(r => Convert.ToString(r[0], CultureInfo.InvariantCulture) ?? "").Where(id => id.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase), null);
+    }
+
+    const int MostIds = 100_000;
+
     TableRows Rows(SqliteConnection db, string sql, int most, bool guarded, CancellationToken cancellation, params (string Name, object? Value)[] values)
     {
         var handle = db.Handle!;

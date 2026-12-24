@@ -2968,7 +2968,6 @@
   <data name="Assistant.Web.Paste.Hint" xml:space="preserve"><value>将页面文本粘贴到输入框中（Ctrl + V），并说明你想要什么。</value></data>
   <data name="Assistant.Web.Auto.Title" xml:space="preserve"><value>正在搜索维基</value></data>
   <data name="Assistant.Web.Auto.Done" xml:space="preserve"><value>已搜索维基</value></data>
-  <data name="Assistant.Web.Auto.Count" xml:space="preserve"><value>{used}/{most} 次请求</value></data>
   <data name="Assistant.Web.Auto.Rules" xml:space="preserve"><value>它会完整阅读每个页面，并自行选择情境。Clipper 会检查每个请求：只限规则允许程序读取的网站。</value></data>
   <data name="Assistant.Web.Kind.search" xml:space="preserve"><value>搜索</value></data>
   <data name="Assistant.Web.Kind.page" xml:space="preserve"><value>页面</value></data>
@@ -3052,21 +3051,20 @@
   <data name="Assistant.Web.Source.web" xml:space="preserve"><value>网络</value></data>
   <data name="Assistant.Web.Beyond.Title" xml:space="preserve"><value>正在搜索互联网</value></data>
   <data name="Assistant.Web.Beyond.Done" xml:space="preserve"><value>已搜索互联网</value></data>
-  <data name="Assistant.Web.Auto.Count.NoLimit" xml:space="preserve"><value>{used} 次请求</value></data>
   <data name="Assistant.Web.Widen.Ask" xml:space="preserve"><value>我能读取的维基中没有。要搜索 Steam 指南和其他页面吗？</value></data>
   <data name="Assistant.Web.Widen.Out" xml:space="preserve"><value>只有发送给 Steam 的搜索词，以及所读取的每个页面的地址会离开你的电脑，并附带 Clipper 的名称。除你自己写的内容外，不会包含你项目中的任何内容。</value></data>
   <data name="Assistant.Web.Button.Keep" xml:space="preserve"><value>不，我来粘贴文本</value></data>
   <data name="Assistant.Web.Button.Widen" xml:space="preserve"><value>搜索其他页面</value></data>
-  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>我已发出 {count} 次请求，但还没有完成。要继续吗？</value></data>
-  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>根据目前读到的内容，我可以撰写草稿。如果继续，我最多再发出 {more} 次请求；上限可在“模型”中更改。</value></data>
+  <data name="Assistant.Web.More.Ask" xml:space="preserve"><value>我已查询 {count} 次，但还没有完成。要继续吗？</value></data>
+  <data name="Assistant.Web.More.Text" xml:space="preserve"><value>根据目前读到的内容，我可以撰写草稿。如果继续，我最多再查询 {more} 次；上限可在“模型”中更改。</value></data>
   <data name="Assistant.Web.More.Text.NoLimit" xml:space="preserve"><value>根据目前读到的内容，我可以撰写草稿。如果继续，接下来不再有上限：点击“停止”即可结束。</value></data>
   <data name="Assistant.Web.Button.Enough" xml:space="preserve"><value>用已读内容撰写</value></data>
   <data name="Assistant.Web.Button.More" xml:space="preserve"><value>继续，再 {more} 次</value></data>
   <data name="Assistant.Web.Button.More.NoLimit" xml:space="preserve"><value>不设上限继续</value></data>
   <data name="Assistant.Web.Button.Browser" xml:space="preserve"><value>在浏览器中搜索</value></data>
   <data name="Assistant.Web.Sources" xml:space="preserve"><value>来自</value></data>
-  <data name="Models.WebRequests.Title" xml:space="preserve"><value>互联网请求</value></data>
-  <data name="Models.WebRequests.Text" xml:space="preserve"><value>助手为一个模板或一个问题最多向互联网发出多少次请求，达到后会询问你是否继续。最少 30 次。</value></data>
+  <data name="Models.WebRequests.Title" xml:space="preserve"><value>助手的查询次数</value></data>
+  <data name="Models.WebRequests.Text" xml:space="preserve"><value>助手最多查询多少次，达到后会询问你是否继续。对你的项目和互联网都有效，次数分别计算。</value></data>
   <data name="Models.WebRequests.NoLimit" xml:space="preserve"><value>无上限</value></data>
   <data name="Models.WebRequests.Note" xml:space="preserve"><value>达到上限时，会询问是否继续</value></data>
   <data name="Models.WebRequests.Note.NoLimit" xml:space="preserve"><value>点击“停止”或找不到新内容时停止</value></data>
@@ -3121,4 +3119,172 @@
   <data name="Sources.Remove.FolderQuestion" xml:space="preserve"><value>要移除整个文件夹“{name}”吗？</value></data>
   <data name="Sources.Remove.FolderLost" xml:space="preserve"><value>其中的所有文件（{files} 个）都将从项目中移除，连同它们的语句（{phrases} 句）和片段（{clips} 个，已发布 {published} 个）。此操作无法撤销。</value></data>
   <data name="Sources.Remove.Lost" xml:space="preserve"><value>它的语句（{phrases} 句）和片段（{clips} 个，已发布 {published} 个）也会被删除。此操作无法撤销。</value></data>
+  <data name="Assistant.Button.Duplicate" xml:space="preserve"><value>创建副本</value></data>
+  <data name="Assistant.Button.DeleteProfile" xml:space="preserve"><value>删除配置</value></data>
+  <data name="Assistant.Button.Move" xml:space="preserve"><value>移动</value></data>
+  <data name="Assistant.Button.Compose" xml:space="preserve"><value>合成</value></data>
+  <data name="Assistant.Button.ToLibrary" xml:space="preserve"><value>送入资料库</value></data>
+  <data name="Assistant.Button.ToLibrary.Marked.Other" xml:space="preserve"><value>将 {count} 句送入资料库</value></data>
+  <data name="Assistant.Button.DeleteClips" xml:space="preserve"><value>删除</value></data>
+  <data name="Assistant.Button.DeleteClips.Marked.Other" xml:space="preserve"><value>删除 {count} 个片段</value></data>
+  <data name="Assistant.Unit.Projects.Other" xml:space="preserve"><value>{count} 个项目</value></data>
+  <data name="Assistant.Say.NothingReady" xml:space="preserve"><value>我没有准备任何操作。告诉我你想让我做什么，我会放到卡片上供你确认。</value></data>
+  <data name="Assistant.Do.CategoryAdd.Written" xml:space="preserve"><value>Clipper 自带的类别都不完全合适，所以我写了一个。添加之前，你可以直接在这里修改。</value></data>
+  <data name="Assistant.Do.Define.Title" xml:space="preserve"><value>更改 {name} 的定义</value></data>
+  <data name="Assistant.Do.Define.New" xml:space="preserve"><value>编写 {name} 的定义</value></data>
+  <data name="Assistant.Do.Define.Template" xml:space="preserve"><value>位于模板“{template}”中。保存之前，你可以直接在这里修改。</value></data>
+  <data name="Assistant.Do.Define.Clips" xml:space="preserve"><value>已发布的片段保持不变；存疑片段可以重新分类。</value></data>
+  <data name="Assistant.Do.Define.Done" xml:space="preserve"><value>{name} 的定义已保存到“{template}”</value></data>
+  <data name="Assistant.Words.Definition" xml:space="preserve"><value>包括什么</value></data>
+  <data name="Assistant.Words.Examples" xml:space="preserve"><value>示例，每行一个</value></data>
+  <data name="Assistant.Words.Exclude" xml:space="preserve"><value>不包括什么</value></data>
+  <data name="Assistant.Words.Now" xml:space="preserve"><value>现在的内容</value></data>
+  <data name="Assistant.Words.Empty" xml:space="preserve"><value>请写明包括什么：不写的话，就不会查找此类别。</value></data>
+  <data name="Assistant.Do.ProjectCopy.Title" xml:space="preserve"><value>为“{name}”创建副本</value></data>
+  <data name="Assistant.Do.ProjectCopy.Holds" xml:space="preserve"><value>{sources}及其文件、模板和设置，以及 {voices}</value></data>
+  <data name="Assistant.Do.ProjectCopy.HoldsClips" xml:space="preserve"><value>{sources}及其文件、模板和设置、{voices}，以及 {clips}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Size" xml:space="preserve"><value>{size}；可用空间 {free}</value></data>
+  <data name="Assistant.Do.ProjectCopy.Same" xml:space="preserve"><value>现在的项目不会改变。</value></data>
+  <data name="Assistant.Do.ProjectCopy.Done" xml:space="preserve"><value>已为“{name}”创建副本“{copy}”</value></data>
+  <data name="Assistant.Do.Profile.Folder" xml:space="preserve"><value>音频文件夹</value></data>
+  <data name="Assistant.Do.Profile.Lossless" xml:space="preserve"><value>{format} · 无损 · {khz} kHz</value></data>
+  <data name="Assistant.Do.Profile.Overlay" xml:space="preserve"><value>供 CrossVoice Overlay 使用的文件，单个角色</value></data>
+  <data name="Assistant.Do.ProfileCreate.Title" xml:space="preserve"><value>创建导出配置“{name}”</value></data>
+  <data name="Assistant.Do.ProfileCreate.Done" xml:space="preserve"><value>已创建导出配置“{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Title" xml:space="preserve"><value>更改导出配置“{name}”</value></data>
+  <data name="Assistant.Do.ProfileChange.Done" xml:space="preserve"><value>已更改导出配置“{to}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Title" xml:space="preserve"><value>删除导出配置“{name}”</value></data>
+  <data name="Assistant.Do.ProfileDelete.Detail" xml:space="preserve"><value>你已经用它导出的内容会留在原处。</value></data>
+  <data name="Assistant.Do.ProfileDelete.Done" xml:space="preserve"><value>已删除导出配置“{name}”</value></data>
+  <data name="Assistant.Do.Library.Move" xml:space="preserve"><value>移动资料库</value></data>
+  <data name="Assistant.Do.Library.Use" xml:space="preserve"><value>为资料库使用其他文件夹</value></data>
+  <data name="Assistant.Do.Library.Moves" xml:space="preserve"><value>{projects} · {size}</value></data>
+  <data name="Assistant.Do.Library.How" xml:space="preserve"><value>资料库会先复制、检查，然后才从当前文件夹中移除。如需移回，再移动一次即可。</value></data>
+  <data name="Assistant.Do.Library.HowHere" xml:space="preserve"><value>新文件夹在同一磁盘上，因此资料库无需复制即可移动。如需移回，再移动一次即可。</value></data>
+  <data name="Assistant.Do.Library.Stay" xml:space="preserve"><value>当前的项目会留在原处，在你切换回它们的文件夹之前不会显示。</value></data>
+  <data name="Assistant.Do.Library.Moved" xml:space="preserve"><value>资料库现在位于 {to}</value></data>
+  <data name="Assistant.Do.Library.Used" xml:space="preserve"><value>资料库现在是文件夹 {to}</value></data>
+  <data name="Assistant.Do.Compose.Title" xml:space="preserve"><value>合成 {name} 的句子</value></data>
+  <data name="Assistant.Do.Compose.Detail" xml:space="preserve"><value>由组句器完成。在你选出想要的句子之前，不会有任何内容进入资料库。</value></data>
+  <data name="Assistant.Do.Compose.Done" xml:space="preserve"><value>已合成 {name} 的句子</value></data>
+  <data name="Assistant.Do.Compose.None" xml:space="preserve"><value>没有合成出 {name} 的好句子。请换个要求试试。</value></data>
+  <data name="Assistant.Do.Compose.NoMore" xml:space="preserve"><value>没有合成出 {name} 的其他好句子</value></data>
+  <data name="Assistant.Do.Phrases.Title.Other" xml:space="preserve"><value>{name} 的 {count} 个句子，用其说过的词拼接而成</value></data>
+  <data name="Assistant.Do.Phrases.Low" xml:space="preserve"><value>没有句子达到最低分；以下是最好的几句。</value></data>
+  <data name="Assistant.Do.Phrases.Listen" xml:space="preserve"><value>请试听，只保留好的句子的勾选。数字是模型给出的分数。</value></data>
+  <data name="Assistant.Do.Phrases.Where" xml:space="preserve"><value>它们会以存疑状态、不带类别进入资料库，和从组句器送入时一样。</value></data>
+  <data name="Assistant.Do.Phrases.Done.Other" xml:space="preserve"><value>已将 {name} 的 {count} 个句子送入资料库</value></data>
+  <data name="Assistant.Card.Phrases.More" xml:space="preserve"><value>更多</value></data>
+  <data name="Assistant.Card.Phrases.Pieces.Other" xml:space="preserve"><value>{count} 个音段</value></data>
+  <data name="Assistant.Progress.Starting" xml:space="preserve"><value>正在开始…</value></data>
+  <data name="Assistant.Progress.Bytes" xml:space="preserve"><value>{done}/{total}</value></data>
+  <data name="Assistant.Progress.Composing" xml:space="preserve"><value>第 {round}/{rounds} 轮 · 合格：{good}</value></data>
+  <data name="Assistant.Do.ClipsDelete.Title.Other" xml:space="preserve"><value>删除 {count} 个已拒绝的片段</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotRejected.Other" xml:space="preserve"><value>另有 {count} 个因未被拒绝而不包含在内：需要先拒绝它们。</value></data>
+  <data name="Assistant.Do.ClipsDelete.RejectFirst" xml:space="preserve"><value>只会删除已被拒绝的片段。请先在这里拒绝它们，然后再让我删除。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Exported.Other" xml:space="preserve"><value>{count} 个已经导出：它们的文件会留在导出文件夹中，直到您下次导出。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled" xml:space="preserve"><value>它们的音频（{size}）会移到回收站。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Recycled.Linux" xml:space="preserve"><value>它们的音频（{size}）会移到回收站。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever" xml:space="preserve"><value>它们的音频（{size}）在回收站中放不下：将被永久删除。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Forever.Linux" xml:space="preserve"><value>它们的音频（{size}）无法移到回收站：将被永久删除。</value></data>
+  <data name="Assistant.Do.ClipsDelete.NotBack" xml:space="preserve"><value>已删除的片段不会再通过提取生成。</value></data>
+  <data name="Assistant.Do.ClipsDelete.Done.Other" xml:space="preserve"><value>已删除 {count} 个片段</value></data>
+  <data name="Clips.Delete.Bar" xml:space="preserve"><value>已拒绝的片段不会导出，也不会再通过提取生成。它们占用 {size}。</value></data>
+  <data name="Clips.Delete.All.Other" xml:space="preserve"><value>删除 {count} 个已拒绝的片段</value></data>
+  <data name="Clips.Edit.Delete" xml:space="preserve"><value>删除</value></data>
+  <data name="Clips.Edit.Delete.Tip" xml:space="preserve"><value>删除这个已拒绝的片段</value></data>
+  <data name="Clips.Delete.Question.Other" xml:space="preserve"><value>要删除 {count} 个片段吗？</value></data>
+  <data name="Clips.Delete.Recycled" xml:space="preserve"><value>音频会移到回收站，并且不会再通过提取生成。</value></data>
+  <data name="Clips.Delete.Recycled.Linux" xml:space="preserve"><value>音频会移到回收站，并且不会再通过提取生成。</value></data>
+  <data name="Clips.Delete.Forever" xml:space="preserve"><value>音频（{size}）在回收站中放不下：将被永久删除，并且不会再通过提取生成。</value></data>
+  <data name="Clips.Delete.Forever.Linux" xml:space="preserve"><value>音频（{size}）无法移到回收站：将被永久删除，并且不会再通过提取生成。</value></data>
+  <data name="Clips.Delete.NoUndo.Other" xml:space="preserve"><value>Clipper 无法撤销此操作；如果拿不准，请把它们留在“已拒绝”中：可以从那里恢复。</value></data>
+  <data name="Clips.Delete.Checking" xml:space="preserve"><value>正在查看将删除哪些内容…</value></data>
+  <data name="Clips.Notice.Deleted.Other" xml:space="preserve"><value>已删除 {count} 个片段。</value></data>
+  <data name="Error.clip.delete_blocked.Title" xml:space="preserve"><value>无法删除这些片段</value></data>
+  <data name="Error.clip.delete_blocked.Help" xml:space="preserve"><value>其中一个音频文件无法移动；它可能正在其他程序中打开。请将其关闭后重试。未删除任何内容。</value></data>
+  <data name="Event.clip.deleted" xml:space="preserve"><value>已删除被拒绝的片段：{count} 个</value></data>
+  <data name="Assistant.Do.FilesRemove.Samples.Other" xml:space="preserve"><value>{count} 个语音样本会随之丢失：相关角色将用剩下的样本来识别。</value></data>
+  <data name="Sources.Remove.Samples.Other" xml:space="preserve"><value>{count} 个语音样本也会丢失：相关角色将用剩下的样本来识别。</value></data>
+  <data name="Assistant.Refuse.Already.Library" xml:space="preserve"><value>资料库已经在该文件夹中。</value></data>
+  <data name="Assistant.Refuse.Already.Profile" xml:space="preserve"><value>配置“{name}”已经是这样了。</value></data>
+  <data name="Assistant.Refuse.Composing" xml:space="preserve"><value>组句器正在工作。请等它完成，或将其停止。</value></data>
+  <data name="Assistant.Refuse.NoProject" xml:space="preserve"><value>请先打开项目：句子是用当前打开的项目中的语音合成的。</value></data>
+  <data name="Assistant.Refuse.NoWords" xml:space="preserve"><value>{name} 还没有可用来拼接句子的词。组句器使用 Clipper 识别为该角色所说的词，因此请先在“语音”中添加其声音样本。</value></data>
+  <data name="Assistant.Refuse.NotWritten" xml:space="preserve"><value>模型未能写出 {name} 的定义。请再让我试一次，或在“类别”中自己编写。</value></data>
+  <data name="Assistant.Refuse.TooManyClips.Whose" xml:space="preserve"><value>共有 {count} 个片段，而一张卡片最多容纳 {max} 个。它们来自 {names}。请告诉我是哪个角色、一个类别或几个词。</value></data>
+  <data name="Assistant.Refuse.Which.Folder" xml:space="preserve"><value>请写出文件夹的完整路径。</value></data>
+  <data name="Assistant.Looks.Count.NoLimit.Other" xml:space="preserve"><value>{count} 次查询</value></data>
+  <data name="Assistant.Looks.More.Ask" xml:space="preserve"><value>我已查询 {count} 次，但还没有完成。要继续吗？</value></data>
+  <data name="Assistant.Looks.More.Text" xml:space="preserve"><value>我可以根据目前查看到的内容回答，或再查询 {more} 次。上限可在“模型”中更改。</value></data>
+  <data name="Assistant.Looks.More.Text.NoLimit" xml:space="preserve"><value>我可以根据目前查看到的内容回答，或不设上限地继续：点击“停止”即可结束。</value></data>
+  <data name="Assistant.Looks.Button.Enough" xml:space="preserve"><value>用已查看的内容回答</value></data>
+  <data name="Assistant.Web.More.Text.Facts" xml:space="preserve"><value>我可以根据目前读到的内容回答，或再查询 {more} 次。上限可在“模型”中更改。</value></data>
+  <data name="Assistant.Web.More.Text.Facts.NoLimit" xml:space="preserve"><value>我可以根据目前读到的内容回答，或不设上限地继续：点击“停止”即可结束。</value></data>
+  <data name="Assistant.Web.Button.Enough.Facts" xml:space="preserve"><value>用已读内容回答</value></data>
+  <data name="Assistant.Looks.Title.Clipper" xml:space="preserve"><value>正在查看 Clipper 内部</value></data>
+  <data name="Assistant.Looks.Kind.clipper" xml:space="preserve"><value>Clipper</value></data>
+  <data name="Assistant.Looks.Kind.code" xml:space="preserve"><value>代码</value></data>
+  <data name="Assistant.Looks.Kind.file" xml:space="preserve"><value>文件</value></data>
+  <data name="Assistant.Looks.Clipper.Text" xml:space="preserve"><value>版本、引擎、模型和显卡</value></data>
+  <data name="Assistant.Looks.Lines.Other" xml:space="preserve"><value>{count} 行</value></data>
+  <data name="Assistant.Code.From" xml:space="preserve"><value>来自你已安装的 Clipper {version} 的代码</value></data>
+  <data name="Assistant.Code.Open" xml:space="preserve"><value>在 GitHub 上打开，第 {from}–{to} 行</value></data>
+  <data name="Assistant.Web.Facts.Off" xml:space="preserve"><value>联网已关闭，因此没有任何数据离开你的电脑，而我也不会凭记忆回答这个问题。你可以在下方菜单中更改联网权限。</value></data>
+  <data name="Assistant.Web.Facts.Search.Ask" xml:space="preserve"><value>我可以在 Clipper 允许读取的维基中查找，包括维基百科。</value></data>
+  <data name="Assistant.Web.Facts.Search.Auto" xml:space="preserve"><value>我会在维基中查找。只会发送搜索词和页面名称；除你自己写的内容外，不会发送你项目中的任何内容。</value></data>
+  <data name="Assistant.Web.Facts.Unread" xml:space="preserve"><value>我读了一些页面，但模型未能写出回答。你可以再问一次。</value></data>
+  <data name="Assistant.Web.Facts.Other" xml:space="preserve"><value>这个我帮不了你。我只在网上查找与你所处理的剧集、电影、游戏和频道有关的内容，以及与 Clipper 有关的内容。</value></data>
+  <data name="Assistant.Web.Facts.Missing" xml:space="preserve"><value>在我读过的页面中没有找到以下内容：{what}。</value></data>
+  <data name="Assistant.Web.Facts.Nothing" xml:space="preserve"><value>我没有找到提到这一点的页面，也不会凭记忆回答这个问题。</value></data>
+  <data name="Assistant.Web.Facts.Dropped.Other" xml:space="preserve"><value>有 {count} 项内容我无法在其页面上核实，因此没有列出。</value></data>
+  <data name="Assistant.Web.Facts.SameActor" xml:space="preserve"><value>在你的项目中，{first} 和 {last} 是不同的角色。由于声音相同，Clipper 会更难区分他们：请为每个角色添加更多样本，并审核他们的存疑片段。</value></data>
+  <data name="Assistant.Web.Facts.Skipped" xml:space="preserve"><value>没有发送任何内容。我不会凭记忆回答这个问题。</value></data>
+  <data name="Assistant.Web.Auto.Rules.Facts" xml:space="preserve"><value>它会完整阅读每个页面，提供的每条信息都会附上各自的来源页面。Clipper 会检查每个请求：只限规则允许程序读取的网站。</value></data>
+  <data name="Assistant.Web.Row.Write.Text.Facts" xml:space="preserve"><value>根据读到的内容写回答</value></data>
+  <data name="Assistant.Web.Widen.Ask.Facts" xml:space="preserve"><value>我能读取的维基中没有。要查看其他页面吗？</value></data>
+  <data name="Assistant.Web.Widen.Out.Facts" xml:space="preserve"><value>只有所读取的每个页面的地址会离开你的电脑，并附带 Clipper 的名称。除你自己写的内容外，不会包含你项目中的任何内容。</value></data>
+  <data name="Assistant.Web.Button.Keep.Facts" xml:space="preserve"><value>不，算了</value></data>
+  <data name="Assistant.Web.Source.github" xml:space="preserve"><value>GitHub</value></data>
+  <data name="Assistant.Web.GitHub.Title" xml:space="preserve"><value>正在查看 GitHub 上的 Clipper 页面</value></data>
+  <data name="Assistant.Web.GitHub.Done" xml:space="preserve"><value>已查看 GitHub 上的 Clipper 页面</value></data>
+  <data name="Assistant.Web.GitHub.Ask" xml:space="preserve"><value>要查看 GitHub 上的 Clipper 页面吗？</value></data>
+  <data name="Assistant.Web.GitHub.Out" xml:space="preserve"><value>只有获取 Clipper 发布版本和已公开问题的请求会离开你的电脑，并附带 Clipper 的名称。不会包含你输入的任何文字。</value></data>
+  <data name="Assistant.Web.GitHub.Rules" xml:space="preserve"><value>它只读取 Clipper 的发布版本和人们在那里公开的问题。不会发送你输入的任何文字。</value></data>
+  <data name="Assistant.Web.GitHub.Button" xml:space="preserve"><value>查看</value></data>
+  <data name="Assistant.Web.GitHub.Button.Skip" xml:space="preserve"><value>不查看</value></data>
+  <data name="Assistant.Web.GitHub.Search.Ask" xml:space="preserve"><value>我可以查看 GitHub 上的 Clipper 页面。</value></data>
+  <data name="Assistant.Web.GitHub.Search.Auto" xml:space="preserve"><value>我会查看 GitHub 上的 Clipper 页面。只会发送获取其发布版本和已公开问题的请求，不会发送你输入的任何文字。</value></data>
+  <data name="Assistant.Web.GitHub.Refused" xml:space="preserve"><value>GitHub 目前没有响应：它每小时只接受每个连接的少量请求。</value></data>
+  <data name="Assistant.Web.GitHub.Missing" xml:space="preserve"><value>GitHub 上的 Clipper 页面中没有。</value></data>
+  <data name="Assistant.Web.GitHub.NotThere" xml:space="preserve"><value>在 GitHub 上的 Clipper 页面中没有找到以下内容：{what}。</value></data>
+  <data name="Assistant.Web.GitHub.Nothing" xml:space="preserve"><value>GitHub 上的 Clipper 页面没有提到这一点。</value></data>
+  <data name="Assistant.Row.Called" xml:space="preserve"><value>新名称</value></data>
+  <data name="Assistant.Row.Copies" xml:space="preserve"><value>会复制</value></data>
+  <data name="Assistant.Row.Leaves" xml:space="preserve"><value>不复制</value></data>
+  <data name="Assistant.Row.Takes" xml:space="preserve"><value>占用</value></data>
+  <data name="Assistant.Row.Target" xml:space="preserve"><value>目标</value></data>
+  <data name="Assistant.Row.Format" xml:space="preserve"><value>格式</value></data>
+  <data name="Assistant.Row.From" xml:space="preserve"><value>从</value></data>
+  <data name="Assistant.Row.To" xml:space="preserve"><value>到</value></data>
+  <data name="Assistant.Row.Moves" xml:space="preserve"><value>会移动</value></data>
+  <data name="Assistant.Row.There" xml:space="preserve"><value>那里现有</value></data>
+  <data name="Assistant.Row.Checked" xml:space="preserve"><value>我已检查</value></data>
+  <data name="Assistant.Button.JustChange" xml:space="preserve"><value>仅更改文件夹</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoClips" xml:space="preserve"><value>片段和导出</value></data>
+  <data name="Assistant.Do.ProjectCopy.NoExports" xml:space="preserve"><value>导出</value></data>
+  <data name="Assistant.Do.Profile.Lossy" xml:space="preserve"><value>{format} · {kbps} kbps · {khz} kHz</value></data>
+  <data name="Assistant.Do.Library.Free" xml:space="preserve"><value>可用空间 {free}</value></data>
+  <data name="Assistant.Do.Library.CanWrite" xml:space="preserve"><value>该文件夹可以写入</value></data>
+  <data name="Assistant.Do.Library.NoClash" xml:space="preserve"><value>那里没有与你的项目同名的项目</value></data>
+  <data name="Assistant.Do.FilesRemove.Stays" xml:space="preserve"><value>另一副本“{name}”会保留 · {clips}，{published}</value></data>
+  <data name="Assistant.Do.FilesRemove.ComposedAtMost" xml:space="preserve"><value>用到其音段的合成句也会丢失：最多 {count} 个。</value></data>
+  <data name="Assistant.Web.Facts.Ask.Project" xml:space="preserve"><value>搜索不知道您的项目叫什么。如果就是它，只需回答“{project}”。</value></data>
+  <data name="Assistant.Do.Phrases.ListenOne" xml:space="preserve"><value>送入之前请先试听。数字是模型给出的分数。</value></data>
+  <data name="Assistant.Do.Phrases.LowOne" xml:space="preserve"><value>它没有达到最低分，但已是生成的句子中最好的一句。</value></data>
+  <data name="Assistant.Web.Facts.Unsent" xml:space="preserve"><value>我没有搜索您项目中的这些名字，因为您没有写过它们：{names}。如果也想让我搜索，请把它们写出来。</value></data>
+  <data name="Assistant.Say.NotSearched" xml:space="preserve"><value>这次回答我没有上网搜索。请另发一条消息提出要求，我就会去搜索。</value></data>
+  <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>您之前删除的片段可能会再次出现。</value></data>
+  <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>您已将其停止：没有留下任何结果。</value></data>
+  <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>它会以存疑状态、不带类别进入资料库，和从组句器送入时一样。</value></data>
 </root>

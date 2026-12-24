@@ -7,6 +7,8 @@ if (args.Length >= 2 && args[0] == PlatformTests.ParentDeathHelperArgument) retu
 
 // L2: «--generate-web» writes the web client's generated contracts and catalogs.
 if (args.Length >= 1 && args[0] == "--generate-web") return WebGeneration.Run();
+// M9.1 (D301): the installed version's own code and documents, for the assistant: Build-Release.ps1 calls it.
+if (args.Length >= 3 && args[0] == "--pack-source") return SourcePackage.Run(args[1], args[2]);
 // L2: «--web-fixture scenario data web-root [es|en]» serves the web client to its Playwright checks with the tests' fakes.
 if (args.Length >= 4 && args[0] == "--web-fixture") return await WebFixture.RunAsync(args[1], args[2], args[3], args.Length > 4 ? args[4] : "es");
 // D231: the Host's main calls timed on a copy of a large real project, and that copy served to the web's live check; never part of the normal run.
@@ -163,6 +165,8 @@ AssistantTests.RegisterMemory(runner);
 AssistantFilesTests.Register(runner);
 AssistantFileWordsTests.Register(runner);
 AssistantLookTests.Register(runner);
+AssistantItselfTests.Register(runner);
+SourcePackage.Register(runner);
 // D292: images with a question.
 AssistantImageTests.Register(runner);
 // M5: a project duplicated by parts.

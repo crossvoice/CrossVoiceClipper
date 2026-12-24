@@ -13,7 +13,7 @@ import type {
 } from './generated/contracts';
 import type { MomentPhrasesDto, MomentVideoDto, PhraseLabelKind, ProjectVoicesDto, VoiceDetailDto, VoiceDto } from './generated/contracts';
 import type { ExtractionConsoleDto, ExtractionDto } from './generated/contracts';
-import type { ClipChangeDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest, LibraryOrderDto } from './generated/contracts';
+import type { ClipChangeDto, ClipDeleteCheckDto, ClipLevelDto, ClipLibraryDto, ClipSaveRequest, LibraryOrderDto } from './generated/contracts';
 import type { ExportFolderDto, ExportPreviewDto, ExportProfileDto, ExportProfileRequest, ExportRequest, ExportRunDto, ExportStateDto } from './generated/contracts';
 import type { DiagnosticEventDto, ReportPreviewDto, ReportPreviewRequest, UpdateNoticeDto } from './generated/contracts';
 import type { LicensesDto } from './generated/contracts';
@@ -353,6 +353,9 @@ export const api = {
   readyCleaning: (id: string) => post<void>(`projects/${id}/clips/cleaning`),
   saveClip: (id: string, clipId: string, request: ClipSaveRequest) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/save`, request),
   rejectClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/reject`),
+  // M9.5 (252 C, 253 A): what deleting rejected clips takes, and deleting them.
+  checkDeleteClips: (id: string, ids: string[]) => post<ClipDeleteCheckDto>(`projects/${id}/clips/delete/check`, { ids }),
+  deleteClips: (id: string, ids: string[]) => post<ClipChangeDto>(`projects/${id}/clips/delete`, { ids }),
   recoverClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/recover`),
   undoClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/undo`),
   reclassify: (id: string) => post<ClipLibraryDto>(`projects/${id}/clips/reclassify`),
@@ -416,6 +419,8 @@ export const api = {
   askAssistant: (id: string, request: AssistantAskRequest) => post<AssistantConversationDto>(`assistant/conversations/${id}/ask`, request),
   cancelAssistant: (id: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/cancel`),
   runAssistantCard: (id: string, card: string, request: AssistantRunRequest) => post<AssistantConversationDto>(`assistant/conversations/${id}/cards/${card}/run`, request),
+  // M9.5 (257 A): other phrases like the ones on the card.
+  moreOfAssistantCard: (id: string, card: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/cards/${card}/more`),
   dismissAssistantCard: (id: string, card: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/cards/${card}/dismiss`),
   undoAssistantStep: (id: string, step: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/steps/${step}/undo`),
   stopAssistantStep: (id: string, step: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/steps/${step}/stop`),
@@ -434,6 +439,8 @@ export const api = {
   stopWeb: (id: string, web: string) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/stop`),
   // D283 (233 A): beyond the wikis, or not; on after the limit, or write with what was read.
   widenWeb: (id: string, web: string, widen: boolean) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/${widen ? 'widen' : 'keep'}`),
+  // M9.3 (255 A): the same at the limit of the looks at my projects.
+  moreLooks: (id: string, look: string, more: boolean) => post<AssistantConversationDto>(`assistant/conversations/${id}/looks/${look}/${more ? 'more' : 'enough'}`),
   moreWeb: (id: string, web: string, more: boolean) => post<AssistantConversationDto>(`assistant/conversations/${id}/web/${web}/${more ? 'more' : 'enough'}`),
   // D292 (248 A, 251 A): an image of the box as PNG, kept in the Engine's memory until a question names it, and its address to show it again.
   addAssistantImage: (id: string, png: Blob) => sendBlob<AssistantImageDto>('POST', `assistant/conversations/${id}/images`, png),

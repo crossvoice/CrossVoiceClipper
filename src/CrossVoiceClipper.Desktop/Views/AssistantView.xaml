@@ -134,7 +134,8 @@
               <DataTemplate DataType="{x:Type vm:AssistantFile}">
                 <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="11,6" AutomationProperties.AutomationId="AssistantFile">
                   <Grid>
-                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="2" Text="{Binding Length}" Style="{StaticResource Clipper.SmallMuted}" Margin="10,0,0,0" VerticalAlignment="Center" TextWrapping="NoWrap"/>
                     <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding IsMarked}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Name}" AutomationProperties.AutomationId="AssistantFileMark"
                               Visibility="{Binding HasMark, Converter={x:Static ui:Converters.TrueToVisible}}"/>
                     <StackPanel Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding Full}">
@@ -157,6 +158,114 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </ScrollViewer>
+      </Border>
+    </DataTemplate>
+
+    <!-- 258: what an action would do, as rows with their names; ✓ is what Clipper looked at and is right. -->
+    <DataTemplate x:Key="RowsList">
+      <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Margin="0,9,0,0" Padding="12,9,12,3"
+              AutomationProperties.AutomationId="AssistantRows">
+        <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" Grid.IsSharedSizeScope="True">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:AssistantRow}">
+              <Grid Margin="0,0,0,6" AutomationProperties.AutomationId="AssistantRow">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" SharedSizeGroup="Name"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Name}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" MaxWidth="130" TextWrapping="Wrap" Margin="0,0,14,0"/>
+                <ItemsControl Grid.Column="1" ItemsSource="{Binding Values}" Focusable="False">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel>
+                        <ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.Active}" Size="13" Margin="0,3,6,0" VerticalAlignment="Top"
+                                 Visibility="{Binding DataContext.IsChecked, RelativeSource={RelativeSource AncestorType=ItemsControl}, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                        <TextBlock ui:RichText.Pieces="{Binding}" FontSize="13" TextWrapping="Wrap"/>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </DataTemplate>
+
+    <!-- 256 C: a category's text in boxes, to correct by hand before it is saved. -->
+    <Style x:Key="WordsArea" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Background" Value="{DynamicResource Clipper.Window}"/>
+      <Setter Property="BorderBrush" Value="#4A4951"/>
+      <Setter Property="AcceptsReturn" Value="True"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="VerticalContentAlignment" Value="Top"/>
+      <Setter Property="Padding" Value="8,6"/>
+      <Setter Property="MinHeight" Value="34"/>
+      <Setter Property="MaxHeight" Value="190"/>
+      <Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+    </Style>
+    <Style x:Key="WordsLabel" TargetType="TextBlock" BasedOn="{StaticResource Clipper.SmallMuted}">
+      <Setter Property="FontSize" Value="11.5"/>
+      <Setter Property="Margin" Value="0,0,0,4"/>
+    </Style>
+    <DataTemplate x:Key="WordsBoxes" DataType="{x:Type vm:AssistantWordsBox}">
+      <StackPanel Margin="0,9,0,0">
+        <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Padding="12,10,12,1" AutomationProperties.AutomationId="AssistantWordsBoxes">
+          <StackPanel>
+            <TextBlock Text="{Binding Words[Assistant.Words.Definition], Mode=OneWay}" Style="{StaticResource WordsLabel}"/>
+            <TextBox Style="{StaticResource WordsArea}" MinHeight="52" Margin="0,0,0,9" Text="{Binding Definition, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Words[Assistant.Words.Definition], Mode=OneWay}"
+                     AutomationProperties.AutomationId="AssistantWordsDefinition"/>
+            <TextBlock Text="{Binding Words[Assistant.Words.Examples], Mode=OneWay}" Style="{StaticResource WordsLabel}"/>
+            <TextBox Style="{StaticResource WordsArea}" MinHeight="70" Margin="0,0,0,9" Text="{Binding Examples, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Words[Assistant.Words.Examples], Mode=OneWay}"
+                     AutomationProperties.AutomationId="AssistantWordsExamples"/>
+            <TextBlock Text="{Binding Words[Assistant.Words.Exclude], Mode=OneWay}" Style="{StaticResource WordsLabel}"/>
+            <TextBox Style="{StaticResource WordsArea}" Margin="0,0,0,9" Text="{Binding Exclude, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Words[Assistant.Words.Exclude], Mode=OneWay}"
+                     AutomationProperties.AutomationId="AssistantWordsExclude"/>
+          </StackPanel>
+        </Border>
+        <TextBlock Text="{Binding Words[Assistant.Words.Empty], Mode=OneWay}" Style="{StaticResource Under}" Foreground="{DynamicResource Clipper.Warning}" Margin="0,7,0,0"
+                   Visibility="{Binding IsEmpty, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantWordsEmpty"/>
+        <ui:FoldButton Style="{StaticResource LinkButton}" Command="{Binding ShowNowCommand}" IsOpen="{Binding IsNowOpen, Mode=OneWay}" Margin="0,8,0,0" Visibility="{Binding HasNow, Converter={x:Static ui:Converters.TrueToVisible}}"
+                       AutomationProperties.Name="{Binding Words[Assistant.Words.Now], Mode=OneWay}" AutomationProperties.AutomationId="AssistantWordsShowNow">
+          <StackPanel Orientation="Horizontal"><ui:Icon Data="{Binding NowIcon}" Size="12" Margin="0,2,5,0" VerticalAlignment="Top" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/><TextBlock Text="{Binding Words[Assistant.Words.Now], Mode=OneWay}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+        </ui:FoldButton>
+        <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Padding="12,10,12,1" Margin="0,8,0,0" Visibility="{Binding IsNowOpen, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantWordsNow">
+          <StackPanel>
+            <TextBlock Text="{Binding Words[Assistant.Words.Definition], Mode=OneWay}" Style="{StaticResource WordsLabel}"/>
+            <TextBlock Text="{Binding NowDefinition}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,9"/>
+            <StackPanel Visibility="{Binding NowExamples, Converter={x:Static ui:Converters.NotEmptyToVisible}}">
+              <TextBlock Text="{Binding Words[Assistant.Words.Examples], Mode=OneWay}" Style="{StaticResource WordsLabel}"/>
+              <TextBlock Text="{Binding NowExamples}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,9"/>
+            </StackPanel>
+            <StackPanel Visibility="{Binding NowExclude, Converter={x:Static ui:Converters.NotEmptyToVisible}}">
+              <TextBlock Text="{Binding Words[Assistant.Words.Exclude], Mode=OneWay}" Style="{StaticResource WordsLabel}"/>
+              <TextBlock Text="{Binding NowExclude}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,9"/>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </DataTemplate>
+
+    <!-- 257 A: the Compositor's phrases: a mark, ▶, what each says, its pieces and the review's mark. -->
+    <DataTemplate x:Key="PhrasesList">
+      <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Margin="0,9,0,0" AutomationProperties.AutomationId="AssistantPhrases">
+        <ItemsControl ItemsSource="{Binding Phrases}" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate DataType="{x:Type vm:AssistantPhrase}">
+              <Border BorderBrush="{DynamicResource Clipper.RowLine}" BorderThickness="0,0,0,1" Padding="11,6" AutomationProperties.AutomationId="AssistantPhrase">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <CheckBox Style="{StaticResource Clipper.Check}" IsChecked="{Binding IsMarked}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Text}" AutomationProperties.AutomationId="AssistantPhraseMark"
+                            Visibility="{Binding HasMark, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                  <Button Grid.Column="1" Style="{StaticResource Play}" Command="{Binding PlayCommand}" ToolTip="{Binding PlayTooltip}" AutomationProperties.Name="{Binding PlayTooltip}" AutomationProperties.AutomationId="AssistantPhrasePlay"/>
+                  <StackPanel Grid.Column="2" Margin="10,0" VerticalAlignment="Center" Background="Transparent" ToolTip="{Binding Review}">
+                    <TextBlock Text="{Binding Text}" FontSize="13" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding Under}" Style="{StaticResource Clipper.SmallMuted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                  <TextBlock Grid.Column="3" Text="{Binding Score}" Style="{StaticResource Clipper.SmallMuted}" VerticalAlignment="Center" TextWrapping="NoWrap"/>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
       </Border>
     </DataTemplate>
 
@@ -196,7 +305,10 @@
           <ContentControl Content="{Binding}" ContentTemplate="{StaticResource StepMark}" Focusable="False" Margin="0,0,10,0" Visibility="{Binding IsWaiting, Converter={x:Static ui:Converters.FalseToVisible}}"/>
           <StackPanel Grid.Column="1">
             <TextBlock ui:RichText.Pieces="{Binding Title}" Style="{StaticResource Clipper.Strong}" FontSize="13.5" AutomationProperties.AutomationId="AssistantStepTitle"/>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource RowsList}" Focusable="False" Visibility="{Binding ShowRows, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <TextBlock ui:RichText.Pieces="{Binding AllDetails}" Style="{StaticResource Under}" Visibility="{Binding IsWaiting, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <ContentControl Content="{Binding Box}" ContentTemplate="{StaticResource WordsBoxes}" Focusable="False" Visibility="{Binding ShowBox, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource PhrasesList}" Focusable="False" Visibility="{Binding ShowPhrases, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ClipsList}" Focusable="False" Visibility="{Binding ShowClips, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FilesList}" Focusable="False" Visibility="{Binding ShowFiles, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Outcome}" Focusable="False"/>
@@ -355,20 +467,30 @@
         <Border x:Name="Frame" Style="{StaticResource CardFrame}" BorderBrush="{DynamicResource Clipper.AccentBorder}" Visibility="{Binding ShowSingle, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantCard">
           <StackPanel>
             <DockPanel>
-              <ui:Icon x:Name="Mark" Data="{x:Static ui:Icons.Hand}" Foreground="{DynamicResource Clipper.Accent}" Size="17" Margin="0,2,9,0" VerticalAlignment="Top"/>
+              <ui:Icon x:Name="Mark" Data="{Binding First.Icon}" Foreground="{DynamicResource Clipper.Accent}" Size="17" Margin="0,2,9,0" VerticalAlignment="Top"/>
               <TextBlock DockPanel.Dock="Right" Text="{Binding First.FilesMarked}" Style="{StaticResource Clipper.SmallSecondary}" Margin="10,2,0,0" VerticalAlignment="Top"
                          Visibility="{Binding First.ShowFilesMarked, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantFilesMarked"/>
               <TextBlock ui:RichText.Pieces="{Binding First.Title}" Style="{StaticResource Clipper.Strong}" AutomationProperties.AutomationId="AssistantStepTitle"/>
             </DockPanel>
+            <ContentControl Content="{Binding First}" ContentTemplate="{StaticResource RowsList}" Focusable="False" Visibility="{Binding First.ShowRows, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <TextBlock ui:RichText.Pieces="{Binding First.Details}" Style="{StaticResource Under}" Margin="0,8,0,0" Visibility="{Binding First.HasDetails, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantDetails"/>
             <TextBlock ui:RichText.Pieces="{Binding First.Notes}" Style="{StaticResource Note}" Margin="0,8,0,0" Visibility="{Binding First.HasNotes, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <ContentControl Content="{Binding First.Box}" ContentTemplate="{StaticResource WordsBoxes}" Focusable="False" Visibility="{Binding First.ShowBox, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+            <ContentControl Content="{Binding First}" ContentTemplate="{StaticResource PhrasesList}" Focusable="False" Visibility="{Binding First.ShowPhrases, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding First}" ContentTemplate="{StaticResource ClipsList}" Focusable="False" Visibility="{Binding First.ShowClips, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <ContentControl Content="{Binding First}" ContentTemplate="{StaticResource FilesList}" Focusable="False" Visibility="{Binding First.ShowFiles, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <TextBlock Text="{Binding Words[Assistant.Cannot.Project], Mode=OneWay}" Style="{StaticResource Under}" Foreground="{DynamicResource Clipper.Warning}" Margin="0,8,0,0" Visibility="{Binding IsElsewhere, Converter={x:Static ui:Converters.TrueToVisible}}"/>
             <WrapPanel HorizontalAlignment="Right" Margin="0,11,0,0">
               <Button Style="{StaticResource Clipper.Compact}" Command="{Binding DismissCommand}" Content="{Binding Words[Assistant.Card.Cancel], Mode=OneWay}" AutomationProperties.AutomationId="AssistantCardCancel"/>
-              <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" Command="{Binding RunCommand}" Content="{Binding RunText}" Margin="8,0,0,0" AutomationProperties.AutomationId="AssistantCardRun"
-                      Visibility="{Binding ShowAsk, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <!-- 257 A: other phrases like these; 258: the same another way. -->
+              <Button Style="{StaticResource Clipper.Compact}" Command="{Binding MoreCommand}" Content="{Binding Words[Assistant.Card.Phrases.More], Mode=OneWay}" Margin="8,0,0,0" AutomationProperties.AutomationId="AssistantCardMore"
+                      Visibility="{Binding First.ShowPhrases, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <Button Style="{StaticResource Clipper.Compact}" Command="{Binding OtherCommand}" Content="{Binding First.OtherText}" Margin="8,0,0,0" AutomationProperties.AutomationId="AssistantCardOther"
+                      Visibility="{Binding First.HasOther, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" Command="{Binding RunCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="AssistantCardRun"
+                      AutomationProperties.Name="{Binding RunText}" Visibility="{Binding ShowAsk, Converter={x:Static ui:Converters.TrueToVisible}}">
+                <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Check}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,7,0" Visibility="{Binding First.ShowBox, Converter={x:Static ui:Converters.TrueToVisible}}"/><TextBlock Text="{Binding RunText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+              </Button>
               <Button Style="{StaticResource Clipper.DangerCompact}" Command="{Binding RunCommand}" Margin="8,0,0,0" AutomationProperties.AutomationId="AssistantCardDelete" Visibility="{Binding ShowDelete, Converter={x:Static ui:Converters.TrueToVisible}}">
                 <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Trash}" Foreground="{DynamicResource Clipper.Error}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding RunText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
               </Button>
@@ -697,6 +819,9 @@
         <DataTrigger Binding="{Binding IsPage}" Value="True">
           <Setter TargetName="Mark" Property="BorderBrush" Value="#5b3f86"/><Setter TargetName="Mark" Property="Background" Value="#1e1630"/><Setter TargetName="MarkText" Property="Foreground" Value="#c9a6ff"/>
         </DataTrigger>
+        <DataTrigger Binding="{Binding IsGitHub}" Value="True">
+          <Setter TargetName="Mark" Property="BorderBrush" Value="#4a4951"/><Setter TargetName="Mark" Property="Background" Value="#1d1d22"/><Setter TargetName="MarkText" Property="Foreground" Value="{DynamicResource Clipper.Text}"/>
+        </DataTrigger>
       </DataTemplate.Triggers>
     </DataTemplate>
 
@@ -824,7 +949,7 @@
       <Border x:Name="Frame" Style="{StaticResource CardFrame}" Visibility="{Binding IsShown, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooks">
         <StackPanel>
           <DockPanel>
-            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding StopCommand}" VerticalAlignment="Center" Visibility="{Binding IsGoing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksStop">
+            <Button DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Command="{Binding StopCommand}" VerticalAlignment="Center" Visibility="{Binding CanStop, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksStop">
               <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Stop}" Size="12" Margin="0,1,5,0"/><TextBlock Text="{Binding StopText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
             </Button>
             <ui:Icon x:Name="Mark" Data="{x:Static ui:Icons.Search}" Foreground="{DynamicResource Clipper.Accent}" Size="17" Margin="0,0,9,0" VerticalAlignment="Center"/>
@@ -833,7 +958,8 @@
           <Grid Margin="0,9,0,0" Visibility="{Binding IsGoing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksMeter">
             <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
             <TextBlock Text="{Binding Count}" Style="{StaticResource Clipper.SmallSecondary}" VerticalAlignment="Center"/>
-            <ProgressBar Grid.Column="1" Style="{StaticResource CardBar}" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="10,0,0,0" VerticalAlignment="Center"/>
+            <ProgressBar Grid.Column="1" Style="{StaticResource CardBar}" Value="{Binding Percent, Mode=OneWay}" Maximum="100" Margin="10,0,0,0" VerticalAlignment="Center"
+                         Visibility="{Binding HasLimit, Converter={x:Static ui:Converters.TrueToVisible}}"/>
           </Grid>
           <Border Background="{DynamicResource Clipper.Surface}" BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="1" CornerRadius="7" Margin="0,9,0,0"
                   Visibility="{Binding HasList, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="AssistantLooksList">
@@ -850,7 +976,21 @@
               </Border>
             </StackPanel>
           </Border>
-          <TextBlock Text="{Binding Rules}" Style="{StaticResource Note}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding IsGoing, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          <TextBlock Text="{Binding Rules}" Style="{StaticResource Note}" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding ShowRules, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+          <!-- 255 A: at the limit it asks whether to go on, as the internet's list does. -->
+          <Border BorderBrush="{DynamicResource Clipper.Border}" BorderThickness="0,1,0,0" Padding="0,10,0,0" Margin="0,10,0,0" Visibility="{Binding AsksMore, Converter={x:Static ui:Converters.TrueToVisible}}"
+                  AutomationProperties.AutomationId="AssistantLooksMore">
+            <StackPanel>
+              <TextBlock Text="{Binding MoreQuestion}" Style="{StaticResource Clipper.Strong}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding MoreOut}" Style="{StaticResource Note}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+              <WrapPanel HorizontalAlignment="Right" Margin="0,9,0,0">
+                <Button Style="{StaticResource Clipper.Compact}" Command="{Binding EnoughCommand}" Content="{Binding EnoughText}" AutomationProperties.AutomationId="AssistantLooksEnough"/>
+                <Button Style="{StaticResource Clipper.Primary}" MinHeight="32" Padding="12,5" FontSize="13" Margin="8,0,0,0" Command="{Binding MoreCommand}" AutomationProperties.AutomationId="AssistantLooksMoreGo">
+                  <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Arrow}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding MoreText}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+                </Button>
+              </WrapPanel>
+            </StackPanel>
+          </Border>
         </StackPanel>
       </Border>
       <DataTemplate.Triggers>
@@ -877,6 +1017,35 @@
           <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Doc}" Foreground="{DynamicResource Clipper.OnAccent}" Size="14" Margin="0,0,7,0"/><TextBlock Text="{Binding Text}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
         </Button>
       </WrapPanel>
+    </DataTemplate>
+
+    <!-- M9.2: my browser with the search written, where nothing was found. -->
+    <DataTemplate DataType="{x:Type vm:AssistantSearch}">
+      <Button Style="{StaticResource Clipper.Compact}" HorizontalAlignment="Right" Command="{Binding SearchCommand}" ToolTip="{Binding Address}" AutomationProperties.AutomationId="AssistantWebBrowser">
+        <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Search}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{Binding Text}" Style="{StaticResource Clipper.InheritText}"/></StackPanel>
+      </Button>
+    </DataTemplate>
+
+    <!-- 259 A: the files of Clipper's own code an answer comes from. -->
+    <DataTemplate DataType="{x:Type vm:AssistantCode}">
+      <Border Style="{StaticResource CardFrame}" CornerRadius="8" Padding="12,9" AutomationProperties.AutomationId="AssistantCode">
+        <StackPanel>
+          <DockPanel>
+            <ui:Icon Data="{x:Static ui:Icons.Code}" Foreground="{DynamicResource Clipper.Secondary}" Size="14" Margin="0,2,7,0" VerticalAlignment="Top"/>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Clipper.SecondaryText}" FontSize="12.5" TextWrapping="Wrap"/>
+          </DockPanel>
+          <ItemsControl ItemsSource="{Binding Files}" Focusable="False">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:AssistantCodeFile}">
+                <WrapPanel Margin="0,5,0,0" AutomationProperties.AutomationId="AssistantCodeFile">
+                  <Button Style="{StaticResource LinkButton}" Command="{Binding OpenCommand}" IsEnabled="{Binding CanOpen}" ToolTip="{Binding Tip}" Margin="0,0,8,0" Content="{Binding Name}" AutomationProperties.AutomationId="AssistantCodeLink"/>
+                  <TextBlock Text="{Binding Folder}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12.5"/>
+                </WrapPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </Border>
     </DataTemplate>
 
     <!-- D283 (236 B): the pages a question's answer comes from. -->

@@ -49,10 +49,20 @@ internal static class ToolConversation
     /// <summary>A value that is text, or null for anything else (a number, a list, an object).</summary>
     public static string? Text(JsonNode? node) => node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
 
-    /// <summary>A tool call's arguments, when they are a JSON object.</summary>
+    /// <summary>A value as it would be written: a text, a figure, or true or false, whichever way the model gives it; null for a list, an object or nothing.</summary>
+    public static string? Written(JsonNode? node) => node is JsonValue value ? value.TryGetValue<string>(out var text) ? text : value.ToJsonString() : null;
+
+    /// <summary>A tool call's arguments, when they are a JSON object. The model sometimes closes an argument in its own format inside the argument's text, and goes on with another call: that is not part of it.</summary>
     public static JsonObject? Arguments(string arguments)
     {
-        try { return JsonNode.Parse(arguments.Length == 0 ? "{}" : arguments) as JsonObject; }
+        JsonObject? json;
+        try { json = JsonNode.Parse(arguments.Length == 0 ? "{}" : arguments) as JsonObject; }
         catch (JsonException) { return null; }
+        if (json is null || !Marks.Any(m => arguments.Contains(m, StringComparison.Ordinal) || arguments.Contains(JsonEncodedText.Encode(m).Value, StringComparison.OrdinalIgnoreCase))) return json;
+        foreach (var (name, text) in json.Select(p => (p.Key, Text(p.Value))).ToList())
+            if (text is not null && Marks.Select(m => text.IndexOf(m, StringComparison.Ordinal)).Where(at => at >= 0).DefaultIfEmpty(-1).Min() is >= 0 and var end) json[name] = text[..end].TrimEnd();
+        return json;
     }
+
+    static readonly string[] Marks = ["</parameter>", "</function>", "<tool_call>", "</tool_call>"];
 }

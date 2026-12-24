@@ -111,6 +111,8 @@ public static class Icons
     public static readonly Geometry Up = G("M12,19 V5 M6,11 l6,-6 l6,6");
     // Slice M7.1 (docs/design/assistant-guide-20261221/build.py): the guide.
     public static readonly Geometry Book = G("M5,4 h11 a3,3 0 0 1 3,3 v13 H8 a3,3 0 0 1 -3,-3 z M5,17 a3,3 0 0 1 3,-3 h11");
+    /// <summary>M9.1 (docs/design/m9-assistant-20261224/build.py, 259 A): Clipper's own code.</summary>
+    public static readonly Geometry Code = G("M9,7 l-5,5 l5,5 M15,7 l5,5 l-5,5");
     // 227 A (docs/design/library-order-20261222/build.py): the Library's headers that order it.
     public static readonly Geometry Down = G("M12,5 v14 M6,13 l6,6 l6,-6");
     public static readonly Geometry UpDown = G("M8,9 l4,-4 l4,4 M8,15 l4,4 l4,-4");

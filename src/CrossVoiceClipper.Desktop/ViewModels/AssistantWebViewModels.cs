@@ -56,40 +56,45 @@ public sealed class AssistantWeb : ObservableObject
     public string RefusedText => First?.Note is { } note ? Words.Plain(note) : "";
     public bool CanOpen => First?.Address is { } a && a.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
 
-    public string Question => Words["Assistant.Web.Ask.Search"];
-    public string Out => Words["Assistant.Web.Ask.Out"];
-    public string GoText => Words["Assistant.Web.Button.Search"];
+    /// <summary>M9.2: what it searches for: a template's lines, something about the series of a project, or Clipper's own releases and issues on GitHub. The texts that are not the same say so.</summary>
+    bool AtGitHub => Dto.Purpose == "clipper";
+    string For(string key) => Words[Dto.Purpose != "lines" && Loc.Has(key + ".Facts") ? key + ".Facts" : key];
+
+    public string Question => Words[AtGitHub ? "Assistant.Web.GitHub.Ask" : "Assistant.Web.Ask.Search"];
+    public string Out => Words[AtGitHub ? "Assistant.Web.GitHub.Out" : "Assistant.Web.Ask.Out"];
+    public string GoText => Words[AtGitHub ? "Assistant.Web.GitHub.Button" : "Assistant.Web.Button.Search"];
 
     public Geometry Icon => Dto.Auto ? Icons.Shield : Icons.Globe;
     /// <summary>D283: in the wikis, or beyond them once I let it.</summary>
-    public string Title => Words[Dto.Level >= 2 ? (Dto.Ended ? "Assistant.Web.Beyond.Done" : "Assistant.Web.Beyond.Title") : Dto.Ended ? "Assistant.Web.Auto.Done" : "Assistant.Web.Auto.Title"];
+    public string Title => Words[AtGitHub ? (Dto.Ended ? "Assistant.Web.GitHub.Done" : "Assistant.Web.GitHub.Title") : Dto.Level >= 2 ? (Dto.Ended ? "Assistant.Web.Beyond.Done" : "Assistant.Web.Beyond.Title") : Dto.Ended ? "Assistant.Web.Auto.Done" : "Assistant.Web.Auto.Title"];
     public bool CanStop => !Dto.Ended;
-    public string Count => Dto.MostRequests == 0 ? Words.Format("Assistant.Web.Auto.Count.NoLimit", ("used", Words.Whole(Dto.Used)))
-        : Words.Format("Assistant.Web.Auto.Count", ("used", Words.Whole(Dto.Used)), ("most", Words.Whole(Dto.MostRequests)));
+    public string Count => Dto.MostRequests == 0 ? Words.Plural("Assistant.Looks.Count.NoLimit", Dto.Used)
+        : Words.Format("Assistant.Looks.Count", ("used", Words.Whole(Dto.Used)), ("most", Words.Whole(Dto.MostRequests)));
     public double Percent => Dto.MostRequests == 0 ? 0 : Math.Min(100, 100.0 * Dto.Used / Dto.MostRequests);
     public bool HasLimit => Dto.MostRequests > 0;
 
     /// <summary>D283 (233 A): the list stops on the question to go beyond the wikis, or to go on after the limit.</summary>
     public bool AsksWiden => Dto.Widen && !Dto.Ended;
     public bool AsksMore => Dto.More && !Dto.Ended;
-    public string WidenQuestion => Words["Assistant.Web.Widen.Ask"];
-    public string WidenOut => Words["Assistant.Web.Widen.Out"];
+    public string WidenQuestion => For("Assistant.Web.Widen.Ask");
+    public string WidenOut => For("Assistant.Web.Widen.Out");
     public string WidenText => Words["Assistant.Web.Button.Widen"];
-    public string KeepText => Words["Assistant.Web.Button.Keep"];
+    public string KeepText => For("Assistant.Web.Button.Keep");
     public string MoreQuestion => Words.Format("Assistant.Web.More.Ask", ("count", Words.Whole(Dto.Used)));
-    public string MoreOut => Dto.Next == 0 ? Words["Assistant.Web.More.Text.NoLimit"] : Words.Format("Assistant.Web.More.Text", ("more", Words.Whole(Dto.Next)));
+    public string MoreOut => Dto.Next == 0 ? Words[Dto.Purpose == "lines" ? "Assistant.Web.More.Text.NoLimit" : "Assistant.Web.More.Text.Facts.NoLimit"]
+        : Words.Format(Dto.Purpose == "lines" ? "Assistant.Web.More.Text" : "Assistant.Web.More.Text.Facts", ("more", Words.Whole(Dto.Next)));
     public string MoreText => Dto.Next == 0 ? Words["Assistant.Web.Button.More.NoLimit"] : Words.Format("Assistant.Web.Button.More", ("more", Words.Whole(Dto.Next)));
-    public string EnoughText => Words["Assistant.Web.Button.Enough"];
-    public string Rules => Words.Format("Assistant.Web.Auto.Rules", ("most", Words.Whole(Dto.MostRequests)));
+    public string EnoughText => For("Assistant.Web.Button.Enough");
+    public string Rules => AtGitHub ? Words["Assistant.Web.GitHub.Rules"] : For("Assistant.Web.Auto.Rules");
     public bool ShowRules => !Dto.Ended && !AsksWiden && !AsksMore;
     /// <summary>221 A's last row: the model thinking what to search or read, or the draft being written.</summary>
     public bool ShowWorking => !Dto.Ended && (Dto.Thinking || Dto.Writing);
     public string WorkingKind => Words[Dto.Writing ? "Assistant.Web.Row.Write" : "Assistant.Web.Row.Think"];
-    public string WorkingText => Words[Dto.Writing ? "Assistant.Web.Row.Write.Text" : "Assistant.Web.Row.Think.Text"];
+    public string WorkingText => Dto.Writing ? For("Assistant.Web.Row.Write.Text") : Words["Assistant.Web.Row.Think.Text"];
     public string WorkingState => Words[Dto.Writing ? "Assistant.Web.Going.write" : "Assistant.Web.Going.think"];
     public bool HasRequests => Dto.Requests.Count > 0;
     public string StopText => Words["Assistant.Web.Button.Stop"];
-    public string SkipText => Words["Assistant.Web.Button.Skip"];
+    public string SkipText => Words[AtGitHub ? "Assistant.Web.GitHub.Button.Skip" : "Assistant.Web.Button.Skip"];
     public string PasteText => Words["Assistant.Web.Button.Paste"];
     public string OpenText => Words["Assistant.Web.Button.Open"];
 
@@ -126,6 +131,8 @@ public sealed class AssistantWebRequest : ObservableObject
     public bool IsWiki => Dto.Source == AssistantWebSources.Wiki;
     public bool IsSteam => Dto.Source == AssistantWebSources.Steam;
     public bool IsPage => Dto.Source == AssistantWebSources.Web;
+    /// <summary>M9.2: Clipper's own releases and issues.</summary>
+    public bool IsGitHub => Dto.Source == AssistantWebSources.GitHub;
     public string Text => Shown(Dto);
     public string Site => Dto.Site;
     public bool IsGoing => Dto.State == AssistantWebState.Going;

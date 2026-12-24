@@ -193,9 +193,9 @@ static partial class AcquisitionTests
 
             // The bar's and the dialog's counts, from one query.
             var impact = s.Engine.GetItemsImpact(s.Project, source, new SourceItemsRequest([ep2]));
-            Assert.True(impact == new SourceItemsImpactDto(1, ep2Phrases, ep2Clips, ep2Published, 2), $"ep2's counts: {impact}");
+            Assert.True(impact == new SourceItemsImpactDto(1, ep2Phrases, ep2Clips, ep2Published, 2, 1), $"ep2's counts: {impact}");
             var both = s.Engine.GetItemsImpact(s.Project, source, new SourceItemsRequest([ep1, ep2]));
-            Assert.True(both.Items == 2 && both.Phrases == ep1Phrases + ep2Phrases && both.Composed == 3, "a line of both files counts once");
+            Assert.True(both.Items == 2 && both.Phrases == ep1Phrases + ep2Phrases && both.Composed == 3 && both.Samples == 2, "a line of both files counts once, and the voice samples of each");
 
             var copy = Folder(s.W.Sources()).Items.Single(i => i.Id == ep2).AudioPath!;
             var recycled = s.W.Bin.Recycled.Count;
@@ -262,7 +262,7 @@ static partial class AcquisitionTests
             var sources = w.WaitAllReady(2);
             var single = sources.Sources.Single(s => s.Kind == SourceKind.File);
             Assert.Fails(ErrorCodes.InvalidRequest, () => w.Engine.RemoveItems(w.Project, single.Id, new SourceItemsRequest([single.Items[0].Id])));
-            Assert.Equal(new SourceItemsImpactDto(1, 0, 0, 0, 0), w.Engine.GetItemsImpact(w.Project, single.Id, new SourceItemsRequest([single.Items[0].Id])), "D299: a source of any kind says what it holds");
+            Assert.Equal(new SourceItemsImpactDto(1, 0, 0, 0, 0, 0), w.Engine.GetItemsImpact(w.Project, single.Id, new SourceItemsRequest([single.Items[0].Id])), "D299: a source of any kind says what it holds");
             var folder = Folder(sources);
             Assert.Fails(ErrorCodes.SourceNotFound, () => w.Engine.SetItemsExcluded(w.Project, folder.Id, new SourceItemsExcludeRequest([single.Items[0].Id], true)));
             await using var app = TestHost.Build(new CrossVoiceClipper.Engine.Application.EngineOptions
@@ -282,7 +282,7 @@ static partial class AcquisitionTests
             var source = added.Sources.Sources.Single();
             var ids = source.Items.Select(i => i.Id).ToList();
             var impact = await client.ItemsImpactAsync(project, source.Id, new SourceItemsRequest(ids));
-            Assert.True(impact == new SourceItemsImpactDto(1, 0, 0, 0, 0), "counts over HTTP");
+            Assert.True(impact == new SourceItemsImpactDto(1, 0, 0, 0, 0, 0), "counts over HTTP");
             var excluded = await client.SetItemsExcludedAsync(project, source.Id, new SourceItemsExcludeRequest(ids, true));
             Assert.True(excluded.Sources.Single().Items.Single().Excluded, "excluded over HTTP");
             var kept = await client.KeepGoneItemsAsync(project, source.Id, new SourceItemsRequest(ids));
