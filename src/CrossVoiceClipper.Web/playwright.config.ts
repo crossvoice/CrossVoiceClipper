@@ -5,14 +5,17 @@ import path from 'node:path';
 // on the Kubuntu PC (D142). CLIPPER_BROWSER picks the browser (firefox, as CrossVoice Overlay's web tools, or chromium); CLIPPER_EVIDENCE
 // is where the screens and results go.
 const evidence = process.env.CLIPPER_EVIDENCE ?? path.join('..', '..', '.local', 'evidence', 'l2-web');
+// GitHub's machines: a check that fails is written on the run's page, and a write to their disks can take several seconds.
+const github = process.env.GITHUB_ACTIONS === 'true';
 export default defineConfig({
   testDir: './tests',
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 150_000,
+  timeout: github ? 300_000 : 150_000,
+  expect: { timeout: github ? 20_000 : 5_000 },
   outputDir: path.join(evidence, 'browser-artifacts'),
-  reporter: [['list'], ['json', { outputFile: path.join(evidence, 'results.json') }]],
+  reporter: [['list'], ['json', { outputFile: path.join(evidence, 'results.json') }], ...(github ? [['github'] as const] : [])],
   use: {
     browserName: (process.env.CLIPPER_BROWSER as 'firefox' | 'chromium' | undefined) ?? 'firefox',
     viewport: { width: 1600, height: 900 },
