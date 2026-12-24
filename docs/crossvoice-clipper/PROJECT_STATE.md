@@ -5,8 +5,9 @@
 The next public version (D309), with everything since 1.1.0: the assistant, the 30 languages, Qwen4 as the recommended model, and what `asistente.7` has. **Projects go from version 12 of their database to 14**, 1.1.0 cannot open them
 afterwards, and Clipper keeps no copy.
 
-- **Fixture-tested on the final code:** 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; the web client's 219 in Firefox and in Chromium; the Windows client's off-screen checks.
+- **Fixture-tested on the final code:** 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; the web client's 220 in Firefox and in Chromium; the Windows client's off-screen checks.
 - **Live-executed with made-up data:** the update from the published 1.1.0, its projects and its setup (EXPERIMENT_LOG, 2026-12-24).
+- **Corrected after GitHub's first run:** a project copied while Clipper writes one of its clips waits on Linux too, where it failed; images added right as the assistant's panel opens join the question; and the checks no longer depend on the PC's own card and memory (EXPERIMENT_LOG, 2026-12-24).
 - **The guide** has its screenshots taken again, with the assistant's.
 - **Not checked:** the Linux package on the Kubuntu PC; a native reader of the 28 languages translated by a language model.
 

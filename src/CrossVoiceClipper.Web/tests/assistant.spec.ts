@@ -206,9 +206,9 @@ for (const language of ['es', 'en'] as const) {
       // With some room, the panel gives way first: the page keeps what it has in the smallest window.
       await page.setViewportSize({ width: 1600, height: 900 });
       await expect(page.getByTestId('AssistantPanel')).toHaveAttribute('data-over', 'false');
-      expect((await box(page, 'AssistantPanel')).width).toBe(420);
+      await expect.poll(async () => (await box(page, 'AssistantPanel')).width).toBe(420);
       await page.setViewportSize({ width: 2048, height: 1152 });
-      expect((await box(page, 'AssistantPanel')).width).toBe(460);
+      await expect.poll(async () => (await box(page, 'AssistantPanel')).width).toBe(460);
 
       // A question outside a project, and the conversation kept from page to page.
       const most = await ask(page, es ? '¿Qué proyecto ocupa más?' : 'Which project takes the most space?');

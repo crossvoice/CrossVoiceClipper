@@ -178,7 +178,7 @@ static partial class VoiceTests
             var engine = new ClipperEngine(new EngineOptions
             {
                 DataDirectory = Data, Time = Time, RecycleBin = Bin,
-                Models = new ModelsOptions { ResumeOnStart = false },
+                Models = TestPc.Models(),
                 Sources = new SourcesOptions { Media = Media, Language = Language, Links = Links, DiskRetry = TimeSpan.FromMilliseconds(200) },
                 Voices = new VoicesOptions { Preparer = preparer ?? Preparer, RetryDelay = TimeSpan.FromMilliseconds(50), SoundDetector = _sounds, StyleBackfill = _style },
                 Extraction = _extraction ?? new ExtractionOptions(),
@@ -1006,7 +1006,7 @@ static partial class VoiceTests
             await using var app = TestHost.Build(new EngineOptions
             {
                 DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
-                Models = new ModelsOptions { ResumeOnStart = false, Gpu = new OneCard() },
+                Models = TestPc.Models(new OneCard()),
                 Sources = new SourcesOptions { Media = media, Language = new AcquisitionTests.FakeLanguage(), Links = new AcquisitionTests.FakeLinks() },
                 Voices = new VoicesOptions { Preparer = preparer },
             });
@@ -1113,7 +1113,7 @@ static partial class VoiceTests
         public ClipperEngine New(IGpuProbe probe) => new(new EngineOptions
         {
             DataDirectory = Temp.Sub("data"), RecycleBin = new FakeRecycleBin(Temp.Sub("bin")),
-            Models = new ModelsOptions { ResumeOnStart = false, Gpu = probe },
+            Models = TestPc.Models(probe),
             Voices = new VoicesOptions { Preparer = new FakePreparer { Ready = false } },
         });
 

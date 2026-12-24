@@ -476,7 +476,7 @@ static class DuplicateTests
             using var temp = new TempDir();
             var app = TestHost.Build(new EngineOptions
             {
-                DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")), Models = new ModelsOptions { ResumeOnStart = false },
+                DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")), Models = TestPc.Models(),
             });
             await app.StartAsync();
             try

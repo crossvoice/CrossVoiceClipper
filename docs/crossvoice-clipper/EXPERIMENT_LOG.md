@@ -10,6 +10,20 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-24 · The suite on a PC without a graphics card, and copying a project on Linux
+
+**What:** the first run of 1.2.0's suite on GitHub's machines (`849191a`) failed 11 checks on Windows, and the same and one more on Linux, that pass on my PC. No version had gone out.
+
+- **Eleven were the checks' own.** They read the real card and the real memory of the PC they run on. GitHub's machines have no card and less than 30 GB, and there Clipper rightly refuses to extract and chooses the smaller model (D246). They
+  now run as a PC with a card and 34 GB, which is written in one place (`TestPc`).
+- **One was Clipper's, on Linux only:** copying a project while Clipper writes one of its clips failed whole («project.copy_failed») instead of waiting for that clip. The wait knew only Windows' error for a file in use; on Linux
+  it is another one, and now it waits there too. Nothing was lost: the copy was refused and the original stays as it is.
+- **One more in the web client,** found repeating its checks with the PC busy: images added right as the assistant's panel opens, before it has read what a question takes, were left out with a false reason («10 fit in a question»).
+  Now they wait for it. The new check fails on the page before the change. And the panel's width was measured before the browser had moved it: 7 of 10 failed, and now 10 of 10 pass.
+- **How it was checked:** a build that sees no card and 16 GB fails the same eleven on my PC, and passes with the change.
+
+**Limits:** the copy on Linux is only checked by the suite on GitHub's machine, not by hand.
+
 ## 2026-12-24 · Updating the published 1.1.0 to 1.2.0 (D309)
 
 **What:** what happens to someone who has 1.1.0 and installs 1.2.0. Made-up projects written by 1.1.0's own code (tag `v1.1.0`): with composed lines, a Library, voices, exports and sources waiting. Each one opened with the published

@@ -182,7 +182,7 @@ static partial class AcquisitionTests
                 Loopback = true,
                 Engine = new EngineOptions
                 {
-                    DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")), Models = new ModelsOptions { ResumeOnStart = false },
+                    DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")), Models = TestPc.Models(),
                     Sources = new SourcesOptions { Media = media, Language = new FakeLanguage(), Links = new FakeLinks() },
                 },
             });

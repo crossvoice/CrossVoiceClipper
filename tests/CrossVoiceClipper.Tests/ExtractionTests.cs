@@ -822,7 +822,7 @@ static class ExtractionTests
             await using var app = TestHost.Build(new EngineOptions
             {
                 DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
-                Models = new ModelsOptions { ResumeOnStart = false },
+                Models = TestPc.Models(),
                 Sources = new SourcesOptions { Media = media, Language = new AcquisitionTests.FakeLanguage(), Links = new AcquisitionTests.FakeLinks() },
                 Voices = new VoicesOptions { Preparer = preparer },
                 Extraction = new ExtractionOptions { Classifier = classifier, Audio = audio },

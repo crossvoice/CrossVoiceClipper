@@ -644,7 +644,7 @@ static class ModelTests
             var app = TestHost.Build(new EngineOptions
             {
                 DataDirectory = temp.Sub("data"),
-                Models = new ModelsOptions { ResumeOnStart = false, Gpu = new FakeGpu(GpuStatus.NotFound) },
+                Models = TestPc.Models(new FakeGpu(GpuStatus.NotFound)),
             });
             await app.StartAsync();
             try

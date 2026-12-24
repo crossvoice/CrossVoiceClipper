@@ -282,11 +282,13 @@ export class AssistantModel {
     const batch = async () => {
       let left = 0;
       let problem: string | null = null;
+      // Added right as the panel opens, they wait until it has read what a question takes; without the Host, the live connection says it.
+      for (let tries = 0; !this.info && tries < 3; tries++) await this.refresh();
       for (const file of files) {
         try {
           const rules = this.info?.images;
-          if (this.id !== id) continue;
-          if (!rules || this.images.length >= rules.most) { left++; continue; }
+          if (this.id !== id || !rules) continue;
+          if (this.images.length >= rules.most) { left++; continue; }
           let made: { png: Blob; thumbnail: string };
           try { made = await pngOf(file, rules.maxSide, rules.maxBytes); } catch (failure) { problem = unusable(failure); continue; }
           let image;

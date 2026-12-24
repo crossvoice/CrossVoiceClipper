@@ -100,6 +100,20 @@ async function drag(page: Page, how: 'dragenter' | 'drop', files: FileGiven[]) {
 const tiles = (page: Page) => page.getByTestId('AssistantImageTile');
 const choose = (page: Page, files: FileGiven[]) => page.getByTestId('AssistantImageFile').setInputFiles(files);
 
+test('assistant images: the ones added right as the panel opens wait until it has read what a question takes', async ({ page }) => {
+  const clipper = await startClipper('images', 'es');
+  try {
+    await page.route('**/api/assistant', async route => { await new Promise(r => setTimeout(r, 1500)); await route.continue(); });
+    await open(page, clipper);
+    await choose(page, [png(640, 360, 0), png(800, 450, 1)]);
+    await expect(tiles(page)).toHaveCount(2);
+    await expect(page.getByTestId('AssistantImagesCount')).toContainText('2 imágenes');
+    await expect(page.getByTestId('AssistantPanel')).not.toContainText('No se han añadido');
+  } finally {
+    await clipper.stop();
+  }
+});
+
 for (const language of ['es', 'en'] as const) {
   const es = language === 'es';
 

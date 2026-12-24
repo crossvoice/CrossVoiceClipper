@@ -153,6 +153,16 @@ sealed class TempDir : IDisposable
     }
 }
 
+/// <summary>The PC the tests run as: a compatible card and enough memory for the recommended model. Without it an Engine reads the real ones,
+/// and on a PC with no card or with less memory it rightly refuses to extract and chooses the smaller model.</summary>
+static class TestPc
+{
+    public static Engine.Application.ModelsOptions Models(Engine.Infrastructure.Models.IGpuProbe? card = null) => new()
+    {
+        ResumeOnStart = false, Gpu = card ?? new ModelTests.FakeGpu(Engine.Contracts.GpuStatus.Compatible), SystemMemory = () => 34_000_000_000,
+    };
+}
+
 /// <summary>L1: a Host for the tests on the transport this OS has: a unique current-user named pipe on Windows, as the
 /// Desktop uses (and as every test did before L1); the loopback transport elsewhere, where named pipes do not exist.</summary>
 static class TestHost

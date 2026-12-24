@@ -247,7 +247,7 @@ static partial class AcquisitionTests
             var engine = new ClipperEngine(new EngineOptions
             {
                 DataDirectory = Data, Time = Time, RecycleBin = Bin,
-                Models = new ModelsOptions { ResumeOnStart = false },
+                Models = TestPc.Models(),
                 Sources = new SourcesOptions
                 {
                     Media = Media, Language = Language, Links = Links, WatchSettle = TimeSpan.FromMilliseconds(150),
@@ -758,7 +758,7 @@ static partial class AcquisitionTests
             await using var app = TestHost.Build(new EngineOptions
             {
                 DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
-                Models = new ModelsOptions { ResumeOnStart = false },
+                Models = TestPc.Models(),
                 Sources = new SourcesOptions { Media = media, Language = new FakeLanguage(), Links = new FakeLinks() },
             });
             await app.StartAsync();

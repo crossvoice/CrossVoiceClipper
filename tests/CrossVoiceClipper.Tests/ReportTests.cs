@@ -55,7 +55,7 @@ static class ReportTests
             Engine = new ClipperEngine(new EngineOptions
             {
                 DataDirectory = Temp.Sub("data"), RecycleBin = new FakeRecycleBin(Temp.Sub("bin")), Time = Time,
-                Models = new ModelsOptions { ResumeOnStart = false, Gpu = new Card() },
+                Models = TestPc.Models(new Card()),
                 Reports = new ReportsOptions { OperatingSystem = "Windows 11 Pro 24H2 (26100)" },
             });
             Engine.CompleteFirstStart(new FirstStartRequest(Languages.Spanish, Temp.Sub("Biblioteca")));
@@ -215,7 +215,7 @@ static class ReportTests
             var app = TestHost.Build(new EngineOptions
             {
                 DataDirectory = temp.Sub("data"), RecycleBin = new FakeRecycleBin(temp.Sub("bin")),
-                Models = new ModelsOptions { ResumeOnStart = false, Gpu = new Card() },
+                Models = TestPc.Models(new Card()),
                 Reports = new ReportsOptions { OperatingSystem = "Windows 11" },
             });
             await app.StartAsync();

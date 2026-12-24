@@ -277,14 +277,20 @@ public sealed partial class ClipperEngine
             return true;
         }
         catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException && !File.Exists(from)
-            || !file.Share && OperatingSystem.IsWindows() && ex is IOException && (ex.HResult & 0xFFFF) is SharingViolation or LockViolation && !File.Exists(to))
+            || !file.Share && ex is IOException io && BeingWritten(io) && !File.Exists(to))
         {
             return false;
         }
     }
 
+    /// <summary>Whether a file could not be opened because Clipper is writing it right now: Windows' sharing or lock violation, and on Linux
+    /// the EWOULDBLOCK of the lock .NET takes there for the same.</summary>
+    static bool BeingWritten(IOException ex) =>
+        OperatingSystem.IsWindows() ? (ex.HResult & 0xFFFF) is SharingViolation or LockViolation : ex.HResult == WouldBlock;
+
     const int SharingViolation = 32;
     const int LockViolation = 33;
+    const int WouldBlock = 11;
 
     /// <summary>Called inside the Engine's lock, right after the database is copied: the files copied before it are made those of that
     /// moment. Usually nothing changed; while the original extracts or is reviewed, a few masters did.</summary>
