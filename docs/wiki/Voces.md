@@ -77,7 +77,7 @@ En los idiomas en los que un nombre cambia de terminación según la frase, aña
 
 ![La página de un personaje con una sugerencia y lo asentado que está su reconocimiento](images/51-character-es.png)
 
-En cuanto un personaje se reconoce, su página te va sugiriendo frases que pueden ser suyas, primero las dudosas. Llegan de una en una, como las muestras («Sugerencias de *nombre* · 1 de N»), con el vídeo del momento y sus otras frases. Responde a cada una:
+En cuanto un personaje se reconoce, su página te va sugiriendo frases que pueden ser suyas, primero las dudosas. Llegan de una en una, como las muestras («Sugerencias de *nombre* · 1 de N»), con el vídeo del momento y sus otras frases. En todas ellas, el personaje de la página es el primero de **¿Quién habla?**. Responde a cada una:
 
 - **Es *nombre***: es suya y pasa a ser una referencia.
 - **Es *nombre*, con ruido**: es suya, pero se oye con mucho ruido o música (mira más abajo).

@@ -77,7 +77,7 @@ In languages where a name changes its ending with the sentence, add the other fo
 
 ![A character's page with a suggestion and how settled its recognition is](images/51-character-en.png)
 
-Once a character is recognized, its page keeps suggesting phrases that may be theirs, the doubtful ones first. They come one at a time, like the samples («Suggestions for *name* · 1 of N»), with the moment's video and the moment's other phrases. Answer each one:
+Once a character is recognized, its page keeps suggesting phrases that may be theirs, the doubtful ones first. They come one at a time, like the samples («Suggestions for *name* · 1 of N»), with the moment's video and the moment's other phrases. On all of them, the page's character comes first under **Who is speaking?**. Answer each one:
 
 - **It's *name***: it is theirs and becomes a reference.
 - **It's *name*, noisy**: it is theirs, but heard under heavy noise or music (see below).

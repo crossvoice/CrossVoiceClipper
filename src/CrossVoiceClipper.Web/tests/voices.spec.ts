@@ -301,6 +301,12 @@ for (const language of ['es', 'en'] as const) {
         : '“Kid”: said 4 times in 2 files. First, the voice that comes back most near the name.');
       await expect(page.getByTestId('NameSearchNames').locator('.pill')).toHaveText(['Kid']);
       await expect(card.locator('.pill')).toHaveText(es ? /^Voz repetida en 2 archivos$/ : /^Voice repeated in 2 files$/);
+      // D308: every row offers the characters in the card's order, the page's own first, though it is the last of the project.
+      const others = (await card.getByTestId('CardAnswerCharacter').allTextContents()).map(text => text.replace(/^\d+\s*/, ''));
+      expect(others.length).toBeGreaterThan(1);
+      const rows = page.getByTestId('MomentPhrase');
+      await expect(rows.first()).toBeVisible();
+      for (let i = 0; i < await rows.count(); i++) await expect(rows.nth(i).getByTestId('SpeakerChip')).toHaveText(['Mr. Kid', ...others]);
 
       // Every card says where the name is said: marked in its phrase of the moment, or under the card when that phrase is not among them.
       let marked = 0, told = 0;

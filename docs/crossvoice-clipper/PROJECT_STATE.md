@@ -1,13 +1,24 @@
 # Project state
 
-## Candidate `asistente.6` · ▶ in Voces no longer stuck, and its videos at full volume · not tried by hand · 2026-12-24
+## Candidate `asistente.7` · the characters in one order on every phrase of a character's page (D308) · not tried by hand · 2026-12-24
+
+For Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.6`: the same, with this change. Projects stay at version 14 of their database.
+
+What I found confirming suggestions in `asistente.6`: the card had the page's character first and the moment's other phrases did not. Now it goes first on all of them, in both clients, and the others follow as on the card. In the
+Windows client, a character created on another phrase is offered on the card at once.
+
+- **Fixture-tested:** 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; the web client's 219 in Firefox; in the Windows client, `--s4` and `--voices-named` (the last also in Arabic). The checks of
+  the order fail on the code of `0223837` in both clients.
+- **Not checked:** by hand; the Linux build on the Kubuntu PC.
+
+## Candidate `asistente.6` · ▶ in Voces no longer stuck, and its videos at full volume · replaced by `asistente.7` · 2026-12-24
 
 For Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.5`: the same, with the correction of what I found trying it (below). Projects stay at version 14 of their database.
 
 - **Fixture-tested** on the same code: 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; in the Windows client, `--moment-player`, `--s4` and `--voices-named`. The web client is the one of
   `asistente.5`.
-- **Measured** on a copy of my larger project, before and after (EXPERIMENT_LOG, 2026-12-24): from ▶ to the video moving, 0.1 s in the five cards, where three of five took 10.5 s.
-- **Not checked:** by hand; the Linux build on the Kubuntu PC.
+- **Measured** on a copy of my larger project, before and after (EXPERIMENT_LOG, 2026-12-24): from ▶ to the video moving, 0.1 s in the five cards, where three of five took 10.5 s. Trying it by hand, ▶ answers much better.
+- **Not checked:** the Linux build on the Kubuntu PC.
 
 ## Candidate `asistente.5` · a character looked for by its name, a safe update of projects, and ▶ in Voces · replaced by `asistente.6` · 2026-12-24
 

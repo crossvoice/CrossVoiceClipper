@@ -169,7 +169,7 @@ public sealed class DeckPanel : ObservableObject
     {
         if (_current is null && !_locked && _cards().FirstOrDefault(c => !_done.Contains(c.Id)) is { } first) Show(first);
         if (_current is { } card && _cards().FirstOrDefault(c => c.Id == card.Id) is { } fresh) Card?.UpdateCard(fresh);
-        var voices = _owner.Data?.Voices ?? [];
+        var voices = OwnerVoices();
         foreach (var row in Rows.OfType<MomentPhraseRow>()) row.Update(row.Dto, voices, load: -1);
         Card?.UpdateVoices();
         RaiseAll();
@@ -297,7 +297,7 @@ public sealed class DeckPanel : ObservableObject
         catch (HostApiException) { return; }
         if (run != _phrasesRun || _current?.Id != card.Id || Card is null) return;
         _phrases = dto;
-        var voices = _owner.Data?.Voices ?? [];
+        var voices = OwnerVoices();
         var items = dto.Phrases.Any(p => p.Id == card.Id) ? dto.Phrases : [card, .. dto.Phrases];
         ListSync.Sync(Rows, items, RowKey, p => (p.Id == card.Id ? "c:" : "p:") + p.Id,
             p => p.Id == card.Id ? Card : new MomentPhraseRow(_owner, this, p, voices),
@@ -512,7 +512,13 @@ public sealed class DeckPanel : ObservableObject
         _media.Close();
     }
 
-    internal IReadOnlyList<VoiceDto> OwnerVoices() => _owner.Data?.Voices ?? [];
+    /// <summary>The project's characters in the order every row offers them, the card's and the others': on a character's page that
+    /// character goes first, which is who I am looking for (D308).</summary>
+    internal IReadOnlyList<VoiceDto> OwnerVoices()
+    {
+        var voices = _owner.Data?.Voices ?? [];
+        return Kind == DeckKind.Suggestions && Voice is { } mine ? [.. voices.OrderBy(v => v.Id != mine.Id)] : voices;
+    }
     internal Task<HostApiException?> LabelAsync(string phraseId, PhraseLabelKind? kind, Guid? voiceId, string? newName, Action? saved = null) =>
         _owner.LabelAsync(phraseId, kind, voiceId, newName, saved);
 
@@ -748,7 +754,8 @@ public sealed class DeckCardItem : ObservableObject
 
     public void UpdateVoices()
     {
-        if (_deck.Kind == DeckKind.Pool && !_deck.OwnerVoices().Select(v => (v.Id, v.Name)).SequenceEqual(Answers.Where(a => a.Kind == PhraseLabelKind.Voice).Select(a => (a.VoiceId!.Value, a.Text))))
+        var mine = _deck.Kind == DeckKind.Suggestions ? _deck.Voice?.Id : null;
+        if (!_deck.OwnerVoices().Where(v => v.Id != mine).Select(v => (v.Id, v.Name)).SequenceEqual(Answers.Where(a => a.AutomationId == "CardAnswerCharacter").Select(a => (a.VoiceId!.Value, a.Text))))
             BuildAnswers();
         else RefreshAnswers();
     }

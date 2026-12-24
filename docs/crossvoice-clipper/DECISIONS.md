@@ -3927,3 +3927,10 @@ called usually answers, and the text already says where each name is said.
 
 Alternatives considered: choosing between the three likeliest voices, with three phrases each (261 B), where one wrong answer gives three wrong references; a list of every place where the name is said (261 C); a filter in
 «Muestras por asignar».
+
+## D308 · 2026-12-24 · On a character's page, every row offers the characters in the same order
+
+Confirming the suggestions of a character, the card had that character first, but the other phrases of the moment had the characters in the project's order, so on each of them I had to look for the one I was after.
+
+- **On a character's page, that character goes first on every row,** and the others follow in the project's order, as on the card. Among «Muestras por asignar», where nobody is suggested, every row keeps the project's order.
+- **A character created meanwhile is offered on the card at once,** as on the other rows; in the Windows client it waited for the next card.

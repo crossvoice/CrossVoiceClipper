@@ -96,6 +96,15 @@ sealed partial class Renderer
             }
             string Focused() => Keyboard.FocusedElement is DependencyObject d ? $"{d.GetType().Name} {AutomationProperties.GetAutomationId(d)}" : "nothing";
 
+            // D308: every row offers the characters in the card's order, the page's own first.
+            void Order(DeckPanel deck, string mine, params string[] others)
+            {
+                var card = deck.Card!.Answers.Where(a => a.AutomationId == "CardAnswerCharacter").Select(a => a.Text).ToList();
+                var rows = deck.Rows.OfType<MomentPhraseRow>().Select(r => r.Chips.Where(c => c.Kind == SpeakerChipKind.Character).Select(c => c.Name!).ToList()).ToList();
+                Check(card.SequenceEqual(others) && rows.Count > 0 && rows.All(r => r.SequenceEqual([mine, .. others])),
+                    $"the characters are not in one order: the card's {string.Join("|", card)}; the rows' {string.Join(" / ", rows.Select(r => string.Join("|", r)))}");
+            }
+
             // Without a keyboard at all, another window of the PC took it: nothing to check.
             void Keys(string after, CharacterPanel panel)
             {
@@ -121,6 +130,7 @@ sealed partial class Renderer
                 Check(await UntilAsync(() => deck.Rows.OfType<MomentPhraseRow>().Any(r => r is { SaysName: true, QuoteName: "Brax" })), "no phrase of the moment is marked with the name");
                 Check(In<TextBlock>("PhraseSaysName") is not null && In<CheckBox>("NameSearchSwitch") is { IsChecked: true }, "the switch and the marked phrase are on the page");
                 Check(deck.Card is { HasSaid: false }, "the phrase that says the name is in the moment and is told again under the card");
+                Order(deck, "Ingeniero Brax", "Capitana Vega", "Zorn");
                 Shot($"261A-en-sus-sugerencias-{language}");
                 (_host.Width, _host.Height) = (1080, 1840);
                 await Settle(600);
@@ -201,6 +211,14 @@ sealed partial class Renderer
 
             // Its phrases confirmed on the cards: with the third the search turns itself off, and the suggestions come from the voice.
             var last = await OpenAsync(await VoicesTabAsync(project), brax.Id);
+            // A character created on another phrase is offered at once on the card too, not only on the other rows.
+            await UntilAsync(() => last.Deck is { HasCard: true, HasPhrases: true });
+            var next = last.Deck.Rows.OfType<MomentPhraseRow>().Last();
+            next.ChipCommand.Execute(next.Chips.First(c => c.IsAdd));
+            next.NewName = "Alférez Lin";
+            next.ConfirmNameCommand.Execute(null);
+            await UntilAsync(() => last.Deck.Card!.Answers.Any(a => a.Text == "Alférez Lin"));
+            Order(last.Deck, "Ingeniero Brax", "Capitana Vega", "Zorn", "Alférez Lin");
             for (var i = 0; i < 12 && last.Named.IsOn; i++)
             {
                 await UntilAsync(() => last.Deck is { HasCard: true, IsLocked: false, HasPhrases: true });

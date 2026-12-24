@@ -631,7 +631,9 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore, renewed = 0 }: {
   const shownCard = current ? { ...current, ...(cards.find(c => c.id === current.id) ?? {}) } : null;
   const label = local && local.id === cardId ? local.kind : listed ? listed.label : current?.label ?? null;
   const labelVoice = local && local.id === cardId ? local.voiceId : listed ? listed.voiceId : current?.voiceId ?? null;
-  const answers = cardAnswers(kind, voice, data.voices, label, labelVoice);
+  // Every row offers the characters in the card's order: on a character's page that character goes first (D308).
+  const rowVoices = kind === 'suggestions' && voice ? [...data.voices.filter(v => v.id === voice.id), ...data.voices.filter(v => v.id !== voice.id)] : data.voices;
+  const answers = cardAnswers(kind, voice, rowVoices, label, labelVoice);
   const answered = label !== null;
   const answerText = answers.find(a => a.on)?.text ?? '';
   // The list changed on purpose: its first card, unless the one shown has an answer to confirm.
@@ -874,7 +876,7 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore, renewed = 0 }: {
                   </div>
                 </div>
               )
-              : <SampleRow key={'p:' + phrase.id} ctx={inner} phrase={phrase} voices={data.voices} inMoment name={named?.phraseId === phrase.id ? named : null} load={phrasesLoad} loadsStarted={() => loads.current} />)}
+              : <SampleRow key={'p:' + phrase.id} ctx={inner} phrase={phrase} voices={rowVoices} inMoment name={named?.phraseId === phrase.id ? named : null} load={phrasesLoad} loadsStarted={() => loads.current} />)}
           </div>
         </div>
       )}
