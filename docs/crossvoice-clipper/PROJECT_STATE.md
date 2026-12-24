@@ -1,15 +1,17 @@
 # Project state
 
-## 1.2.0 · prepared · 2026-12-24
+## 1.2.0 · 2026-12-24 · published
 
-The next public version (D309), with everything since 1.1.0: the assistant, the 30 languages, Qwen4 as the recommended model, and what `asistente.7` has. **Projects go from version 12 of their database to 14**, 1.1.0 cannot open them
+The public version (D309), tag `v1.2.0` on `92650c2`, with everything since 1.1.0: the assistant, the 30 languages, Qwen4 as the recommended model, and what `asistente.7` has. **Projects go from version 12 of their database to 14**, 1.1.0 cannot open them
 afterwards, and Clipper keeps no copy.
 
 - **Fixture-tested on the final code:** 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; the web client's 220 in Firefox and in Chromium; the Windows client's off-screen checks.
 - **Live-executed with made-up data:** the update from the published 1.1.0, its projects and its setup (EXPERIMENT_LOG, 2026-12-24).
 - **Corrected after GitHub's first run:** a project copied while Clipper writes one of its clips waits on Linux too, where it failed; images added right as the assistant's panel opens join the question; and the checks no longer depend on the PC's own card, memory and free disk (EXPERIMENT_LOG, 2026-12-24).
-- **The guide** has its screenshots taken again, with the assistant's.
-- **Not checked:** the Linux package on the Kubuntu PC; a native reader of the 28 languages translated by a language model.
+- **Published:** the signed setup (built from `62ecf86`, whose program is the same; only checks and notes changed after it) and the Linux package from Actions are on the release page, each equal to its `.sha256` after download, the
+  setup's signature valid. CI passed on both systems: the whole suite and the 220 web checks. The wiki has the new guide, with its screenshots taken again and the assistant's.
+- **The CrossVoice website:** offers 1.2.0 since website27 (2026-12-24), in its 30 languages, with its changes and a new picture of the Library. From outside, the 61 changed files are the ones built and both downloads answer.
+- **Not checked:** the published setup installed over a real 1.1.0; the Linux package on the Kubuntu PC; a native reader of the 28 languages translated by a language model.
 
 ## Candidate `asistente.7` · the characters in one order on every phrase of a character's page (D308) · in 1.2.0 · 2026-12-24
 

@@ -26,6 +26,7 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 - **The web checks on GitHub** now write each failure on the run's page and wait up to 20 s for the page instead of 5 s: with its disk busy, my PC took 9 s to save a category switched off, and two checks gave up before it.
 - **The third run** (`62ecf86`) passed everything on Linux, and on Windows the suite and 214 of the 220 web checks. The other six wait for a download, and GitHub's Windows machine has 26.5 GB free where the recommended model and the
   engine need 39.6: Clipper rightly said there was no room. The checks now run with a drive with room, written beside the card and the memory. With 26.5 GB written there, the same six fail on my PC.
+- **The fourth run** (`92650c2`) passed whole on both systems, and that commit has the tag `v1.2.0`.
 
 **Limits:** the copy on Linux is only checked by the suite on GitHub's machine, not by hand.
 
