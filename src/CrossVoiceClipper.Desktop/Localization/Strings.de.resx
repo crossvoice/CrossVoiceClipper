@@ -3464,4 +3464,27 @@ Deine Clips.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Die Clips, die du früher gelöscht hast, können wieder herauskommen.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Du hast es angehalten: Davon ist nichts übrig.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Er kommt als zweifelhaft und ohne Kategorie in die Bibliothek, genau wie aus dem Compositor.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Dort suchen, wo ihr Name fällt</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: {times} in {files} gesagt. Zuerst die Stimme, die sich in der Nähe des Namens am häufigsten wiederholt.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count}-mal</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count}-mal</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Niemand sagt {names} in den vorbereiteten Dateien. Versuch es mit einem Spitznamen oder Nachnamen, oder such die Figur unter „Stimmproben zum Zuweisen“.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Aus: Die Stimme der Figur wird jetzt erkannt, und ihre Vorschläge stammen daraus. Du kannst die Suche wieder einschalten.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Aus: Die Vorschläge für diese Figur stammen nur aus den Stimmproben, die du ihr zuweist.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Suche nach:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Ändern</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Weiterer Name</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>{name} entfernen</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Standardmäßig der Name ohne Anrede: Bei „Herr Zorn“ wird nach „Zorn“ gesucht. Ein Spitzname oder Nachname geht auch.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Stimmproben ansehen</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Stimme wiederholt sich in {count} Datei</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Stimme wiederholt sich in {count} Dateien</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Stimme wiederholt sich an {count} Stelle</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Stimme wiederholt sich an {count} Stellen</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>In der Nähe ihres Namens</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>hier fällt ihr Name</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Ihr Name fällt bei {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Wird gesucht, wo ihr Name fällt</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bestätige {min} Sätze dieser Figur, und Clipper erkennt ihre Stimme im ganzen Projekt.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Mit 3 Referenzen wird die Stimme einer Figur erkannt, und die Suche nach ihrem Namen schaltet sich von selbst aus.</value></data>
 </root>

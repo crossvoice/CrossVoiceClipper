@@ -3287,4 +3287,24 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>您之前删除的片段可能会再次出现。</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>您已将其停止：没有留下任何结果。</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>它会以存疑状态、不带类别进入资料库，和从组句器送入时一样。</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>在提到名字的地方查找</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}：在 {files}中被提到 {times}。最先显示名字附近重复最多的语音。</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} 次</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>已准备的文件中没有人提到{names}。试试昵称或姓氏，或在“待分配的样本”中寻找该角色。</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>已关闭：现在已能识别其语音，建议会据此给出。你可以重新开启。</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>已关闭：建议仅来自你为其分配的样本。</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>正在查找：</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>更改</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>其他名字</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>移除 {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>默认使用不带称谓的名字：“Zorn 先生”会查找“Zorn”。也可以使用昵称或姓氏。</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>查看样本</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>语音在 {count} 个文件中重复出现</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>语音在 {count} 个时刻重复出现</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>名字附近</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>此处提到名字</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>在 {time} 提到其名字：{quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● 在提到名字的地方查找中</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>确认其 {min} 句话，Clipper 就能在整个项目中识别其语音。</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>有 3 个参考后即可识别角色的语音，按名字查找会自动关闭。</value></data>
 </root>

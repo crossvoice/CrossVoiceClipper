@@ -3464,4 +3464,27 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>जो क्लिप आपने पहले मिटाई थीं, वे फिर से आ सकती हैं।</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>आपने इसे रोक दिया: इसका कुछ भी नहीं बचा।</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>यह लाइब्रेरी में संदिग्ध के रूप में और बिना श्रेणी के जाता है, जैसे कंपोज़िटर से जाता है।</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>जहाँ इसका नाम लिया जाता है, वहाँ खोजें</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: {times} कहा गया · {files}। सबसे पहले वह आवाज़, जो नाम के पास सबसे ज़्यादा दोहराई जाती है।</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} बार</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} बार</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>तैयार फ़ाइलों में कोई भी {names} नहीं कहता। कोई निकनेम या सरनेम आज़माएँ, या किरदार को “सौंपने के लिए नमूने” में खोजें।</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>बंद: अब इसकी आवाज़ पहचानी जाती है, और इसके सुझाव उसी से आते हैं। आप यह खोज फिर से चालू कर सकते हैं।</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>बंद: इसके सुझाव सिर्फ़ उन नमूनों से आते हैं जो आप इसे सौंपते हैं।</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>खोजा जा रहा है:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>बदलें</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>एक और नाम</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>{name} हटाएँ</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>डिफ़ॉल्ट रूप से, बिना संबोधन के इसका नाम: “श्री Zorn” के लिए “Zorn” खोजा जाता है। निकनेम या सरनेम भी चलता है।</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>नमूने देखें</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>आवाज़ {count} फ़ाइल में दोहराई गई</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>आवाज़ {count} फ़ाइलों में दोहराई गई</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>आवाज़ {count} पल में दोहराई गई</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>आवाज़ {count} पलों में दोहराई गई</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>इसके नाम के पास</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>यहाँ इसका नाम लिया गया</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>{time} पर इसका नाम लिया गया: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● जहाँ नाम लिया जाता है, वहाँ खोज जारी</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>इसके {min} वाक्यों की पुष्टि करें और Clipper पूरे प्रोजेक्ट में इसकी आवाज़ पहचानेगा।</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>3 संदर्भ होने पर किरदार की आवाज़ पहचानी जाती है, और उसके नाम की खोज अपने-आप बंद हो जाती है।</value></data>
 </root>

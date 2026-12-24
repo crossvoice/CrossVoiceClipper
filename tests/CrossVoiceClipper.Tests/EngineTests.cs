@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
@@ -29,6 +30,25 @@ static class EngineTests
             new(new EngineOptions { DataDirectory = Data, Time = Time, RecycleBin = Bin, ForceCopyOnMove = forceCopy });
         public string Folder(string name) => Path.Combine(Library, name);
         public void Dispose() => Temp.Dispose();
+    }
+
+    /// <summary>D305: the argument that starts this program as a Clipper that stops halfway through a project's update.</summary>
+    public const string StopsHalfwayArgument = "--update-stops-halfway";
+
+    /// <summary>Updates the project's database with one more step, which changes every setting and then waits to be killed. With so small
+    /// a cache SQLite has already written part of it to the database.</summary>
+    public static int StopsHalfway(string folder, string ready)
+    {
+        using var connection = ProjectStore.OpenForTests(folder);
+        SqliteStore.Execute(connection, "PRAGMA cache_size = 10;");
+        connection.CreateFunction("stop_here", () =>
+        {
+            File.WriteAllText(ready, "");
+            Thread.Sleep(Timeout.Infinite);
+            return 0;
+        });
+        SqliteStore.Migrate(connection, [.. ProjectStore.Migrations, new(1000, "UPDATE project_settings SET value = 'halfway'; SELECT stop_here();")], "project");
+        return 0;
     }
 
     public static void Register(TestRunner t)
@@ -71,16 +91,74 @@ static class EngineTests
             Assert.Fails(ErrorCodes.StorageNewerVersion, store.Initialize);
         });
 
-        t.Add("storage: a failed migration rolls back", () =>
+        t.Add("storage: a failed migration rolls back, with the ones before it in the same update (D305)", () =>
         {
             using var temp = new TempDir();
             using var connection = SqliteStore.Open(Path.Combine(temp.Path, "x.db"));
             Migration[] migrations = [new(1, "CREATE TABLE a (x INTEGER);"), new(2, "CREATE TABLE b (y INTEGER); THIS IS NOT SQL;")];
             Assert.Fails(ErrorCodes.StorageFailed, () => SqliteStore.Migrate(connection, migrations, "test"));
-            Assert.Equal(1, SqliteStore.CurrentVersion(connection), "version after the failed step");
+            Assert.Equal(0, SqliteStore.CurrentVersion(connection), "version after the failed step");
             using var check = connection.CreateCommand();
-            check.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name = 'b';";
-            Assert.Equal(0L, (long)check.ExecuteScalar()!, "table of the failed step");
+            check.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE name IN ('a', 'b');";
+            Assert.Equal(0L, (long)check.ExecuteScalar()!, "tables of the failed step and of the one before");
+        });
+
+        t.Add("storage: a project of 1.0 whose update stops halfway, by a failure or with its process killed, is again as it was, and the next one ends it (D305)", () =>
+        {
+            using var temp = new TempDir();
+            var folder = temp.Sub("Patrulla");
+            Directory.CreateDirectory(folder);
+            const int before = 9;
+            using (var connection = ProjectStore.OpenForTests(folder))
+            {
+                SqliteStore.Migrate(connection, [.. ProjectStore.Migrations.Where(m => m.Version <= before)], "project");
+                SqliteStore.Execute(connection, $"""
+                    INSERT INTO project (id, name, created_utc) VALUES ('{Guid.NewGuid():D}', 'Patrulla', '2026-12-10T10:00:00.0000000+00:00');
+                    WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 20000) INSERT INTO project_settings (key, value) SELECT 'k' || i, hex(i * 7919) FROM n;
+                    """);
+            }
+            string Dump()
+            {
+                using var connection = ProjectStore.OpenForTests(folder);
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT (SELECT group_concat(name || sql, '|') FROM (SELECT name, sql FROM sqlite_master ORDER BY name)) || (SELECT COUNT(*) || group_concat(key || value) FROM (SELECT key, value FROM project_settings ORDER BY key));";
+                return SqliteStore.CurrentVersion(connection) + (string)command.ExecuteScalar()!;
+            }
+            var was = Dump();
+            using (var connection = ProjectStore.OpenForTests(folder))
+                Assert.Fails(ErrorCodes.StorageFailed, () => SqliteStore.Migrate(connection, [.. ProjectStore.Migrations, new(1000, "THIS IS NOT SQL;")], "project"));
+            Assert.True(was == Dump(), "as it was after a step that fails");
+
+            var whole = File.ReadAllBytes(ProjectStore.DatabasePath(folder));
+            var ready = temp.Sub("ready");
+            using (var helper = Process.Start(new ProcessStartInfo(TestHost.Exe) { UseShellExecute = false, ArgumentList = { StopsHalfwayArgument, folder, ready } })!)
+            {
+                try
+                {
+                    for (var watch = Stopwatch.StartNew(); !File.Exists(ready) && !helper.HasExited && watch.Elapsed < TimeSpan.FromSeconds(30);) Thread.Sleep(20);
+                    Assert.True(File.Exists(ready), "the other process is halfway");
+                }
+                finally
+                {
+                    if (!helper.HasExited) helper.Kill();
+                    helper.WaitForExit();
+                }
+            }
+            var journal = ProjectStore.DatabasePath(folder) + "-journal";
+            Assert.True(new FileInfo(journal) is { Exists: true, Length: > 0 }, "what it was changing is kept beside it");
+            Assert.True(!File.ReadAllBytes(ProjectStore.DatabasePath(folder)).AsSpan().SequenceEqual(whole), "and the database is half written");
+            Assert.True(was == Dump(), "as it was after the process is killed");
+            Assert.True(!File.Exists(journal), "and what was kept is gone");
+
+            ProjectStore.UpdateOpened(folder, DateTimeOffset.UnixEpoch);
+            using (var connection = ProjectStore.OpenForTests(folder))
+            {
+                Assert.Equal(ProjectStore.Migrations.Max(m => m.Version), SqliteStore.CurrentVersion(connection), "the next opening ends it");
+                using var command = connection.CreateCommand();
+                command.CommandText = "SELECT COUNT(*) FROM project_settings WHERE key LIKE 'k%' AND value = hex(CAST(substr(key, 2) AS INTEGER) * 7919);";
+                Assert.Equal(20000L, (long)command.ExecuteScalar()!, "with everything it had");
+            }
+            Assert.Equal(ProjectStore.FileName, string.Join(' ', Directory.GetFiles(folder).Select(Path.GetFileName)), "and no other file is left");
         });
 
         t.Add("first start: saves language and library and creates the folder", () =>

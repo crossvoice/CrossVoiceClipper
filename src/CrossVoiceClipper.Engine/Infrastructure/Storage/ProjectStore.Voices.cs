@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using Microsoft.Data.Sqlite;
@@ -35,8 +36,10 @@ internal sealed record PhraseRecord(
     public long DurationMs => EndMs - StartMs;
 }
 
-/// <summary>A character of the project (D13) with its own strictness, or null to follow Settings (D15).</summary>
-internal sealed record VoiceRecord(Guid Id, string Name, int Position, DateTimeOffset CreatedUtc, double? MinSimilarity, double? Margin);
+/// <summary>A character of the project (D13) with its own strictness, or null to follow Settings (D15).
+/// D307: <c>NamedOn</c> and <c>NamedWords</c> are what I set of the search near its name; null, by itself and its own name.</summary>
+internal sealed record VoiceRecord(Guid Id, string Name, int Position, DateTimeOffset CreatedUtc, double? MinSimilarity, double? Margin,
+    bool? NamedOn = null, IReadOnlyList<string>? NamedWords = null);
 
 /// <summary>What the user confirmed about a phrase (D87 point 4): a character's (a reference), «No es de
 /// la lista», or «Varias voces o no se entiende». It keeps its own span, text and fingerprint.</summary>
@@ -80,6 +83,7 @@ internal static partial class ProjectStore
 {
     const int VoicesVersion = 5;
     const int StyleVersion = 11;
+    const int NamedVersion = 14;
 
     /// <summary>The project's preparations and voices; a project from before S4 has none. Read without
     /// migrating. A value this Clipper cannot read is a typed <see cref="ErrorCodes.ProjectUnreadable"/>.</summary>
@@ -108,9 +112,7 @@ internal static partial class ProjectStore
             SELECT id, item_id, start_ms, end_ms, text, quality, {(withVectors ? "embedding" : "NULL")}, unstable, voice_group, sample_rank, {style}
             FROM phrases ORDER BY item_id, start_ms;
             """, ReadPhrase) : [];
-        var voices = Query(connection, "SELECT id, name, position, created_utc, min_similarity, margin FROM voices ORDER BY position;",
-            r => new VoiceRecord(Guid.Parse(r.GetString(0)), r.GetString(1), r.GetInt32(2), Utc(r.GetString(3)),
-                r.IsDBNull(4) ? null : r.GetDouble(4), r.IsDBNull(5) ? null : r.GetDouble(5)));
+        var voices = ReadVoiceRows(connection, version);
         var labels = Query(connection, $"""
             SELECT phrase_id, item_id, kind, voice_id, start_ms, end_ms, text, embedding, labeled_utc, {(version >= StyleVersion ? "style" : "NULL")}
             FROM phrase_labels ORDER BY labeled_utc;
@@ -169,11 +171,16 @@ internal static partial class ProjectStore
     public static IReadOnlyList<VoiceRecord> ReadVoiceList(string projectFolder) => SqliteStore.Guard("voices read", () =>
     {
         using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
-        if (SqliteStore.CurrentVersion(connection) < VoicesVersion) return (IReadOnlyList<VoiceRecord>)[];
-        return Query(connection, "SELECT id, name, position, created_utc, min_similarity, margin FROM voices ORDER BY position;",
-            r => new VoiceRecord(Guid.Parse(r.GetString(0)), r.GetString(1), r.GetInt32(2), Utc(r.GetString(3)),
-                r.IsDBNull(4) ? null : r.GetDouble(4), r.IsDBNull(5) ? null : r.GetDouble(5)));
+        var version = SqliteStore.CurrentVersion(connection);
+        return version < VoicesVersion ? (IReadOnlyList<VoiceRecord>)[] : ReadVoiceRows(connection, version);
     });
+
+    static List<VoiceRecord> ReadVoiceRows(SqliteConnection connection, int version) => Query(connection, $"""
+        SELECT id, name, position, created_utc, min_similarity, margin, {(version >= NamedVersion ? "named_on, named_words" : "NULL, NULL")}
+        FROM voices ORDER BY position;
+        """, r => new VoiceRecord(Guid.Parse(r.GetString(0)), r.GetString(1), r.GetInt32(2), Utc(r.GetString(3)),
+            r.IsDBNull(4) ? null : r.GetDouble(4), r.IsDBNull(5) ? null : r.GetDouble(5), r.IsDBNull(6) ? null : r.GetInt64(6) != 0,
+            r.IsDBNull(7) ? null : JsonSerializer.Deserialize<List<string>>(r.GetString(7))));
 
     /// <summary>The preparations alone, without phrases (the worker's scan and «Reintentar»).</summary>
     public static IReadOnlyList<PreparationRecord> ReadPreparations(string projectFolder) => SqliteStore.Guard("preparations read", () =>
@@ -256,6 +263,12 @@ internal static partial class ProjectStore
         Write(projectFolder, "voice strictness write", (connection, transaction) =>
             Run(connection, transaction, "UPDATE voices SET min_similarity = $min, margin = $margin WHERE id = $id;",
                 ("$id", Id(voiceId)), ("$min", minSimilarity), ("$margin", margin)));
+
+    /// <summary>D307: the search near a character's name, as I set it; null, by itself or its own name.</summary>
+    public static void SetVoiceNamed(string projectFolder, Guid voiceId, bool? on, IReadOnlyList<string>? words) =>
+        Write(projectFolder, "voice name search write", (connection, transaction) =>
+            Run(connection, transaction, "UPDATE voices SET named_on = $on, named_words = $words WHERE id = $id;",
+                ("$id", Id(voiceId)), ("$on", on is { } value ? value ? 1 : 0 : null), ("$words", words is null ? null : JsonSerializer.Serialize(words))));
 
     /// <summary>Removes a character (D87 point 9): its references and its answers go with it, in one
     /// transaction, so its samples are unassigned again. «No es de la lista» said on its suggestions stays,

@@ -3464,4 +3464,27 @@ Klipleriniz.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Daha önce sildiğiniz klipler yeniden çıkabilir.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Bunu durdurdunuz: geriye hiçbir şey kalmadı.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Birleştirici'den gönderilenler gibi, Kitaplık'a şüpheli ve kategorisiz olarak gider.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Adının geçtiği yerlerde ara</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: {files} içinde {times} geçiyor. Önce, adının yakınında en çok tekrarlanan ses gelir.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} kez</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} kez</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Hazırlanan dosyalarda kimse {names} demiyor. Bir takma ad veya soyadı deneyin ya da karakteri “Atanacak örnekler” bölümünde arayın.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Kapalı: sesi artık tanınıyor ve önerileri bu sesten geliyor. Yeniden açabilirsiniz.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Kapalı: önerileri yalnızca ona atadığınız örneklerden geliyor.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Aranan:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Değiştir</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Başka bir ad</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>{name} adını kaldır</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Varsayılan olarak adı, unvanı olmadan aranır: “Bay Zorn” için “Zorn”. Takma ad veya soyadı da olur.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Örnekleri gör</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Ses {count} dosyada tekrarlanıyor</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Ses {count} dosyada tekrarlanıyor</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Ses {count} anda tekrarlanıyor</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Ses {count} farklı anda tekrarlanıyor</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Adının yakınında</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>adı burada geçiyor</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Adı {time} konumunda geçiyor: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Adının geçtiği yerlerde aranıyor</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bu karakterin {min} cümlesini onaylayın; Clipper onun sesini tüm projede tanıyacak.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>3 referansla bir karakterin sesi tanınır ve adıyla yapılan arama kendiliğinden kapanır.</value></data>
 </root>

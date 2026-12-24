@@ -3818,4 +3818,33 @@ Twoje klipy.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Klipy usunięte wcześniej mogą pojawić się ponownie.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Zatrzymano na Twoje polecenie: nic z tego nie zostało.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Trafi do Biblioteki jako wątpliwa i bez kategorii, tak jak z Kompozytora.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Szukaj tam, gdzie pada jej imię</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>Słychać {names}: {times} · {files}. Najpierw głos, który najczęściej powtarza się blisko imienia.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} raz</value></data>
+  <data name="Voices.Named.Times.Few" xml:space="preserve"><value>{count} razy</value></data>
+  <data name="Voices.Named.Times.Many" xml:space="preserve"><value>{count} razy</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} raza</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Nikt nie mówi {names} w przygotowanych plikach. Spróbuj z przydomkiem lub nazwiskiem albo poszukaj postaci w sekcji „Próbki do przypisania”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Wyłączone: głos postaci jest już rozpoznawany i to na nim opierają się sugestie. Możesz włączyć to ponownie.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Wyłączone: sugestie dla tej postaci opierają się tylko na próbkach, które jej przypiszesz.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Szukane:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Zmień</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Inne imię</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Usuń „{name}”</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Domyślnie imię postaci bez tytułów: przy „Pan Zorn” szukane jest „Zorn”. Przydomek lub nazwisko też się sprawdzi.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Zobacz próbki</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Głos powtarza się w {count} pliku</value></data>
+  <data name="Voices.Named.RepeatsFiles.Few" xml:space="preserve"><value>Głos powtarza się w {count} plikach</value></data>
+  <data name="Voices.Named.RepeatsFiles.Many" xml:space="preserve"><value>Głos powtarza się w {count} plikach</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Głos powtarza się w {count} pliku</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Głos powtarza się w {count} momencie</value></data>
+  <data name="Voices.Named.RepeatsMoments.Few" xml:space="preserve"><value>Głos powtarza się w {count} momentach</value></data>
+  <data name="Voices.Named.RepeatsMoments.Many" xml:space="preserve"><value>Głos powtarza się w {count} momentach</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Głos powtarza się w {count} momentu</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Blisko jej imienia</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>tu pada jej imię</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Jej imię pada w {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Szukana tam, gdzie pada jej imię</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Potwierdź {min} frazy tej postaci, a Clipper rozpozna jej głos w całym projekcie.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Przy 3 wzorcach głos postaci jest już rozpoznawany, a szukanie po jej imieniu samo się wyłącza.</value></data>
 </root>

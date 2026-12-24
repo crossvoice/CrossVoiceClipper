@@ -1,5 +1,20 @@
 # Project state
 
+## A character looked for where its name is said, an update that stops halfway, and ▶ in Voces · built, in no candidate yet · 2026-12-24
+
+What I found trying candidate `asistente.4`, as D305, D306 and D307 say. **Projects go to version 14 of their database.**
+
+- **A character with fewer than 3 references is looked for where the others say its name,** on its own page, in both clients and the 30 catalogs (no native reader), with its page in the guide (Technical Architecture §11).
+  Measured on copies of two projects of mine (EXPERIMENT_LOG, 2026-12-24): with each of the 7 characters I had confirmed taken out and added as new, the first card was the character's 7 times of 7, and three answers were
+  enough to recognize the voice.
+- **A project's update happens whole or not at all.** Fixture-tested with a project of 1.0 (version 9): a step that fails, and a process killed with the database half written; both times it is again as it was, and the
+  next opening ends the update with everything it had.
+- **One press of ▶ is enough in Voces,** in both clients: before the card's video is there, while an answer is saved, and after showing another tab. The next card's video is cut while one is looked at. Its checks fail on
+  the code of `5ed96eb`; the Windows client's runs with Windows' own player when it is given a video (`CLIPPER_MOMENT_VIDEO`).
+- **Fixture-tested on the three together:** 666 of the 673 checks of the Engine suite, and the other 7 are for the other system; the web client's 219 in Firefox; in the Windows client, `--s4` and `--voices-named` (the last also
+  in Arabic), with the keys of Voces after using the search's switch and its names.
+- **Not checked:** by hand; the characters that are hard to find; installing over the published 1.1.0 with its projects.
+
 ## Candidate `asistente.4` · the assistant that knows Clipper, and two corrections of what I found in `asistente.3` · not tried by hand · 2026-12-24
 
 For Windows and Linux (`tools/candidate/Build-Candidate.ps1`), in place of `asistente.3`. Besides what that one had, it has M9 (below), «Aprobar y siguiente» with the clip below, and the video of Voces that Windows refuses

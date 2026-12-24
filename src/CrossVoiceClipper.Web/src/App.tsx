@@ -83,7 +83,7 @@ export function useShell(): Shell {
 // one click opens a project (D153), and the Recycle Bin tip has a Linux form.
 // N2 (D212) adds the phrase composer's general tips to the same rotation; «Tip.Composer.Editor» and «Tip.Composer.NoCategory» belong to one
 // screen each and are not shown elsewhere. D235 adds the Sources tab's filter and selection (170 C).
-const TipKeys = ['Tip.2', 'Tip.3', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8', 'Tip.9', 'Tip.10', 'Tip.11', 'Tip.12', 'Tip.13', 'Tip.14', 'Tip.15', 'Tip.16',
+const TipKeys = ['Tip.2', 'Tip.3', 'Tip.4', 'Tip.5', 'Tip.6', 'Tip.7', 'Tip.8', 'Tip.9', 'Tip.10', 'Tip.11', 'Tip.12', 'Tip.13', 'Tip.14', 'Tip.15', 'Tip.16', 'Tip.Voices.Named',
   'Tip.Composer.Extraction', 'Tip.Composer.Library', 'Tip.Composer.Coverage', 'Tip.Composer.Tab', 'Tip.Composer.Inventory', 'Tip.Sources.Gone', 'Tip.Assistant.Open', 'Tip.Assistant.Width', 'Tip.Assistant.Template'];
 
 /** How long after the first page a tab asks for the version notice, as the Desktop's UpdateDelay (D138 point 11). */

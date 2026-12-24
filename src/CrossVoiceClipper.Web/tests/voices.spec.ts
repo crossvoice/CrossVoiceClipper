@@ -276,6 +276,140 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
+  // D307 (261 A, 262). «Kid» is only said to someone: Mando says «Stay close kid» twice in each episode, and the others talk around it.
+  test(`voices (${language}): a new character is looked for where their name is said, until their voice is recognized`, async ({ page }) => {
+    const clipper = await startClipper('voices', language);
+    try {
+      await page.goto(clipper.launch);
+      await openVoices(page);
+      await page.evaluate(async () => {
+        const projects = await (await fetch('/api/projects')).json() as { id: string; name: string }[];
+        await fetch(`/api/projects/${projects.find(p => p.name === 'Mandalorian')!.id}/voices`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: 'Mr. Kid' }),
+        });
+      });
+      const entry = page.getByTestId('VoiceEntry').filter({ hasText: 'Mr. Kid' });
+      const looked = es ? '● Se busca donde dicen su nombre' : '● Looking where their name is said';
+      await expect(entry.getByTestId('VoiceEntryState')).toHaveText(looked);
+      await entry.click();
+      const search = page.getByTestId('NameSearch');
+      const toggle = page.getByTestId('NameSearchSwitch');
+      const text = page.getByTestId('NameSearchText');
+      const card = page.getByTestId('DeckCard');
+      await expect(toggle).toBeChecked();
+      await expect(text).toHaveText(es ? 'Dicen «Kid» 4 veces en 2 archivos. Primero, la voz que más se repite cerca de su nombre.'
+        : '“Kid”: said 4 times in 2 files. First, the voice that comes back most near the name.');
+      await expect(page.getByTestId('NameSearchNames').locator('.pill')).toHaveText(['Kid']);
+      await expect(card.locator('.pill')).toHaveText(es ? /^Voz repetida en 2 archivos$/ : /^Voice repeated in 2 files$/);
+
+      // Every card says where the name is said: marked in its phrase of the moment, or under the card when that phrase is not among them.
+      let marked = 0, told = 0;
+      for (let i = 0; i < 8 && await card.count() > 0; i++) {
+        await expect(page.getByTestId('SaidName').or(page.getByTestId('DeckCardSaid'))).toHaveCount(1);
+        if (await page.getByTestId('SaidName').count() === 1) {
+          await expect(page.getByTestId('SaidName')).toHaveText('kid');
+          await expect(page.getByTestId('MomentPhrase').filter({ has: page.getByTestId('SaidName') })).toContainText(es ? 'aquí dicen su nombre' : 'their name is said here');
+          if (marked++ === 0) await shot(page, `261A-name-search-${language}`);
+        } else {
+          await expect(page.getByTestId('DeckCardSaid')).toContainText(es ? /^Dicen su nombre en \d+:\d+: «Stay close kid/ : /^Their name is said at \d+:\d+: “Stay close kid/);
+          told++;
+        }
+        const id = await card.getAttribute('data-phrase');
+        await page.getByTestId('DeckSkip').click();
+        await expect(page.locator(`[data-testid="DeckCard"][data-phrase="${id}"]`)).toHaveCount(0);
+      }
+      expect(marked).toBeGreaterThan(0);
+      expect(marked + told).toBeGreaterThan(2);
+
+      // Another name: its × takes one out, Enter adds what is written, and the cards are the new name's.
+      await page.getByTestId('NameSearchChange').click();
+      await page.getByTestId('NameSearchNew').fill('drink');
+      await page.getByTestId('NameSearchNew').press('Enter');
+      await expect(page.getByTestId('NameSearchRemove')).toHaveText(['Kid', 'drink']);
+      await shot(page, `262-change-the-name-${language}`);
+      await page.getByTestId('NameSearchRemove').first().click();
+      await page.getByTestId('NameSearchSave').click();
+      await expect(page.getByTestId('NameSearchNames').locator('.pill')).toHaveText(['drink']);
+      await expect(card).toBeVisible();
+      await expect(page.getByTestId('SaidName').or(page.getByTestId('DeckCardSaid'))).toContainText('drink');
+
+      // Nobody says it: that is said, and the samples are a click away. Written and saved without Enter.
+      await page.getByTestId('NameSearchChange').click();
+      await page.getByTestId('NameSearchRemove').click();
+      await page.getByTestId('NameSearchNew').fill('Zorn');
+      await page.getByTestId('NameSearchSave').click();
+      await expect(text).toContainText(es ? 'Nadie dice «Zorn» en los archivos preparados.' : 'Nobody says “Zorn” in the prepared files.');
+      await expect(page.getByTestId('DeckEmpty')).toBeVisible();
+      await shot(page, `262-nobody-${language}`);
+      await page.getByTestId('NameSearchSamples').click();
+      await expect(page.getByTestId('VoicesPanelTitle')).toHaveText(es ? 'Muestras por asignar' : 'Samples to assign');
+      await entry.click();
+
+      // Without names, its own again; Enter on «Guardar» saves them, and what the deck does with Enter waits.
+      await page.getByTestId('NameSearchChange').click();
+      await page.getByTestId('NameSearchRemove').click();
+      await expect(page.getByTestId('NameSearchNew')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await expect(page.getByTestId('NameSearchSave')).toBeFocused();
+      await page.keyboard.press('Enter');
+      await expect(page.getByTestId('NameSearchNames').locator('.pill')).toHaveText(['Kid']);
+      await expect(card).toBeVisible();
+
+      // With the fifth name the keyboard goes to «Guardar», and a digit answers nothing. Its own left as they were are not saved as mine.
+      await page.getByTestId('NameSearchChange').click();
+      for (const name of ['one', 'two', 'three', 'four']) {
+        await page.getByTestId('NameSearchNew').fill(name);
+        await page.getByTestId('NameSearchNew').press('Enter');
+      }
+      await expect(page.getByTestId('NameSearchNew')).toHaveCount(0);
+      await expect(page.getByTestId('NameSearchSave')).toBeFocused();
+      await page.keyboard.press('1');
+      await expect(card.getByTestId('CardAnswerYes')).toHaveAttribute('aria-pressed', 'false');
+      for (let left = 5; left > 1; left--) await page.getByTestId('NameSearchRemove').last().click();
+      await expect(page.getByTestId('NameSearchNew')).toBeFocused();
+      const saves: string[] = [];
+      page.on('request', request => { if (/\/named$/.test(request.url())) saves.push(request.url()); });
+      await page.getByTestId('NameSearchSave').click();
+      await expect(page.getByTestId('NameSearchNames').locator('.pill')).toHaveText(['Kid']);
+      expect(saves).toEqual([]);
+
+      // Off by hand; one that cannot be saved stays as it was; on again, and the keys still answer the card.
+      await page.route(/\/named$/, route => route.abort());
+      await search.locator('.toggle-row').click();
+      await expect(page.getByTestId('NameSearchError')).toBeVisible();
+      await expect(toggle).toBeChecked();
+      await page.unrouteAll({ behavior: 'ignoreErrors' });
+      await search.locator('.toggle-row').click();
+      await expect(toggle).not.toBeChecked();
+      await expect(text).toHaveText(es ? 'Apagado: sus sugerencias salen solo de las muestras que le asignes.' : 'Off: their suggestions come only from the samples you assign them.');
+      await expect(page.getByTestId('DeckEmpty')).toBeVisible();
+      await expect(entry.getByTestId('VoiceEntryState')).toHaveText(es ? 'Asígnale muestras' : 'Assign it samples');
+      await shot(page, `262-off-${language}`);
+      await search.locator('.toggle-row').click();
+      await expect(card).toBeVisible();
+      await expect(entry.getByTestId('VoiceEntryState')).toHaveText(looked);
+
+      // Three confirmed: the voice is recognized, and the search turns itself off.
+      for (let i = 1; i <= 3; i++) {
+        await expect(card).toBeVisible();
+        const id = await card.getAttribute('data-phrase');
+        await page.keyboard.press('1');
+        await expect(card.getByTestId('CardAnswerYes')).toHaveAttribute('aria-pressed', 'true');
+        await expect(page.getByTestId('ReferencesLine')).toHaveText(es ? (i === 1 ? '1 referencia' : `${i} referencias`) : (i === 1 ? '1 reference' : `${i} references`));
+        await page.keyboard.press('Enter');
+        await expect(page.locator(`[data-testid="DeckCard"][data-phrase="${id}"]`)).toHaveCount(0);
+        await expect(page.getByTestId('Deck')).toHaveAttribute('aria-busy', 'false');
+      }
+      await expect(toggle).not.toBeChecked();
+      await expect(text).toHaveText(es ? 'Apagado: su voz ya se reconoce, y sus sugerencias salen de ella. Puedes volver a encenderlo.'
+        : 'Off: their voice is recognized now, and their suggestions come from it. You can turn it on again.');
+      await expect(entry.getByTestId('VoiceEntryState')).toContainText(es ? 'Se reconoce' : 'Recognized');
+      await shot(page, `262-off-by-itself-${language}`);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`voices (${language}): the single-voice question, «Cambiar la respuesta», and two tabs on one project`, async ({ page, context }) => {
     const clipper = await startClipper('voices', language);
     try {
@@ -398,3 +532,162 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 }
+
+// D306: ▶ answered only once the card's video was there, and not at all while an answer was saved; what was pressed before was lost.
+test('voices: one press of ▶ is enough before the video is there and while the answer is saved, and the next card is cut meanwhile', async ({ page }) => {
+  const clipper = await startClipper('voices', 'es');
+  try {
+    const asked: string[] = [];
+    let holdMoments: Promise<void> | null = null;
+    let holdVoices: Promise<void> | null = null;
+    await page.route(/\/sources\/items\/[0-9a-f-]+\/moment\?/, async route => {
+      asked.push(route.request().url());
+      if (holdMoments) await holdMoments;
+      await route.continue().catch(() => {});
+    });
+    await page.route(/\/voices\?pool=/, async route => {
+      if (holdVoices) await holdVoices;
+      await route.continue().catch(() => {});
+    });
+    const gate = () => { let open = () => {}; const held = new Promise<void>(done => { open = done; }); return { held, open }; };
+    await page.goto(clipper.launch);
+    await openVoices(page);
+    const card = page.getByTestId('DeckCard');
+    const video = page.getByTestId('MomentVideo');
+    const play = page.getByTestId('MomentPlayPause');
+    const playing = () => video.evaluate(v => !(v as HTMLVideoElement).paused && (v as HTMLVideoElement).currentTime > 0);
+    await expect(video).toBeVisible();
+
+    // The next card's moment is asked for while this one is looked at, and passing to it asks for that same one.
+    await expect.poll(() => new Set(asked).size).toBe(2);
+    const ahead = asked[asked.length - 1]!;
+    const src = await video.getAttribute('src');
+    await page.getByTestId('DeckSkip').click();
+    await expect(video).not.toHaveAttribute('src', src!);
+    expect((await video.getAttribute('src'))!.split('?')[1]).toBe(ahead.split('?')[1]);
+    await expect.poll(() => new Set(asked).size).toBe(3);
+
+    // Pressed once before the video is there: the button says so at once, and it plays when it is. Pressed twice, it does not.
+    let slow = gate();
+    holdMoments = slow.held;
+    await page.getByTestId('DeckSkip').click();
+    await expect(video).toHaveCount(0);
+    await expect(play).toHaveText('Reproducir');
+    await play.click();
+    await expect(play).toHaveText('Pausa');
+    await play.click();
+    await expect(play).toHaveText('Reproducir');
+    await card.getByTestId('PhrasePlay').click();
+    await expect(play).toHaveText('Pausa');
+    slow.open();
+    holdMoments = null;
+    await expect.poll(playing).toBe(true);
+    await expect(play).toHaveText('Pausa');
+    await play.click();
+    await expect(play).toHaveText('Reproducir');
+
+    // Pressed while the answer is saved: it is the next card's.
+    const before = await card.getAttribute('data-phrase');
+    await page.keyboard.press('4');
+    await expect(page.getByTestId('DeckConfirm')).toBeEnabled();
+    await page.waitForTimeout(600);
+    slow = gate();
+    holdVoices = slow.held;
+    await page.getByTestId('DeckConfirm').click();
+    await expect(page.getByTestId('Deck')).toHaveAttribute('aria-busy', 'true');
+    await play.click();
+    await expect(play).toHaveText('Pausa');
+    expect(await playing()).toBe(false);
+    slow.open();
+    holdVoices = null;
+    await expect(card).not.toHaveAttribute('data-phrase', before!);
+    await expect.poll(playing).toBe(true);
+
+    // Not pressed, the next card stays paused, as always (D224).
+    await page.getByTestId('DeckSkip').click();
+    await expect(video).toBeVisible();
+    await page.waitForTimeout(500);
+    expect(await playing()).toBe(false);
+    await expect(play).toHaveText('Reproducir');
+  } finally {
+    await clipper.stop();
+  }
+});
+
+test('voices: what ▶ asked with no card left is not of the one that comes later, and a card passed is not waited for (D306)', async ({ page }) => {
+  const clipper = await startClipper('voices', 'es');
+  try {
+    let only: string | null = null;
+    let answered = false;
+    let holdVoices: Promise<void> | null = null;
+    await page.route(/\/voices\?pool=/, async route => {
+      if (holdVoices) await holdVoices;
+      if (only === null) { await route.continue().catch(() => {}); return; }
+      const response = await route.fetch();
+      const data = await response.json();
+      data.pool = data.pool.filter((p: { id: string }) => p.id === only).map((p: object) => answered ? { ...p, label: 'Mixed' } : p);
+      data.poolMore = 0;
+      await route.fulfill({ response, json: data });
+    });
+    let open = () => {};
+    let holdMoments: Promise<void> | null = null;
+    const given: string[] = [];
+    page.on('requestfailed', request => { if (/\/moment\?/.test(request.url())) given.push(request.url()); });
+    await page.route(/\/sources\/items\/[0-9a-f-]+\/moment\?/, async route => {
+      if (holdMoments) await holdMoments;
+      await route.continue().catch(() => {});
+    });
+    await page.goto(clipper.launch);
+    await openVoices(page);
+    const card = page.getByTestId('DeckCard');
+    const video = page.getByTestId('MomentVideo');
+    const play = page.getByTestId('MomentPlayPause');
+    await expect(video).toBeVisible();
+
+    // Passed while its video is on its way, its request is given up.
+    holdMoments = new Promise<void>(done => { open = done; });
+    await page.waitForTimeout(500);
+    await page.getByTestId('DeckSkip').click();
+    await expect(play).toBeVisible();
+    await page.getByTestId('DeckSkip').click();
+    const before = given.length;
+    await page.getByTestId('DeckSkip').click();
+    await expect.poll(() => given.length).toBeGreaterThan(before);
+    open();
+    holdMoments = null;
+    await expect(video).toBeVisible();
+
+    // The last card: ▶ pressed while its answer is saved asks for a next one there is not.
+    only = await card.getAttribute('data-phrase');
+    await card.getByTestId('CardAnswerMixed').click();
+    await expect(page.getByTestId('DeckConfirm')).toBeEnabled();
+    await page.waitForTimeout(600);
+    answered = true;
+    holdVoices = new Promise<void>(done => { open = done; });
+    await page.getByTestId('DeckConfirm').click();
+    await expect(page.getByTestId('Deck')).toHaveAttribute('aria-busy', 'true');
+    await play.click();
+    await expect(play).toHaveText('Pausa');
+    open();
+    holdVoices = null;
+    await expect(card).toHaveCount(0);
+
+    // Samples come later (another tab's answer reads the list again): the first one is shown paused (D224).
+    const last = only;
+    only = null;
+    await page.evaluate(async phrase => {
+      const projects = await (await fetch('/api/projects')).json() as { id: string; name: string }[];
+      const id = projects.find(p => p.name === 'Mandalorian')!.id;
+      await fetch(`/api/projects/${id}/phrases/${phrase}/label`, {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'Other', voiceId: null, newVoiceName: null }),
+      });
+    }, last);
+    await expect(video).toBeVisible();
+    await page.waitForTimeout(800);
+    expect(await video.evaluate(v => (v as HTMLVideoElement).paused && (v as HTMLVideoElement).currentTime === 0)).toBe(true);
+    await expect(play).toHaveText('Reproducir');
+  } finally {
+    await clipper.stop();
+  }
+});
+

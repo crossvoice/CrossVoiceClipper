@@ -497,7 +497,9 @@ table.sources-table tr.window-spacer td { padding: 0; border: 0; }
 .moment-phrase-row { margin-inline-end: 0; padding: 9px 10px; }
 .deck { position: relative; }
 .deck.locked .deck-body { opacity: .55; pointer-events: none; }
-.deck-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+/* ▶ pressed while the answer is saved is the next card's (D306). */
+.deck.locked .phrase-play, .deck.locked [data-testid="MomentPlayPause"], .deck.locked [data-testid="MomentRepeat"] { pointer-events: auto; }
+.deck-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .deck-bar { margin-top: 10px; height: 4px; }
 .deck-body { display: grid; grid-template-columns: minmax(260px, 600px) minmax(320px, 1fr); gap: 24px; margin-top: 16px; align-items: start; }
 .deck-card { background: var(--selected-soft); border-color: var(--accent); margin-inline-end: 0; }
@@ -539,6 +541,14 @@ table.sources-table tr.window-spacer td { padding: 0; border: 0; }
 .voice-chip.on { background: var(--selected); border-color: var(--accent); font-weight: 600; }
 .voice-chip.on.negative { background: var(--warn-background); border-color: var(--warning); color: var(--warning); }
 .field.voice-name-field { width: 200px; min-height: 30px; padding: 3px 10px; font-size: 13px; }
+/* D307 (261 A, 262): «Buscar donde dicen su nombre». */
+.name-search { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 14px; margin-block: 14px 0; margin-inline: 0; padding: 12px 14px; }
+.name-search-body { flex: 1 1 320px; min-width: 0; }
+.name-search-names { display: flex; flex-wrap: wrap; align-items: center; align-self: center; gap: 6px 8px; max-width: 320px; }
+.name-search-edit { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-block: 10px 6px; }
+.name-search-edit .voice-chip { display: inline-flex; align-items: center; gap: 8px; }
+.said-name, .said-here { color: var(--accent); }
+.said-here { flex: 0 1 auto; max-width: 150px; font-size: 13px; text-align: end; }
 .voice-meter { padding-block: 0 18px; padding-inline: 22px 24px; flex: none; }
 .voice-count { background: var(--row-hover); padding: 14px 16px; align-self: start; }
 .gauge-label-row { position: relative; height: 18px; margin-top: 8px; }

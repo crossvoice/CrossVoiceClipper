@@ -19,7 +19,8 @@ public enum DeckKind { Pool, Suggestions }
 /// (164 A), the card's phrase highlighted with its answers numbered 1–n. Answers on any row are saved at once and never change the card:
 /// «Confirmar y siguiente» (Enter) waits for the Engine's list after the answers and shows its first card not confirmed or skipped in
 /// this visit, prepared and paused; «Saltar» (→) and «Anterior» (←) move without answering; «Deshacer» takes the last confirmed card
-/// back.</summary>
+/// back. One press of ▶ is enough at any time: before the video is there, it plays as soon as it is; and while a card is looked at, the
+/// next one's video is already cut (D306).</summary>
 public sealed class DeckPanel : ObservableObject
 {
     readonly VoicesViewModel _owner;
@@ -41,10 +42,22 @@ public sealed class DeckPanel : ObservableObject
     bool _loading;
     bool _playerFailed;
     bool _playing;
+    // ▶ was pressed before the video was there: it plays when it is, from this phrase or, with none, from the start.
+    bool _waits;
+    PhraseDto? _waitsFor;
+    // What plays started from this phrase of the moment; none, from the card's place.
+    PhraseDto? _from;
     long _positionMs;
     string? _openError;
     MomentPhrasesDto? _phrases;
     int _phrasesRun;
+    // The card whose video is cut while the one before is looked at.
+    string? _aheadId;
+    CancellationTokenSource? _ahead;
+    // The card's own video, on its way.
+    CancellationTokenSource? _cut;
+    // Another tab was shown, which closes the video: back in Voces it is opened again.
+    bool _closed;
 
     /// <summary>The number of the last load of the moment's phrases started; an answer kept on screen waits for a later one.</summary>
     public long LoadsStarted => _phrasesRun;
@@ -60,11 +73,19 @@ public sealed class DeckPanel : ObservableObject
         _more = more;
         _canMore = canMore ?? (() => false);
         _media.Ended += () => Finish(atEnd: true);
-        _media.Failed += () => { Halt(); _playerFailed = true; RaiseAll(); };
+        _media.Failed += () =>
+        {
+            var wanted = _playing ? _from ?? _current : null;
+            // While an answer is saved, what ▶ asked is the next card's.
+            if (!_locked) Halt();
+            _playerFailed = true;
+            RaiseAll();
+            if (wanted is not null) _owner.Player.Toggle(wanted);
+        };
         _clock.Tick += (_, _) => Tick();
         PlayPauseCommand = new RelayCommand(PlayPause, () => _current is not null);
         RepeatCommand = new RelayCommand(() => { if (_current is { } card) PlayPhrase(card); }, () => _current is not null);
-        OpenCommand = new RelayCommand(async () => await OpenAsync(), () => _moment is not null || _failure?.Code is ErrorCodes.VoiceVideoNone);
+        OpenCommand = new RelayCommand(async () => await OpenAsync(), () => !_locked && (_moment is not null || _failure?.Code is ErrorCodes.VoiceVideoNone));
         SkipCommand = new RelayCommand(Skip, () => _current is not null && !_locked);
         PreviousCommand = new RelayCommand(Previous, () => _history.Count > 0 && !_locked);
         ConfirmCommand = new RelayCommand(async () => await ConfirmAsync(), () => Card?.IsAnswered == true && !_locked);
@@ -115,9 +136,10 @@ public sealed class DeckPanel : ObservableObject
     public string FailureHelp => _playerFailed || _failure is null ? "" : Display.ErrorHelp(_failure.Code, _failure.Error.Args);
     public bool HasFailureHelp => FailureHelp.Length > 0;
     public string Subtitle => _current is null ? "" : Loc.Format("Voices.Quote", ("text", _current.Text.Trim()));
-    public bool IsPlaying => _playing;
-    public string PlayPauseText => Loc.Text(_playing ? "Voices.Moment.Pause" : "Voices.Moment.Play");
-    public Geometry PlayPauseIcon => _playing ? Icons.Pause : Icons.Play;
+    /// <summary>It plays, or it was asked to and does as soon as the video is there.</summary>
+    public bool IsPlaying => _playing || _waits;
+    public string PlayPauseText => Loc.Text(IsPlaying ? "Voices.Moment.Pause" : "Voices.Moment.Play");
+    public Geometry PlayPauseIcon => IsPlaying ? Icons.Pause : Icons.Play;
     long WindowMs => _moment is null ? 1 : Math.Max(1, _moment.WindowEndMs - _moment.WindowStartMs);
     public GridLength PhraseBefore => new(_moment is null ? 0 : _moment.PhraseStartMs - _moment.WindowStartMs, GridUnitType.Star);
     public GridLength PhraseSpan => new(_moment is null ? 0 : _moment.PhraseEndMs - _moment.PhraseStartMs, GridUnitType.Star);
@@ -151,11 +173,36 @@ public sealed class DeckPanel : ObservableObject
         foreach (var row in Rows.OfType<MomentPhraseRow>()) row.Update(row.Dto, voices, load: -1);
         Card?.UpdateVoices();
         RaiseAll();
+        _ = CutAheadAsync();
     }
 
-    void Show(PhraseDto? card)
+    /// <summary>D307: the list was changed on purpose (the search near the name turned on or off, or for other names): its first card,
+    /// unless the one shown has an answer to confirm.</summary>
+    public void Renew()
+    {
+        if (_locked || Card?.IsAnswered == true) return;
+        var first = _cards().FirstOrDefault(c => !_done.Contains(c.Id));
+        if (first?.Id == _current?.Id) OnData();
+        else Show(first);
+    }
+
+    /// <summary>Back in the tab: the card's video, closed when it was left, is opened again.</summary>
+    public void Open()
+    {
+        if (!_closed) return;
+        _closed = false;
+        if (_current is not { } card) return;
+        (_moment, _failure, _playerFailed, _positionMs) = (null, null, false, 0);
+        _ = PrepareAsync(card);
+    }
+
+    /// <param name="play">▶ was pressed while this card was still on its way.</param>
+    void Show(PhraseDto? card, bool play = false)
     {
         Halt();
+        GiveUp();
+        _waits = play && card is not null && !_closed;
+        if (_aheadId is not null && _aheadId != card?.Id) StopAhead();
         // The card before may still be opening, or refused and about to be opened again: what it says is not this card's.
         _media.Close();
         _current = card;
@@ -168,22 +215,25 @@ public sealed class DeckPanel : ObservableObject
         Rows.Clear();
         Card = card is null ? null : new DeckCardItem(this, card);
         if (Card is not null) Rows.Add(Card);
-        _owner.Player.Stop();
+        if (!_closed) _owner.Player.Stop();
         RaiseAll();
         if (card is null) return;
-        _ = PrepareAsync(card);
+        // With another tab or panel shown, its video waits for Open.
+        if (!_closed) _ = PrepareAsync(card);
         _ = RefreshPhrasesAsync();
     }
 
     /// <summary>The card's moment, cut (or found) and shown at its start, paused: «Reproducir» plays it.</summary>
     async Task PrepareAsync(PhraseDto card)
     {
-        var shown = ++_shown;
+        GiveUp();
+        var shown = _shown;
+        var stop = _cut = new CancellationTokenSource();
         _loading = true;
         RaiseAll();
         try
         {
-            var moment = await _owner.Shell.Client.MomentVideoAsync(_owner.ProjectId, card.ItemId, card.StartMs, card.EndMs);
+            var moment = await _owner.Shell.Client.MomentVideoAsync(_owner.ProjectId, card.ItemId, card.StartMs, card.EndMs, stop.Token);
             if (shown != _shown) return;
             _moment = moment;
             _media.Open(moment.VideoPath);
@@ -193,8 +243,48 @@ public sealed class DeckPanel : ObservableObject
             if (shown != _shown) return;
             _failure = ex;
         }
+        catch (OperationCanceledException) when (shown != _shown) { return; }
         _loading = false;
+        // While an answer is saved, ▶ is the next card's.
+        if (_waits && !_locked)
+        {
+            var from = _waitsFor;
+            (_waits, _waitsFor) = (false, null);
+            if (from is null && _moment is not null) Start(0);
+            else PlayPhrase(from ?? card);
+        }
         RaiseAll();
+        _ = CutAheadAsync();
+    }
+
+    /// <summary>The card is passed, or closed: its video, if it was still on its way, is not waited for, and the cut makes way for the next one.</summary>
+    void GiveUp()
+    {
+        _shown++;
+        _loading = false;
+        _cut?.Cancel();
+        _cut = null;
+    }
+
+    /// <summary>Once the card's video is there, the next card's is cut (or found) too, so passing to it shows it at once. An answer can
+    /// change which one is next: the one no longer needed is given up.</summary>
+    async Task CutAheadAsync()
+    {
+        if (_current is not { } card || _loading || _closed || !_owner.IsShown) return;
+        var next = _cards().FirstOrDefault(c => c.Id != card.Id && !_done.Contains(c.Id));
+        if (next?.Id == _aheadId) return;
+        StopAhead();
+        if (next is null) return;
+        _aheadId = next.Id;
+        var stop = _ahead = new CancellationTokenSource();
+        try { await _owner.Shell.Client.MomentVideoAsync(_owner.ProjectId, next.ItemId, next.StartMs, next.EndMs, stop.Token); }
+        catch (Exception ex) when (ex is HostApiException or OperationCanceledException) { }
+    }
+
+    void StopAhead()
+    {
+        _ahead?.Cancel();
+        (_ahead, _aheadId) = (null, null);
     }
 
     /// <summary>Reads the window's phrases and their answers again (a new card, an answer, another tab's change).</summary>
@@ -218,7 +308,12 @@ public sealed class DeckPanel : ObservableObject
             });
         Raise(nameof(MomentTitle));
         Raise(nameof(MomentCountText));
+        Card.RaiseSaid();
     }
+
+    /// <summary>D307: the phrase that says the character's name is one of the rows shown.</summary>
+    public bool ShowsNameOf(PhraseDto card) => card.Named is { } said && _phrases?.Phrases.Any(p => p.Id == said.PhraseId) == true;
+    public bool HasPhrases => _phrases is not null;
 
     static string RowKey(object row) => row switch
     {
@@ -232,6 +327,8 @@ public sealed class DeckPanel : ObservableObject
         if (_current is not { } card || _locked) return;
         _done.Add(card.Id);
         Remember(card);
+        // What plays, or was asked to, is the card passed, not the next one.
+        Halt();
         _ = AdvanceAsync();
     }
 
@@ -270,7 +367,7 @@ public sealed class DeckPanel : ObservableObject
             next = _cards().FirstOrDefault(c => !_done.Contains(c.Id));
         }
         _locked = false;
-        Show(next);
+        Show(next, play: _waits);
     }
 
     async Task UndoAsync()
@@ -318,6 +415,12 @@ public sealed class DeckPanel : ObservableObject
     /// <summary>A phrase of the moment: the video from its start (the window's start when it began before), or its audio without a video.</summary>
     public void PlayPhrase(PhraseDto phrase)
     {
+        if (_locked || _loading)
+        {
+            // Between two cards it is the next one's, which has none of these phrases.
+            Wait(_locked ? null : phrase);
+            return;
+        }
         if (_moment is null || _playerFailed)
         {
             Halt();
@@ -325,20 +428,41 @@ public sealed class DeckPanel : ObservableObject
             _owner.Player.Toggle(phrase);
             return;
         }
-        Start(Math.Clamp(phrase.StartMs - _moment.WindowStartMs, 0, WindowMs));
+        Start(Math.Clamp(phrase.StartMs - _moment.WindowStartMs, 0, WindowMs), phrase);
+    }
+
+    /// <summary>Another phrase of the panel is heard: nothing of the deck plays with it, or after it.</summary>
+    public void Quiet()
+    {
+        if (IsPlaying) Finish(atEnd: false);
     }
 
     void PlayPause()
     {
         if (_current is not { } card) return;
+        if (_locked || _loading)
+        {
+            if (!_waits) { Wait(null); return; }
+            (_waits, _waitsFor) = (false, null);
+            RaiseAll();
+            return;
+        }
         if (_moment is null || _playerFailed) { _owner.Player.Toggle(card); return; }
         if (_playing) { Finish(atEnd: false); return; }
         Start(_positionMs >= WindowMs - 50 ? 0 : _positionMs);
     }
 
-    void Start(long positionMs)
+    void Wait(PhraseDto? from)
     {
         _owner.Player.Stop();
+        (_waits, _waitsFor) = (true, from);
+        RaiseAll();
+    }
+
+    void Start(long positionMs, PhraseDto? from = null)
+    {
+        _owner.Player.Stop();
+        _from = from;
         _media.Position = TimeSpan.FromMilliseconds(positionMs);
         _positionMs = positionMs;
         _media.Play();
@@ -352,6 +476,7 @@ public sealed class DeckPanel : ObservableObject
         _clock.Stop();
         if (_playing) _media.Pause();
         _playing = false;
+        (_waits, _waitsFor) = (false, null);
     }
 
     void Finish(bool atEnd)
@@ -377,11 +502,13 @@ public sealed class DeckPanel : ObservableObject
         catch (HostApiException ex) { OpenError = VoiceText.Error(ex); }
     }
 
-    /// <summary>The panel or the tab goes away: nothing plays and nothing stays open.</summary>
+    /// <summary>The panel or the tab goes away: nothing plays and nothing stays open, until <see cref="Open"/>.</summary>
     public void Close()
     {
-        _shown++;
+        GiveUp();
+        _closed = true;
         Halt();
+        StopAhead();
         _media.Close();
     }
 
@@ -465,6 +592,7 @@ public sealed class DeckCardItem : ObservableObject
     }
 
     public string Id => _card.Id;
+    public NameSaidDto? Named => _card.Named;
     public ObservableCollection<DeckAnswer> Answers { get; } = [];
     public ICommand PlayCommand { get; }
     public ICommand ConfirmCommand => _deck.ConfirmCommand;
@@ -477,7 +605,13 @@ public sealed class DeckCardItem : ObservableObject
     public Geometry PlayIcon => Icons.Play;
     public bool IsPlaying => false;
     public bool HasSimilarity => _deck.Kind == DeckKind.Suggestions && _deck.Voice is not null;
-    public string SimilarityText => _deck.Voice is not { } voice ? "" : _card.Attributed ? Loc.Format("Voices.Suggestion.Attributed", ("name", voice.Name))
+    /// <summary>D307: the phrase near this one that says the character's name, when it is not among the moment's.</summary>
+    public string SaidText => _card.Named is { } said ? Loc.Format("Voices.Named.Said", ("time", SourceText.Clock(said.StartMs)), ("quote", Loc.Format("Voices.Quote", ("text", said.Text.Trim())))) : "";
+    public bool HasSaid => _card.Named is not null && _deck.HasPhrases && !_deck.ShowsNameOf(_card);
+    public void RaiseSaid() => Raise(nameof(HasSaid));
+    public string SimilarityText => _deck.Voice is not { } voice ? "" : _card.Named is { } named
+            ? named.Items > 1 ? Loc.Plural("Voices.Named.RepeatsFiles", named.Items) : named.Moments > 1 ? Loc.Plural("Voices.Named.RepeatsMoments", named.Moments) : Loc.Text("Voices.Named.Near")
+        : _card.Attributed ? Loc.Format("Voices.Suggestion.Attributed", ("name", voice.Name))
         : Loc.Text(_card.Similarity is { } similarity && similarity >= voice.Strictness.MinSimilarity ? "Voices.Suggestion.VerySimilar" : "Voices.Suggestion.Similar");
     public PillKind SimilarityKind => _card.Attributed ? PillKind.Ok : PillKind.Info;
 
@@ -587,6 +721,7 @@ public sealed class DeckCardItem : ObservableObject
 
     async Task ConfirmNameAsync()
     {
+        if (_deck.IsLocked) return;
         var name = NewName.Trim();
         if (name.Length == 0) { IsNaming = false; return; }
         _pending++;
@@ -628,8 +763,10 @@ public sealed class DeckCardItem : ObservableObject
 /// <summary>N2 (164 A): another phrase of the card's moment, with the samples' «¿Quién habla?» answers; ▶ moves the video to it.</summary>
 public sealed class MomentPhraseRow(VoicesViewModel owner, DeckPanel deck, PhraseDto dto, IReadOnlyList<VoiceDto> voices) : SampleRow(owner, dto, voices)
 {
+    protected override (int Start, int Length)? NameAt => deck.Card?.Named is { } said && said.PhraseId == Dto.Id ? (said.Start, said.Length) : null;
     public override string Meta => DeckPanel.Tenths(Dto.StartMs);
     public override string PlayTooltipText => Loc.Text("Voices.Moment.Phrases.Play");
     protected override long LoadsStarted => deck.LoadsStarted;
+    protected override bool IsLocked => deck.IsLocked;
     protected override void Play() => deck.PlayPhrase(Dto);
 }

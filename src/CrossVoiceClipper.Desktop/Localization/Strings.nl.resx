@@ -3464,4 +3464,27 @@ Jouw clips.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>De clips die je eerder had verwijderd, kunnen weer tevoorschijn komen.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Je hebt het gestopt: er is niets van over.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>De zin gaat als twijfelachtig en zonder categorie naar de Bibliotheek, net als vanuit de Componist.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Zoeken waar de naam wordt genoemd</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: {times} genoemd in {files}. Eerst de stem die het vaakst terugkomt in de buurt van de naam.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} keer</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} keer</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Niemand zegt {names} in de voorbereide bestanden. Probeer een bijnaam of achternaam, of zoek het personage in ‘Toe te wijzen stemfragmenten’.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Uit: de stem wordt nu herkend en de suggesties zijn daarop gebaseerd. Je kunt dit weer aanzetten.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Uit: de suggesties komen alleen uit de stemfragmenten die je aan dit personage toewijst.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Zoeken naar:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Wijzigen</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Nog een naam</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>{name} verwijderen</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Standaard de naam zonder aanspreektitel: bij ‘Meneer Zorn’ wordt naar ‘Zorn’ gezocht. Een bijnaam of achternaam werkt ook.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Stemfragmenten bekijken</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Stem komt terug in {count} bestand</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Stem komt terug in {count} bestanden</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Stem komt terug op {count} moment</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Stem komt terug op {count} momenten</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>In de buurt van de naam</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>hier wordt de naam genoemd</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>De naam wordt genoemd op {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Zoeken waar de naam wordt genoemd</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bevestig {min} zinnen van dit personage en Clipper herkent de stem in het hele project.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Met 3 referenties wordt de stem van een personage herkend en gaat het zoeken naar de naam vanzelf uit.</value></data>
 </root>

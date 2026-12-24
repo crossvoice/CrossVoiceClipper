@@ -13,7 +13,7 @@ import { useConfirm } from '../confirm';
 import { initials, percent as percentText } from '../display';
 import {
   ErrorCodes, ProcessingLimits, VoiceStrictnessSteps, type AnsweredItemDto, type MomentVideoDto, type PhraseDto, type PhraseLabelKind,
-  type MomentPhrasesDto, type NewVoiceDto, type ProjectVoicesDto, type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto,
+  type MomentPhrasesDto, type NameSaidDto, type NewVoiceDto, type ProjectVoicesDto, type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto, type VoiceNamedDto,
 } from '../generated/contracts';
 import { errorHelp, errorTitle, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
@@ -257,7 +257,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
       case 'Recognized': return [voice.learning !== null ? tf('Voices.State.RecognizedLearned', { percent: Math.round(voice.learning * 100) }) : t('Voices.State.RecognizedLearning'), 'var(--active)'];
       case 'NeedsMore': return [t('Voices.State.NeedsMore'), 'var(--warning)'];
       case 'AnsweredOnly': return [t('Voices.State.AnsweredOnly'), 'var(--active)'];
-      case 'NoReferences': return [t('Voices.State.NoReferences'), 'var(--muted)'];
+      case 'NoReferences': return voice.searchesName ? [t('Voices.Named.State'), 'var(--accent)'] : [t('Voices.State.NoReferences'), 'var(--muted)'];
       default: return ['', 'var(--muted)'];
     }
   };
@@ -374,7 +374,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
         )}
         {current.kind === 'pool' && <PoolPanel ctx={ctx} onMore={more} onShowSources={onShowSources} />}
         {current.kind === 'character' && (
-          <CharacterPanel key={current.id} ctx={ctx} voiceId={current.id}
+          <CharacterPanel key={current.id} ctx={ctx} voiceId={current.id} onShowSamples={() => choose({ kind: 'pool', id: PoolId })}
             onRename={voice => setDialog({ rename: voice })} onRemove={voice => void remove(voice)} />
         )}
         {current.kind === 'question' && (() => {
@@ -455,9 +455,11 @@ function cardAnswers(kind: 'pool' | 'suggestions', voice: VoiceDto | null, voice
  * numbered 1–n (keys 1–n). Answers on any row are saved at once and never change the card: «Confirmar y siguiente» (Enter) waits for
  * the Engine's list after the answers and shows its first card not confirmed or skipped in this visit; «Saltar» (→) and «Anterior» (←)
  * move without answering; «Deshacer» takes back the last confirmed card. */
-function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
+function Deck({ ctx, kind, cards, voice, reload, more, canMore, renewed = 0 }: {
   ctx: Context; kind: 'pool' | 'suggestions'; cards: PhraseDto[]; voice: VoiceDto | null;
   reload: () => Promise<void>; more: (() => Promise<void>) | null; canMore: boolean;
+  /** D307: how many times the list was changed on purpose (the search near the name turned on or off, or for other names). */
+  renewed?: number;
 }) {
   const { projectId, data } = ctx;
   const [current, setCurrent] = useState<PhraseDto | null>(null);
@@ -489,10 +491,13 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
     const next = cardsRef.current.find(c => !done.current.has(c.id));
     if (!next && canMore && more && !triedMore.current) {
       triedMore.current = true;
-      void more().then(() => setAdvance(a => a + 1));
+      setLocked(true);
+      void more().catch(() => {}).then(() => setAdvance(a => a + 1));
       return;
     }
     triedMore.current = false;
+    // With no card left, what was asked for is not of one that comes later.
+    if (!next) setWaits(null);
     setCurrent(next ?? null);
     setLocked(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -502,8 +507,14 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   const [moment, setMoment] = useState<Moment | null>(null);
   const [phrases, setPhrases] = useState<MomentPhrasesDto | null>(null);
   const [videoPlaying, setVideoPlaying] = useState(false);
+  // D306: ▶ pressed before the video is there, or while the answer is saved: it plays as soon as it is, from this phrase or the start.
+  const [waits, setWaits] = useState<PhraseDto | 'start' | null>(null);
   const [openError, setOpenError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  // What plays started from this phrase of the moment; none, from the card's place.
+  const from = useRef<PhraseDto | null>(null);
+  // The next card's video, cut while this one is looked at.
+  const ahead = useRef<{ id: string; stop: AbortController } | null>(null);
   const showRun = useRef(0);
   // n2.14: every load of the moment's phrases has a number, and an answer shown at once stays until a load started after the Host
   // saved it brings it back: a load already on its way never takes an answer back (I had to click several times).
@@ -519,15 +530,19 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
     setError(null);
     setOpenError(null);
     setLocal(null);
-    if (!current) return;
     const run = ++showRun.current;
+    if (!current) return;
+    if (ahead.current && ahead.current.id !== current.id) { ahead.current.stop.abort(); ahead.current = null; }
+    // Passed while its video is on its way, it is not waited for, and the cut makes way for the next one.
+    const stop = new AbortController();
     setMoment({ phrase: current, info: null, loading: true, failure: null, playerFailed: false, positionMs: 0 });
     setPhrases(null);
-    api.momentVideo(projectId, current.itemId, current.startMs, current.endMs).then(info => {
+    api.momentVideo(projectId, current.itemId, current.startMs, current.endMs, stop.signal).then(info => {
       if (run === showRun.current) setMoment({ phrase: current, info, loading: false, failure: null, playerFailed: false, positionMs: 0 });
     }, failure => {
       if (run === showRun.current) setMoment({ phrase: current, info: null, loading: false, failure, playerFailed: false, positionMs: 0 });
     });
+    return () => { showRun.current++; stop.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cardId, projectId]);
   // The phrases of these seconds with their answers, read again with every refresh of the tab.
@@ -552,23 +567,55 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   const src = info ? api.momentVideoUrl(projectId, info.itemId, info.phraseStartMs, info.phraseEndMs) : null;
   const windowMs = info ? Math.max(1, info.windowEndMs - info.windowStartMs) : 1;
   const pct = (ms: number) => `${Math.min(100, Math.max(0, (100 * ms) / windowMs))}%`;
-  const playFrom = (ms: number) => {
+  const playFrom = (ms: number, phrase: PhraseDto | null = null) => {
     const element = videoRef.current;
     if (!element) return;
+    from.current = phrase;
     element.currentTime = Math.min(windowMs, Math.max(0, ms)) / 1000;
     void element.play().catch(() => {});
   };
   /** A phrase of the moment: the video from its start (the window's start when it began before), or its audio without a video. */
   const seek = (phrase: PhraseDto) => {
-    if (showVideo && info) playFrom(phrase.startMs - info.windowStartMs);
+    // Between two cards it is the next one's, which has none of these phrases.
+    if (locked) { setWaits('start'); return; }
+    if (moment?.loading) { ctx.stopAudio(); setWaits(phrase); return; }
+    if (showVideo && info) playFrom(phrase.startMs - info.windowStartMs, phrase);
     else ctx.toggle(phrase);
   };
   const playPause = () => {
     const element = videoRef.current;
+    if (locked || moment?.loading) { ctx.stopAudio(); setWaits(waits === null ? 'start' : null); return; }
     if (!showVideo || !element) { if (current) ctx.toggle(current); return; }
     if (!element.paused) { element.pause(); return; }
     playFrom(element.ended || element.currentTime * 1000 >= windowMs - 50 ? 0 : element.currentTime * 1000);
   };
+  useEffect(() => {
+    if (waits === null || locked || !current || !moment || moment.loading || moment.phrase.id !== current.id) return;
+    setWaits(null);
+    if (waits === 'start' && showVideo) playFrom(0);
+    else seek(waits === 'start' ? current : waits);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waits, locked, moment]);
+  // Another phrase of the panel is heard: the video does not play with it, or after it.
+  useEffect(() => {
+    if (ctx.playing === null) return;
+    videoRef.current?.pause();
+    setWaits(null);
+  }, [ctx.playing]);
+  // While a card is looked at, the next one's video is cut (or found) too, so passing to it shows it at once. An answer can change which
+  // one is next: the one no longer needed is given up.
+  const next = current && moment && !moment.loading && moment.phrase.id === current.id
+    ? cards.find(c => c.id !== current.id && !done.current.has(c.id)) ?? null : null;
+  const nextId = next?.id ?? null;
+  useEffect(() => {
+    if (!next || ahead.current?.id === next.id) return;
+    ahead.current?.stop.abort();
+    const stop = new AbortController();
+    ahead.current = { id: next.id, stop };
+    api.momentVideo(projectId, next.itemId, next.startMs, next.endMs, stop.signal).catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextId, projectId]);
+  useEffect(() => () => ahead.current?.stop.abort(), []);
   const failure = moment?.failure ?? null;
   const code = failure instanceof ApiError ? failure.code : ErrorCodes.Unexpected;
   const args = failure instanceof ApiError ? failure.args : {};
@@ -587,6 +634,15 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   const answers = cardAnswers(kind, voice, data.voices, label, labelVoice);
   const answered = label !== null;
   const answerText = answers.find(a => a.on)?.text ?? '';
+  // The list changed on purpose: its first card, unless the one shown has an answer to confirm.
+  useEffect(() => {
+    if (renewed === 0 || locked || answered) return;
+    const first = cardsRef.current.find(c => !done.current.has(c.id)) ?? null;
+    if (first?.id === cardId) return;
+    setWaits(null);
+    setCurrent(first);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renewed]);
   const choose = async (answer: CardAnswer) => {
     if (!current || locked) return;
     if (answer.kind === 'add') { setNewName(''); setNameFailure(null); setNaming(true); return; }
@@ -612,6 +668,7 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   // ---------------------------------------------------------------- moving on
   const confirm = async () => {
     if (!current || !answered || locked) return;
+    setWaits(null);
     setLocked(true);
     videoRef.current?.pause();
     done.current.add(current.id);
@@ -623,6 +680,7 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   };
   const skip = () => {
     if (!current || locked) return;
+    setWaits(null);
     videoRef.current?.pause();
     done.current.add(current.id);
     history.current = [...history.current.slice(-19), current];
@@ -630,6 +688,7 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   };
   const previous = () => {
     if (locked || history.current.length === 0) return;
+    setWaits(null);
     const back = history.current[history.current.length - 1]!;
     history.current = history.current.slice(0, -1);
     done.current.delete(back.id);
@@ -640,6 +699,7 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
     const problem = await ctx.label(last.phrase.id, null, null, null);
     if (problem !== null) { setError(voiceError(problem)); return; }
     if (current) history.current = [...history.current.slice(-19), current];
+    setWaits(null);
     done.current.delete(last.phrase.id);
     setCurrent(last.phrase);
     setLast(null);
@@ -651,7 +711,9 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      if (target && (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'checkbox' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+      // Nor while a button of the search near the name has it: Enter there is that button's.
+      if (target?.tagName === 'BUTTON' && target.closest('.name-search')) return;
       if (document.querySelector('[role="dialog"]') || event.ctrlKey || event.metaKey || event.altKey) return;
       const k = keys.current;
       if (/^[1-9]$/.test(event.key)) {
@@ -675,8 +737,11 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
   const inner: Context = { ...ctx, toggle: seek };
   const list = phrases && current && phrases.itemId === current.itemId ? phrases.phrases : [];
   const rows = current && !list.some(p => p.id === current.id) ? [current, ...list] : list;
+  // D307: the phrase near the card that says the character's name: marked in its row, or told under the card when it is not among them.
+  const named = kind === 'suggestions' ? shownCard?.named ?? null : null;
   const similarity = kind === 'suggestions' && voice && shownCard
-    ? (shownCard.attributed ? tf('Voices.Suggestion.Attributed', { name: voice.name })
+    ? (named ? (named.items > 1 ? plural('Voices.Named.RepeatsFiles', named.items) : named.moments > 1 ? plural('Voices.Named.RepeatsMoments', named.moments) : t('Voices.Named.Near'))
+      : shownCard.attributed ? tf('Voices.Suggestion.Attributed', { name: voice.name })
       : t(shownCard.similarity !== null && shownCard.similarity >= voice.strictness.minSimilarity ? 'Voices.Suggestion.VerySimilar' : 'Voices.Suggestion.Similar'))
     : null;
 
@@ -703,7 +768,7 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
                 <video ref={videoRef} src={src} preload="auto" playsInline data-testid="MomentVideo" style={{ display: showVideo ? 'block' : 'none' }}
                   onPlay={() => { ctx.stopAudio(); setVideoPlaying(true); }} onPause={() => setVideoPlaying(false)} onEnded={() => setVideoPlaying(false)}
                   onTimeUpdate={e => { const ms = e.currentTarget.currentTime * 1000; setMoment(m => m ? { ...m, positionMs: ms } : m); }}
-                  onError={() => { setVideoPlaying(false); setMoment(m => m ? { ...m, playerFailed: true } : m); }} />
+                  onError={() => { if (videoPlaying) ctx.toggle(from.current ?? current); setVideoPlaying(false); setMoment(m => m ? { ...m, playerFailed: true } : m); }} />
               )}
               {showVideo && <div className="moment-subtitle">{tf('Voices.Quote', { text: current.text.trim() })}</div>}
               {!showVideo && (
@@ -728,8 +793,8 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
               </div>
             )}
             <div className="row" style={{ gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-              <Button kind="primary" icon={videoPlaying ? 'pause' : 'play'} onClick={playPause} testId="MomentPlayPause">
-                {t(videoPlaying ? 'Voices.Moment.Pause' : 'Voices.Moment.Play')}
+              <Button kind="primary" icon={videoPlaying || waits !== null ? 'pause' : 'play'} onClick={playPause} testId="MomentPlayPause">
+                {t(videoPlaying || waits !== null ? 'Voices.Moment.Pause' : 'Voices.Moment.Play')}
               </Button>
               <Button icon="undo" onClick={() => seek(current)} testId="MomentRepeat">
                 {t(kind === 'suggestions' ? 'Voices.Deck.RepeatSuggestion' : 'Voices.Deck.RepeatSample')}
@@ -775,6 +840,11 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
                       <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>
                         {tf('Voices.Meta', { item: current.itemName, time: clock(current.startMs), length: seconds(current.endMs - current.startMs) })}
                       </div>
+                      {named && phrases && !list.some(p => p.id === named.phraseId) && (
+                        <div className="small secondary" style={{ fontSize: 13, marginTop: 4 }} data-testid="DeckCardSaid">
+                          {tf('Voices.Named.Said', { time: clock(named.startMs), quote: tf('Voices.Quote', { text: named.text.trim() }) })}
+                        </div>
+                      )}
                     </div>
                   </div>
                   <div className="deck-answers">
@@ -804,7 +874,7 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
                   </div>
                 </div>
               )
-              : <SampleRow key={'p:' + phrase.id} ctx={inner} phrase={phrase} voices={data.voices} inMoment load={phrasesLoad} loadsStarted={() => loads.current} />)}
+              : <SampleRow key={'p:' + phrase.id} ctx={inner} phrase={phrase} voices={data.voices} inMoment name={named?.phraseId === phrase.id ? named : null} load={phrasesLoad} loadsStarted={() => loads.current} />)}
           </div>
         </div>
       )}
@@ -816,9 +886,13 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore }: {
 // ==================================================================== a phrase
 
 /** The round play button, the phrase in quotes and where it is: «S01E03 · 12:41 · 2,8 s». */
-function PhraseHead({ ctx, phrase, meta }: { ctx: Context; phrase: PhraseDto; meta?: string }) {
+function PhraseHead({ ctx, phrase, meta, name = null }: { ctx: Context; phrase: PhraseDto; meta?: string; name?: NameSaidDto | null }) {
   const on = ctx.playing === phrase.id;
   const tip = t(on ? 'Voices.Stop' : 'Voices.Play');
+  // D307: the name of the card's character, marked where this phrase says it.
+  const quote = tf('Voices.Quote', { text: phrase.text.trim() });
+  const at = name && name.start + name.length <= phrase.text.length
+    ? quote.indexOf(phrase.text.trim()) + name.start - (phrase.text.length - phrase.text.trimStart().length) : -1;
   const where = tf('Voices.Meta', { item: phrase.itemName, time: clock(phrase.startMs), length: seconds(phrase.endMs - phrase.startMs) });
   return (
     <div className="phrase-head">
@@ -826,9 +900,12 @@ function PhraseHead({ ctx, phrase, meta }: { ctx: Context; phrase: PhraseDto; me
         <Icon name={on ? 'stop' : 'play'} size={12} />
       </button>
       <div className="grow">
-        <div className="strong" style={{ fontSize: 15 }} data-testid="PhraseText">{tf('Voices.Quote', { text: phrase.text.trim() })}</div>
+        <div className="strong" style={{ fontSize: 15 }} data-testid="PhraseText">
+          {name && at >= 0 ? <>{quote.slice(0, at)}<span className="said-name" data-testid="SaidName">{quote.slice(at, at + name.length)}</span>{quote.slice(at + name.length)}</> : quote}
+        </div>
         <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>{meta ?? where}</div>
       </div>
+      {name && at >= 0 && <span className="small said-here">{t('Voices.Named.Here')}</span>}
     </div>
   );
 }
@@ -885,8 +962,8 @@ type Chip = { kind: 'character' | 'add' | 'notListed' | 'mixed'; voiceId: string
 
 /** A sample with its «¿Quién habla?» chips. «+ Otro personaje» opens a name field in its place that creates the character with this
  * sample; a click on the assigned chip clears the answer. */
-function SampleRow({ ctx, phrase, voices, inMoment = false, load = Number.MAX_SAFE_INTEGER, loadsStarted = () => 0 }: {
-  ctx: Context; phrase: PhraseDto; voices: VoiceDto[]; inMoment?: boolean;
+function SampleRow({ ctx, phrase, voices, inMoment = false, name = null, load = Number.MAX_SAFE_INTEGER, loadsStarted = () => 0 }: {
+  ctx: Context; phrase: PhraseDto; voices: VoiceDto[]; inMoment?: boolean; name?: NameSaidDto | null;
   /** n2.14: the load of the moment's phrases this row's data comes from, and the number of the last one started. */
   load?: number; loadsStarted?: () => number;
 }) {
@@ -943,7 +1020,7 @@ function SampleRow({ ctx, phrase, voices, inMoment = false, load = Number.MAX_SA
     <div className={'phrase-row' + (inMoment ? ' moment-phrase-row' : '')}
       data-testid={inMoment ? 'MomentPhrase' : 'SampleRow'} data-phrase={inMoment ? undefined : phrase.id} data-moment-phrase={inMoment ? phrase.id : undefined}
       data-start={inMoment ? phrase.startMs : undefined}>
-      <PhraseHead ctx={ctx} phrase={phrase} meta={inMoment ? tenths(phrase.startMs) : undefined} />
+      <PhraseHead ctx={ctx} phrase={phrase} meta={inMoment ? tenths(phrase.startMs) : undefined} name={name} />
       <div className="phrase-indent" style={{ display: 'grid', gridTemplateColumns: 'auto 1fr', marginTop: 9 }}>
         <span className="secondary nowrap" style={{ fontSize: 13, marginBlock: '5px 0', marginInline: '0 8px' }}>{t('Voices.Who')}</span>
         <div className="chips">
@@ -981,16 +1058,114 @@ function SampleRow({ ctx, phrase, voices, inMoment = false, load = Number.MAX_SA
   );
 }
 
+// ==================================================================== «Buscar donde dicen su nombre» (D307, 261 A, 262)
+
+const MostNames = 5;
+
+/** On a character's page: the switch, how often the name is said, and the names looked for, which can be changed. */
+function NameSearch({ named, recognized, onSave, onShowSamples }: {
+  named: VoiceNamedDto; recognized: boolean; onSave: (on: boolean | null, names: string[] | null) => Promise<void>; onShowSamples: () => void;
+}) {
+  const [names, setNames] = useState<string[] | null>(null);
+  const [typed, setTyped] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  // Turned off elsewhere, or by itself with the third reference: nothing left to change.
+  const editing = named.on ? names : null;
+  useEffect(() => { if (!named.on) setNames(null); }, [named.on]);
+  // While the names are changed the keyboard stays with them, also when what had it is gone (a name taken out, the field with the fifth one).
+  const box = useRef<HTMLDivElement>(null);
+  const count = editing?.length;
+  useEffect(() => {
+    if (count === undefined || saving || box.current?.contains(document.activeElement)) return;
+    box.current?.querySelector<HTMLElement>('[data-testid="NameSearchNew"], [data-testid="NameSearchSave"]')?.focus();
+  }, [count, saving]);
+  const quoted = named.names.map(n => tf('Voices.Quote', { text: n })).join(', ');
+  const text = !named.on ? t(recognized ? 'Voices.Named.OffRecognized' : 'Voices.Named.OffByHand')
+    : named.mentions === 0 ? tf('Voices.Named.Nobody', { names: quoted })
+    : tf('Voices.Named.Text', { names: quoted, times: plural('Voices.Named.Times', named.mentions), files: plural('Voices.Count.Files', named.items) });
+  const save = async (on: boolean | null, wanted: string[] | null) => {
+    if (saving) return;
+    setSaving(true);
+    setError(null);
+    try { await onSave(on, wanted); setNames(null); setTyped(''); }
+    catch (failure) { setError(nameError(failure)); }
+    finally { setSaving(false); }
+  };
+  /** The names with what is written, once each. */
+  const withTyped = (list: string[]) => {
+    const name = typed.trim();
+    return name.length === 0 || list.length >= MostNames || list.some(n => n.toLocaleLowerCase() === name.toLocaleLowerCase()) ? list : [...list, name];
+  };
+  const cancel = () => { setNames(null); setTyped(''); setError(null); };
+  /** The character's own names as they were stay its own, so they follow it when it is renamed. */
+  const saveNames = (list: string[]) => {
+    const wanted = withTyped(list);
+    if (named.ownNames && wanted.length === named.names.length && wanted.every((n, i) => n === named.names[i])) cancel();
+    else void save(null, wanted);
+  };
+  return (
+    <div className="phrase-row name-search" data-testid="NameSearch" ref={box}>
+      <label className="toggle-row" style={{ marginTop: 3 }}>
+        <input type="checkbox" role="switch" checked={named.on} disabled={saving} onChange={e => void save(e.target.checked, null)}
+          aria-label={t('Voices.Named.Title')} data-testid="NameSearchSwitch" />
+        <span className="track" />
+      </label>
+      <div className="name-search-body">
+        <div className="strong" style={{ fontSize: 15 }}>{t('Voices.Named.Title')}</div>
+        <div className="secondary" style={{ fontSize: 13, marginTop: 2 }} data-testid="NameSearchText">{text}</div>
+        {editing && (
+          <>
+            <div className="name-search-edit" data-testid="NameSearchEdit">
+              {editing.map(name => (
+                <button type="button" key={name} className="voice-chip" onClick={() => setNames(editing.filter(n => n !== name))}
+                  title={tf('Voices.Named.Remove', { name })} aria-label={tf('Voices.Named.Remove', { name })} data-testid="NameSearchRemove">
+                  {name}<Icon name="close" size={10} />
+                </button>
+              ))}
+              {editing.length < MostNames && (
+                <input className={'field voice-name-field' + (error ? ' invalid' : '')} value={typed} maxLength={40} autoFocus
+                  placeholder={t('Voices.Named.Add')} aria-label={t('Voices.Named.Add')} data-testid="NameSearchNew"
+                  onChange={e => { setTyped(e.target.value); setError(null); }}
+                  onKeyDown={e => {
+                    if (e.key === 'Enter') { e.preventDefault(); setNames(withTyped(editing)); setTyped(''); }
+                    // Firefox's own Escape could stop the page's live connection (L3.2): it is kept from the browser.
+                    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); }
+                  }} />
+              )}
+              <Button kind="compact" onClick={() => saveNames(editing)} disabled={saving} testId="NameSearchSave">{t('Export.Edit.Save')}</Button>
+              <Button kind="compact" onClick={cancel} testId="NameSearchCancel">{t('Common.Cancel')}</Button>
+            </div>
+            <div className="small muted" style={{ fontSize: 12 }}>{t('Voices.Named.Hint')}</div>
+          </>
+        )}
+        {error && <div className="error-text" role="alert" style={{ marginTop: 6 }} data-testid="NameSearchError">{error}</div>}
+        {named.on && named.mentions === 0 && (
+          <div style={{ marginTop: 10 }}><Button kind="compact" onClick={onShowSamples} testId="NameSearchSamples">{t('Voices.Named.ShowSamples')}</Button></div>
+        )}
+      </div>
+      {named.on && !editing && (
+        <div className="name-search-names" data-testid="NameSearchNames">
+          <span className="secondary" style={{ fontSize: 13 }}>{t('Voices.Named.LookedFor')}</span>
+          {named.names.map(name => <Pill key={name}>{name}</Pill>)}
+          <Button kind="link" onClick={() => { setNames([...named.names]); setTyped(''); setError(null); }} testId="NameSearchChange">{t('Voices.Named.Change')}</Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ==================================================================== a character (51, shared; D90–D94, 56 A)
 
-function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
-  ctx: Context; voiceId: string; onRename: (voice: VoiceDto) => void; onRemove: (voice: VoiceDto) => void;
+function CharacterPanel({ ctx, voiceId, onRename, onRemove, onShowSamples }: {
+  ctx: Context; voiceId: string; onShowSamples: () => void; onRename: (voice: VoiceDto) => void; onRemove: (voice: VoiceDto) => void;
 }) {
   const { data, projectId, refresh } = ctx;
   const [detail, setDetail] = useState<VoiceDetailDto | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [rowErrors, setRowErrors] = useState<Record<string, string>>({});
   const [referencesOpen, setReferencesOpen] = useState(false);
+  const [renewed, setRenewed] = useState(0);
   const voice = data.voices.find(v => v.id === voiceId) ?? detail?.voice ?? null;
   const min = data.minReferences;
   useEffect(() => {
@@ -1086,7 +1261,7 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
   const pillKind: PillKind = recognized ? 'ok' : voice.state === 'AnsweredOnly' ? '' : 'warn';
   const subtitle = voice.state === 'Recognized' ? t('Voices.Character.Text.Recognized')
     : voice.state === 'NeedsMore' ? plural('Voices.Character.Text.NeedsMore', min - voice.references)
-    : voice.state === 'AnsweredOnly' ? tf('Voices.Character.Text.Answered', { min }) : tf('Voices.Character.Text.None', { min });
+    : voice.state === 'AnsweredOnly' ? tf('Voices.Character.Text.Answered', { min }) : tf(voice.searchesName ? 'Voices.Character.Text.NoneNamed' : 'Voices.Character.Text.None', { min });
   const references = detail?.references ?? [];
   const suggestions = detail?.suggestions ?? [];
   const answered = data.answered.filter(a => a.voiceId === voiceId);
@@ -1108,6 +1283,13 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
     await refresh();
     const next = await api.voice(projectId, voiceId);
     setDetail(next);
+  };
+  /** D307: the search near the name turned on or off, or for other names: the suggestions start again with what it brings. */
+  const saveNamed = async (on: boolean | null, names: string[] | null) => {
+    await api.setVoiceNamed(projectId, voiceId, on, names);
+    setDetail(await api.voice(projectId, voiceId));
+    setRenewed(n => n + 1);
+    void refresh();
   };
   const changeAnswer = async (item: AnsweredItemDto) => {
     rowError(item.itemId, null);
@@ -1143,9 +1325,11 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove }: {
         </div>
         {error && <div className="error-text" role="alert" style={{ marginTop: 10 }} data-testid="VoiceError">{error}</div>}
 
+        {detail?.named && <NameSearch named={detail.named} recognized={recognized} onSave={saveNamed} onShowSamples={onShowSamples} />}
+
         <div style={{ marginTop: 16 }}>
           {/* D224: the suggestions one at a time, with the moment's video and every phrase of those seconds. */}
-          <Deck ctx={ctx} kind="suggestions" cards={suggestions} voice={voice} reload={reloadDetail} more={null} canMore={false} />
+          <Deck ctx={ctx} kind="suggestions" cards={suggestions} voice={voice} reload={reloadDetail} more={null} canMore={false} renewed={renewed} />
           {/* D94: the references after the suggestions, folded to one line until opened, so nothing moves while answering. */}
           {references.length > 0 && (
             <div className="row" style={{ margin: '10px 0 6px', gap: 4 }}>
@@ -1363,7 +1547,8 @@ function NewVoicePanel({ ctx, offer, onName, onSetAside }: {
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [openError, setOpenError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const pendingPlay = useRef<number | null>(null);
+  // ▶ pressed before the video is there: it plays as soon as it is, from this phrase or the start (D306).
+  const [waits, setWaits] = useState<PhraseDto | 'start' | null>(null);
   const run = useRef(0);
 
   // The shown phrase's moment, cut (or found) and paused at its start.
@@ -1371,14 +1556,17 @@ function NewVoicePanel({ ctx, offer, onName, onSetAside }: {
   useEffect(() => {
     videoRef.current?.pause();
     setOpenError(null);
-    if (!shown) return;
     const at = ++run.current;
+    if (!shown) return;
+    // Passed while its video is on its way, it is not waited for, and the cut makes way for the next one.
+    const stop = new AbortController();
     setMoment({ phrase: shown, info: null, loading: true, failure: null, playerFailed: false, positionMs: 0 });
-    api.momentVideo(projectId, shown.itemId, shown.startMs, shown.endMs).then(info => {
+    api.momentVideo(projectId, shown.itemId, shown.startMs, shown.endMs, stop.signal).then(info => {
       if (at === run.current) setMoment({ phrase: shown, info, loading: false, failure: null, playerFailed: false, positionMs: 0 });
     }, failure => {
       if (at === run.current) setMoment({ phrase: shown, info: null, loading: false, failure, playerFailed: false, positionMs: 0 });
     });
+    return () => { run.current++; stop.abort(); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [shownId, projectId]);
   useEffect(() => () => { run.current++; videoRef.current?.pause(); }, []);
@@ -1396,20 +1584,20 @@ function NewVoicePanel({ ctx, offer, onName, onSetAside }: {
   };
   // ▶ on a phrase: it goes to the video and plays from its start (its audio when there is no video).
   const playPhrase = (phrase: PhraseDto) => {
-    if (phrase.id !== shownId) { pendingPlay.current = 0; setShown(phrase); return; }
+    if (phrase.id !== shownId || moment?.loading) { ctx.stopAudio(); setWaits(phrase); setShown(phrase); return; }
     if (showVideo && info) playFrom(phrase.startMs - info.windowStartMs);
-    else if (!moment?.loading) ctx.toggle(phrase);
+    else ctx.toggle(phrase);
   };
-  // A phrase chosen with ▶ plays once its moment is ready.
   useEffect(() => {
-    if (pendingPlay.current === null || !moment || moment.loading || !shown) return;
-    pendingPlay.current = null;
-    if (showVideo && info) window.setTimeout(() => playFrom(shown.startMs - info.windowStartMs), 0);
-    else ctx.toggle(shown);
+    if (waits === null || !moment || moment.loading || !shown || moment.phrase.id !== shown.id) return;
+    setWaits(null);
+    if (waits === 'start' && showVideo) playFrom(0);
+    else playPhrase(shown);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [moment]);
+  }, [waits, moment]);
   const playPause = () => {
     const element = videoRef.current;
+    if (moment?.loading) { ctx.stopAudio(); setWaits(waits === null ? 'start' : null); return; }
     if (!showVideo || !element) { if (shown) ctx.toggle(shown); return; }
     if (!element.paused) { element.pause(); return; }
     playFrom(element.ended || element.currentTime * 1000 >= windowMs - 50 ? 0 : element.currentTime * 1000);
@@ -1463,7 +1651,7 @@ function NewVoicePanel({ ctx, offer, onName, onSetAside }: {
               <video ref={videoRef} src={src} preload="auto" playsInline data-testid="NewVoiceVideo" style={{ display: showVideo ? 'block' : 'none' }}
                 onPlay={() => { ctx.stopAudio(); setVideoPlaying(true); }} onPause={() => setVideoPlaying(false)} onEnded={() => setVideoPlaying(false)}
                 onTimeUpdate={e => { const ms = e.currentTarget.currentTime * 1000; setMoment(m => m ? { ...m, positionMs: ms } : m); }}
-                onError={() => { setVideoPlaying(false); setMoment(m => m ? { ...m, playerFailed: true } : m); }} />
+                onError={() => { if (videoPlaying && shown) ctx.toggle(shown); setVideoPlaying(false); setMoment(m => m ? { ...m, playerFailed: true } : m); }} />
             )}
             {showVideo && shown && <div className="moment-subtitle">{tf('Voices.Quote', { text: shown.text.trim() })}</div>}
             {!showVideo && (
@@ -1487,8 +1675,8 @@ function NewVoicePanel({ ctx, offer, onName, onSetAside }: {
             </div>
           )}
           <div className="row" style={{ gap: 10, marginTop: 12, flexWrap: 'wrap' }}>
-            <Button kind="primary" icon={videoPlaying ? 'pause' : 'play'} onClick={playPause} disabled={!shown} testId="NewVoicePlayPause">
-              {t(videoPlaying ? 'Voices.Moment.Pause' : 'Voices.Moment.Play')}
+            <Button kind="primary" icon={videoPlaying || waits !== null ? 'pause' : 'play'} onClick={playPause} disabled={!shown} testId="NewVoicePlayPause">
+              {t(videoPlaying || waits !== null ? 'Voices.Moment.Pause' : 'Voices.Moment.Play')}
             </Button>
             <Button icon="undo" onClick={() => shown && playPhrase(shown)} disabled={!shown} testId="NewVoiceRepeat">{t('Voices.NewVoice.Repeat')}</Button>
             <Button icon="external" disabled={!canOpen} title={shown ? tf('Voices.Moment.OpenHint', { time: clock(shown.startMs) }) : undefined} testId="NewVoiceOpen"

@@ -3469,4 +3469,27 @@ Your clips.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>The clips you had deleted before can come out again.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>You stopped it: nothing of it is left.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>It goes to the Library as doubtful and with no category, as from the Compositor.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Look where their name is said</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: said {times} in {files}. First, the voice that comes back most near the name.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} time</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} times</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Nobody says {names} in the prepared files. Try a nickname or a surname, or look for the character in «Samples to assign».</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Off: their voice is recognized now, and their suggestions come from it. You can turn it on again.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Off: their suggestions come only from the samples you assign them.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Looking for:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Change</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Another name</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Remove {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>By default, their name without titles: “Mr. Zorn” looks for “Zorn”. A nickname or a surname works too.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>See the samples</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Voice repeated in {count} file</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Voice repeated in {count} files</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Voice repeated in {count} moment</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Voice repeated in {count} moments</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Near their name</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>their name is said here</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Their name is said at {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Looking where their name is said</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Confirm {min} of their phrases and Clipper will recognize their voice in the whole project.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>With 3 references a character's voice is recognized, and the search for their name turns itself off.</value></data>
 </root>

@@ -30,7 +30,7 @@ They all run on your PC, and the models on your graphics card. The version and l
 
 1. FFmpeg copies the audio into the project. Your file is not touched.
 2. Whisper writes what is said, with the moment of each word.
-3. The voices model turns each phrase into a voice print. With the samples you assign in [Voices](Voices), Clipper decides whose each one is and which are doubtful.
+3. The voices model turns each phrase into a voice print. With the samples you assign in [Voices](Voices), Clipper decides whose each one is and which are doubtful. It looks for a character it doesn't recognize yet near the phrases that say the name.
 4. The language model reads the phrases and puts them in your template's categories. A second question checks each one; if it is not confirmed, the clip stays doubtful.
 5. Clipper looks for the silence around each phrase, cuts there, removes the noise when needed and keeps the clip in the [Library](The-Library).
 

@@ -3287,4 +3287,24 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>以前に削除したクリップが、再び出てくることがあります。</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>停止しました。途中までの結果は残っていません。</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>コンポジターから送るときと同じく、要確認・カテゴリなしでライブラリに追加されます。</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>名前が出る場面から探す</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}は、{files}で {times}出てきます。最初に、名前の近くで最も多く繰り返される声を表示します。</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} 回</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>準備済みのファイルでは、誰も{names}と言っていません。ニックネームや名字を試すか、「割り当て待ちのサンプル」でこのキャラクターを探してください。</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>オフ：声が認識されるようになったため、候補はその声をもとに表示されます。もう一度オンにすることもできます。</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>オフ：候補は、このキャラクターに割り当てたサンプルだけをもとに表示されます。</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>探している名前：</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>変更</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>別の名前</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>{name} を削除</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>デフォルトでは、敬称を除いた名前で探します。「Zorn さん」なら「Zorn」を探します。ニックネームや名字も使えます。</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>サンプルを表示</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>ファイル {count} 個で同じ声</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>{count} 場面で同じ声</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>名前の近く</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>ここで名前が出る</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>{time} に名前が出ます：{quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● 名前が出る場面から検索中</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>このキャラクターのフレーズを {min} 個確認すると、Clipper がプロジェクト全体でその声を認識できるようになります。</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>リファレンスが 3 件あればキャラクターの声が認識され、名前による検索は自動的にオフになります。</value></data>
 </root>

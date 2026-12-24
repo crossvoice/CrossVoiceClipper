@@ -3818,4 +3818,33 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Кліпи, які ви видалили раніше, можуть з’явитися знову.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Ви це зупинили: від цього нічого не залишилося.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Вона потрапить до Бібліотеки як сумнівна й без категорії, як і з Компонувальника.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Шукати там, де звучить ім’я персонажа</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>Звучить {names}: {times} · {files}. Спочатку — голос, який найчастіше повторюється поруч з іменем.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} раз</value></data>
+  <data name="Voices.Named.Times.Few" xml:space="preserve"><value>{count} рази</value></data>
+  <data name="Voices.Named.Times.Many" xml:space="preserve"><value>{count} разів</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} раза</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>У підготовлених файлах ніхто не каже {names}. Спробуйте прізвисько чи прізвище або пошукайте персонажа в розділі «Непризначені зразки».</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Вимкнено: голос персонажа вже розпізнається, і пропозиції спираються на нього. Можна ввімкнути знову.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Вимкнено: пропозиції для персонажа спираються лише на зразки, які ви йому призначите.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Шукаємо:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Змінити</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Інше ім’я</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Прибрати «{name}»</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>За замовчуванням — ім’я персонажа без звертань: для «Пан Зорн» шукаємо «Зорн». Прізвисько чи прізвище теж підійде.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Переглянути зразки</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Голос повторюється в {count} файлі</value></data>
+  <data name="Voices.Named.RepeatsFiles.Few" xml:space="preserve"><value>Голос повторюється в {count} файлах</value></data>
+  <data name="Voices.Named.RepeatsFiles.Many" xml:space="preserve"><value>Голос повторюється в {count} файлах</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Голос повторюється в {count} файлу</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Голос повторюється в {count} моменті</value></data>
+  <data name="Voices.Named.RepeatsMoments.Few" xml:space="preserve"><value>Голос повторюється в {count} моментах</value></data>
+  <data name="Voices.Named.RepeatsMoments.Many" xml:space="preserve"><value>Голос повторюється в {count} моментах</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Голос повторюється в {count} моменту</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Поруч з іменем персонажа</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>тут звучить ім’я персонажа</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Ім’я персонажа звучить на {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Пошук там, де звучить ім’я</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Підтвердьте {min} фрази персонажа, і Clipper розпізнаватиме його голос у всьому проєкті.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Із 3 еталонами голос персонажа вже розпізнається, а пошук за іменем вимикається сам.</value></data>
 </root>

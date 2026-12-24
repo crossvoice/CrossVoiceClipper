@@ -59,7 +59,9 @@ public sealed record VoiceDto(
     // The share decided of what looks like it (D91), 0–1; null while it is not recognized.
     double? Security = null,
     // The meter's bar (D93), 0–1: the share of its phrases the last answers left as they were; null while learning.
-    double? Learning = null);
+    double? Learning = null,
+    // D307: its suggestions are looked for near the places where its name is said.
+    bool SearchesName = false);
 
 /// <summary>One phrase as the Voices tab shows it: its text, where it is, and how to play it (the
 /// project's audio copy between its start and end; no audio file is written, D87 point 12).</summary>
@@ -81,7 +83,18 @@ public sealed record PhraseDto(
     bool Attributed = false,
     // What is played (D94): a little before and after the phrase, never into its neighbours.
     long? PlayStartMs = null,
-    long? PlayEndMs = null);
+    long? PlayEndMs = null,
+    // D307: for a suggestion found near the character's name, the phrase that says it.
+    NameSaidDto? Named = null);
+
+/// <summary>D307: why a phrase is suggested near a character's name: the phrase that says it (<c>Start</c> and <c>Length</c> are the name's
+/// place in its text), and in how many files and moments a voice like the suggested one comes back near the name; 0 when it does not.</summary>
+public sealed record NameSaidDto(string PhraseId, string Text, long StartMs, long EndMs, int Start, int Length, int Items, int Moments);
+
+/// <summary>D307: «Buscar donde dicen su nombre» on a character. <c>On</c> by itself until its voice is recognized; <c>ByHand</c> when I
+/// chose it. <c>Names</c> are those looked for, <c>OwnNames</c> when they come from the character's name; the phrases that say them, and in
+/// how many files (0 while it is off).</summary>
+public sealed record VoiceNamedDto(bool On, bool ByHand, IReadOnlyList<string> Names, bool OwnNames, int Mentions, int Items);
 
 /// <summary>The single-voice question for one file (D85).</summary>
 public sealed record SingleVoiceQuestionDto(
@@ -131,7 +144,8 @@ public sealed record NewVoiceDto(Guid Id, IReadOnlyList<string> PhraseIds, int I
 public sealed record VoiceCountDto(int Phrases, long SpeechMs, int Items, int Doubtful);
 
 /// <summary>A character's detail: its references, suggestions that look like it, and its count.</summary>
-public sealed record VoiceDetailDto(Guid ProjectId, VoiceDto Voice, IReadOnlyList<PhraseDto> References, IReadOnlyList<PhraseDto> Suggestions, VoiceCountDto Count);
+public sealed record VoiceDetailDto(Guid ProjectId, VoiceDto Voice, IReadOnlyList<PhraseDto> References, IReadOnlyList<PhraseDto> Suggestions, VoiceCountDto Count,
+    VoiceNamedDto? Named = null);
 
 /// <summary>What a file sounds like after preparation, for the Sources tab (53 A): the characters heard
 /// in it, most heard first, and the speech no character recognizes. <c>AskForVoices</c>: that speech is
@@ -143,6 +157,9 @@ public sealed record VoiceNameRequest(string Name);
 /// <summary>Null values follow Settings again.</summary>
 /// <summary>Fixed values for a character («Fijarla a mano», D91); both null go back to the automatic strictness.</summary>
 public sealed record VoiceStrictnessRequest(double? MinSimilarity, double? Margin);
+/// <summary>D307: «Buscar donde dicen su nombre» turned on or off, and the names looked for; null leaves each as it is, and no names go
+/// back to the character's own.</summary>
+public sealed record VoiceNamedRequest(bool? On, IReadOnlyList<string>? Names);
 /// <summary>A phrase's answer: a character (by id or a new name), «No es de la lista» (with the character whose
 /// suggestion it was, D90), «Varias voces», «Es X, con ruido» (with its character, D92), or no kind to
 /// remove it.</summary>

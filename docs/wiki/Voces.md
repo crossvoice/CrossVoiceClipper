@@ -24,7 +24,7 @@ La respuesta vale solo para esa fuente. Para reconocer al mismo personaje en otr
 
 **Muestras por asignar** muestra frases variadas de las fuentes preparadas, de una en una («Muestras por asignar · 1 de 16»):
 
-- **A la izquierda, el vídeo del momento**: desde 3 s antes de la frase hasta 3 s después, cortado de tu archivo original. **Reproducir** lo reproduce, **Repetir la muestra** vuelve a poner la frase y **Abrir en mi reproductor** abre el archivo original en el reproductor de tu sistema (busca el momento que aparece bajo el vídeo). Si la fuente no tiene vídeo, suena su audio.
+- **A la izquierda, el vídeo del momento**: desde 3 s antes de la frase hasta 3 s después, cortado de tu archivo original. **Reproducir** lo reproduce (si aún se está preparando, basta con pulsarlo una vez: empieza en cuanto está), **Repetir la muestra** vuelve a poner la frase y **Abrir en mi reproductor** abre el archivo original en el reproductor de tu sistema (busca el momento que aparece bajo el vídeo). Si la fuente no tiene vídeo, suena su audio.
 - **A la derecha, Este momento** muestra en orden todas las frases de esos segundos. La muestra es la fila resaltada, con las respuestas grandes. Las demás frases tienen las mismas respuestas, así que, si la muestra resulta ser de otra persona, puedes marcar igualmente al personaje que buscas en una frase de al lado. ▶ en una frase la muestra en el vídeo.
 
 Para responder a una frase:
@@ -58,7 +58,20 @@ Después de crear el personaje, **Deshacer** devuelve sus frases a como estaban.
 
 Pulsa **Añadir personaje** y escribe el **Nombre del personaje**. El nombre se usa en los nombres de los archivos exportados (por ejemplo `Mando_hello1_…`), así que no se puede repetir en el proyecto ni llevar caracteres que un nombre de archivo no admite.
 
+En cuanto lo creas, Clipper empieza a buscarlo donde los demás dicen su nombre (mira el apartado siguiente).
+
 Para renombrar o quitar un personaje, usa el botón **...** de su página. **Quitar personaje…** deja de usar sus referencias y devuelve esas muestras a **Muestras por asignar**; no se borra ningún audio.
+
+## Encontrar a un personaje por su nombre
+
+A quien llaman suele contestar. Por eso, mientras un personaje tenga menos de 3 referencias, su página busca su voz cerca de los sitios donde alguien dice su nombre, en todas las fuentes preparadas. En el panel izquierdo pone **Se busca donde dicen su nombre**.
+
+- Las sugerencias llegan de una en una, como las demás: primero, la voz que más se repite cerca de su nombre. Debajo de cada una pone de dónde sale («Voz repetida en 4 archivos»), y en **Este momento** la frase que dice el nombre lleva **aquí dicen su nombre**. Respóndelas igual: con 3 que sean suyas, Clipper ya reconoce su voz.
+- **Buscar donde dicen su nombre**, arriba, está activado al principio y **se apaga solo** en cuanto se reconoce la voz, porque desde ahí las sugerencias salen de ella. Puedes encenderlo o apagarlo a mano cuando quieras, en cada personaje. Si lo apagas a mano antes de las 3 referencias, se queda apagado.
+- Al lado pone qué nombre se busca: el del personaje sin tratamientos (de *Señor Zorn*, *Zorn*). Si casi nadie lo dice tal como lo escribiste, se busca el que se escribe casi igual y se dice mucho más. Con **Cambiar** pones otros, hasta 5: un mote, un apellido, o cómo lo escribe la transcripción. Si no dejas ninguno, vuelve al suyo.
+- Si nadie dice su nombre, la página lo dice: prueba con un mote o un apellido, o pulsa **Ver las muestras** para buscarlo en **Muestras por asignar**.
+
+En los idiomas en los que un nombre cambia de terminación según la frase, añade también las otras formas con **Cambiar**.
 
 ## Sugerencias para confirmar o rechazar
 
@@ -95,6 +108,7 @@ En una ventana más alta que ancha, los personajes van arriba, varios por fila, 
 
 ## Qué puede fallar
 
+- **No encuentras a un personaje**: créalo y abre su página, que lo busca donde dicen su nombre (mira más arriba, en el apartado de encontrar a un personaje por su nombre).
 - **Un personaje dice «Faltan muestras»**: confírmale más frases en **Muestras por asignar** hasta que tenga 3 referencias.
 - **Se reconoce a la persona equivocada**: responde **No** a sus sugerencias o fija a mano una exigencia más estricta.
 - **Se reconocen muy pocas frases**: confirma referencias más variadas (distintos tonos, frases fuertes y suaves).

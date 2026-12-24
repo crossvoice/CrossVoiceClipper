@@ -27,6 +27,8 @@ public partial class VoicesView : UserControl
     PanelLayout _layout = PanelLayout.Beside;
     double _entryWidth;
 
+    /// <remarks>The page itself can have the keyboard: what had it may be switched off or gone (the switch of the search near the name while
+    /// it is saved, its names once changed), and the keyboard then stays here, where the deck's keys work.</remarks>
     public VoicesView()
     {
         InitializeComponent();
@@ -127,11 +129,11 @@ public partial class VoicesView : UserControl
         LayoutPanels();
     }
 
-    /// <summary>Never while a text field, a list or a slider has the keyboard, or with a modifier held.</summary>
+    /// <summary>Never while a text field, a list, a slider or a button of the search near the name has the keyboard, or with a modifier held.</summary>
     void OnPreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (DataContext is not VoicesViewModel { Deck: { } deck }) return;
-        if (Keyboard.FocusedElement is TextBox or ComboBox or ComboBoxItem or Slider or RangeBase) return;
+        if (Keyboard.FocusedElement is TextBox or ComboBox or ComboBoxItem or Slider or RangeBase or Button { DataContext: NameSearchPanel or SpokenNameItem }) return;
         if (Keyboard.Modifiers != ModifierKeys.None) return;
         if (deck.HandleKey(e.Key)) e.Handled = true;
     }

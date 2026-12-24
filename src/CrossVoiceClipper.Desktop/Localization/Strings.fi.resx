@@ -3464,4 +3464,27 @@ Leikkeesi.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Aiemmin poistamasi leikkeet voivat tulla uudelleen esiin.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Pysäytit sen: siitä ei jäänyt mitään.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Se siirtyy Kirjastoon epävarmana ja ilman luokkaa, aivan kuten Koostajasta.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Etsi nimen mainintojen läheltä</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: mainittu {times} ({files}). Ensin tulee ääni, joka toistuu useimmin nimen lähellä.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} kerran</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} kertaa</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>{names}: ei mainintoja valmistelluissa tiedostoissa. Kokeile lempinimeä tai sukunimeä, tai etsi hahmoa kohdasta ”Määritettävät näytteet”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Pois päältä: ääni tunnistetaan nyt, ja ehdotukset perustuvat siihen. Voit kytkeä haun uudelleen päälle.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Pois päältä: ehdotukset perustuvat vain näytteisiin, jotka määrität hahmolle.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Etsitään:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Muuta</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Lisää nimi</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Poista {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Oletuksena nimi ilman titteleitä: hahmolle ”Herra Zorn” etsitään nimeä ”Zorn”. Myös lempinimi tai sukunimi käy.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Katso näytteet</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Ääni toistuu {count} tiedostossa</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Ääni toistuu {count} tiedostossa</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Ääni toistuu {count} hetkellä</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Ääni toistuu {count} eri hetkellä</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Nimen lähellä</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>nimi mainitaan tässä</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Nimi mainitaan kohdassa {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Etsitään nimen mainintojen läheltä</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Vahvista {min} hahmon lausetta, niin Clipper tunnistaa äänen koko projektissa.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Kun hahmolla on 3 vertailunäytettä, sen ääni tunnistetaan ja nimen haku kytkeytyy itsestään pois päältä.</value></data>
 </root>

@@ -113,6 +113,7 @@ public sealed class ProjectViewModel : ObservableObject
             Leave();
             var renamed = await shell.Dialogs.RenameProjectAsync(shell, Item.Dto);
             if (renamed is not null) Item = new ProjectItem(renamed, shell.Covers);
+            Return();
         });
         // D254 (183 A): the pencil on the banner's cover, and «Editar portada…» in «⋯».
         EditCoverCommand = new RelayCommand(async () =>
@@ -141,6 +142,7 @@ public sealed class ProjectViewModel : ObservableObject
             if (!deleted)
             {
                 // What happened while the dialog was open is read now.
+                Return();
                 _ = RefreshAsync();
                 return;
             }
@@ -173,6 +175,12 @@ public sealed class ProjectViewModel : ObservableObject
         Voices.Leave();
         Library.Leave();
         Composer.Leave();
+    }
+
+    /// <summary>After <see cref="Leave"/> the page stays, with the same tab: the video of Voces is opened again (D306).</summary>
+    public void Return()
+    {
+        if (IsVoicesTab) Voices.Enter();
     }
 
     /// <summary>M2: the project is being deleted, or was: its tabs' timers and refreshes do nothing, and the Host's events for it
@@ -267,7 +275,7 @@ public sealed class ProjectViewModel : ObservableObject
         if (tab == ProjectTab.Sources) _ = Sources.RefreshAsync();
         else Sources.Leave();
         // Leaving the voices stops a sample that plays.
-        if (tab == ProjectTab.Voices) _ = Voices.RefreshAsync();
+        if (tab == ProjectTab.Voices) Voices.Enter();
         else Voices.Leave();
         if (tab == ProjectTab.Extraction) _ = Extraction.RefreshAsync();
         // Leaving the Library stops a clip that plays.

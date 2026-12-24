@@ -215,6 +215,8 @@ test('extraction: the line on the translation only when the model in use transla
     await expect(page.getByTestId('ExtractionRow')).toHaveCount(3);
     await expect(page.getByTestId('ExtractionTranslation')).toHaveCount(0);
   } finally {
+    // A read still on its way when Clipper closes is not this check's.
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
     await clipper.stop();
   }
 });

@@ -299,6 +299,8 @@ public sealed class HostClient : IDisposable
         Send<object>(HttpMethod.Delete, $"api/projects/{id:D}/voices/{voiceId:D}", null, ct);
     public Task<VoiceDto> SetVoiceStrictnessAsync(Guid id, Guid voiceId, VoiceStrictnessRequest request, CancellationToken ct = default) =>
         Send<VoiceDto>(HttpMethod.Put, $"api/projects/{id:D}/voices/{voiceId:D}/strictness", request, ct);
+    public Task<VoiceDto> SetVoiceNamedAsync(Guid id, Guid voiceId, VoiceNamedRequest request, CancellationToken ct = default) =>
+        Send<VoiceDto>(HttpMethod.Put, $"api/projects/{id:D}/voices/{voiceId:D}/named", request, ct);
     public Task<VoiceCountDto> VoiceCountAsync(Guid id, Guid voiceId, double min, double margin, CancellationToken ct = default) =>
         Get<VoiceCountDto>(FormattableString.Invariant($"api/projects/{id:D}/voices/{voiceId:D}/count?min={min}&margin={margin}"), ct);
     public Task SetPhraseLabelAsync(Guid id, string phraseId, PhraseLabelRequest request, CancellationToken ct = default) =>

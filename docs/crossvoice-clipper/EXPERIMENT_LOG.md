@@ -10,6 +10,28 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-24 · A character looked for where the others say the name (D307)
+
+**What:** whether the voices heard near a character's name find that character sooner than the samples do. On copies of two projects of mine (the larger, 287,000 phrases), with Clipper's own Engine built from `5ed96eb` and the
+uncommitted work of D307: each of the 7 characters I had confirmed is removed and added again as new, without references, and its cards are read. A card counts as the character's when its phrase is as alike as 0.5 of cosine to the
+references removed.
+
+| | Near the name | Samples to assign |
+| --- | ---: | ---: |
+| The first card is the character's | **7 of 7** | 1 of 7 |
+| Of the first 5, the character's | 2 to 4 | 2, 1, and none in five |
+| Of the first 12, the character's | 4 to 8 | 3, 1, and none in five |
+| Of all: 24 cards, or 200 samples | 8 to 15 | 31, 1, and none in five |
+| Answers until the voice is recognized | **3** in the 7 | |
+
+- **Its cost:** opening the page took 0.2 to 0.4 s the first time, and up to 0.8 s after an answer in the larger project.
+- **A first count was too good.** A script made before building it left out my other characters' lines with the hidden character's own voice, which Clipper does not have before the first answer. Built that way, recognition gave the
+  hidden character's phrases to whoever it resembled a little, and they were left out; so another character's voice is now left out only from 0.5 of likeness.
+- **A name written differently from how the transcripts write it** was not found: the one a letter away is looked for when it is said much more.
+- **The phrases that say the name themselves stay among the cards,** when another voice than the one of the call says them. Without them, 39 of the first 84 cards were right, and 42 with them: characters say their own name.
+- **Limits:** the likeness stands for what I would say by ear; the seven are characters I had already found, so the hard ones may do worse; two series in English.
+- **Evidence:** `.local/evidence/voces-named-20261224/`.
+
 ## 2026-12-24 · Clipper itself, the series of my projects, and orders with tools (M9, D300–D304), with the real model
 
 **What:** 100 messages on what the assistant knows of Clipper and of my series and on what it can do; the inherited sets E, L, M7.1's, D297's, D298's and D283's; and, once, 50 messages I had not seen. Qwen4 IQ2_M at 32,768 tokens, on

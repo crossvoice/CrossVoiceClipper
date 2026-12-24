@@ -14,6 +14,8 @@ public sealed partial class ClipperEngine
     /// <summary>How many cut moments stay in the work folder; the oldest go first.</summary>
     internal const int MomentsKept = 24;
 
+    const string PartOfCut = ".part.mp4";
+
     readonly SemaphoreSlim _momentSync = new(1, 1);
 
     string MomentsFolder => Path.Combine(_dataDirectory, "work", "moments");
@@ -53,19 +55,16 @@ public sealed partial class ClipperEngine
         var video = Path.Combine(MomentsFolder, key + ".mp4");
         var result = new MomentVideoDto(itemId, item.Name, windowStart, windowEnd, phraseStartMs, phraseEndMs, video, original);
 
+        // A cut already made does not wait for another one under way (the next card's, D306).
+        if (Kept(video)) return result;
         // One cut at a time: the tab plays one moment, and a second request for the same one waits for the first and finds it.
         await _momentSync.WaitAsync(cancellation).ConfigureAwait(false);
         try
         {
-            if (File.Exists(video))
-            {
-                // Played again, it is the newest; a cut the web client's player has open keeps its time.
-                try { File.SetLastWriteTimeUtc(video, DateTime.UtcNow); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
-                return result;
-            }
+            if (Kept(video)) return result;
             Directory.CreateDirectory(MomentsFolder);
-            var part = Path.Combine(MomentsFolder, key + ".part.mp4");
+            // A name of its own: a cut given up halfway (D306) can still hold its file for an instant.
+            var part = Path.Combine(MomentsFolder, $"{key}.{Guid.NewGuid():N}{PartOfCut}");
             var watch = Stopwatch.StartNew();
             if (!await _media.CutVideoAsync(original, track, windowStart, windowEnd - windowStart, part, cancellation).ConfigureAwait(false))
                 throw new ClipperException(ErrorCodes.VoiceVideoNone, $"{original} has no picture", ClipperException.Arg("name", item.Name));
@@ -82,6 +81,16 @@ public sealed partial class ClipperEngine
         {
             _momentSync.Release();
         }
+    }
+
+    /// <summary>The cut is there, whole (it only gets its name when it is done). Played again, it is the newest; one the web client's
+    /// player has open keeps its time.</summary>
+    static bool Kept(string video)
+    {
+        if (!File.Exists(video)) return false;
+        try { File.SetLastWriteTimeUtc(video, DateTime.UtcNow); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return File.Exists(video);
     }
 
     /// <summary>From <see cref="MomentRules.ContextMs"/> before the phrase to as much after, inside the file; then each edge moves out to
@@ -194,13 +203,14 @@ public sealed partial class ClipperEngine
         }
     }
 
-    /// <summary>Keeps the newest <see cref="MomentsKept"/> cuts; a file in use (being played) stays for the next time.</summary>
+    /// <summary>Keeps the newest <see cref="MomentsKept"/> cuts and nothing of the ones given up halfway; a file in use (being played)
+    /// stays for the next time. Called inside <see cref="_momentSync"/>, with no cut under way.</summary>
     void PruneMoments()
     {
         try
         {
-            var old = new DirectoryInfo(MomentsFolder).GetFiles("*.mp4").OrderByDescending(f => f.LastWriteTimeUtc).Skip(MomentsKept);
-            foreach (var file in old)
+            var halves = new DirectoryInfo(MomentsFolder).GetFiles("*.mp4").ToLookup(f => f.Name.EndsWith(PartOfCut, StringComparison.Ordinal));
+            foreach (var file in halves[true].Concat(halves[false].OrderByDescending(f => f.LastWriteTimeUtc).Skip(MomentsKept)))
             {
                 try { file.Delete(); }
                 catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }

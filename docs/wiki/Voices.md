@@ -24,7 +24,7 @@ The answer covers that source only. To recognize the same character in other sou
 
 **Samples to assign** shows varied phrases from the prepared sources, one at a time («Samples to assign · 1 of 16»):
 
-- **On the left, the moment's video**: from 3 s before the phrase to 3 s after, cut from your original file. **Play** plays it, **Repeat the sample** plays the phrase again, and **Open in my player** opens the original file in your system's player (look for the time shown under the video). For a source with no video, its audio plays.
+- **On the left, the moment's video**: from 3 s before the phrase to 3 s after, cut from your original file. **Play** plays it (if it is still being prepared, one press is enough: it starts as soon as it is ready), **Repeat the sample** plays the phrase again, and **Open in my player** opens the original file in your system's player (look for the time shown under the video). For a source with no video, its audio plays.
 - **On the right, This moment** lists every phrase of those seconds in order. The sample is the highlighted row, with large answers. The other phrases have the same answers, so when the sample turns out to be someone else, you can still mark the character you are looking for in a phrase next to it. ▶ on a phrase shows it in the video.
 
 To answer a phrase:
@@ -58,7 +58,20 @@ After you create the character, **Undo** puts its phrases back as they were.
 
 Press **Add character** and write the **Character's name**. The name is used in the exported file names (for example `Mando_hello1_…`), so it can't repeat in the project and it can't contain characters a file name can't hold.
 
+As soon as you create it, Clipper starts looking for it where the others say the name (see the next section).
+
 To rename or remove a character, use the **...** button on its page. **Remove character…** stops using its references and returns those samples to **Samples to assign**; no audio is deleted.
+
+## Finding a character by name
+
+Whoever is called usually answers. So, while a character has fewer than 3 references, its page looks for the voice near the places where somebody says the name, in every prepared source. The left panel says **Looking where their name is said**.
+
+- The suggestions come one at a time, like the others: first, the voice that comes back most near the name. Under each one you see where it comes from («Voice repeated in 4 files»), and in **This moment** the phrase that says the name is marked **their name is said here**. Answer them the same way: with 3 that are theirs, Clipper recognizes the voice.
+- **Look where their name is said**, at the top, is on at first and **turns itself off** once the voice is recognized, because from then on the suggestions come from it. You can turn it on or off by hand whenever you like, for each character. If you turn it off by hand before the 3 references, it stays off.
+- Beside it you see which name is looked for: the character's without its title (for *Mr. Zorn*, *Zorn*). If hardly anyone says it as you wrote it, Clipper looks for the one written almost the same that is said much more. With **Change** you set others, up to 5: a nickname, a surname, or the way the transcript writes it. If you leave none, it goes back to its own.
+- If nobody says the name, the page tells you: try a nickname or a surname, or press **See the samples** to look for the character in **Samples to assign**.
+
+In languages where a name changes its ending with the sentence, add the other forms too with **Change**.
 
 ## Suggestions to confirm or reject
 
@@ -95,6 +108,7 @@ In a window taller than wide, the characters go on top, several to a row, and th
 
 ## What can go wrong
 
+- **You can't find a character**: create it and open its page, which looks for it where the name is said (see the section on finding a character by name, above).
 - **A character says "Needs more samples"**: confirm more phrases for them in **Samples to assign** until they have 3 references.
 - **The wrong person is recognized**: answer **No** to their suggestions, or set a stricter value by hand.
 - **Too few phrases are recognized**: confirm more varied references (different moods, loud and quiet lines).

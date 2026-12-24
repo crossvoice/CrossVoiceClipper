@@ -3287,4 +3287,24 @@ Klip Anda.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Klip yang pernah Anda hapus bisa muncul lagi.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Anda menghentikannya: tidak ada yang tersisa darinya.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Frasa ini masuk ke Pustaka sebagai meragukan dan tanpa kategori, sama seperti dari Penyusun.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Cari di tempat namanya disebut</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: disebut {times} di {files}. Urutan pertama: suara yang paling sering berulang di dekat namanya.</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} kali</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Tidak ada yang menyebut {names} di file yang sudah disiapkan. Coba nama panggilan atau nama belakang, atau cari karakternya di “Sampel untuk ditetapkan”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Nonaktif: suaranya kini sudah dikenali, dan saran untuknya berasal dari suara itu. Anda dapat mengaktifkannya lagi.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Nonaktif: saran hanya berasal dari sampel yang Anda tetapkan untuk karakter ini.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Mencari:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Ubah</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Nama lain</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Hapus {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Secara bawaan, namanya tanpa sapaan: untuk “Tuan Zorn”, yang dicari adalah “Zorn”. Nama panggilan atau nama belakang juga bisa.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Lihat sampel</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Suara berulang di {count} file</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Suara berulang di {count} momen</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Di dekat namanya</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>namanya disebut di sini</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Namanya disebut pada {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Mencari di tempat namanya disebut</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Konfirmasi {min} frasa karakter ini, dan Clipper akan mengenali suaranya di seluruh proyek.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Dengan 3 referensi, suara karakter sudah dikenali, dan pencarian lewat namanya nonaktif dengan sendirinya.</value></data>
 </root>

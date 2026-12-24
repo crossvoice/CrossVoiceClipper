@@ -3287,4 +3287,24 @@ Clip của bạn.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Những clip bạn đã xóa trước đây có thể xuất hiện lại.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Bạn đã dừng: không còn lại kết quả nào.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Câu này vào Thư viện ở dạng nghi vấn và không có danh mục, giống như khi gửi từ Trình ghép câu.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Tìm ở chỗ tên được nhắc đến</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: được nhắc đến {times} trong {files}. Đầu tiên là giọng nói lặp lại nhiều nhất ở gần tên.</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} lần</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Không ai nhắc đến {names} trong các tệp đã chuẩn bị. Hãy thử một biệt danh hoặc tên họ, hoặc tìm nhân vật này trong “Mẫu cần gán”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Đang tắt: giọng của nhân vật này đã được nhận diện và các gợi ý dựa trên giọng đó. Bạn có thể bật lại.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Đang tắt: các gợi ý chỉ dựa trên những mẫu bạn gán cho nhân vật này.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Đang tìm:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Thay đổi</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Tên khác</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Bỏ {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Mặc định là tên không kèm danh xưng: với “Ông Zorn”, Clipper tìm “Zorn”. Biệt danh hoặc tên họ cũng được.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Xem các mẫu</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Giọng lặp lại trong {count} tệp</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Giọng lặp lại ở {count} khoảnh khắc</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Gần tên nhân vật</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>tên được nhắc đến ở đây</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Tên được nhắc đến lúc {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Đang tìm ở chỗ tên được nhắc đến</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Hãy xác nhận {min} câu của nhân vật này, Clipper sẽ nhận diện được giọng nói đó trong toàn bộ dự án.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Với 3 tham chiếu, giọng nói của nhân vật sẽ được nhận diện và việc tìm theo tên sẽ tự tắt.</value></data>
 </root>

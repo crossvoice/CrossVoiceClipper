@@ -3879,3 +3879,48 @@ Alternatives considered: more rules in the first request, which would have to be
 - **A site that refuses a program is not read in a copy either.** In the measurement, refused by Fandom, the model read the Wayback Machine's copy of its wiki; Clipper now takes that address for the wiki's own.
 
 Alternatives considered: a button that shows the names and sends them (260 A); all the facts first and their pages at the end, which does not say which fact is on which page.
+
+## D305 · 2026-12-24 · An update of a project happens whole or not at all
+
+Opening a project of an earlier Clipper updates its database, and nothing was kept of the earlier one while it was done. From 1.0 that is four steps, each stored on its own, so a
+failure or a power cut between two of them left the project in a version that no published Clipper opens and only the newest can finish.
+
+- **All the steps are one.** While they run, what they change is kept beside the project's database; when the last one is done, that copy goes by itself. If one fails, or Clipper or the PC
+  stops halfway, the next opening puts the database back as it was, and starts again.
+- **Nothing stays afterwards,** so there is no way back to the earlier Clipper once a project is updated; the guide says it.
+
+Alternatives considered: a copy of each database kept beside it, which takes as much disk again and is of no use once the update is done.
+
+## D306 · 2026-12-24 · In Voces, one press of ▶ is enough
+
+Confirming samples, ▶ sometimes answered late or only after several presses. Four things lost a press:
+
+- while the card's video was being cut (0.2 to 1.6 s that day), it played the audio alone without the button changing, and the next press stopped it;
+- while an answer was saved, the dark veil over the card took the press;
+- after showing another tab and coming back, the card's video was closed, and stayed so until the next card;
+- the next card's video was only cut on passing to it.
+
+So, in both clients and also on the page of a voice I keep saying «No» to:
+
+- **Pressed before the video is there, it plays as soon as it is,** and the button says «Pausa» at once; another press takes it back.
+- **Pressed while an answer is saved, it is the next card's.** Nothing else of the card can be used meanwhile, as before.
+- **While I look at a card, the next one's video is cut.** If an answer changes which one is next, that cut is given up.
+- **Back from another tab, or after renaming the project, the card's video is opened again.**
+- **What was asked of a card goes with it:** passing to another card, hearing another phrase or choosing another character forgets it, and a video still being cut makes way for the one shown.
+- A card I do not ask to play stays paused (D224).
+
+Alternatives considered: playing every card by itself when it is shown, which D224 leaves to me.
+
+## D307 · 2026-12-24 · A character I have not found is looked for where the others say the name
+
+Confirming samples I did not come across the characters I wanted: the samples show each file's voices in turns, and a character that speaks little in a series of many files may not come up in hundreds of them. Whoever is
+called usually answers, and the text already says where each name is said.
+
+- **On the character's own page, among its suggestions** (sheet 261, option A; 262): the same cards, one at a time. The ones from near the name say so, and the phrase that says it is marked in «Este momento».
+- **On by itself while the character has fewer than 3 references,** and off by itself once the voice is recognized. What I set by hand stays, for each character; asking for what it would do by itself leaves it to itself.
+- **The name looked for is the character's without its title** or an everyday word of it («Will»), which people say for other things; if it is hardly said as I wrote it, the one a letter away that is said much more. I can set others, up to 5.
+- **It says when nobody says the name,** and takes me to the samples.
+- **It confirms nothing by itself:** each phrase is still mine to answer.
+
+Alternatives considered: choosing between the three likeliest voices, with three phrases each (261 B), where one wrong answer gives three wrong references; a list of every place where the name is said (261 C); a filter in
+«Muestras por asignar».

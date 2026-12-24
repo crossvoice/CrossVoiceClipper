@@ -435,6 +435,124 @@ sealed partial class Renderer
         if (opening.GetValue(player) is not null) _problems.Add("check: the player still opens the video of the card that was passed");
         await Settle(1500);
         if (pool.Deck.FailureTitle == Loc.Text("Voices.Moment.PlayerFailed")) _problems.Add("check: the next card has the failure of the video before");
+        await CheckOnePressAsync(view, pool, fakes);
+    }
+
+    /// <summary>D306: one press of ▶ is enough: while the card's video is cut, while an answer is saved (the next card's) and after showing another tab, which closes
+    /// the video. And the next card's video is cut while one is looked at. Without CLIPPER_MOMENT_VIDEO there is no video, and the card's (silent) audio is what plays.</summary>
+    async Task CheckOnePressAsync(ProjectViewModel view, PoolPanel pool, VoiceFakes fakes)
+    {
+        var (deck, audio) = (pool.Deck, view.Voices.Player);
+        var media = (MomentPlayer)typeof(DeckPanel).GetField("_media", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(deck)!;
+        string? heard = null;
+        void Hear() => heard = audio.PlayingId ?? heard;
+        audio.Changed += Hear;
+        bool Plays() => fakes.Video is null ? heard == deck.Current?.Id : deck.IsPlaying && media.Position > TimeSpan.Zero;
+        async Task<bool> UntilAsync(Func<bool> done)
+        {
+            for (var watch = Stopwatch.StartNew(); watch.ElapsedMilliseconds < 4000 && !done();) await Settle(20);
+            return done();
+        }
+        void Quiet()
+        {
+            if (deck.IsPlaying) deck.PlayPauseCommand.Execute(null);
+            audio.Stop();
+            heard = null;
+        }
+
+        await UntilAsync(() => !deck.IsLoading);
+        await Settle(500);
+        List<(long Start, long Length)> cut;
+        lock (fakes.Cuts) cut = [.. fakes.Cuts];
+        deck.SkipCommand.Execute(null);
+        if (deck.Current is not { } next || !cut.Any(c => c.Start <= next.StartMs && next.EndMs <= c.Start + c.Length)) _problems.Add("D306: the next card's video was not cut before passing to it");
+
+        fakes.CutGate = new TaskCompletionSource();
+        for (var i = 0; i < 4 && !deck.IsLoading; i++)
+        {
+            deck.SkipCommand.Execute(null);
+            await Settle(400);
+        }
+        if (!deck.IsLoading) _problems.Add("D306: no card waits for its video");
+        deck.PlayPauseCommand.Execute(null);
+        if (!deck.IsPlaying) _problems.Add("D306: ▶ before the video is there shows nothing");
+        deck.PlayPauseCommand.Execute(null);
+        if (deck.IsPlaying) _problems.Add("D306: a second press does not take the first back");
+        deck.PlayPhrase(deck.Current!);
+        fakes.CutGate.SetResult();
+        fakes.CutGate = null;
+        if (!await UntilAsync(Plays)) _problems.Add("D306: ▶ pressed before the video is there does not play when it is");
+        Quiet();
+
+        var answered = deck.Current!.Id;
+        deck.Card!.Answers.First(a => a.Kind == PhraseLabelKind.Mixed).Command.Execute(null);
+        await Settle(800);
+        deck.ConfirmCommand.Execute(null);
+        if (!deck.IsLocked) _problems.Add("D306: the deck does not wait for the answer to be saved");
+        _host.UpdateLayout();
+        var button = Find<Button>(_host, b => AutomationProperties.GetAutomationId(b) == "MomentPlayPause")!;
+        var hit = _host.InputHitTest(button.TranslatePoint(new Point(button.ActualWidth / 2, button.ActualHeight / 2), _host)) as DependencyObject;
+        while (hit is not null && hit != button) hit = VisualTreeHelper.GetParent(hit);
+        if (hit is null) _problems.Add("D306: while an answer is saved, a press does not reach ▶");
+        deck.PlayPauseCommand.Execute(null);
+        if (!await UntilAsync(() => deck.Current?.Id != answered && Plays())) _problems.Add("D306: ▶ pressed while an answer is saved does not play the next card");
+        Quiet();
+
+        view.IsLibraryTab = true;
+        await Settle(300);
+        view.IsVoicesTab = true;
+        await UntilAsync(() => !deck.IsLoading);
+        deck.PlayPauseCommand.Execute(null);
+        if (!await UntilAsync(Plays)) _problems.Add("D306: after showing another tab, ▶ does not play the card's video");
+        Quiet();
+
+        // «Renombrar» and «Eliminar proyecto…» cancelled: the page let everything go, and stays.
+        view.Leave();
+        view.Return();
+        await UntilAsync(() => !deck.IsLoading);
+        deck.PlayPauseCommand.Execute(null);
+        if (!await UntilAsync(Plays)) _problems.Add("D306: after «Renombrar», ▶ does not play the card's video");
+        // Passed while it plays, nothing of it goes on.
+        deck.SkipCommand.Execute(null);
+        if (deck.IsPlaying || audio.PlayingId is not null) _problems.Add("D306: a card passed goes on playing");
+        Quiet();
+
+        // Cards passed quickly: the cut of the one passed makes way for the one shown.
+        await UntilAsync(() => !deck.IsLoading);
+        fakes.CutGate = new TaskCompletionSource();
+        for (var i = 0; i < 4 && !deck.IsLoading; i++)
+        {
+            deck.SkipCommand.Execute(null);
+            await Settle(400);
+        }
+        deck.SkipCommand.Execute(null);
+        var shown = deck.Current!;
+        bool Asked()
+        {
+            lock (fakes.Cuts) return fakes.Cuts.Count > 0 && fakes.Cuts[^1] is var last && last.Start <= shown.StartMs && shown.EndMs <= last.Start + last.Length;
+        }
+        if (!deck.IsLoading || !await UntilAsync(Asked)) _problems.Add("D306: the video of a card already passed holds up the next one's");
+        // Another phrase of the tab is heard: what ▶ asked is forgotten.
+        deck.PlayPauseCommand.Execute(null);
+        view.Voices.TogglePhrase(shown);
+        if (deck.IsPlaying) _problems.Add("D306: with another phrase heard, the card's video still waits to play");
+        Quiet();
+
+        // Another panel chosen while an answer is saved: the deck left behind opens nothing.
+        fakes.CutGate.SetResult();
+        fakes.CutGate = null;
+        await UntilAsync(() => !deck.IsLoading);
+        await Client.AddVoiceAsync(view.Item.Id, "Kuiil");
+        await view.Voices.RefreshAsync();
+        await UntilAsync(() => view.Voices.Characters.Count > 0);
+        deck.Card!.Answers.First(a => a.Kind == PhraseLabelKind.Mixed).Command.Execute(null);
+        await Settle(800);
+        deck.ConfirmCommand.Execute(null);
+        view.Voices.Select(view.Voices.Characters[0]);
+        await UntilAsync(() => !deck.IsLocked);
+        await Settle(500);
+        if (deck.IsLocked || deck.IsLoading || deck.HasMoment || deck.HasFailure) _problems.Add("D306: a deck left behind opened its next card's video");
+        audio.Changed -= Hear;
     }
 
     /// <summary>D278 (225 A2): three «No» to one voice in two files offer it as a possible new character, under «Muestras por asignar»;
@@ -735,9 +853,25 @@ sealed class VoiceFakes
                 return Task.FromResult(new byte[(long)args[3]! * 48 * 2]);
             // N2 (163 A): the renders have no video to cut; the card says the source has none.
             case "CutVideoAsync":
-                return Task.FromResult(false);
+                return CutAsync((long)args[2]!, (long)args[3]!, (string)args[4]!, (CancellationToken)args[5]!);
             default: throw new NotSupportedException(method.Name);
         }
+    }
+
+    /// <summary>The moments cut, as (start, length).</summary>
+    public readonly List<(long Start, long Length)> Cuts = [];
+    /// <summary>When set, a cut waits for it, as with a slow original.</summary>
+    public volatile TaskCompletionSource? CutGate;
+    /// <summary>A silent MP4 of some seconds every cut copies instead, from CLIPPER_MOMENT_VIDEO: with it the check of ▶ sees Windows' player play.</summary>
+    public readonly string? Video = Environment.GetEnvironmentVariable("CLIPPER_MOMENT_VIDEO") is { Length: > 0 } video ? video : null;
+
+    async Task<bool> CutAsync(long start, long length, string output, CancellationToken stop)
+    {
+        lock (Cuts) Cuts.Add((start, length));
+        if (CutGate is { } gate) await gate.Task.WaitAsync(stop);
+        if (Video is null) return false;
+        System.IO.File.Copy(Video, output, overwrite: true);
+        return true;
     }
 
     static List<AudioTrackDto> Tracks(string path)

@@ -320,7 +320,7 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
             VoiceState.Recognized => Loc.Text("Voices.State.RecognizedLearning"),
             VoiceState.NeedsMore => Loc.Text("Voices.State.NeedsMore"),
             VoiceState.AnsweredOnly => Loc.Text("Voices.State.AnsweredOnly"),
-            VoiceState.NoReferences => Loc.Text("Voices.State.NoReferences"),
+            VoiceState.NoReferences => Loc.Text(Voice.SearchesName ? "Voices.Named.State" : "Voices.State.NoReferences"),
             _ => "",
         },
         VoiceEntryKind.Question => Loc.Text("Voices.Question.State"),
@@ -334,6 +334,7 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
         {
             VoiceState.Recognized or VoiceState.AnsweredOnly => "Clipper.Active",
             VoiceState.NeedsMore => "Clipper.Warning",
+            VoiceState.NoReferences when Voice.SearchesName => "Clipper.Accent",
             _ => "Clipper.Muted",
         },
         _ => "Clipper.Warning",
@@ -364,6 +365,22 @@ public class PhraseRow : ObservableObject
     public PhraseDto Dto { get; private set; }
     public string Id => Dto.Id;
     public string Quote => Loc.Format("Voices.Quote", ("text", Dto.Text.Trim()));
+    /// <summary>D307: where this phrase says the name of the character whose card is shown; null when it does not.</summary>
+    protected virtual (int Start, int Length)? NameAt => null;
+    public bool SaysName => QuoteParts is not null;
+    public string QuoteBefore => QuoteParts?.Before ?? "";
+    public string QuoteName => QuoteParts?.Name ?? "";
+    public string QuoteAfter => QuoteParts?.After ?? "";
+    (string Before, string Name, string After)? QuoteParts
+    {
+        get
+        {
+            if (NameAt is not { } at || at.Start < 0 || at.Length <= 0 || at.Start + at.Length > Dto.Text.Length) return null;
+            var (text, quote) = (Dto.Text.Trim(), Quote);
+            var start = quote.IndexOf(text, StringComparison.Ordinal) + at.Start - (Dto.Text.Length - Dto.Text.TrimStart().Length);
+            return start < 0 || start + at.Length > quote.Length ? null : (quote[..start], quote.Substring(start, at.Length), quote[(start + at.Length)..]);
+        }
+    }
     public virtual string Meta => Loc.Format("Voices.Meta", ("item", Dto.ItemName), ("time", SourceText.Clock(Dto.StartMs)), ("length", VoiceText.Seconds(Dto.EndMs - Dto.StartMs)));
     public bool IsPlaying => Owner.Player.PlayingId == Dto.Id;
     public Geometry PlayIcon => IsPlaying ? Icons.Stop : Icons.Play;
@@ -513,6 +530,9 @@ public class SampleRow : PhraseRow
     /// <summary>The number of the last load of the phrases started; a row outside a deck has none.</summary>
     protected virtual long LoadsStarted => 0;
 
+    /// <summary>The deck passes to its next card: these answers are of the one that leaves.</summary>
+    protected virtual bool IsLocked => false;
+
     /// <param name="load">The load of the phrases this data comes from; <see cref="long.MaxValue"/> outside a deck, -1 for the same
     /// data with new characters.</param>
     public void Update(PhraseDto dto, IReadOnlyList<VoiceDto> voices, long load = long.MaxValue)
@@ -533,6 +553,7 @@ public class SampleRow : PhraseRow
 
     async Task ChooseAsync(SpeakerChip chip)
     {
+        if (IsLocked) return;
         if (chip.IsAdd)
         {
             NewName = "";
@@ -562,6 +583,7 @@ public class SampleRow : PhraseRow
 
     async Task ConfirmNameAsync()
     {
+        if (IsLocked) return;
         var name = NewName.Trim();
         if (name.Length == 0)
         {
@@ -741,6 +763,13 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
         // D224: the suggestions one at a time, read again with the tab for «Confirmar y siguiente».
         Deck = new DeckPanel(owner, DeckKind.Suggestions, () => _detail?.Suggestions ?? [], () => Voice, async () => { await owner.RefreshAsync(); await LoadAsync(); });
         ToggleReferencesCommand = new RelayCommand(() => ReferencesOpen = !ReferencesOpen);
+        Named = new NameSearchPanel(this, new RelayCommand(owner.ShowPool), async (on, names) =>
+        {
+            await owner.Shell.Client.SetVoiceNamedAsync(owner.ProjectId, VoiceId, new VoiceNamedRequest(on, names));
+            await LoadAsync();
+            Deck.Renew();
+            owner.RefreshSoon();
+        });
         ReadStrictness();
     }
 
@@ -762,7 +791,9 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
 
     public string Name => Voice?.Name ?? "";
     public double MinSimilarity => Voice?.Strictness.MinSimilarity ?? ProcessingLimits.DefaultMinSimilarity;
-    bool IsRecognized => Voice?.State == VoiceState.Recognized;
+    public bool IsRecognized => Voice?.State == VoiceState.Recognized;
+    /// <summary>D307: «Buscar donde dicen su nombre».</summary>
+    public NameSearchPanel Named { get; }
 
     public string PillText => Voice is not { } voice ? ""
         : IsRecognized ? Loc.Plural("Voices.Character.Recognized", voice.References)
@@ -774,7 +805,7 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
         VoiceState.Recognized => Loc.Text("Voices.Character.Text.Recognized"),
         VoiceState.NeedsMore => Loc.Plural("Voices.Character.Text.NeedsMore", Min - voice.References),
         VoiceState.AnsweredOnly => Loc.Format("Voices.Character.Text.Answered", ("min", Min)),
-        _ => Loc.Format("Voices.Character.Text.None", ("min", Min)),
+        _ => Loc.Format(voice.SearchesName ? "Voices.Character.Text.NoneNamed" : "Voices.Character.Text.None", ("min", Min)),
     };
 
     public bool IsEmpty => _loaded && References.Count == 0 && (_detail?.Suggestions.Count ?? 0) == 0 && Answered.Count == 0;
@@ -958,6 +989,7 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
         {
             _detail = await _owner.Shell.Client.VoiceAsync(_owner.ProjectId, VoiceId);
             _loaded = true;
+            Named.Update(_detail.Named);
             ListSync.Sync(References, _detail.References, r => r.Id, p => p.Id, p => new ReferenceRow(_owner, p), (r, p) => r.Update(p));
             UpdateVoice();
         }
@@ -1122,6 +1154,8 @@ public sealed class VoicesViewModel : ObservableObject
 
     public ShellViewModel Shell => _shell;
     public Guid ProjectId => _project.Item.Id;
+    /// <summary>Voces is the tab on the screen, not one behind another.</summary>
+    public bool IsShown => _project.IsVoicesTab;
     public PhrasePlayer Player { get; }
     /// <summary>D224: the cards of the panel shown, «Muestras por asignar» or a character's suggestions.</summary>
     public DeckPanel? Deck => (_panel as PoolPanel)?.Deck ?? (_panel as CharacterPanel)?.Deck;
@@ -1205,6 +1239,9 @@ public sealed class VoicesViewModel : ObservableObject
         _wantedName = null;
         Select(new VoiceSelection(entry.Kind, entry.Id));
     }
+
+    /// <summary>D307: «Ver las muestras», when nobody says the character's name.</summary>
+    public void ShowPool() => Select(new VoiceSelection(VoiceEntryKind.Pool, Guid.Empty));
 
     void Select(VoiceSelection selection)
     {
@@ -1352,6 +1389,14 @@ public sealed class VoicesViewModel : ObservableObject
         _ => Loc.Text("Sources.Kind.File"),
     };
 
+    /// <summary>The tab is shown: the video closed when it was left is opened again, and the data is read.</summary>
+    public void Enter()
+    {
+        Deck?.Open();
+        (Panel as NewVoicePanel)?.Video.Open();
+        _ = RefreshAsync();
+    }
+
     /// <summary>The tab or the page goes away: playback stops and lets the audio copy go.</summary>
     public void Leave()
     {
@@ -1361,8 +1406,12 @@ public sealed class VoicesViewModel : ObservableObject
         Notice = null;
     }
 
-    /// <summary>▶ on a row: its audio; ■ stops it.</summary>
-    public void TogglePhrase(PhraseDto phrase) => Player.Toggle(phrase);
+    /// <summary>▶ on a row outside the deck: its audio, and the deck's video stops; ■ stops it.</summary>
+    public void TogglePhrase(PhraseDto phrase)
+    {
+        Deck?.Quiet();
+        Player.Toggle(phrase);
+    }
 
     protected override void OnLanguageChanged()
     {

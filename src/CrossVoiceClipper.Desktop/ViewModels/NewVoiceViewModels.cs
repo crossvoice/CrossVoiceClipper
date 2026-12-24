@@ -25,15 +25,29 @@ public sealed class MomentVideo : ObservableObject
     bool _loading;
     bool _playerFailed;
     bool _playing;
+    // ▶ was pressed before the video was there: it plays when it is, from this phrase or, with none, from the start (D306).
+    bool _waits;
+    PhraseDto? _waitsFor;
+    // The phrase's video, on its way.
+    CancellationTokenSource? _cut;
     long _positionMs;
     string? _openError;
     int _shown;
+    // Another tab was shown, which closes the video: back in Voces it is opened again.
+    bool _closed;
 
     public MomentVideo(VoicesViewModel owner) : base(followLanguage: true)
     {
         _owner = owner;
         _media.Ended += () => Finish(atEnd: true);
-        _media.Failed += () => { Halt(); _playerFailed = true; RaiseAll(); };
+        _media.Failed += () =>
+        {
+            var wanted = _playing;
+            Halt();
+            _playerFailed = true;
+            RaiseAll();
+            if (wanted && _phrase is { } phrase) _owner.Player.Toggle(phrase);
+        };
         _clock.Tick += (_, _) => Tick();
         PlayPauseCommand = new RelayCommand(PlayPause, () => _phrase is not null);
         RepeatCommand = new RelayCommand(() => { if (_phrase is { } phrase) PlayPhrase(phrase); }, () => _phrase is not null);
@@ -53,8 +67,10 @@ public sealed class MomentVideo : ObservableObject
     public string FailureHelp => _playerFailed || _failure is null ? "" : Display.ErrorHelp(_failure.Code, _failure.Error.Args);
     public bool HasFailureHelp => FailureHelp.Length > 0;
     public string Subtitle => _phrase is null ? "" : Loc.Format("Voices.Quote", ("text", _phrase.Text.Trim()));
-    public string PlayPauseText => Loc.Text(_playing ? "Voices.Moment.Pause" : "Voices.Moment.Play");
-    public Geometry PlayPauseIcon => _playing ? Icons.Pause : Icons.Play;
+    /// <summary>It plays, or it was asked to and does as soon as the video is there.</summary>
+    public bool IsPlaying => _playing || _waits;
+    public string PlayPauseText => Loc.Text(IsPlaying ? "Voices.Moment.Pause" : "Voices.Moment.Play");
+    public Geometry PlayPauseIcon => IsPlaying ? Icons.Pause : Icons.Play;
     long WindowMs => _moment is null ? 1 : Math.Max(1, _moment.WindowEndMs - _moment.WindowStartMs);
     public GridLength PhraseBefore => new(_moment is null ? 0 : _moment.PhraseStartMs - _moment.WindowStartMs, GridUnitType.Star);
     public GridLength PhraseSpan => new(_moment is null ? 0 : _moment.PhraseEndMs - _moment.PhraseStartMs, GridUnitType.Star);
@@ -79,6 +95,8 @@ public sealed class MomentVideo : ObservableObject
             return;
         }
         Halt();
+        GiveUp();
+        (_waits, _waitsFor) = play && !_closed ? (true, phrase) : (false, null);
         _media.Close();
         _phrase = phrase;
         _moment = null;
@@ -86,19 +104,31 @@ public sealed class MomentVideo : ObservableObject
         _playerFailed = false;
         _positionMs = 0;
         OpenError = null;
-        _owner.Player.Stop();
+        if (!_closed) _owner.Player.Stop();
         RaiseAll();
-        _ = PrepareAsync(phrase, play);
+        // With another tab or panel shown, its video waits for Open.
+        if (!_closed) _ = PrepareAsync(phrase);
     }
 
-    async Task PrepareAsync(PhraseDto phrase, bool play)
+    /// <summary>Another phrase is shown, or none: its video, if it was still on its way, is not waited for.</summary>
+    void GiveUp()
     {
-        var shown = ++_shown;
+        _shown++;
+        _loading = false;
+        _cut?.Cancel();
+        _cut = null;
+    }
+
+    async Task PrepareAsync(PhraseDto phrase)
+    {
+        GiveUp();
+        var shown = _shown;
+        var stop = _cut = new CancellationTokenSource();
         _loading = true;
         RaiseAll();
         try
         {
-            var moment = await _owner.Shell.Client.MomentVideoAsync(_owner.ProjectId, phrase.ItemId, phrase.StartMs, phrase.EndMs);
+            var moment = await _owner.Shell.Client.MomentVideoAsync(_owner.ProjectId, phrase.ItemId, phrase.StartMs, phrase.EndMs, stop.Token);
             if (shown != _shown) return;
             _moment = moment;
             _media.Open(moment.VideoPath);
@@ -108,17 +138,24 @@ public sealed class MomentVideo : ObservableObject
             if (shown != _shown) return;
             _failure = ex;
         }
+        catch (OperationCanceledException) when (shown != _shown) { return; }
         _loading = false;
+        if (_waits)
+        {
+            var from = _waitsFor;
+            (_waits, _waitsFor) = (false, null);
+            if (from is null && _moment is not null) Start(0);
+            else PlayPhrase(from ?? phrase);
+        }
         RaiseAll();
-        if (play) PlayPhrase(phrase);
     }
 
     /// <summary>The video from the phrase's start, or its audio without a video.</summary>
     public void PlayPhrase(PhraseDto phrase)
     {
+        if (_loading) { Wait(phrase); return; }
         if (_moment is null || _playerFailed)
         {
-            if (_loading) return;
             Halt();
             RaiseAll();
             _owner.Player.Toggle(phrase);
@@ -130,9 +167,23 @@ public sealed class MomentVideo : ObservableObject
     void PlayPause()
     {
         if (_phrase is not { } phrase) return;
+        if (_loading)
+        {
+            if (!_waits) { Wait(null); return; }
+            (_waits, _waitsFor) = (false, null);
+            RaiseAll();
+            return;
+        }
         if (_moment is null || _playerFailed) { _owner.Player.Toggle(phrase); return; }
         if (_playing) { Finish(atEnd: false); return; }
         Start(_positionMs >= WindowMs - 50 ? 0 : _positionMs);
+    }
+
+    void Wait(PhraseDto? from)
+    {
+        _owner.Player.Stop();
+        (_waits, _waitsFor) = (true, from);
+        RaiseAll();
     }
 
     void Start(long positionMs)
@@ -151,6 +202,7 @@ public sealed class MomentVideo : ObservableObject
         _clock.Stop();
         if (_playing) _media.Pause();
         _playing = false;
+        (_waits, _waitsFor) = (false, null);
     }
 
     void Finish(bool atEnd)
@@ -176,10 +228,21 @@ public sealed class MomentVideo : ObservableObject
         catch (HostApiException ex) { OpenError = VoiceText.Error(ex); }
     }
 
-    /// <summary>The panel goes away: nothing plays and nothing stays open.</summary>
+    /// <summary>Back in the tab: the phrase's video, closed when it was left, is opened again.</summary>
+    public void Open()
+    {
+        if (!_closed) return;
+        _closed = false;
+        if (_phrase is not { } phrase) return;
+        (_moment, _failure, _playerFailed, _positionMs) = (null, null, false, 0);
+        _ = PrepareAsync(phrase);
+    }
+
+    /// <summary>The panel or the tab goes away: nothing plays and nothing stays open, until <see cref="Open"/>.</summary>
     public void Close()
     {
-        _shown++;
+        GiveUp();
+        _closed = true;
         Halt();
         _media.Close();
     }

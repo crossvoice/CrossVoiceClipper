@@ -44,6 +44,46 @@ static class MomentTests
             return Task.CompletedTask;
         });
 
+        t.Add("moments: a cut already made is given at once while another one is under way (D306)", async () =>
+        {
+            using var w = new VoiceTests.World();
+            var item = CopiedItem(w, AddOriginal(w, "S01E01.mkv", "ep1"));
+            var made = await w.Engine.GetMomentVideoAsync(w.Project, item, 10_000, 12_400);
+            var gate = w.Media.CutGate = new TaskCompletionSource();
+            var ahead = w.Engine.GetMomentVideoAsync(w.Project, item, 20_000, 21_000);
+            var folder = Path.Combine(w.Data, "work", "moments");
+            for (var watch = System.Diagnostics.Stopwatch.StartNew(); Directory.GetFiles(folder).Length < 2 && watch.Elapsed < TimeSpan.FromSeconds(10);) await Task.Delay(10);
+            var again = await w.Engine.GetMomentVideoAsync(w.Project, item, 10_000, 12_400).WaitAsync(TimeSpan.FromSeconds(10));
+            Assert.Equal(made.VideoPath, again.VideoPath, "the same cut");
+            Assert.True(!ahead.IsCompleted, "the other one still under way");
+            gate.SetResult();
+            Assert.True(File.Exists((await ahead).VideoPath), "and it ends");
+        });
+        t.Add("moments: a cut given up halfway leaves nothing and holds up nobody: the same moment is cut again at once (D306)", async () =>
+        {
+            using var w = new VoiceTests.World();
+            var item = CopiedItem(w, AddOriginal(w, "S01E01.mkv", "ep1"));
+            w.Media.CutGate = new TaskCompletionSource();
+            using var stop = new CancellationTokenSource();
+            var ahead = w.Engine.GetMomentVideoAsync(w.Project, item, 10_000, 12_400, stop.Token);
+            var folder = Path.Combine(w.Data, "work", "moments");
+            for (var watch = System.Diagnostics.Stopwatch.StartNew(); !(Directory.Exists(folder) && Directory.GetFiles(folder).Length > 0) && watch.Elapsed < TimeSpan.FromSeconds(10);) await Task.Delay(10);
+            var half = Directory.GetFiles(folder).Single();
+            // Its FFmpeg is still closing: the file is held.
+            using (new FileStream(half, FileMode.Open, FileAccess.Read, FileShare.Read))
+            {
+                stop.Cancel();
+                var given = false;
+                try { await ahead; } catch (OperationCanceledException) { given = true; }
+                Assert.True(given, "given up");
+                w.Media.CutGate = null;
+                var moment = await w.Engine.GetMomentVideoAsync(w.Project, item, 10_000, 12_400).WaitAsync(TimeSpan.FromSeconds(10));
+                Assert.Equal("MP4 ep1 7000 8400", File.ReadAllText(moment.VideoPath), "cut whole");
+            }
+            var next = await w.Engine.GetMomentVideoAsync(w.Project, item, 20_000, 21_000);
+            Assert.True(!File.Exists(half) && File.Exists(next.VideoPath) && Directory.GetFiles(folder).Length == 2, "the half goes with the next cut");
+        });
+
         t.Add("moments: 3 s before and after the phrase, cut from the original once, within the file, the newest kept (163 A)", async () =>
         {
             using var w = new VoiceTests.World();

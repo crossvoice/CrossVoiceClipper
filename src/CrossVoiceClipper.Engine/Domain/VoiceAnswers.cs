@@ -27,7 +27,8 @@ internal sealed class NearestAnswers
 
     /// <summary>The voice my answers name for <paramref name="vector"/>: its character, or null for a «No» (<c>Found</c> tells the two
     /// «nothing» apart).</summary>
-    public (bool Found, Guid? Voice) Nearest(float[] vector)
+    /// <param name="alone">D307: only the nearest answer counts, not several farther ones that agree.</param>
+    public (bool Found, Guid? Voice) Nearest(float[] vector, bool alone = false)
     {
         const int Kept = VoiceRules.NearestCount;
         Span<double> top = stackalloc double[Kept];
@@ -50,7 +51,7 @@ internal sealed class NearestAnswers
         }
         if (at[0] < 0) return (false, null);
         if (top[0] >= VoiceRules.NearAnswer - 1e-9) return (true, _voices[at[0]]);
-        if (top[0] < VoiceRules.AgreeSimilarity - 1e-9) return (false, null);
+        if (alone || top[0] < VoiceRules.AgreeSimilarity - 1e-9) return (false, null);
         for (var a = 0; a < Kept && at[a] >= 0; a++)
         {
             var agree = 0;

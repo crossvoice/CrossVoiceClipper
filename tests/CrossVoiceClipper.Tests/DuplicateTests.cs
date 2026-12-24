@@ -391,7 +391,7 @@ static class DuplicateTests
                 SqliteStore.Execute(connection, """
                     DROP TABLE deleted_clips; DROP TABLE composed_clips; DROP TABLE extraction_memo; ALTER TABLE sources DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN audio_track; ALTER TABLE source_items DROP COLUMN original_mtime;
                     DROP TABLE export_files; DROP TABLE export_numbers; DROP TABLE exports; DROP TABLE clip_edits; ALTER TABLE clips DROP COLUMN reviewed; ALTER TABLE clips DROP COLUMN category_hash;
-                    DROP INDEX phrases_style_missing; ALTER TABLE phrases DROP COLUMN style; ALTER TABLE phrase_labels DROP COLUMN style; ALTER TABLE clips DROP COLUMN model_reason; ALTER TABLE clips DROP COLUMN check_reason;
+                    DROP INDEX phrases_style_missing; ALTER TABLE phrases DROP COLUMN style; ALTER TABLE phrase_labels DROP COLUMN style; ALTER TABLE clips DROP COLUMN model_reason; ALTER TABLE clips DROP COLUMN check_reason; ALTER TABLE voices DROP COLUMN named_on; ALTER TABLE voices DROP COLUMN named_words;
                     DELETE FROM schema_migrations WHERE version >= 7;
                     """);
             var copy = s.Engine.DuplicateProject(s.Project, Usual);

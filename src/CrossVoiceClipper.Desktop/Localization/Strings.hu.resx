@@ -3464,4 +3464,27 @@ Saját klipjeid.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>A korábban törölt klipek újra megjelenhetnek.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Leállítottad: semmi sem maradt belőle.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Kétesként és kategória nélkül kerül a Könyvtárba, ugyanúgy, mint a Komponálóból.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Keresés ott, ahol elhangzik a neve</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: {times} hangzik el ({files}). Elöl az a hang, amely a név közelében a legtöbbször ismétlődik.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} alkalommal</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} alkalommal</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Az előkészített fájlokban senki sem mondja ki: {names}. Próbálkozz becenévvel vagy vezetéknévvel, vagy keresd meg a karaktert a „Kiosztandó hangminták” részben.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Kikapcsolva: a hangját már felismeri a Clipper, és a javaslatok ezen alapulnak. Újra bekapcsolhatod.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Kikapcsolva: a javaslatok csak azokon a hangmintákon alapulnak, amelyeket hozzárendelsz.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Keresés erre:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Módosítás</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Másik név</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>{name} eltávolítása</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Alapesetben a neve megszólítás nélkül: „Zorn úr” esetén „Zorn” a keresett név. Becenév vagy vezetéknév is megfelel.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Hangminták megtekintése</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>A hang {count} fájlban ismétlődik</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>A hang {count} fájlban ismétlődik</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>A hang {count} pillanatban ismétlődik</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>A hang {count} pillanatban ismétlődik</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>A neve közelében</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>itt hangzik el a neve</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>A neve itt hangzik el ({time}): {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Keresés ott, ahol elhangzik a neve</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Erősítsd meg {min} mondatát, és a Clipper az egész projektben felismeri a hangját.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>3 referenciával a Clipper már felismeri egy karakter hangját, és a név szerinti keresés magától kikapcsol.</value></data>
 </root>

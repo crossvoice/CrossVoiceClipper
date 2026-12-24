@@ -1746,6 +1746,17 @@ export interface MomentVideoDto {
   originalPath: string;
 }
 
+export interface NameSaidDto {
+  phraseId: string;
+  text: string;
+  startMs: number;
+  endMs: number;
+  start: number;
+  length: number;
+  items: number;
+  moments: number;
+}
+
 export interface NewVoiceDto {
   id: string;
   phraseIds: string[];
@@ -1793,6 +1804,7 @@ export interface PhraseDto {
   attributed: boolean;
   playStartMs: number | null;
   playEndMs: number | null;
+  named: NameSaidDto | null;
 }
 
 export type PhraseLabelKind = "Voice" | "Other" | "Mixed" | "Noisy";
@@ -2300,6 +2312,7 @@ export interface VoiceDetailDto {
   references: PhraseDto[];
   suggestions: PhraseDto[];
   count: VoiceCountDto;
+  named: VoiceNamedDto | null;
 }
 
 export interface VoiceDto {
@@ -2311,10 +2324,25 @@ export interface VoiceDto {
   answeredSources: number;
   security: number | null;
   learning: number | null;
+  searchesName: boolean;
 }
 
 export interface VoiceNameRequest {
   name: string;
+}
+
+export interface VoiceNamedDto {
+  on: boolean;
+  byHand: boolean;
+  names: string[];
+  ownNames: boolean;
+  mentions: number;
+  items: number;
+}
+
+export interface VoiceNamedRequest {
+  on: boolean | null;
+  names: string[] | null;
 }
 
 export type VoiceState = "NoReferences" | "NeedsMore" | "Recognized" | "AnsweredOnly";

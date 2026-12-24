@@ -3641,4 +3641,30 @@ Vaše klipy.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Klipy, které jste dříve smazali, se mohou znovu objevit.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Zastavili jste to: nic z toho nezůstalo.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Do Knihovny půjde jako nejistá a bez kategorie, stejně jako z Kompozitoru.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Hledat tam, kde zazní její jméno</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>Zaznělo {names}: {times} · {files}. Nejdřív hlas, který se poblíž jména opakuje nejčastěji.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count}×</value></data>
+  <data name="Voices.Named.Times.Few" xml:space="preserve"><value>{count}×</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count}×</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>V připravených souborech nikdo neříká {names}. Zkuste přezdívku nebo příjmení, případně postavu vyhledejte v sekci „Vzorky k přiřazení“.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Vypnuto: její hlas se už rozpoznává a návrhy vycházejí z něj. Můžete to znovu zapnout.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Vypnuto: její návrhy vycházejí jen ze vzorků, které jí přiřadíte.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Hledá se:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Změnit</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Další jméno</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Odebrat „{name}“</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Ve výchozím nastavení její jméno bez oslovení: u postavy „Pan Zorn“ se hledá „Zorn“. Funguje i přezdívka nebo příjmení.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Zobrazit vzorky</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Hlas se opakuje v {count} souboru</value></data>
+  <data name="Voices.Named.RepeatsFiles.Few" xml:space="preserve"><value>Hlas se opakuje ve {count} souborech</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Hlas se opakuje v {count} souborech</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Hlas se opakuje v {count} okamžiku</value></data>
+  <data name="Voices.Named.RepeatsMoments.Few" xml:space="preserve"><value>Hlas se opakuje ve {count} okamžicích</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Hlas se opakuje v {count} okamžicích</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Poblíž jejího jména</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>tady zazní její jméno</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Její jméno zazní v čase {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Hledá se tam, kde zazní její jméno</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Potvrďte {min} fráze této postavy a Clipper rozpozná její hlas v celém projektu.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Se 3 referencemi se už hlas postavy rozpoznává a hledání podle jejího jména se samo vypne.</value></data>
 </root>

@@ -3641,4 +3641,30 @@ Seus clipes.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Os clipes que você tinha excluído antes podem aparecer de novo.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Você parou: não ficou nada disso.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Ela vai para a Biblioteca como duvidosa e sem categoria, igual a quando você a envia do Compositor.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Buscar onde dizem o nome do personagem</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>Dizem {names} {times} em {files}. Primeiro, a voz que mais se repete perto do nome.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} vez</value></data>
+  <data name="Voices.Named.Times.Many" xml:space="preserve"><value>{count} vezes</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} vezes</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Ninguém diz {names} nos arquivos preparados. Tente um apelido ou um sobrenome, ou busque o personagem em “Amostras a atribuir”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Desativado: a voz do personagem já é reconhecida, e as sugestões vêm dela. Você pode ativar de novo.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Desativado: as sugestões vêm só das amostras que você atribuir ao personagem.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Buscando:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Alterar</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Outro nome</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Remover {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Por padrão, o nome do personagem sem títulos: com “Sr. Zorn”, a busca é por “Zorn”. Um apelido ou um sobrenome também funciona.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Ver as amostras</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Voz repetida em {count} arquivo</value></data>
+  <data name="Voices.Named.RepeatsFiles.Many" xml:space="preserve"><value>Voz repetida em {count} arquivos</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Voz repetida em {count} arquivos</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Voz repetida em {count} momento</value></data>
+  <data name="Voices.Named.RepeatsMoments.Many" xml:space="preserve"><value>Voz repetida em {count} momentos</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Voz repetida em {count} momentos</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Perto do nome do personagem</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>o nome é dito aqui</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Dizem o nome do personagem em {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Buscando onde dizem o nome</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Confirme {min} frases do personagem e o Clipper reconhecerá essa voz em todo o projeto.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Com 3 referências, a voz de um personagem já é reconhecida, e a busca pelo nome se desativa sozinha.</value></data>
 </root>

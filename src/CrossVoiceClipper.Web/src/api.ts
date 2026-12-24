@@ -307,6 +307,8 @@ export const api = {
   removeVoice: (id: string, voiceId: string) => del<void>(`projects/${id}/voices/${voiceId}`),
   setVoiceStrictness: (id: string, voiceId: string, minSimilarity: number | null, margin: number | null) =>
     put<VoiceDto>(`projects/${id}/voices/${voiceId}/strictness`, { minSimilarity, margin }),
+  // D307 (261 A): the search near the places that say the character's name.
+  setVoiceNamed: (id: string, voiceId: string, on: boolean | null, names: string[] | null) => put<VoiceDto>(`projects/${id}/voices/${voiceId}/named`, { on, names }),
   setPhraseLabel: (id: string, phraseId: string, kind: PhraseLabelKind | null, voiceId: string | null, newVoiceName: string | null) =>
     put<void>(`projects/${id}/phrases/${esc(phraseId)}/label`, { kind, voiceId, newVoiceName }),
   answerSource: (id: string, itemId: string, voiceId: string | null, newVoiceName: string | null) =>
@@ -318,8 +320,8 @@ export const api = {
   undoNewVoice: (id: string, voiceId: string) => post<void>(`projects/${id}/voices/${voiceId}/new/undo`),
   setAsideNewVoice: (id: string, phraseIds: string[]) => post<void>(`projects/${id}/voices/new/aside`, { phraseIds }),
   // N2 (163 A): «Vídeo del momento»: the phrase's moment cut from its original, the address of its MP4, and the original opened.
-  momentVideo: (id: string, itemId: string, start: number, end: number) =>
-    get<MomentVideoDto>(`projects/${id}/sources/items/${itemId}/moment?start=${Math.round(start)}&end=${Math.round(end)}`),
+  momentVideo: (id: string, itemId: string, start: number, end: number, signal?: AbortSignal) =>
+    call<MomentVideoDto>('GET', `projects/${id}/sources/items/${itemId}/moment?start=${Math.round(start)}&end=${Math.round(end)}`, undefined, signal),
   momentVideoUrl: (id: string, itemId: string, start: number, end: number) =>
     `/api/projects/${id}/sources/items/${itemId}/moment/video?start=${Math.round(start)}&end=${Math.round(end)}`,
   momentPhrases: (id: string, itemId: string, start: number, end: number) =>

@@ -3818,4 +3818,33 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Клипы, которые вы удалили раньше, могут появиться снова.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Вы это остановили: от этого ничего не осталось.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Она попадёт в Библиотеку как сомнительная и без категории, как и из Компоновщика.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Искать там, где звучит имя персонажа</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>Звучит {names}: {times} · {files}. Сначала — голос, который чаще всего повторяется рядом с именем.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} раз</value></data>
+  <data name="Voices.Named.Times.Few" xml:space="preserve"><value>{count} раза</value></data>
+  <data name="Voices.Named.Times.Many" xml:space="preserve"><value>{count} раз</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} раза</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>В подготовленных файлах никто не говорит {names}. Попробуйте прозвище или фамилию либо поищите персонажа в разделе «Образцы для назначения».</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Выключено: голос персонажа уже распознаётся, и подсказки основаны на нём. Можно включить снова.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Выключено: подсказки для персонажа основаны только на образцах, которые вы ему назначите.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Ищем:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Изменить</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Другое имя</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Убрать «{name}»</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>По умолчанию — имя персонажа без обращений: для «Господин Зорн» ищем «Зорн». Прозвище или фамилия тоже подойдут.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Посмотреть образцы</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Голос повторяется в {count} файле</value></data>
+  <data name="Voices.Named.RepeatsFiles.Few" xml:space="preserve"><value>Голос повторяется в {count} файлах</value></data>
+  <data name="Voices.Named.RepeatsFiles.Many" xml:space="preserve"><value>Голос повторяется в {count} файлах</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Голос повторяется в {count} файла</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Голос повторяется в {count} моменте</value></data>
+  <data name="Voices.Named.RepeatsMoments.Few" xml:space="preserve"><value>Голос повторяется в {count} моментах</value></data>
+  <data name="Voices.Named.RepeatsMoments.Many" xml:space="preserve"><value>Голос повторяется в {count} моментах</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Голос повторяется в {count} момента</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Рядом с именем персонажа</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>здесь звучит имя персонажа</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Имя персонажа звучит на {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Поиск там, где звучит имя</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Подтвердите {min} фразы персонажа, и Clipper будет распознавать его голос во всём проекте.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>С 3 эталонами голос персонажа уже распознаётся, а поиск по имени выключается сам.</value></data>
 </root>

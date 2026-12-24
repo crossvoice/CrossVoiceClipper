@@ -4,6 +4,8 @@ using CrossVoiceClipper.Tests;
 if (FakeInference.Matches(args)) return FakeInference.Run();
 // L1 (Linux): started by a test as a parent whose child must die with it.
 if (args.Length >= 2 && args[0] == PlatformTests.ParentDeathHelperArgument) return PlatformTests.ParentDeathHelper(args[1]);
+// D305: started by a test as a Clipper killed halfway through a project's update.
+if (args.Length >= 3 && args[0] == EngineTests.StopsHalfwayArgument) return EngineTests.StopsHalfway(args[1], args[2]);
 
 // L2: «--generate-web» writes the web client's generated contracts and catalogs.
 if (args.Length >= 1 && args[0] == "--generate-web") return WebGeneration.Run();
@@ -126,6 +128,7 @@ AssistantLanguageTests.Register(runner);
 VoiceTests.Register(runner);
 // D278: what my answers already say, in «Muestras por asignar» and in the suggestions.
 VoiceTests.RegisterAnswers(runner);
+VoiceTests.RegisterNamed(runner);
 // D234: the phrases' style and the per-project classifier.
 VoiceStyleTests.Register(runner);
 // N2 (163 A): «Vídeo del momento».

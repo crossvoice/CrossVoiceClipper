@@ -81,6 +81,24 @@ internal static class VoiceRules
     public const int NewVoiceItems = 2;
     /// <summary>D278: a possible new character lets me hear this many of its «No», the most typical first.</summary>
     public const int NewVoicePhrases = 6;
+    /// <summary>D307 (<see cref="Domain.NearName"/>): how far from a phrase that says a character's name its voice is looked for, at most
+    /// this many phrases before and as many after; names said within a minute are one moment.</summary>
+    public const long NameReachMs = 20_000;
+    public const int NameTurns = 4;
+    public const long NameMomentMs = 60_000;
+    /// <summary>D307: a phrase shorter than this says too little about a voice nobody has confirmed.</summary>
+    public const double NameSampleMin = 1.0;
+    /// <summary>D307: this many phrases near the name, spread over the project, are compared with as many heard anywhere (half of what
+    /// was measured first found the same voices in a fifth of the time); the voices offered in turns, and the cards.</summary>
+    public const int NamePhrases = 1500;
+    public const int NameVoices = 3;
+    public const int NameLimit = 24;
+    /// <summary>D307: a character's own name said fewer times than this may be written another way in the transcripts: the name one letter
+    /// away that is said at least as many times more often is looked for instead, when it has this many letters.</summary>
+    public const int NameSaidEnough = 10;
+    public const int NameLetters = 5;
+    /// <summary>D307: the names I can look for in one character.</summary>
+    public const int NameMax = 5;
     /// <summary>The meter (D93) compares recognition now with recognition before the project's last answers.</summary>
     public const int LearningAnswers = 5;
     /// <summary>A sample plays a little before its start and after its end (D94, measured: speech goes on past

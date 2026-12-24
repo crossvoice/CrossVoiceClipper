@@ -87,6 +87,8 @@ static class Program
         var images = args.Contains("--images");
         // M9: «--m9» renders the new cards (256 C, 257 A, 258), the limit of looks (255 A), an answer's pages and files (259 A) and the rejected clips (252 C); it takes «--es» or «--en» too.
         var m9 = args.Contains("--m9");
+        // D307: «--voices-named» renders «Buscar donde dicen su nombre» on a character's page (261 A, 262); it takes «--es», «--en» or «--languages» too.
+        var voicesNamed = args.Contains("--voices-named");
         string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English]
             : Array.IndexOf(args, "--languages") is var some and >= 0 && some + 1 < args.Length ? args[some + 1].Split(',') : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -124,6 +126,7 @@ static class Program
                 else if (filesCard) code = await new Renderer(output).RunFilesCardAsync(languages);
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);
                 else if (libraryOrder) code = await new Renderer(output).RunLibraryOrderAsync();
+                else if (voicesNamed) code = await new Renderer(output).RunVoicesNamedAsync(languages);
                 else if (narrow) code = await new Renderer(output).RunNarrowAsync(languages, shellOnly: args.Contains("--shell"));
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output)

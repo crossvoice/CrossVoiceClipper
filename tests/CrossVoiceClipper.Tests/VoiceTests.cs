@@ -1045,6 +1045,8 @@ static partial class VoiceTests
             var count = await client.VoiceCountAsync(project.Id, squire.Id, 0.3, 0.08);
             Assert.True(count.Phrases >= 0, "a count");
             await client.SetVoiceStrictnessAsync(project.Id, squire.Id, new VoiceStrictnessRequest(0.4, 0.13));
+            Assert.True(!(await client.SetVoiceNamedAsync(project.Id, squire.Id, new VoiceNamedRequest(false, ["Sire"]))).SearchesName
+                && (await client.VoiceAsync(project.Id, squire.Id)).Named is { On: false, ByHand: true, OwnNames: false, Names: ["Sire"] }, "the search near the name through the API");
             await Assert.FailsAsync(ErrorCodes.VoiceNameTaken, () => client.AddVoiceAsync(project.Id, "squire boy"));
             await Assert.FailsAsync(ErrorCodes.VoiceNotFound, () => client.VoiceAsync(project.Id, Guid.NewGuid()));
             await client.RenameVoiceAsync(project.Id, squire.Id, "Squire");

@@ -315,7 +315,7 @@ static class VoiceStyleTests
             var folder = w.ProjectFolder;
             using (var connection = ProjectStore.OpenForTests(folder))
                 SqliteStore.Execute(connection, """
-                    DROP INDEX phrases_style_missing; ALTER TABLE phrases DROP COLUMN style; ALTER TABLE phrase_labels DROP COLUMN style; ALTER TABLE clips DROP COLUMN model_reason; ALTER TABLE clips DROP COLUMN check_reason;
+                    DROP INDEX phrases_style_missing; ALTER TABLE phrases DROP COLUMN style; ALTER TABLE phrase_labels DROP COLUMN style; ALTER TABLE clips DROP COLUMN model_reason; ALTER TABLE clips DROP COLUMN check_reason; ALTER TABLE voices DROP COLUMN named_on; ALTER TABLE voices DROP COLUMN named_words;
                     DROP TABLE deleted_clips;
                     DELETE FROM schema_migrations WHERE version >= 11;
                     """);

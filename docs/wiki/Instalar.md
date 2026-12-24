@@ -26,6 +26,8 @@ El instalador y la aplicación están firmados. Aun así, Windows SmartScreen pu
 
 Descarga el instalador nuevo y ejecútalo sobre tu instalación. Si Clipper está abierto, el instalador lo cierra antes (la ventana y la versión del navegador). Tus proyectos, tu biblioteca, los modelos descargados y tus ajustes no se tocan, y se mantiene tu elección de accesos.
 
+La primera vez que abres un proyecto con una versión nueva, Clipper lo pone al día por sí solo. Si algo lo interrumpe a medias, el proyecto queda como estaba y se vuelve a intentar al abrirlo. Una vez puesto al día, una versión anterior de Clipper puede no abrirlo: te lo dice y no lo cambia.
+
 Clipper te avisa cuando hay una versión más nueva: en la barra de título de la ventana aparece «Hay una nueva versión disponible» con «Descargar», que abre la página de la versión. Nunca descarga ni instala nada por sí solo.
 
 ### Desinstalar

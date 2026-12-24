@@ -26,6 +26,8 @@ The setup and the app are signed. Windows SmartScreen may still show a notice fo
 
 Download the new setup and run it over your install. If Clipper is open, the setup closes it first (the window and the browser version). Your projects, your library, your downloaded models and your settings are not touched, and your shortcut choice is kept.
 
+The first time you open a project with a new version, Clipper updates it by itself. If something interrupts it halfway, the project stays as it was and it is tried again when you open it. Once updated, an earlier version of Clipper may not open it: it tells you so and does not change it.
+
 Clipper tells you when a newer version exists: «A new version is available» appears in the window's title bar with «Download», which opens the release page. It never downloads or installs anything by itself.
 
 ### Uninstalling

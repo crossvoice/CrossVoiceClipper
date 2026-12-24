@@ -3641,4 +3641,30 @@ Clipurile tale.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Clipurile pe care le-ai șters înainte pot apărea din nou.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Ai oprit-o: nu a rămas nimic din ea.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Ajunge în Bibliotecă drept îndoielnică și fără categorie, la fel ca din Compozitor.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Caută unde i se rostește numele</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>Se rostește {names} {times} în {files}. Mai întâi, vocea care se repetă cel mai des în apropierea numelui.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} dată</value></data>
+  <data name="Voices.Named.Times.Few" xml:space="preserve"><value>de {count} ori</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>de {count} de ori</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Nimeni nu rostește {names} în fișierele pregătite. Încearcă o poreclă sau un nume de familie ori caută personajul în „Mostre de atribuit”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Dezactivat: acum vocea îi este recunoscută, iar sugestiile se bazează pe ea. Poți reactiva căutarea.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Dezactivat: sugestiile vin doar din mostrele pe care i le atribui.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Se caută:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Schimbă</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Alt nume</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Elimină numele {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Implicit, numele fără titluri: la „Domnul Zorn” se caută „Zorn”. Merge și o poreclă sau un nume de familie.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Vezi mostrele</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Voce repetată în {count} fișier</value></data>
+  <data name="Voices.Named.RepeatsFiles.Few" xml:space="preserve"><value>Voce repetată în {count} fișiere</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Voce repetată în {count} de fișiere</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Voce repetată în {count} moment</value></data>
+  <data name="Voices.Named.RepeatsMoments.Few" xml:space="preserve"><value>Voce repetată în {count} momente</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Voce repetată în {count} de momente</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Aproape de numele său</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>aici i se rostește numele</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>I se rostește numele la {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Se caută unde i se rostește numele</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Confirmă {min} dintre frazele sale, iar Clipper îi va recunoaște vocea în tot proiectul.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Cu 3 referințe, vocea unui personaj este recunoscută, iar căutarea numelui său se dezactivează singură.</value></data>
 </root>

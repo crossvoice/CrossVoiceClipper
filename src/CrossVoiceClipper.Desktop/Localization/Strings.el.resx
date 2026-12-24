@@ -3464,4 +3464,27 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Τα κλιπ που είχατε διαγράψει παλιότερα μπορεί να εμφανιστούν ξανά.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Το σταματήσατε: δεν έμεινε τίποτα από αυτό.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Πηγαίνει στη Βιβλιοθήκη ως αμφίβολη και χωρίς κατηγορία, όπως και από τον Συνθέτη.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Αναζήτηση εκεί όπου ακούγεται το όνομά του</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>Ακούγεται {names}: {times} · {files}. Πρώτα η φωνή που επαναλαμβάνεται περισσότερο κοντά στο όνομα.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} φορά</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} φορές</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Κανείς δεν λέει {names} στα προετοιμασμένα αρχεία. Δοκιμάστε ένα παρατσούκλι ή ένα επώνυμο, ή αναζητήστε τον χαρακτήρα στα «Δείγματα προς ανάθεση».</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Ανενεργό: η φωνή του αναγνωρίζεται πλέον και οι προτάσεις βασίζονται σε αυτήν. Μπορείτε να το ενεργοποιήσετε ξανά.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Ανενεργό: οι προτάσεις βασίζονται μόνο στα δείγματα που του αναθέτετε.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Αναζητείται:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Αλλαγή</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Άλλο όνομα</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Αφαίρεση του «{name}»</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Από προεπιλογή, το όνομά του χωρίς προσφωνήσεις: για το «Κύριος Ζορν» αναζητείται το «Ζορν». Μπορείτε να βάλετε και παρατσούκλι ή επώνυμο.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Προβολή δειγμάτων</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Η φωνή επαναλαμβάνεται σε {count} αρχείο</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Η φωνή επαναλαμβάνεται σε {count} αρχεία</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Η φωνή επαναλαμβάνεται σε {count} στιγμή</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Η φωνή επαναλαμβάνεται σε {count} στιγμές</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Κοντά στο όνομά του</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>εδώ ακούγεται το όνομά του</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Το όνομά του ακούγεται στο {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Αναζήτηση όπου ακούγεται το όνομά του</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Επιβεβαιώστε {min} φράσεις του και το Clipper θα αναγνωρίζει τη φωνή του σε όλο το έργο.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Με 3 δείγματα αναφοράς η φωνή ενός χαρακτήρα αναγνωρίζεται πλέον και η αναζήτηση με το όνομά του απενεργοποιείται μόνη της.</value></data>
 </root>

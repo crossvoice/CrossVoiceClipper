@@ -115,7 +115,7 @@ static partial class AssistantTests
         [
             "Revisa las categorías", "Di quién habla", "Extrae", "Revisa", "Compón", "Exporta", "Tu biblioteca nunca se borra", "No hace falta esperar", "Si se corta la conexión", "Cada archivo se comprueba",
             "Varias tarjetas", "Sin tarjeta compatible", "El modelo de lenguaje no se carga", "No se acepta un nombre", "No cabe la copia de un proyecto", "No se acepta un enlace", "No se prepara nada",
-            "A la izquierda, el vídeo del momento", "A la derecha, Este momento", "Un personaje dice «Faltan muestras»", "Se reconoce a la persona equivocada", "Se reconocen muy pocas frases",
+            "A la izquierda, el vídeo del momento", "A la derecha, Este momento", "Un personaje dice «Faltan muestras»", "Se reconoce a la persona equivocada", "No encuentras a un personaje", "Se reconocen muy pocas frases",
             "Te falta un personaje que suena como otro que ya tienes",
             "Los dudosos esperan", "Los sonidos especiales", "Las frases de un personaje no dan clips", "Carpetas", "Varias pestañas", "Recomendada", "Funciona con un aviso", "No funciona", "Gráficas Intel",
             "Archivos exportados", "Cómo se usa Clipper", "Las cifras las cuenta Clipper", "Las palabras son del modelo", "Varias cosas a la vez", "Los clips", "Lo que borra", "Otro modelo importado",
@@ -125,7 +125,7 @@ static partial class AssistantTests
         [
             "Say who speaks", "Review", "Compose", "You do not need to wait", "Disk space", "Connection lost", "Every file is checked", "Several cards", "No compatible card", "The language model does not load",
             "A name is refused", "A project's copy doesn't fit", "A link is refused", "Nothing is prepared", "On the left, the moment's video", "On the right, This moment",
-            "A character says \"Needs more samples\"", "The wrong person is recognized", "Too few phrases are recognized", "You are missing a character who sounds like one you have", "A character's phrases give no clips", "Another export is running", "Folders", "Several tabs",
+            "A character says \"Needs more samples\"", "The wrong person is recognized", "You can't find a character", "Too few phrases are recognized", "You are missing a character who sounds like one you have", "A character's phrases give no clips", "Another export is running", "Folders", "Several tabs",
             "Works with a warning", "Does not work", "Intel graphics", "Exported files", "How Clipper is used", "Clipper counts the figures", "The words are the model's", "Several things at once", "What deletes",
             "Any other imported model", "It mixes up two characters, what do I do?", "How do I take the clips to Overlay?", "What is Mando missing?", "Why are there so many doubtful clips?",
         ],

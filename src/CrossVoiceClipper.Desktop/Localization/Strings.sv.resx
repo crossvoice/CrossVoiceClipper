@@ -3464,4 +3464,27 @@ Dina klipp.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>Klipp som du har raderat tidigare kan komma fram igen.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Du stoppade det: inget av det finns kvar.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Den hamnar i biblioteket som osäker och utan kategori, precis som från Kompositören.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Leta där namnet nämns</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: nämns {times} i {files}. Först kommer rösten som oftast återkommer nära namnet.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} gång</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} gånger</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Ingen nämner {names} i de förberedda filerna. Prova ett smeknamn eller ett efternamn, eller leta efter rollfiguren i ”Röstprov att tilldela”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Av: rösten känns igen nu, och förslagen utgår från den. Du kan slå på det igen.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Av: förslagen utgår bara från de röstprov du tilldelar rollfiguren.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Letar efter:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Ändra</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Ett namn till</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Ta bort {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Som standard används namnet utan titlar: för ”Herr Zorn” letar Clipper efter ”Zorn”. Ett smeknamn eller ett efternamn fungerar också.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Visa röstproven</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Rösten återkommer i {count} fil</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Rösten återkommer i {count} filer</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Rösten återkommer i {count} ögonblick</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Rösten återkommer i {count} ögonblick</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Nära namnet</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>här nämns namnet</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Namnet nämns vid {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Letar där namnet nämns</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bekräfta {min} av rollfigurens fraser så känner Clipper igen rösten i hela projektet.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Med 3 referenser känns en rollfigurs röst igen, och sökningen efter namnet stängs av automatiskt.</value></data>
 </root>

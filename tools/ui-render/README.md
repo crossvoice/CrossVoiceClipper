@@ -42,6 +42,15 @@ or network:
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\s4-20261119\screens --s4
 ```
 
+`--voices-named` draws a character looked for where the others say the name (D307, sheets 261 A and 262), with the same fakes: its page
+at 1600 × 900 and at 1080 × 1840, the names being changed, the search off by hand, a name nobody says, and the search off by itself
+at the third reference. Any language, with `--languages`. It checks what the row says in each state and that the switch, the names and
+the answers reach the project.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\voces-named-20261224\desktop --voices-named
+```
+
 Slice S5 adds `--s5`: the Extraction tab (61 A: before «Extraer», no character recognized, no
 compatible graphics card, running, paused with a failed source, finished), the cancel question, the
 Library (62 A: empty, a speech clip and a special sound chosen, the pending, «Sin categoría» and

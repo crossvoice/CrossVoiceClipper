@@ -11,7 +11,7 @@ namespace CrossVoiceClipper.Tests;
 /// it shows in English and the catalog check (<c>tools/localization/catalog.py validate</c>) lists it until the release's batch.</summary>
 static partial class LanguageTests
 {
-    static string Root
+    internal static string Root
     {
         get
         {

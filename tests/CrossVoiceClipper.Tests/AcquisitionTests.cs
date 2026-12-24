@@ -134,11 +134,18 @@ static partial class AcquisitionTests
 
         /// <summary>N2 (163 A): the moments cut, as (original, track, start, length).</summary>
         public readonly List<(string Input, int Track, long StartMs, long LengthMs)> Cuts = [];
+        /// <summary>When set, a cut waits for it with its file half written, as FFmpeg does with a slow original.</summary>
+        public TaskCompletionSource? CutGate;
 
         /// <summary>N2 (163 A): an audio file (.wav, .mp3, .flac, .m4a, .ogg, .opus) has no picture; a cut writes «MP4 id start length».</summary>
         public async Task<bool> CutVideoAsync(string input, int track, long startMs, long lengthMs, string outputMp4, CancellationToken cancellation)
         {
             lock (Cuts) Cuts.Add((input, track, startMs, lengthMs));
+            if (CutGate is { } gate)
+            {
+                await File.WriteAllTextAsync(outputMp4, "half", cancellation);
+                await gate.Task.WaitAsync(cancellation);
+            }
             if (Path.GetExtension(input).ToLowerInvariant() is ".wav" or ".mp3" or ".flac" or ".m4a" or ".ogg" or ".opus") return false;
             if (VideoFixture is { } fixture)
             {

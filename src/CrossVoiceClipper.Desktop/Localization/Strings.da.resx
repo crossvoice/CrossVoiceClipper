@@ -3464,4 +3464,27 @@ Dine klip.</value></data>
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>De klip, du tidligere har slettet, kan komme frem igen.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>Du stoppede det: der er intet tilbage af det.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>Den kommer i Biblioteket som usikker og uden kategori, ligesom fra Kompositoren.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>Søg, hvor navnet nævnes</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: nævnt {times} i {files}. Først kommer den stemme, der oftest går igen tæt på navnet.</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} gang</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} gange</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>Ingen nævner {names} i de forberedte filer. Prøv et kælenavn eller et efternavn, eller led efter karakteren i “Prøver at tildele”.</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>Slået fra: stemmen genkendes nu, og forslagene kommer fra den. Du kan slå det til igen.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>Slået fra: forslagene kommer kun fra de prøver, du tildeler karakteren.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>Søger efter:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>Ændr</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>Endnu et navn</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>Fjern {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>Som standard bruges navnet uden titler: for “Hr. Zorn” søger Clipper efter “Zorn”. Et kælenavn eller et efternavn virker også.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>Se prøverne</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>Stemmen går igen i {count} fil</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>Stemmen går igen i {count} filer</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>Stemmen går igen i {count} øjeblik</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>Stemmen går igen i {count} øjeblikke</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>Tæt på navnet</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>her nævnes navnet</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>Navnet nævnes ved {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● Søger, hvor navnet nævnes</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bekræft {min} af karakterens sætninger, så genkender Clipper stemmen i hele projektet.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>Med 3 referencer genkendes en karakters stemme, og søgningen efter navnet slår sig selv fra.</value></data>
 </root>

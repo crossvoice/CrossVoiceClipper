@@ -387,6 +387,7 @@ public static class HostApp
         });
         api.MapPut("/projects/{id:guid}/voices/{voiceId:guid}/strictness", (Guid id, Guid voiceId, VoiceStrictnessRequest request) =>
             engine.SetVoiceStrictness(id, voiceId, request));
+        api.MapPut("/projects/{id:guid}/voices/{voiceId:guid}/named", (Guid id, Guid voiceId, VoiceNamedRequest request) => engine.SetVoiceNamed(id, voiceId, request));
         api.MapGet("/projects/{id:guid}/voices/{voiceId:guid}/count", (Guid id, Guid voiceId, double min, double margin) =>
             engine.GetVoiceCount(id, voiceId, min, margin));
         api.MapPut("/projects/{id:guid}/phrases/{phraseId}/label", (Guid id, string phraseId, PhraseLabelRequest request) =>

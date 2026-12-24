@@ -4172,4 +4172,39 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>قد تظهر من جديد المقاطع التي حذفتها من قبل.</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>لقد أوقفته: لم يبقَ منه شيء.</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>تنتقل إلى المكتبة كغير مؤكدة وبلا فئة، كما عند إرسالها من المُركِّب.</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>البحث حيث يُذكر اسمها</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>ذُكر {names}: {times} · {files}. يأتي أولًا الصوت الأكثر تكرارًا قرب الاسم.</value></data>
+  <data name="Voices.Named.Times.Zero" xml:space="preserve"><value>{count} مرة</value></data>
+  <data name="Voices.Named.Times.One" xml:space="preserve"><value>{count} مرة</value></data>
+  <data name="Voices.Named.Times.Two" xml:space="preserve"><value>مرتان ({count})</value></data>
+  <data name="Voices.Named.Times.Few" xml:space="preserve"><value>{count} مرات</value></data>
+  <data name="Voices.Named.Times.Many" xml:space="preserve"><value>{count} مرة</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} مرة</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>لا أحد يذكر {names} في الملفات المحضَّرة. جرّب لقبًا أو اسم عائلة، أو ابحث عن الشخصية في «عيّنات للإسناد».</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>متوقف: يُتعرَّف على صوتها الآن، واقتراحاتها تأتي منه. يمكنك تشغيل البحث مجددًا.</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>متوقف: لا تأتي اقتراحاتها إلا من العيّنات التي تسندها إليها.</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>يجري البحث عن:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>تغيير</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>اسم آخر</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>إزالة {name}</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>افتراضيًا، يُستخدم اسمها دون صيغة المخاطبة: مع «السيد Zorn» يُبحث عن «Zorn». يصلح أيضًا لقب أو اسم عائلة.</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>عرض العيّنات</value></data>
+  <data name="Voices.Named.RepeatsFiles.Zero" xml:space="preserve"><value>صوت متكرر في {count} ملف</value></data>
+  <data name="Voices.Named.RepeatsFiles.One" xml:space="preserve"><value>صوت متكرر في {count} ملف</value></data>
+  <data name="Voices.Named.RepeatsFiles.Two" xml:space="preserve"><value>صوت متكرر في ملفين ({count})</value></data>
+  <data name="Voices.Named.RepeatsFiles.Few" xml:space="preserve"><value>صوت متكرر في {count} ملفات</value></data>
+  <data name="Voices.Named.RepeatsFiles.Many" xml:space="preserve"><value>صوت متكرر في {count} ملفًا</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>صوت متكرر في {count} ملف</value></data>
+  <data name="Voices.Named.RepeatsMoments.Zero" xml:space="preserve"><value>صوت متكرر في {count} لحظة</value></data>
+  <data name="Voices.Named.RepeatsMoments.One" xml:space="preserve"><value>صوت متكرر في {count} لحظة</value></data>
+  <data name="Voices.Named.RepeatsMoments.Two" xml:space="preserve"><value>صوت متكرر في لحظتين ({count})</value></data>
+  <data name="Voices.Named.RepeatsMoments.Few" xml:space="preserve"><value>صوت متكرر في {count} لحظات</value></data>
+  <data name="Voices.Named.RepeatsMoments.Many" xml:space="preserve"><value>صوت متكرر في {count} لحظة</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>صوت متكرر في {count} لحظة</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>قرب اسمها</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>يُذكر اسمها هنا</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>يُذكر اسمها عند {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● يجري البحث حيث يُذكر اسمها</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>أكّد {min} من عباراتها وسيتعرّف Clipper على صوتها في المشروع كله.</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>مع 3 مراجع يُتعرَّف على صوت الشخصية، ويتوقف البحث عن اسمها تلقائيًا.</value></data>
 </root>

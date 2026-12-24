@@ -4,7 +4,7 @@
              xmlns:l="clr-namespace:CrossVoiceClipper.Desktop.Localization"
              xmlns:ui="clr-namespace:CrossVoiceClipper.Desktop.Ui"
              xmlns:vm="clr-namespace:CrossVoiceClipper.Desktop.ViewModels"
-             x:Name="VoicesRoot">
+             x:Name="VoicesRoot" Focusable="True" IsTabStop="False" FocusVisualStyle="{x:Null}">
   <!-- Slice S4 (D85–D88): the «Voces» tab as screen 51 A. The characters and what asks to be
        confirmed on the left; on the right «Muestras por asignar» (51 A), a character with its
        references, suggestions and strictness (51, shared; D90) or the single-voice question (52 A).
@@ -95,12 +95,16 @@
     <!-- The play button, the phrase in quotes and where it is. -->
     <DataTemplate x:Key="PhraseHead">
       <Grid>
-        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
         <Button Style="{StaticResource Play}" Command="{Binding PlayCommand}" ToolTip="{Binding PlayTooltip}" AutomationProperties.Name="{Binding PlayTooltip}"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-          <TextBlock Text="{Binding Quote}" Style="{StaticResource Clipper.Strong}" FontSize="15"/>
+          <TextBlock Text="{Binding Quote}" Style="{StaticResource Clipper.Strong}" FontSize="15" Visibility="{Binding SaysName, Converter={x:Static ui:Converters.FalseToVisible}}"/>
+          <!-- D307: the same quote with the name of the card's character marked. -->
+          <TextBlock Style="{StaticResource Clipper.Strong}" FontSize="15" TextWrapping="Wrap" Visibility="{Binding SaysName, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="PhraseSaysName"><Run Text="{Binding QuoteBefore, Mode=OneWay}"/><Run Text="{Binding QuoteName, Mode=OneWay}" Foreground="{DynamicResource Clipper.Accent}"/><Run Text="{Binding QuoteAfter, Mode=OneWay}"/></TextBlock>
           <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
         </StackPanel>
+        <TextBlock Grid.Column="2" Text="{l:Loc Voices.Named.Here}" Foreground="{DynamicResource Clipper.Accent}" FontSize="13" Margin="10,1,0,0" MaxWidth="150" TextAlignment="Right"
+                   Visibility="{Binding SaysName, Converter={x:Static ui:Converters.TrueToVisible}}"/>
       </Grid>
     </DataTemplate>
 
@@ -205,6 +209,8 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center">
               <TextBlock Text="{Binding Quote}" Style="{StaticResource Clipper.Strong}" FontSize="19" TextWrapping="Wrap" AutomationProperties.AutomationId="DeckCardText"/>
               <TextBlock Text="{Binding Meta}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0"/>
+              <TextBlock Text="{Binding SaidText}" Style="{StaticResource Clipper.SmallSecondary}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"
+                         Visibility="{Binding HasSaid, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="DeckCardSaid"/>
             </StackPanel>
             <StackPanel Grid.Column="2" Margin="10,2,0,0" HorizontalAlignment="Right">
               <ui:Pill Text="{Binding SimilarityText}" Kind="{Binding SimilarityKind}" HorizontalAlignment="Right" Visibility="{Binding HasSimilarity, Converter={x:Static ui:Converters.TrueToVisible}}"/>
@@ -346,7 +352,8 @@
             </StackPanel>
           </Grid>
         </StackPanel>
-        <Border Background="#66000000" Visibility="{Binding IsLocked, Converter={x:Static ui:Converters.TrueToVisible}}" CornerRadius="8"/>
+        <!-- It only darkens: ▶ pressed meanwhile is the next card's, and the rest is refused by its command. -->
+        <Border Background="#66000000" IsHitTestVisible="False" Visibility="{Binding IsLocked, Converter={x:Static ui:Converters.TrueToVisible}}" CornerRadius="8"/>
       </Grid>
     </DataTemplate>
 
@@ -419,6 +426,54 @@
           </StackPanel>
         </Grid>
         <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,10,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+
+        <!-- D307 (261 A, 262): «Buscar donde dicen su nombre», on by itself until the voice is recognized. -->
+        <Border DataContext="{Binding Named}" Style="{StaticResource Row}" Padding="14,12" Margin="0,14,0,0" Visibility="{Binding IsShown, Converter={x:Static ui:Converters.TrueToVisible}}"
+                AutomationProperties.AutomationId="NameSearch">
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <CheckBox Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding IsOn}" IsEnabled="{Binding CanChange}" VerticalAlignment="Top" Margin="-10,2,14,0"
+                      AutomationProperties.Name="{l:Loc Voices.Named.Title}" AutomationProperties.AutomationId="NameSearchSwitch"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+              <TextBlock Text="{l:Loc Voices.Named.Title}" Style="{StaticResource Clipper.Strong}" FontSize="15" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding Text}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,2,0,0" TextWrapping="Wrap" AutomationProperties.AutomationId="NameSearchText"/>
+              <WrapPanel Margin="0,10,0,0" Visibility="{Binding IsEditing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="NameSearchEdit">
+                <ItemsControl ItemsSource="{Binding Edited}" Focusable="False">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <Button Style="{StaticResource Chip}" Command="{Binding RemoveCommand}" ToolTip="{Binding RemoveText}" AutomationProperties.Name="{Binding RemoveText}" AutomationProperties.AutomationId="NameSearchRemove">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="{Binding Name}"/><ui:Icon Data="{x:Static ui:Icons.Close}" Size="10" Margin="8,1,0,0"/></StackPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBox Width="190" MinHeight="30" Padding="10,0" Margin="0,0,8,6" FontSize="13" MaxLength="40" Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"
+                         ui:Hint.Text="{l:Loc Voices.Named.Add}" ui:Hint.Invalid="{Binding HasError}" ui:FocusWhen.Active="{Binding Writes}" Visibility="{Binding CanAdd, Converter={x:Static ui:Converters.TrueToVisible}}"
+                         AutomationProperties.Name="{l:Loc Voices.Named.Add}" AutomationProperties.AutomationId="NameSearchNew">
+                  <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding AddCommand}"/>
+                    <KeyBinding Key="Escape" Command="{Binding CancelCommand}"/>
+                  </TextBox.InputBindings>
+                </TextBox>
+                <Button Style="{StaticResource Clipper.Compact}" Command="{Binding SaveCommand}" Content="{l:Loc Export.Edit.Save}" Margin="0,0,8,6" ui:FocusWhen.Active="{Binding OnlySaves}" AutomationProperties.AutomationId="NameSearchSave"/>
+                <Button Style="{StaticResource Clipper.Compact}" Command="{Binding CancelCommand}" Content="{l:Loc Common.Cancel}" Margin="0,0,0,6" AutomationProperties.AutomationId="NameSearchCancel"/>
+              </WrapPanel>
+              <TextBlock Text="{l:Loc Voices.Named.Hint}" Style="{StaticResource Clipper.SmallMuted}" FontSize="12" TextWrapping="Wrap" Visibility="{Binding IsEditing, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <ui:ErrorTextBlock Message="{Binding Error}" Style="{StaticResource Clipper.ErrorText}" FontSize="13" Margin="0,6,0,0" Visibility="{Binding HasError, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <Button Style="{StaticResource Clipper.Compact}" Command="{Binding ShowSamplesCommand}" Content="{l:Loc Voices.Named.ShowSamples}" HorizontalAlignment="Left" Margin="0,10,0,0"
+                      Visibility="{Binding IsNobody, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="NameSearchSamples"/>
+            </StackPanel>
+            <WrapPanel Grid.Column="2" MaxWidth="320" Margin="16,2,0,0" VerticalAlignment="Center" Visibility="{Binding ShowNames, Converter={x:Static ui:Converters.TrueToVisible}}">
+              <TextBlock Text="{l:Loc Voices.Named.LookedFor}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" VerticalAlignment="Center" Margin="0,0,8,0"/>
+              <ItemsControl ItemsSource="{Binding Names}" Focusable="False" VerticalAlignment="Center" AutomationProperties.AutomationId="NameSearchNames">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate><DataTemplate><ui:Pill Text="{Binding Mode=OneWay}" Kind="Neutral" Margin="0,2,6,2"/></DataTemplate></ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <Button Style="{StaticResource Clipper.Link}" FontSize="13" Command="{Binding EditCommand}" Content="{l:Loc Voices.Named.Change}" VerticalAlignment="Center" AutomationProperties.AutomationId="NameSearchChange"/>
+            </WrapPanel>
+          </Grid>
+        </Border>
 
         <StackPanel Margin="0,16,0,0">
           <!-- D224: the suggestions one at a time, with the moment's video and every phrase of those seconds. -->

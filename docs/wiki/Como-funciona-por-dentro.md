@@ -30,7 +30,7 @@ Todos funcionan en tu equipo, y los modelos en tu tarjeta gráfica. La versión 
 
 1. FFmpeg copia el audio al proyecto. Tu archivo no se toca.
 2. Whisper escribe lo que se dice, con el momento de cada palabra.
-3. El modelo de voces convierte cada frase en una huella. Con las muestras que tú asignas en [Voces](Voces), Clipper decide de quién es cada una y cuáles son dudosas.
+3. El modelo de voces convierte cada frase en una huella. Con las muestras que tú asignas en [Voces](Voces), Clipper decide de quién es cada una y cuáles son dudosas. A un personaje que aún no se reconoce lo busca cerca de las frases que dicen su nombre.
 4. El modelo de lenguaje lee las frases y las pone en las categorías de tu plantilla. Una segunda pregunta comprueba cada una; si no lo confirma, el clip queda en dudosos.
 5. Clipper busca el silencio que rodea cada frase, corta ahí, quita el ruido si hace falta y guarda el clip en la [Biblioteca](La-Biblioteca).
 

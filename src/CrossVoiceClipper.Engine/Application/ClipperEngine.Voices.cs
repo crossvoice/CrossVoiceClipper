@@ -150,6 +150,9 @@ public sealed partial class ClipperEngine
         }
         List<List<LabelRecord>>? _rejectionGroups;
 
+        /// <summary>D307: what was found near each character's name, worked out once for this recognition and the names looked for.</summary>
+        public Dictionary<Guid, NamedSearch> Named { get; } = [];
+
         public int References(Guid voiceId) => Models.TryGetValue(voiceId, out var model) ? model.References.Count : 0;
 
         public bool Recognizes(Guid voiceId) => References(voiceId) >= VoiceRules.MinReferences;
@@ -628,7 +631,10 @@ public sealed partial class ClipperEngine
             var voice = r.Voices.GetValueOrDefault(voiceId) ?? throw new ClipperException(ErrorCodes.VoiceNotFound, voiceId.ToString("D"));
             var references = r.Data.Labels.Where(l => l.Kind == PhraseLabelKind.Voice && l.VoiceId == voiceId)
                 .OrderBy(l => l.LabeledUtc).Select(l => Phrase(folder, r, l)).Where(p => p is not null).Select(p => p!).ToList();
-            return new VoiceDetailDto(projectId, VoiceDtoOf(r, voice), references, Suggestions(folder, r, voiceId), Count(r, voiceId));
+            var suggestions = Suggestions(folder, r, voiceId);
+            var (named, near) = Named(folder, r, voice);
+            var shown = suggestions.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
+            return new VoiceDetailDto(projectId, VoiceDtoOf(r, voice), references, [.. suggestions, .. near.Where(n => !shown.Contains(n.Id))], Count(r, voiceId), named);
         }
     }
 
@@ -734,7 +740,8 @@ public sealed partial class ClipperEngine
             : references > 0 ? VoiceState.NeedsMore
             : answered > 0 ? VoiceState.AnsweredOnly : VoiceState.NoReferences;
         var (min, margin, automatic) = r.Strictness[v.Id];
-        return new VoiceDto(v.Id, v.Name, references, state, new VoiceStrictnessDto(min, margin, automatic), answered, Security(r, v.Id), Learning(r, v.Id));
+        return new VoiceDto(v.Id, v.Name, references, state, new VoiceStrictnessDto(min, margin, automatic), answered, Security(r, v.Id), Learning(r, v.Id),
+            SearchesName(r, v));
     }
 
     /// <summary>The meter's bar (D93): of the phrases recognition gives the character by itself now, the share
@@ -786,19 +793,12 @@ public sealed partial class ClipperEngine
     static List<PhraseDto> Suggestions(string folder, Recognition r, Guid voiceId)
     {
         if (!r.Models.TryGetValue(voiceId, out var model) || model.References.Count == 0) return [];
-        var created = r.Voices[voiceId].CreatedUtc;
         var (min, _, _) = r.Strictness[voiceId];
         var candidates = r.Data.Phrases
-            .Where(p => r.Current.Contains(p.ItemId) && p.Vector is not null && !p.Unstable && !r.Answers.ContainsKey(p.ItemId)
-                && p.DurationMs is >= (long)(VoiceRules.SampleMin * 1000) and <= (long)(VoiceRules.SampleMax * 1000)
-                && (!r.Labels.TryGetValue(p.Id, out var label) || label.Kind == PhraseLabelKind.Other
-                    && (label.VoiceId is { } from ? from != voiceId : label.LabeledUtc < created)))
+            .Where(p => p.DurationMs is >= (long)(VoiceRules.SampleMin * 1000) and <= (long)(VoiceRules.SampleMax * 1000) && MaySuggest(r, voiceId, p))
             .Select(p => (Phrase: p, Score: VoiceMath.Dot(p.Vector!, model.Centroid)))
             .ToList();
-        // The answers that tell this character's phrases from others: every reference, and the «No» that count against it (on its
-        // suggestions, or in «Muestras por asignar» once it existed).
-        var nearest = new NearestAnswers(r.Data.Labels.Where(l => l.Kind != PhraseLabelKind.Other
-            || (l.VoiceId is { } against ? against == voiceId : l.LabeledUtc >= created)));
+        var nearest = AnswersAgainst(r, voiceId);
         bool Elsewhere(PhraseRecord phrase) => nearest.Nearest(phrase.Vector!) is (true, var voice) && voice != voiceId;
         var doubtful = candidates
             .Where(x => r.PhraseVoice.GetValueOrDefault(x.Phrase.Id) is null && x.Score >= min - VoiceRules.DoubtfulBand)
@@ -811,6 +811,18 @@ public sealed partial class ClipperEngine
             .Select(x => Phrase(folder, r, x.Phrase) with { Similarity = Math.Round(x.Score, 3), Attributed = true });
         return [.. doubtful, .. attributed];
     }
+
+    /// <summary>A phrase that may be suggested to a character: with a steady fingerprint, of a prepared file nobody answered for, and
+    /// not answered in a way that keeps it from this character.</summary>
+    static bool MaySuggest(Recognition r, Guid voiceId, PhraseRecord p) =>
+        r.Current.Contains(p.ItemId) && p.Vector is not null && !p.Unstable && !r.Answers.ContainsKey(p.ItemId)
+        && (!r.Labels.TryGetValue(p.Id, out var label) || label.Kind == PhraseLabelKind.Other
+            && (label.VoiceId is { } from ? from != voiceId : label.LabeledUtc < r.Voices[voiceId].CreatedUtc));
+
+    /// <summary>The answers that tell a character's phrases from others: every reference, and the «No» that count against it (on its
+    /// suggestions, or in «Muestras por asignar» once it existed).</summary>
+    static NearestAnswers AnswersAgainst(Recognition r, Guid voiceId) => new(r.Data.Labels.Where(l => l.Kind != PhraseLabelKind.Other
+        || (l.VoiceId is { } against ? against == voiceId : l.LabeledUtc >= r.Voices[voiceId].CreatedUtc)));
 
     SingleVoiceQuestionDto Question(string folder, Recognition r, Guid itemId)
     {

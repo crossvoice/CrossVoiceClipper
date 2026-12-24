@@ -48,8 +48,11 @@ internal static class SqliteStore
         return connection;
     }
 
-    /// <summary>Applies the pending migrations in order, each in its own transaction. A database
-    /// written by a newer Clipper is refused rather than silently downgraded.</summary>
+    /// <summary>Applies the pending migrations in order, all of them or none (D305): one transaction,
+    /// so SQLite keeps beside the database what it changes until the last one is done, and then deletes
+    /// it. When one fails, or Clipper or the PC stops halfway, the database is again as the earlier
+    /// Clipper left it. A database written by a newer Clipper is refused rather than silently
+    /// downgraded.</summary>
     public static int Migrate(SqliteConnection connection, IReadOnlyList<Migration> migrations, string scope)
     {
         Execute(connection, "CREATE TABLE IF NOT EXISTS schema_migrations (version INTEGER PRIMARY KEY, applied_utc TEXT NOT NULL);");
@@ -59,11 +62,16 @@ internal static class SqliteStore
             throw new ClipperException(ErrorCodes.StorageNewerVersion,
                 $"{scope} schema version {current} is newer than the supported version {latest}.",
                 ClipperException.Arg("scope", scope));
-        foreach (var migration in migrations.Where(m => m.Version > current).OrderBy(m => m.Version))
+        if (current == latest) return current;
+        using var transaction = connection.BeginTransaction();
+        // Another connection may have done it while this one waited to write.
+        var from = current = CurrentVersion(connection);
+        var step = current;
+        try
         {
-            using var transaction = connection.BeginTransaction();
-            try
+            foreach (var migration in migrations.Where(m => m.Version > from).OrderBy(m => m.Version))
             {
+                step = migration.Version;
                 Execute(connection, migration.Sql, transaction);
                 using var record = connection.CreateCommand();
                 record.Transaction = transaction;
@@ -71,14 +79,14 @@ internal static class SqliteStore
                 record.Parameters.AddWithValue("$v", migration.Version);
                 record.Parameters.AddWithValue("$t", DateTimeOffset.UtcNow.ToString("O"));
                 record.ExecuteNonQuery();
-                transaction.Commit();
+                current = migration.Version;
             }
-            catch (SqliteException ex)
-            {
-                transaction.Rollback();
-                throw new ClipperException(ErrorCodes.StorageFailed, $"{scope} migration {migration.Version} failed: {ex.Message}", inner: ex);
-            }
-            current = migration.Version;
+            transaction.Commit();
+        }
+        catch (SqliteException ex)
+        {
+            transaction.Rollback();
+            throw new ClipperException(ErrorCodes.StorageFailed, $"{scope} migration {step} failed, and the database stays at version {from}: {ex.Message}", inner: ex);
         }
         return current;
     }
@@ -94,6 +102,7 @@ internal static class SqliteStore
 
     public static void Guard(string what, Action body) => Guard<object?>(what, () => { body(); return null; });
 
+    /// <summary>Inside a transaction too: a new command takes its connection's.</summary>
     public static int CurrentVersion(SqliteConnection connection)
     {
         using var command = connection.CreateCommand();

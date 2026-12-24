@@ -323,6 +323,12 @@ internal static partial class ProjectStore
                );
                CREATE INDEX deleted_clips_item ON deleted_clips(item_id);
                """),
+        // D307: «Buscar donde dicen su nombre» as I set it (null: by itself, until the voice is recognized), and the names I look for as a
+        // JSON list (null: the character's own).
+        new(14, """
+               ALTER TABLE voices ADD COLUMN named_on INTEGER NULL;
+               ALTER TABLE voices ADD COLUMN named_words TEXT NULL;
+               """),
     ];
 
     public static string DatabasePath(string projectFolder) => Path.Combine(projectFolder, FileName);

@@ -259,8 +259,10 @@ What slice S0 built, and what later slices extend:
     name matches its stored name keeps it. If that does not single one out, every copy is
     flagged and the user chooses.
   - SQLite connections are not pooled, so no file stays open and folders can be renamed,
-    moved or deleted. Each database applies versioned migrations, one transaction each,
-    and refuses a schema newer than it knows.
+    moved or deleted. Each database applies its pending versioned migrations in one transaction,
+    all or none (D305): SQLite's rollback journal is the copy kept meanwhile, so one that fails or
+    is interrupted leaves the database as the earlier Clipper had it. A schema newer than it knows
+    is refused.
   - Every SQLite failure becomes the typed `storage.failed`, so the caller can undo what
     it already changed. Reads open read-write when the file allows it, so SQLite can roll
     back a journal left by an interrupted write.
@@ -811,6 +813,20 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   the Sources column, but not a reference, so it never shapes the voice or the automatic strictness;
   S5 reads the mark to decide how such clips go out. Both have «Deshacer». The answers sit under the
   phrase, next to its play button (D92).
+- **Near the name (D307).** While a character has fewer than 3 references (or its search is on by hand), its suggestions also bring what is said near the phrases that say its name, from the
+  text and the fingerprints already prepared: nothing is transcribed or fingerprinted again, and no language model takes part.
+  - *The name* (`SpokenName`): whole words, whatever the case, accents or hyphens (inside a word only in scripts without spaces). A character's own (`OwnName`) is the first word of its name said 10 times or more (`NameSaidEnough`), without fillers,
+    titles, or an everyday word (one written in lower case more often than not: «Will»); with none, the word one letter away that is said 10 times more, written with a capital more often than not (`NameSpelling`); with none, the first
+    word said at all, titles and everyday words last. My own names are looked for as written.
+  - *Around each one* (`NearName.Cards`): up to 4 phrases before and 4 after, within 20 s, of 1 to 7 s, and not of the voice group that says the name. Names said within a minute are one moment.
+  - *The voices* (`NearName.Voices`): up to 1,500 of those phrases, compared with each other and with 1,500 from anywhere; alike from 0.5 of cosine (`SameVoice`). The voice in the most moments, against how many there would be
+    by how often it is heard anywhere, goes first; up to 3 voices take turns, each one's from different files first, then the phrases nearest the name whose voice does not come back. 24 cards at most.
+  - *Left out:* what is answered or not a suggestion already, and another character's voice, or one I said «No» to, only from 0.5 of likeness: before a voice is confirmed, recognition gives its phrases to whoever it resembles a little.
+  - *Kept* with the recognition (`Recognition.Named`), so it is worked out once until an answer, a source or a name changes. With one or two references, the suggestions by likeness go first.
+  - *In both clients:* the switch, the names and «Cambiar» (`NameSearchPanel`, `NameSearch`), the phrase that says the name marked in «Este momento», and under the card in how many files or moments its voice comes back.
+    `PUT /api/projects/{id}/voices/{vid}/named` sets the switch and the names; `VoiceDetailDto.Named` and `PhraseDto.Named` carry the rest.
+    The deck's keys wait while a button or the field of the names has the keyboard, and get it back afterwards: in the Desktop, `VoicesView` itself can have it, since WPF takes it from what is switched off or gone.
+  - *Limit:* a name whose ending changes with the sentence is only found in the forms given.
 - **Strictness (D15, D88, D91).** A character without its own values follows the automatic strictness:
   `AutoStrictness.Minimum` takes each reference's cosine to the centroid of the others and every «No es
   de la lista» fingerprint's cosine to the whole centroid, and picks the minimum between 0.25 and 0.45
@@ -845,6 +861,7 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   answers; removing a character takes its references and answers in one transaction and keeps the
   «No es de la lista» said on its suggestions, for no character. S3's reader refuses a project S4 has written.
   Schema 11 (D234) adds `phrases.style` and `phrase_labels.style` (36 floats each) and a partial index of the phrases still without one.
+  Schema 14 (D307) adds `voices.named_on` (null while the search near the name is left to itself) and `voices.named_words` (my names; null, the character's own).
 - **Characters.** Names are trimmed, 1–40 characters, without characters a file name cannot hold or a
   reserved device name (CON, NUL…), and unique in the project, since they name exported files (D26).
   «+ Otro personaje» and «Sí, todo es de X» with a new name create the character in the same
@@ -860,7 +877,7 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   available.
 - **API.**
   - `/api/projects/{id}/voices` (read with `pool` and `item`, add), `/voices/{vid}` (read, remove),
-    `/voices/{vid}/name`, `/voices/{vid}/strictness`, `/voices/{vid}/count`,
+    `/voices/{vid}/name`, `/voices/{vid}/named` (D307), `/voices/{vid}/strictness`, `/voices/{vid}/count`,
     `/phrases/{pid}/label`, `/sources/items/{iid}/answer`, `/sources/items/{iid}/decline-single`,
     and `/api/models/gpu` (`/sources/items/{iid}/dismiss` went with D90).
   - `SourceItemDto` gains the preparation state, percent and error, and the voices heard;
@@ -883,7 +900,9 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   file or a file chosen on this PC; never the audio copy) with FFmpeg: input seek, the first picture stream that is not a cover image, the
   source's audio track, `libx264 -preset veryfast -crf 28` at most 640 px wide in yuv420p, AAC 128 kb/s stereo, `+faststart`. The MP4 goes to
   `work/moments` in the data folder, named by file, track, window and the original's size and time, so asking again is immediate; the newest
-  24 stay (`MomentsKept`), one cut runs at a time. The Desktop plays its path with WPF's `MediaPlayer` drawn through a `VideoDrawing` (`MomentPlayer`: a cut Windows refuses is opened again in a new player, where it was, and the card says so only at the third refusal, with Windows' code in the diagnostics; the next card closes it at once, so it never gets the refusal of the one before); the web
+  24 stay (`MomentsKept`), one cut runs at a time. While a card is looked at, the client asks for the next one's (D306), and cancels that request when an answer changes which one is next, and a card's own when it is passed before its video is there; a cut already made is given without waiting for one under way, and a cut given up
+  leaves a `.part.mp4` of its own name, which the next cut removes. ▶ pressed while a card's video is on its way, or while an answer is saved (then for the next card), is kept and plays it when it is there; the
+  veil over a locked deck lets the mouse through, and what must wait is refused by its command. Leaving the tab closes the video, and entering it opens it again. The Desktop plays its path with WPF's `MediaPlayer` drawn through a `VideoDrawing` (`MomentPlayer`: a cut Windows refuses is opened again in a new player, where it was, and the card says so only at the third refusal, with Windows' code in the diagnostics; the next card closes it at once, so it never gets the refusal of the one before); the web
   client plays `/moment/video?start=&end=` (`video/mp4`, with ranges). It is shown paused at its start, with its first picture (the Desktop plays a muted instant and pauses at 0, with scrubbing on): «Reproducir», «Repetir la
   sugerencia/muestra», «Abrir en mi reproductor» (`/sources/items/{iid}/open-original`: the original, never a path from the request, opened
   with the system's program for it from its start). Without a video the card says why and «Reproducir» plays the audio copy:

@@ -3287,4 +3287,24 @@
   <data name="Clips.Reextract.WipeDeleted" xml:space="preserve"><value>คลิปที่คุณเคยลบไปก่อนหน้านี้อาจกลับออกมาอีก</value></data>
   <data name="Assistant.Progress.Stopped" xml:space="preserve"><value>คุณหยุดไว้: ไม่มีผลลัพธ์เหลืออยู่</value></data>
   <data name="Assistant.Do.Phrases.WhereOne" xml:space="preserve"><value>ประโยคจะเข้าคลังเป็นคลิปไม่แน่ใจและไม่มีหมวดหมู่ เหมือนที่ส่งจากตัวประกอบประโยค</value></data>
+  <data name="Voices.Named.Title" xml:space="preserve"><value>ค้นหาจากจุดที่มีการพูดชื่อ</value></data>
+  <data name="Voices.Named.Text" xml:space="preserve"><value>{names}: มีการพูด {times} ใน {files} เริ่มจากเสียงพูดที่ซ้ำบ่อยที่สุดใกล้ชื่อนี้</value></data>
+  <data name="Voices.Named.Times.Other" xml:space="preserve"><value>{count} ครั้ง</value></data>
+  <data name="Voices.Named.Nobody" xml:space="preserve"><value>ไม่มีใครพูดชื่อ {names} ในไฟล์ที่เตรียมแล้ว ลองใช้ชื่อเล่นหรือนามสกุล หรือค้นหาตัวละครใน “ตัวอย่างเสียงพูดที่รอกำหนด”</value></data>
+  <data name="Voices.Named.OffRecognized" xml:space="preserve"><value>ปิดอยู่: ตอนนี้จดจำเสียงของตัวละครนี้ได้แล้ว และคำแนะนำมาจากเสียงนั้น คุณเปิดการค้นหานี้อีกครั้งได้</value></data>
+  <data name="Voices.Named.OffByHand" xml:space="preserve"><value>ปิดอยู่: คำแนะนำมาจากตัวอย่างเสียงพูดที่คุณกำหนดให้ตัวละครนี้เท่านั้น</value></data>
+  <data name="Voices.Named.LookedFor" xml:space="preserve"><value>กำลังค้นหา:</value></data>
+  <data name="Voices.Named.Change" xml:space="preserve"><value>เปลี่ยน</value></data>
+  <data name="Voices.Named.Add" xml:space="preserve"><value>ชื่ออื่น</value></data>
+  <data name="Voices.Named.Remove" xml:space="preserve"><value>นำ {name} ออก</value></data>
+  <data name="Voices.Named.Hint" xml:space="preserve"><value>ค่าเริ่มต้นคือชื่อที่ไม่มีคำนำหน้า: “นาย Zorn” จะค้นหา “Zorn” ใช้ชื่อเล่นหรือนามสกุลก็ได้</value></data>
+  <data name="Voices.Named.ShowSamples" xml:space="preserve"><value>ดูตัวอย่างเสียงพูด</value></data>
+  <data name="Voices.Named.RepeatsFiles.Other" xml:space="preserve"><value>พบเสียงพูดเดียวกันใน {count} ไฟล์</value></data>
+  <data name="Voices.Named.RepeatsMoments.Other" xml:space="preserve"><value>พบเสียงพูดเดียวกันใน {count} ช่วงเวลา</value></data>
+  <data name="Voices.Named.Near" xml:space="preserve"><value>ใกล้จุดที่พูดชื่อ</value></data>
+  <data name="Voices.Named.Here" xml:space="preserve"><value>พูดชื่อตรงนี้</value></data>
+  <data name="Voices.Named.Said" xml:space="preserve"><value>มีการพูดชื่อที่ {time}: {quote}</value></data>
+  <data name="Voices.Named.State" xml:space="preserve"><value>● กำลังค้นหาจากจุดที่พูดชื่อ</value></data>
+  <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>ยืนยันประโยคของตัวละครนี้ {min} ประโยค แล้ว Clipper จะจดจำเสียงของตัวละครนี้ได้ทั้งโปรเจกต์</value></data>
+  <data name="Tip.Voices.Named" xml:space="preserve"><value>เมื่อมีอ้างอิง 3 รายการ จะจดจำเสียงของตัวละครได้ และการค้นหาจากชื่อจะปิดเอง</value></data>
 </root>
