@@ -10,6 +10,15 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-25 · A trial version did not show the notice of its final release
+
+**What:** with 1.2.0 published, the 1.2.0-rc.1 installed on my PC (a trial setup of 2026-12-17) showed no notice. The comparison read only the numbers, so 1.2.0 and 1.2.0-rc.1 were the same version.
+
+- **Who it reached:** the two PCs with that trial, mine and a tester's; it was never on GitHub. They install 1.2.0 by hand once. The published 1.0.0, 1.0.1 and 1.1.0, run with separate data, read 1.2.0 from GitHub and offer it.
+- **The change:** with the same numbers, a release is newer than its own trial versions. What follows a «+» only names the build and does not count.
+- **How it was checked:** the maintained check of the notice has the new cases and fails on the code of `92650c2`. A Host built as 1.2.0-rc.1 reads GitHub's real release:
+  without the change it offers nothing, with it 1.2.0 and its page.
+
 ## 2026-12-24 · The suite on a PC without a graphics card, and copying a project on Linux
 
 **What:** the first run of 1.2.0's suite on GitHub's machines (`849191a`) failed 11 checks on Windows, and the same and one more on Linux, that pass on my PC. No version had gone out.

@@ -259,12 +259,16 @@ static class ReportTests
         t.Add("update check: versions, drafts and pre-releases, files and failures (D136)", async () =>
         {
             Assert.True(UpdateCheck.IsNewer("v0.11.0", "0.10.0") && !UpdateCheck.IsNewer("0.10.0", "0.10.0") && !UpdateCheck.IsNewer("0.9.9", "0.10.0"), "the comparison");
+            Assert.True(UpdateCheck.IsNewer("v1.2.0", "1.2.0-rc.1"), "the release is newer than its own trial versions");
+            Assert.True(!UpdateCheck.IsNewer("1.1.0", "1.2.0-rc.1") && !UpdateCheck.IsNewer("1.2.0", "1.2.0+a-b") && !UpdateCheck.IsNewer("1.2.0-rc.2", "1.2.0"),
+                "a trial version is newer than the release before it, a build's mark is not a trial version, and a trial version is never newer than its release");
             Assert.True(UpdateCheck.Parse("0.11.0-beta.1") == (0, 11, 0) && UpdateCheck.Parse("latest") is null, "the parse");
             byte[] Release(string tag, bool draft = false, bool pre = false, string url = "https://github.com/crossvoice/clipper/releases/tag/v0.11.0") =>
                 JsonSerializer.SerializeToUtf8Bytes(new { tag_name = tag, html_url = url, draft, prerelease = pre });
             var newer = UpdateCheck.Read(Release("v0.11.0"), "0.10.0");
             Assert.True(newer.Newer && newer.Latest == "0.11.0" && newer.Page?.Host == "github.com", "a newer release with its page");
             Assert.Equal("Current", UpdateCheck.Read(Release("v0.10.0"), "0.10.0").Outcome, "the same version");
+            Assert.Equal("Newer", UpdateCheck.Read(Release("v0.10.0"), "0.10.0-rc.1").Outcome, "the release of the trial version in use");
             Assert.Equal("NotRelease", UpdateCheck.Read(Release("v0.12.0", pre: true), "0.10.0").Outcome, "a pre-release is never offered");
             Assert.Equal("NotRelease", UpdateCheck.Read(Release("v0.12.0", draft: true), "0.10.0").Outcome, "nor a draft");
             Assert.True(UpdateCheck.Read(Release("v0.11.0", url: "http://example.com/x"), "0.10.0").Page is null, "only an https page opens");

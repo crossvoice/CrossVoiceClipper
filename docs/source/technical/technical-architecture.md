@@ -1403,7 +1403,8 @@ copied by «Informar en GitHub».
   Closing the diagnostics window, and every refresh while it shows, marks its errors as seen.
 - **Version notice** (`Engine.Client.UpdateCheck`, run by the Desktop; for the browser version the Host runs it, §25). Four seconds after the first page, one anonymous `GET` of the
   repository's latest release on GitHub's API (fixed user agent, no cookies, no credentials, 10 s, at most 256 KB), or of a test
-  address or JSON file in `CROSSVOICE_CLIPPER_RELEASES_URL`. A newer `tag_name` shows the notice next to the version (103 A); a draft or
+  address or JSON file in `CROSSVOICE_CLIPPER_RELEASES_URL`. A newer `tag_name` shows the notice next to the version (103 A): higher numbers,
+  or the same ones when the version in use is a trial of that release (1.2.0 for 1.2.0-rc.1); a draft or
   pre-release is never offered; «Descargar» opens the release's `html_url`, https only. The outcome goes to the diagnostics as
   information (`update.available`, `update.current`, `update.check_failed`). S11.4 set the repository (D190). With model and tool
   downloads and the links added as sources, it was Clipper's only network contact until M6.2, which adds the wiki requests of an

@@ -51,7 +51,16 @@ public static partial class UpdateCheck
         return (int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value), int.Parse(m.Groups[3].Value));
     }
 
-    public static bool IsNewer(string latest, string current) => Parse(latest) is { } l && Parse(current) is { } c && l.CompareTo(c) > 0;
+    /// <summary>Higher numbers, or the same ones when the current version is a trial of that release: 1.2.0 is newer than 1.2.0-rc.1.</summary>
+    public static bool IsNewer(string latest, string current)
+    {
+        if (Parse(latest) is not { } l || Parse(current) is not { } c) return false;
+        var order = l.CompareTo(c);
+        return order > 0 || order == 0 && IsTrial(current) && !IsTrial(latest);
+    }
+
+    /// <summary>«1.2.0-rc.1»; what follows a «+» only names the build.</summary>
+    static bool IsTrial(string version) => version.Split('+')[0].Contains('-');
 
     /// <summary>One read of the latest release. Never throws for network or content problems.</summary>
     public static async Task<Result> CheckAsync(string current, Uri source, HttpMessageHandler? handler = null, CancellationToken cancellation = default)

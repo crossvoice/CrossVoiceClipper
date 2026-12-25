@@ -12,6 +12,7 @@ afterwards, and Clipper keeps no copy.
   setup's signature valid. CI passed on both systems: the whole suite and the 220 web checks. The wiki has the new guide, with its screenshots taken again and the assistant's.
 - **The CrossVoice website:** offers 1.2.0 since website27 (2026-12-24), in its 30 languages, with its changes and a new picture of the Library. From outside, the 61 changed files are the ones built and both downloads answer.
 - **Not checked:** the published setup installed over a real 1.1.0; the Linux package on the Kubuntu PC; a native reader of the 28 languages translated by a language model.
+- **Corrected after it, for the next version:** a trial version did not show the notice of its own final release (EXPERIMENT_LOG, 2026-12-25). No published version is affected.
 
 ## Candidate `asistente.7` · the characters in one order on every phrase of a character's page (D308) · in 1.2.0 · 2026-12-24
 
