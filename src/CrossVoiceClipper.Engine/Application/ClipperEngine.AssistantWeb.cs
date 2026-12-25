@@ -48,6 +48,8 @@ public sealed partial class ClipperEngine
         /// <summary>The sites that said no: none is asked again for this template.</summary>
         public readonly HashSet<string> Refused = new(StringComparer.OrdinalIgnoreCase);
         public bool Auto = auto;
+        /// <summary>Its «Revisión automática» has gone back to asking: one given since then is the next template's.</summary>
+        public bool GaveBack;
         /// <summary>The site of a page's address in my message: the model reads that wiki through it (a wiki of wiki.gg in another language has its own API).</summary>
         public WikiSite? Named;
         /// <summary>It may go: «Revisión automática», or my press on its question (D273).</summary>
@@ -169,10 +171,21 @@ public sealed partial class ClipperEngine
     /// still lasts.</summary>
     void EndAutomatic(WebWork work)
     {
-        if (!work.Auto || _app.Get(InternetKey) != AssistantModes.Auto) return;
-        _app.Set((InternetKey, AssistantModes.Ask));
+        bool gave;
+        lock (_assistantSync) gave = GiveBack(work);
         // Every window shows the setting, not only this conversation's.
-        RaiseAssistant(null);
+        if (gave) RaiseAssistant(null);
+    }
+
+    /// <summary>The setting back to asking, once for each search, and in the same step that ends it: whoever sees it ended can give «Revisión automática» to the next template at once.
+    /// Called inside _assistantSync; true when the setting changed.</summary>
+    bool GiveBack(WebWork work)
+    {
+        if (!work.Auto || work.GaveBack) return false;
+        work.GaveBack = true;
+        if (_app.Get(InternetKey) != AssistantModes.Auto) return false;
+        _app.Set((InternetKey, AssistantModes.Ask));
+        return true;
     }
 
     // ------------------------------------------------------------------ a message that goes to the wikis
@@ -407,26 +420,26 @@ public sealed partial class ClipperEngine
         }
         finally
         {
-            var ended = false;
+            var gave = false;
             lock (_assistantSync)
             {
                 // A run that paused has already let go of the loop; my press may have started the next one meanwhile.
                 if (!waits)
                 {
                     (work.Looping, work.Thinking, work.Waiting, work.Ended) = (false, false, null, true);
-                    ended = true;
+                    gave = GiveBack(work);
                 }
                 // Stopped or switched off while it decided to wait: it ends.
                 else if (work.Stop.IsCancellationRequested && work.Run == run && !work.Looping)
                 {
                     (work.Waiting, work.Ended) = (null, true);
-                    ended = true;
+                    gave = GiveBack(work);
                 }
                 // What was going when it ended was stopped.
                 if (work.Ended)
                     foreach (var request in work.Requests.Where(r => r.State == AssistantWebState.Going)) request.State = AssistantWebState.Stopped;
             }
-            if (ended) EndAutomatic(work);
+            if (gave) RaiseAssistant(null);
             Interlocked.Decrement(ref _questions);
             RaiseAssistant(work.Conversation);
             LetQuestionLlmGo();
@@ -1404,6 +1417,7 @@ public sealed partial class ClipperEngine
         if (widen && AssistantInternetNow(AssistantAbilityNow()) == AssistantModes.Off) throw AssistantRefused("internetOff");
         WebWork work;
         WebResult? pending;
+        var gave = false;
         lock (_assistantSync)
         {
             work = RequireWeb(conversation, web);
@@ -1418,14 +1432,15 @@ public sealed partial class ClipperEngine
                 // A level that ended on its guards or its steps does not end the next one before it starts.
                 (work.Loop.Plain, work.Loop.Idle, work.Loop.Circled, work.Loop.Steps) = (false, 0, 0, 0);
             }
-            else work.Ended = true;
+            else
+            {
+                work.Ended = true;
+                gave = GiveBack(work);
+            }
         }
         if (widen) StartWebLoop(work);
-        else
-        {
-            _ = EndWebAsync(work, pending, CancellationToken.None);
-            EndAutomatic(work);
-        }
+        else _ = EndWebAsync(work, pending, CancellationToken.None);
+        if (gave) RaiseAssistant(null);
         return Changed(conversation);
     }
 
@@ -1463,16 +1478,18 @@ public sealed partial class ClipperEngine
 
     void StopWebWork(WebWork work)
     {
+        bool gave;
         lock (_assistantSync)
         {
             // One that ended has nothing to stop, and its «Revisión automática» already ended.
             if (work.Ended) return;
             // One that never started, or waits for my press, ends here; one under way ends when its loop sees the stop.
             if (!work.Looping) (work.Ended, work.Waiting) = (true, null);
+            // «Revisión automática» ends with it, as with its draft.
+            gave = GiveBack(work);
         }
         Cancel(work.Stop);
-        // «Revisión automática» ends with it, as with its draft.
-        EndAutomatic(work);
+        if (gave) RaiseAssistant(null);
         RaiseAssistant(work.Conversation);
     }
 

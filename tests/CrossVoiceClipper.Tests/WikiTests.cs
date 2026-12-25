@@ -642,8 +642,7 @@ static partial class AssistantTests
             Assert.True(turn.Blocks[0].Text?.Key == "Assistant.Web.Search.Auto" && turn.Blocks.Any(b => b.Web is { Auto: true, Asks: false }), "it starts by itself");
             a.S.WaitUntil(() => WebDraftIn(a) is { Writing: false }, "the draft", 15);
             Assert.Equal(2, WaitWeb(a, w => w.Ended, "ended").Used, "it ends with the draft");
-            // The setting goes back an instant after the search ends.
-            a.S.WaitUntil(() => a.Engine.GetAssistant().Internet == AssistantModes.Ask, "the next template asks");
+            Assert.Equal(AssistantModes.Ask, a.Engine.GetAssistant().Internet, "once it shows as ended, the next template asks");
             a.Engine.DiscardDraft(a.Id, WebDraftIn(a)!.Id);
             // While one goes in automatic, another template asks.
             a.Engine.SetAssistantInternet(AssistantModes.Auto);
@@ -671,6 +670,27 @@ static partial class AssistantTests
             model.SetResult();
             Thread.Sleep(200);
             Assert.True(wiki.Taken().Count == sent && WebDraftIn(a) is null, "nothing more went");
+        });
+
+        t.Add("web: «Revisión automática» given while a stopped search is still ending is the next template's", () =>
+        {
+            using var wiki = WikiTests.Wiki();
+            using var a = new Talk(extracted: false, wiki: wiki);
+            a.Engine.SetAssistantInternet(AssistantModes.Auto);
+            using var asked = new ManualResetEventSlim();
+            using var answer = new ManualResetEventSlim();
+            var script = WikiTests.Model("search fake Conduit voice lines");
+            // An answer that comes late whatever is stopped meanwhile.
+            a.Model.Tools = p => { asked.Set(); answer.Wait(TimeSpan.FromSeconds(10)); return script(p); };
+            AskWeb(a);
+            Assert.True(asked.Wait(TimeSpan.FromSeconds(10)), "the model is asked");
+            var going = WebIn(a)!;
+            a.Engine.StopWeb(a.Id, going.Id);
+            Assert.True(WebIn(a) is { Ended: false } && a.Engine.GetAssistant().Internet == AssistantModes.Ask, "«Parar» gives it back at once, before the search ends");
+            a.Engine.SetAssistantInternet(AssistantModes.Auto);
+            answer.Set();
+            WaitWeb(a, w => w.Ended, "stopped");
+            Assert.Equal(AssistantModes.Auto, a.Engine.GetAssistant().Internet, "the one given since stays");
         });
 
         t.Add("web: nothing of a project goes out: the model is told only my message, and the requests carry only its words", () =>

@@ -10,6 +10,19 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-25 · A search that ends took away the permission given to the next one
+
+**What:** on `6d33733` GitHub's Windows failed 1 of the 666 checks that ran, one of the wiki searches that passes on every other run (0.5 s, and there it waited its 10). Repeated here with the PC busy, it failed 4 times of 224.
+
+- **The cause was in Clipper, not only in the check.** «Revisión automática» is for one template: when its search ends, the setting goes back to «Preguntar cada vez». The search showed as ended an instant before that, and the mode chosen
+  again in that instant was taken away, so the next template asked. With the gap made 15 to 60 ms long on purpose, the check fails every time, with the second search waiting for permission. In use it needs a press within milliseconds, and
+  it only asks once more.
+- **A longer gap of the same kind:** after «Parar», the model can take a while to let go, and the mode chosen meanwhile was lost when it did.
+- **The change:** the setting goes back in the same step that ends or stops the search, once for each search.
+- **How it was checked:** a new check, with an answer that comes after «Parar», fails on `6d33733` and passes now; the one that failed passes 231 times of 231 with the PC as busy.
+  The whole suite: 667 passed, none failed, 7 for the other system. The web client: 219 of 220.
+- **Left open:** the other one, in Voces («one press of ▶ is enough…»), also fails now and then with the PC busy, 2 times of 24 repeated by itself. It waits to see the card locked while an answer is saved. None of its code changed here; its cause is not found yet.
+
 ## 2026-12-25 · A trial version did not show the notice of its final release
 
 **What:** with 1.2.0 published, the 1.2.0-rc.1 installed on my PC (a trial setup of 2026-12-17) showed no notice. The comparison read only the numbers, so 1.2.0 and 1.2.0-rc.1 were the same version.

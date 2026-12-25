@@ -2861,7 +2861,8 @@ From the [audit](../../crossvoice-clipper/reports/M6.2-AUDIT-20261222.md), the [
   `InternetModes`. `auto` only for the model measured with it (Qwen4 IQ2_M, as the actions' `Alone`); any other has `off` and `ask`.
 - **`ask` asks once for the template** (D273): the web block waits with its question (`AssistantWebDto.Asks`) until «Buscar» (`POST …/web/{web}/go`) or «No buscar» (`…/skip`). After the
   press it goes as in `auto`.
-- **`auto` lasts for one template:** when its searches end, with a draft or without one, or are stopped, the setting goes back to `ask`. One template at a time goes in `auto`; another
+- **`auto` lasts for one template:** when its searches end, with a draft or without one, or are stopped, the setting goes back to `ask`, once for each search and in the
+  same step that ends or stops it: `auto` chosen again from then on is the next template's. One template at a time goes in `auto`; another
   meanwhile asks. Switched to `off`, what was under way stops.
 
 ### 40.2 The route
