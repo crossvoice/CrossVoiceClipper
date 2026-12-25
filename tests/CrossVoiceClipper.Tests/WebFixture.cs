@@ -65,6 +65,7 @@ namespace CrossVoiceClipper.Tests;
 /// 31 GiB of system memory, a PC sold with 32 GB: 173 A), <c>m1-floor</c> (the same PC after its first start, the models downloading:
 /// 172 A), <c>m1-low-memory-first-start</c> and <c>m1-low-memory</c> (16 GiB: 174 B), and <c>m1-updated</c> (31 GiB, three projects,
 /// updated from 1.1.0 with part of the 4B's file on disk, so the 4B stays active and the recommended model is offered: 175 A).</item>
+/// <item><c>tour</c> (D310): one made-up project from «Extraer» to the Compositor, for the README's animation (<see cref="WebTour"/>).</item>
 /// </list>
 /// Every scenario has a fixed system memory (34 GB unless named), so a check never depends on the PC it runs on.
 /// Clipper sends no report (D197). Only <c>reports</c> has a latest release to read; the others read none.</summary>
@@ -227,7 +228,8 @@ static class WebFixture
             voices = new VoicesOptions { Preparer = LibraryPreparer(), RetryDelay = TimeSpan.FromMilliseconds(200) };
             extraction = new ExtractionOptions { Classifier = Classifier, Audio = new ExtractionTests.FakeClipAudio(), RetryDelay = TimeSpan.FromMilliseconds(200) };
         }
-        if (scenario is "sources" or "voices" or "extraction" or "library" or "exports" or "composer" or "repeats")
+        if (scenario == "tour") (voices, extraction) = (WebTour.Voices(), WebTour.Extraction());
+        if (scenario is "sources" or "voices" or "extraction" or "library" or "exports" or "composer" or "repeats" or "tour")
         {
             var language_ = new AcquisitionTests.FakeLanguage();
             // The second file detected hears English in 3 of 5 pieces: «poco seguro» (D81).
@@ -238,6 +240,7 @@ static class WebFixture
             var media = new AcquisitionTests.FakeMedia
             {
                 VideoFixture = scenario == "voices" ? Path.Combine(AppContext.BaseDirectory, "Fixtures", "moment-video.webm") : null,
+                Samples = scenario == "tour" ? WebTour.Sample : null,
             };
             sources = new SourcesOptions { Media = media, Language = language_, Links = links, WatchSettle = TimeSpan.FromMilliseconds(300) };
         }
@@ -263,7 +266,7 @@ static class WebFixture
             },
         });
         var engine = (ClipperEngine)app.Services.GetService(typeof(ClipperEngine))!;
-        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports" or "composer" or "repeats"
+        if (scenario is not ("first-start" or "no-gpu" or "templates" or "voices" or "extraction" or "library" or "exports" or "composer" or "repeats" or "tour"
             or "m1-floor-first-start" or "m1-low-memory-first-start"))
         {
             engine.CompleteFirstStart(new FirstStartRequest(language, library));
@@ -282,6 +285,7 @@ static class WebFixture
         if (scenario == "exports") SeedExports(engine, data, language, library);
         if (scenario == "composer") SeedComposer(engine, data, language, library);
         if (scenario == "repeats") SeedRepeats(engine, data, language, library);
+        if (scenario == "tour") WebTour.Seed(engine, data, language, library);
         if (scenario == "reports") SeedReports(engine, data, library);
         if (scenario is "empty" or "projects" or "ready" or "below-floor" or "m1-floor" or "m1-low-memory" or "m1-updated") engine.StartModels();
         if (scenario == "unavailable") Directory.Delete(library, recursive: true);
@@ -301,7 +305,7 @@ static class WebFixture
                 if (line.Trim() == "drop") hub.DisconnectAll();
                 if (line.Trim() == "launch") { Console.Out.WriteLine(gate.NewLaunch(endpoint.Address).ToString()); Console.Out.Flush(); }
                 // L3.4: the «extraction» scenario's classifier lets its calls through, or holds them again.
-                if (line.Trim() == "release") { var held = Classifier.Gate; Classifier.Gate = null; held?.TrySetResult(); }
+                if (line.Trim() == "release") { var held = Classifier.Gate; Classifier.Gate = null; held?.TrySetResult(); WebTour.Release(); }
                 if (line.Trim() == "hold") Classifier.Gate = Gate();
                 if (line.Trim() == "mend") Classifier.Explode = false;
                 // L3.6: the «exports» scenario's encoder holds the next export, or lets it go.

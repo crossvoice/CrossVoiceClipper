@@ -3947,3 +3947,17 @@ After trying candidate `asistente.7` I publish everything since 1.1.0 (M1 to M9,
   entry names its own by its place: 17 MB, with the same records. The two versions of the file above 50 MB stay in the history, since GitHub only refuses from 100 MB.
 
 Alternatives considered: 2.0.0; taking either trial out until it passes its bars; leaving the record as it was; writing the history again without the large versions.
+
+## D310 · 2026-12-25 · The repository shows what Clipper does before anything is read
+
+The README had no picture, and a link to the repository was shared with GitHub's generic card.
+
+- **The README shows the guide's animation** «From extraction to review» after its first paragraph.
+- **That animation is one made-up project from start to end:** «Orbit Patrol», with Captain Vega and Nox. Its seven screens came from three test
+  projects named after a series, and one of them showed a source that could not be extracted. Now they come from one check of the web client
+  (`tour.spec.ts`), so they are taken again whenever the screens change.
+- **The repository's social preview is 263 A** ([mockups](../design/social-preview-20261225/README.md)): what Clipper does on one side and,
+  on the other, four clips with their line, character and category. It tells the most without opening the link.
+
+Alternatives considered: the clips cut out of an audio's wave (263 B), without the lines themselves; the icon, the name and one line (263 C),
+the easiest to read in a small card and the one that explains least.

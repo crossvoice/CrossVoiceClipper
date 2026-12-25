@@ -7,6 +7,8 @@ clips are published on their own; doubtful ones wait for review in the Library, 
 them. An assistant, with the same local model, explains how Clipper is used, answers about your projects and does what you ask it, with
 your permission.
 
+![From extraction to review in seven steps: extract, watch the progress, open the Library, listen, trim and approve a clip](docs/wiki/images/demo-extraer-revisar-en.gif)
+
 Clips are exported as a [CrossVoice Overlay](https://over9th.com/crossvoice/) Profile (`.cvo`), or as audio files in any format with a
 JSON and CSV catalog for other applications.
 

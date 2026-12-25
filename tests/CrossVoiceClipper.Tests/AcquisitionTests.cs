@@ -121,11 +121,14 @@ static partial class AcquisitionTests
             var first = startMs * 48;
             var bytes = new byte[lengthMs * 48 * 2];
             for (long i = 0; i < lengthMs * 48; i++)
-                BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan((int)i * 2), Sample(first + i));
+                BinaryPrimitives.WriteInt16LittleEndian(bytes.AsSpan((int)i * 2), Samples?.Invoke(flac, first + i) ?? Sample(first + i));
             return bytes;
         }
 
         public static short Sample(long index) => (short)(index % 30000);
+
+        /// <summary>D310: the samples of a copy, by its file and their place in it, for a waveform that looks like speech (the web fixture's «tour»).</summary>
+        public Func<string, long, short>? Samples;
 
         /// <summary>N2 (164 A): a real video every cut copies instead (the web checks' player plays it): Fixtures/moment-video.webm,
         /// 12 s of a slowly moving dark gradient with silence (neutral in the guide's screenshots), which every browser plays; made by

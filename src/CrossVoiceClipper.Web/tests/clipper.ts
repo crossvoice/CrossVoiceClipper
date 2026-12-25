@@ -21,7 +21,9 @@ export type Scenario = 'first-start' | 'empty' | 'projects' | 'unavailable' | 'r
   // D292: the assistant's fake model that reads images; one that does not; one whose image reader is missing.
   | 'images' | 'images-model' | 'images-missing'
   // M9: the assistant's fake model that does what the question says after «>> », over the library's project and the Compositor's.
-  | 'itself' | 'itself-composer';
+  | 'itself' | 'itself-composer'
+  // D310: one made-up project from «Extraer» to the Compositor, for the README's animation (WebTour.cs).
+  | 'tour';
 export type Clipper = { launch: string; web: string; key: string; library: string; data: string; process: ChildProcess; stop: () => Promise<void> };
 
 const windows = process.platform === 'win32';

@@ -372,37 +372,37 @@
       "name": "demo-extraer-revisar",
       "steps": [
         {
-          "shot": "61-before",
+          "shot": "tour-1-before",
           "en": "Press Extract",
           "es": "Pulsa Extraer"
         },
         {
-          "shot": "61A-running",
+          "shot": "tour-2-running",
           "en": "Follow the progress",
           "es": "Sigue el progreso"
         },
         {
-          "shot": "61A-finished",
+          "shot": "tour-3-finished",
           "en": "Open the Library",
           "es": "Abre la Biblioteca"
         },
         {
-          "shot": "71A-library",
+          "shot": "tour-4-library",
           "en": "Listen to a doubtful clip",
           "es": "Escucha un clip dudoso"
         },
         {
-          "shot": "72-context",
+          "shot": "tour-5-context",
           "en": "Trim it with context and approve it",
           "es": "Recórtalo con contexto y apruébalo"
         },
         {
-          "shot": "156B-coverage",
+          "shot": "tour-6-coverage",
           "en": "Check what each character has",
           "es": "Revisa lo que tiene cada personaje"
         },
         {
-          "shot": "157C-composer",
+          "shot": "tour-7-composer",
           "en": "Compose new lines from their words",
           "es": "Compón frases nuevas con sus palabras"
         }
