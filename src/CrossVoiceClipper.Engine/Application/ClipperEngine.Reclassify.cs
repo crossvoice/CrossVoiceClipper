@@ -125,9 +125,10 @@ public sealed partial class ClipperEngine
                     text = await EnglishTextAsync(text, stop.Token).ConfigureAwait(false);
                 categories.Add(new ClassifyCategory(c.Id, text));
             }
-            for (var at = 0; at < units.Count; at += _classifyChunk)
+            for (int at = 0, taken; at < units.Count; at += taken)
             {
-                var chunk = units.Skip(at).Take(_classifyChunk).ToList();
+                var chunk = units.Skip(at).Take(ClassifyChunkNow).ToList();
+                taken = chunk.Count;
                 var matches = await _classifier.ClassifyAsync(chunk, categories, _ => { }, _ => { }, stop.Token).ConfigureAwait(false);
                 var updates = new List<(ClipRecord Read, ClipRecord Now)>();
                 foreach (var match in matches)

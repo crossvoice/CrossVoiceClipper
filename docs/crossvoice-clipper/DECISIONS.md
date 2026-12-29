@@ -3961,3 +3961,14 @@ The README had no picture, and a link to the repository was shared with GitHub's
 
 Alternatives considered: the clips cut out of an audio's wave (263 B), without the lines themselves; the icon, the name and one line (263 C),
 the easiest to read in a small card and the one that explains least.
+## D310 · 2026-12-25 · The model classifies several requests at the same time
+
+Extracting a series of 753 episodes was going to take about 24 hours, and 95 % of that was the language model classifying lines, one request after another, with the card at half its power.
+
+- **Up to four requests go together,** each with five lines as before, when the model is whole on the card with room for it (32,768 tokens of context); two with 16,384; one, as before, on a smaller card.
+- **What I ask goes first and alone,** as before: a question to the assistant or a request to the Compositor waits a few seconds at most.
+- **Nothing is extracted again because of it.** An extraction paused in 1.2.0 goes on where it was.
+- **I accept that a line in doubt can come out differently** from one at a time, as long as as many lines are right: the card rounds differently when it works out several at once.
+
+Alternatives considered: more lines in each request, which saves 8 % at most, since nearly all the time goes in writing the answers, and mixes more lines in one reading; eight requests together, a little faster (2.4 times instead of 2) but with
+half the room for each; asking no reason for the lines without a category, which changes how the model decides and would need its own measurement.

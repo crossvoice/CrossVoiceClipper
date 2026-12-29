@@ -287,6 +287,47 @@ static partial class AssistantTests
             Assert.True(turn.QueueWorking, "the queue goes on");
         });
 
+        t.Add("assistant: the queue's classifications go together up to what the model answers; a question goes alone, before the next ones, and nobody passes the first", async () =>
+        {
+            var turn = new LlmTurn();
+            Task<IDisposable> Batch() => turn.EnterAsync(LlmTurn.Queue, CancellationToken.None, together: true);
+            var first = await Batch();
+            var second = Batch();
+            Assert.True(!second.IsCompleted, "one at a time until a model is loaded");
+            turn.Together = 3;
+            await second.WaitAsync(TimeSpan.FromSeconds(5));
+            var third = await Batch().WaitAsync(TimeSpan.FromSeconds(5));
+            var fourth = Batch();
+            var question = turn.EnterAsync(LlmTurn.Person, CancellationToken.None);
+            Assert.True(turn.QueueWorking && turn.Count == 2, "three at the same time; the fourth and the question wait");
+            first.Dispose();
+            third.Dispose();
+            Assert.True(turn.Count == 2 && !question.IsCompleted && !fourth.IsCompleted, "the question waits for the ones being answered, and the fourth for the question");
+            (await second).Dispose();
+            var mine = await question.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.True(turn.Busy && !turn.QueueWorking && !fourth.IsCompleted, "the question goes alone");
+            // A request of the queue's that goes alone keeps its place: the batch behind it does not pass.
+            var alone = turn.EnterAsync(LlmTurn.Queue, CancellationToken.None);
+            mine.Dispose();
+            var going = await fourth.WaitAsync(TimeSpan.FromSeconds(5));
+            var fifth = Batch();
+            Assert.True(!alone.IsCompleted && !fifth.IsCompleted, "neither beside the fourth");
+            going.Dispose();
+            (await alone.WaitAsync(TimeSpan.FromSeconds(5))).Dispose();
+            var last = await fifth.WaitAsync(TimeSpan.FromSeconds(5));
+            // A question given up lets through the batches it was holding.
+            using var stop = new CancellationTokenSource();
+            var given = turn.EnterAsync(LlmTurn.Person, stop.Token);
+            var held = Batch();
+            Assert.True(!held.IsCompleted, "behind the question");
+            stop.Cancel();
+            using var through = await held.WaitAsync(TimeSpan.FromSeconds(5));
+            last.Dispose();
+            try { await given.WaitAsync(TimeSpan.FromSeconds(5)); throw new Exception("the question went on"); }
+            catch (OperationCanceledException) { }
+            Assert.Equal(0, turn.Count, "nobody is left waiting");
+        });
+
         // ------------------------------------------------------------------ the language
 
         t.Add("assistant: the grammar offers the project's names, «?» for the rest, and no figure in the answer's words", () =>

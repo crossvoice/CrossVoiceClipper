@@ -10,6 +10,32 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-25 · Four classifications at the same time: the extraction in 60 % of the time
+
+**What:** my project of 753 episodes had 311 done after ten hours. The language model took 95 % of that, one request after another (72 for each episode, 1.5 s each), and the card used 275 W of its 575. Measured on the RTX 5090 with
+Qwen4-35B-A3B (IQ2_M) and the code of D310 over `dfa1360`.
+
+- **The model alone,** with 120 lines of the series: 136 tokens a second with one request; 1.5 times as many with two, 2.0 with four and 2.4 with eight. The memory of the card is the same.
+- **Six episodes** of seasons 3 to 14, on a copy of the project, everything included: 436 s with four at the same time. One at a time they had taken 717 s in the night, and 798 s repeated on the copy (with 8,192 tokens of context and the PC
+  building at times). So 1.6 to 1.8 times as fast.
+- **As many right.** The 180 labelled clips and 280 excerpts of the classification measurement:
+
+| | right, published | wrong, published | right, in doubt | wrong, in doubt | none | time |
+| --- | --- | --- | --- | --- | --- | --- |
+| One at a time | 67 | 15 | 7 | 6 | 71 | 204 s |
+| Four | 66 | 14 | 5 | 3 | 78 | 106 s |
+| Four, repeated | 67 | 16 | 6 | 1 | 76 | 115 s |
+
+- **Not the same ones.** Between two measurements, 25 to 35 of the 460 lines change category when four go together, and 10 when one does with another context. In the six episodes the lines that come and go are as many when they are
+  repeated one at a time (53 and 39 of 349) as with four (57 and 35): the voices, the cuts and the model already vary that much from one extraction to the next.
+- **Going on with a paused extraction:** a copy of the project as 1.2.0 left it, paused in the middle of an episode, went on from the lines already answered. That episode ended in 32 s, the load of the model included, and the next one in 70 s.
+  The 20,734 clips it had are the same.
+- **The context holds:** four requests of 6,000 tokens at the same time, and one of 27,000 alone between short ones, without an error.
+- **Found before using it:** the first count of a request's size took three letters for a token. The lines go as JSON with every letter outside English as `\uXXXX`, five or six tokens, so four long ones in Russian could go over the
+  context and fail the file. The count is now from above; against the model's own tokenizer, in eleven languages, it never falls short.
+- **Tests:** the whole suite of the Engine: 672 passed, none failed, 7 for the other system. The clients did not change.
+- **Limits:** one model, one card and one series, in English. Two at the same time (16,384 tokens) are measured in the model alone, not in an extraction.
+
 ## 2026-12-25 · A search that ends took away the permission given to the next one
 
 **What:** on `6d33733` GitHub's Windows failed 1 of the 666 checks that ran, one of the wiki searches that passes on every other run (0.5 s, and there it waited its 10). Repeated here with the PC busy, it failed 4 times of 224.

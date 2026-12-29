@@ -1,6 +1,6 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.81"
+version: "0.82"
 status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), images with a question (§48, D292–D295), the conversation's memory (§49, D297), files removed one by one and shown in groups (§10, §39, D299), and removed or excluded by the assistant (§50, D298)"
 date: "2026-11-18"
 ---
@@ -953,7 +953,7 @@ What slice S5 builds (D96–D106). The numbers marked «measured» come from the
   source prepared later joins by itself and is marked «nuevo» when it was added after «Extraer».
   «Extraer» needs a prepared file, a recognized character (by references or an answered source), the audio
   work ready and, with the real classifier, the active language model downloaded. Pause stores `paused`
-  and stops the running file at once; what the language model already answered for it (in calls of 20 units)
+  and stops the running file at once; what the language model already answered for it (in calls of 20 units for each request it answers at the same time, §52)
   is kept, also across a restart since S9 (§15), so resuming goes on from there (README point 2), and noise
   reduction and the masters run again. Cancel removes the setting and stops new files until «Extraer».
   Opening another project stops the job, and reopening resumes it the same way. «Liberar memoria» while the
@@ -2538,7 +2538,7 @@ hold: the model chooses, Clipper checks, words and does. No data format changes,
 
 ### 36.1 The turn in front of the model
 
-llama-server has one slot (§8). `LlmTurn` is the line in front of it, for every request Clipper sends: classification and checks, translations, the Compositor's
+`LlmTurn` is the line in front of llama-server, for every request Clipper sends: classification and checks, translations, the Compositor's
 and the assistant's.
 
 - **By request, not by job.** A person's request (a question, the Compositor) goes before the next one of the queue, and each kind in its own order. The
@@ -3667,3 +3667,24 @@ it numbers the sentences and gives the ones that speak of a card, a button to pr
 - If that request fails, the answer is shown as it is.
 
 Tests: `AssistantItselfTests`, `SourcePackage`, the web client's `assistant-itself.spec.ts` and `tools/ui-render --m9`. The measurement with the real model is in [its folder](../../../research/m9-clipper/README.md).
+
+## 52. Classifications at the same time (D310)
+
+Classifying is nearly all the time of an extraction: the model wrote one short answer after another while the card had power left. Now it writes several at once.
+
+- **How many** (`LlmContext.Together`): one for each 8,192 tokens of the context the model was loaded with (D232), 4 at most. So 4 at 32,768 tokens, 2 at 16,384, and one, as before, with less or with part of the model in system
+  memory (M1).
+- **The server:** `-np N --kv-unified`. The slots share one context, so it takes no more of the card than one slot, and a request that goes alone still has all of it. With one, the arguments are the ones from before.
+- **The turn** (`LlmTurn`, §36.1): only the classifier's requests go together, its translations too. The assistant's and the Compositor's go alone; a person's waits for the ones already being answered, a few seconds, and goes before the next ones. Nobody passes
+  the first of the line.
+- **Until a model is loaded the turn is of one,** so the first request loads it alone.
+- **A request too long for its share** (`LlmContext.FitsTogether`: its tokens and the 2,000 of an answer, against 8,192) goes alone: a template of very many categories works as before. The tokens are counted from above (`MostTokens`), because
+  the lines go as JSON, which writes a letter outside English as `\uXXXX`, five or six tokens: long lines in Russian or Greek go alone, and the ones in English together.
+- **What is told stays in order** (`LlmClipClassifier.InOrderAsync`): the responses of «Modelo local», the progress and the answers come in the order of the lines whichever ends first, one at a time. The first failure, or a pause, stops
+  the rest at once.
+- **A pause loses the call being answered,** some 20 seconds at most where it was 10: the calls whose answers are kept are as many times longer as requests go together (`ClassifyChunkNow`).
+- **Nothing is extracted or classified again because of it:** the lines, the instructions, the model and the format of what is kept are the same, so an extraction paused in 1.2.0 goes on where it was, and 1.2.0 can open the project afterwards.
+- **The answers are not the same to the letter.** The card adds in another order when it works out several at once, so a line in doubt can fall on the other side; the measurement is in the EXPERIMENT_LOG (2026-12-25).
+- `models.llm_loaded` in the diagnostics says how many (`together`).
+- **Checks:** `LlmClassifierTests` (four at the same time give what one at a time gives, in its order, also with answers asked again; a failure and a pause; long requests alone, in English and in Russian), `ExtractionTests` (the longer calls and a pause), `AssistantTests` (the turn), `ModelTests` (the arguments and how many). Live:
+  `--live-classify-models` with `together=N`, and `--live-extract-copy`, which extracts what a copied project has left, or goes on with its paused extraction.

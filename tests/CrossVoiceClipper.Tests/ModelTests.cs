@@ -464,9 +464,11 @@ static class ModelTests
             var models = await fixture.Engine.LoadLlmAsync();
             Assert.Equal(LlmRuntimeState.Loaded, models.Runtime.State, "loaded");
             Assert.Equal(fixture.StorePath("llm/qwen/qwen.gguf"), fixture.Launcher.LastModel, "the active model file");
+            Assert.Equal(4, fixture.Engine.LlmTogether, "four classifications at the same time at 32,768 tokens");
             models = await fixture.Engine.ReleaseLlmAsync();
             Assert.Equal(LlmRuntimeState.NotLoaded, models.Runtime.State, "released");
             Assert.True(fixture.Launcher.Disposed == 1, "the server was stopped");
+            Assert.Equal(1, fixture.Engine.LlmTogether, "the next load is asked for by one alone");
             fixture.Launcher.Fail = true;
             await Assert.FailsAsyncCore(ErrorCodes.ModelsLlmLoadFailed, () => fixture.Engine.LoadLlmAsync());
             Assert.Equal(LlmRuntimeState.Failed, fixture.Engine.GetModels().Runtime.State, "the failure is shown");
@@ -499,6 +501,7 @@ static class ModelTests
             Assert.True(small.Launcher.Contexts.SequenceEqual([32768, 16384, 8192, 4096]) && small.Launcher.Disposed == 3,
                 "each larger one stopped: " + string.Join(",", small.Launcher.Contexts));
             Assert.Equal(4096, small.Engine.LlmContextTokens, "the model's own context, so the Compositor's short prompt");
+            Assert.Equal(1, small.Engine.LlmTogether, "and one classification at a time");
             Assert.Equal(LlmRuntimeState.Loaded, small.Engine.GetModels().Runtime.State, "loaded");
             Assert.True(small.Launcher.Margins.All(m => m is null) && !small.Engine.GetModels().Runtime.PartlyInSystemMemory,
                 "a model that fits whole always loads whole, as before M1");
@@ -513,6 +516,12 @@ static class ModelTests
             var fit = LlamaServerLauncher.Arguments("m.gguf", 8192, 5000, LlmContext.ReserveBytes, LlmExtraMemory.DefaultMib);
             Assert.True(!fit.Contains("-ngl") && fit.Take(6).SequenceEqual(["-m", "m.gguf", "--fit", "on", "--fit-target", "4608"]),
                 "no -ngl, or llama.cpp refuses to fit; the margin in MiB: " + string.Join(' ', fit));
+            var large = LlamaServerLauncher.Arguments("m.gguf", 32_768, 5000, null, LlmExtraMemory.DefaultMib);
+            Assert.True(string.Join(' ', large).Contains("-c 32768 ", StringComparison.Ordinal) && string.Join(' ', large).Contains("-np 4 ", StringComparison.Ordinal) && large.Contains("--kv-unified"),
+                "four classifications at the same time in one shared context: " + string.Join(' ', large));
+            Assert.True(!whole.Contains("--kv-unified") && !fit.Contains("--kv-unified"), "one slot, as before, with a small context or part of the model in system memory");
+            Assert.Equal("4 4 2 1 1 1", string.Join(' ', LlmContext.Together(65_536, null), LlmContext.Together(32_768, null), LlmContext.Together(16_384, null),
+                LlmContext.Together(8192, null), LlmContext.Together(4096, null), LlmContext.Together(32_768, 1)), "how many, by the context");
             const long gib = 1L << 30;
             Assert.True(LlmContext.FitsWhole(34_000_000_000, 15_600_000_000), "Qwen4 on a 32 GB card");
             Assert.True(!LlmContext.FitsWhole(8 * gib, 15_600_000_000) && !LlmContext.FitsWhole(12 * gib, 15_600_000_000), "not on 8 or 12 GB");

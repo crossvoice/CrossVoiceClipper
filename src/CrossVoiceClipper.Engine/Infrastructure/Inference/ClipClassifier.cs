@@ -77,6 +77,8 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
     /// again (the s8.2 measurement: every one of the 4B's 27 answers asked again was such a span).</summary>
     internal bool ExclusiveEndTolerated { get; init; } = true;
     static readonly HttpClient Http = new() { Timeout = Timeout.InfiniteTimeSpan };
+    readonly LlmTurn _turn = turn ?? new LlmTurn();
+    const int AnswerTokens = 2000;
 
     const string ClassifySystem = """
         You classify short lines of dialogue from games, films and streams into categories.
@@ -155,39 +157,43 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
         var ids = categories.Select(c => c.Id).ToList();
         var first = new List<ClassifyMatch>();
         var batches = (units.Count + Domain.ExtractionRules.BatchSize - 1) / Domain.ExtractionRules.BatchSize;
-        for (var at = 0; at < units.Count; at += Domain.ExtractionRules.BatchSize)
+        await InOrderAsync(batches, async (index, said, stop) =>
         {
-            var batch = units.Skip(at).Take(Domain.ExtractionRules.BatchSize).ToList();
-            var number = at / Domain.ExtractionRules.BatchSize + 1;
-            var answers = await ClassifyBatchAsync(system, batch, ids, (number, batches, false), responded, cancellation).ConfigureAwait(false);
+            var batch = units.Skip(index * Domain.ExtractionRules.BatchSize).Take(Domain.ExtractionRules.BatchSize).ToList();
+            var answers = await ClassifyBatchAsync(system, batch, ids, (index + 1, batches, false), said, stop).ConfigureAwait(false);
             if (answers is null)
             {
                 answers = [];
                 foreach (var unit in batch)
-                    answers.AddRange(await ClassifyBatchAsync(system, [unit], ids, (number, batches, true), responded, cancellation).ConfigureAwait(false)
+                    answers.AddRange(await ClassifyBatchAsync(system, [unit], ids, (index + 1, batches, true), said, stop).ConfigureAwait(false)
                         ?? [new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "", false, Failed: true)]);
             }
+            return answers;
+        }, responded, (index, answers) =>
+        {
             first.AddRange(answers);
-            progress(Math.Min(1, (at + batch.Count) / (double)units.Count) * 0.7);
-        }
+            progress(Math.Min(1, (index + 1) * Domain.ExtractionRules.BatchSize / (double)units.Count) * 0.7);
+        }, cancellation).ConfigureAwait(false);
         var byId = categories.ToDictionary(c => c.Id);
         var toVerify = first.Where(m => m.CategoryId is not null && !m.Failed).ToList();
         var verified = new Dictionary<string, (bool Fits, string Reason)>();
         var checks = (toVerify.Count + Domain.ExtractionRules.BatchSize - 1) / Domain.ExtractionRules.BatchSize;
         if (checks > 0) responded(new ClassifierResponse(ClassifierPhase.Check, 0, checks, 0, false, [], Starting: true));
-        for (var at = 0; at < toVerify.Count; at += Domain.ExtractionRules.BatchSize)
+        await InOrderAsync(checks, (index, said, stop) =>
         {
-            var batch = toVerify.Skip(at).Take(Domain.ExtractionRules.BatchSize).ToList();
+            var batch = toVerify.Skip(index * Domain.ExtractionRules.BatchSize).Take(Domain.ExtractionRules.BatchSize).ToList();
             var items = batch.Select(m =>
             {
                 var unit = units.First(u => u.Id == m.UnitId);
                 var line = string.Join(" ", unit.Words.Skip(m.FirstWord).Take(m.LastWord - m.FirstWord + 1)).Trim();
                 return (m.UnitId, byId[m.CategoryId!].Text, line);
             }).ToList();
-            var fits = await VerifyBatchAsync(items, (at / Domain.ExtractionRules.BatchSize + 1, checks), responded, cancellation).ConfigureAwait(false);
+            return VerifyBatchAsync(items, (index + 1, checks), said, stop);
+        }, responded, (index, fits) =>
+        {
             foreach (var (id, ok) in fits) verified[id] = ok;
-            progress(0.7 + Math.Min(1, (at + batch.Count) / (double)toVerify.Count) * 0.3);
-        }
+            progress(0.7 + Math.Min(1, (index + 1) * Domain.ExtractionRules.BatchSize / (double)toVerify.Count) * 0.3);
+        }, cancellation).ConfigureAwait(false);
         // D241: the check's own reason is kept beside the classification's.
         foreach (var m in first)
             result.Add(m with
@@ -197,6 +203,49 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
             });
         progress(1);
         return result;
+    }
+
+    /// <summary>Asks <paramref name="count"/> batches, as many at the same time as the loaded model answers (<see cref="LlmTurn.Together"/>), and
+    /// gives each one's responses and result in the batches' order, one after another: whoever listens never sees two at once. The first
+    /// failure stops the others and is the one thrown.</summary>
+    async Task InOrderAsync<T>(int count, Func<int, Action<ClassifierResponse>, CancellationToken, Task<T>> ask, Action<ClassifierResponse> responded,
+        Action<int, T> finished, CancellationToken cancellation)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancellation);
+        var going = new Queue<(Task<T> Answer, List<ClassifierResponse> Said)>();
+        int next = 0, done = 0;
+        Task<T>? Failed() => going.Select(g => g.Answer).FirstOrDefault(a => a.IsFaulted || a.IsCanceled);
+        try
+        {
+            while (done < count)
+            {
+                while (next < count && Failed() is null && going.Count(g => !g.Answer.IsCompleted) < _turn.Together)
+                {
+                    var said = new List<ClassifierResponse>();
+                    // Alone, each response is told as it comes, also an answer asked again.
+                    going.Enqueue((ask(next++, _turn.Together == 1 && going.Count == 0 ? responded : said.Add, stop.Token), said));
+                }
+                // One may have failed before the others were even asked: nobody waits for them then.
+                if (Failed() is null && !going.Peek().Answer.IsCompleted)
+                    await Task.WhenAny(going.Select(g => g.Answer).Where(a => !a.IsCompleted)).ConfigureAwait(false);
+                if (Failed() is { } failed) await failed.ConfigureAwait(false);
+                while (going.TryPeek(out var head) && head.Answer.IsCompleted)
+                {
+                    going.Dequeue();
+                    var answer = await head.Answer.ConfigureAwait(false);
+                    foreach (var response in head.Said) responded(response);
+                    finished(done++, answer);
+                }
+            }
+        }
+        catch
+        {
+            await stop.CancelAsync().ConfigureAwait(false);
+            try { await Task.WhenAll(going.Select(g => g.Answer)).ConfigureAwait(false); }
+            // The first failure is the one that counts.
+            catch (Exception) { }
+            throw;
+        }
     }
 
     static string CategoriesBlock(IReadOnlyList<ClassifyCategory> categories)
@@ -454,8 +503,11 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
     /// <summary>One chat request: the answer's text and why it stopped («stop», or «length» at the token limit).</summary>
     async Task<(string Content, string? Finish)> ChatAsync(string system, string user, JsonObject schema, (string Answer, string Error)? correction, CancellationToken cancellation)
     {
-        // M8: its turn in front of the model, one request long, so a question waits for one batch at most.
-        using var mine = turn is null ? null : await turn.EnterAsync(LlmTurn.Queue, cancellation).ConfigureAwait(false);
+        // M8: its turn in front of the model, one request long, so a question waits only for the ones already being answered.
+        // One too long for its share of the context (a template of very many categories) goes alone, with all of it.
+        using var mine = await _turn.EnterAsync(LlmTurn.Queue, cancellation, LlmContext.FitsTogether(
+            LlmContext.MostTokens(system) + LlmContext.MostTokens(user) + (correction is { } wrong ? LlmContext.MostTokens(wrong.Answer) + LlmContext.MostTokens(wrong.Error) : 0), AnswerTokens))
+            .ConfigureAwait(false);
         var (address, key) = await server(cancellation).ConfigureAwait(false);
         var messages = new JsonArray(
             new JsonObject { ["role"] = "system", ["content"] = system },
@@ -469,7 +521,7 @@ internal sealed class LlmClipClassifier(Func<CancellationToken, Task<(Uri BaseAd
         {
             ["messages"] = messages,
             ["temperature"] = 0,
-            ["max_tokens"] = 2000,
+            ["max_tokens"] = AnswerTokens,
             ["response_format"] = new JsonObject
             {
                 ["type"] = "json_schema",

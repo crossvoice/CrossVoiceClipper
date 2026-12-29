@@ -114,6 +114,8 @@ if (args.Length >= 5 && args[0] == "--live-memory") return await LiveMemory.RunA
 // D298: «--live-orders data store requests.json evidence [only=id,id] [dry]» asks orders about files through the Engine and compares their cards with the files they mean.
 if (args.Length >= 5 && args[0] == "--live-orders") return await LiveOrders.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
 if (args.Length >= 5 && args[0] == "--live-transcribe") return await LiveLook.TranscribeAsync(args[1], args[2], args[3], args[4..]);
+// «--live-extract-copy store data evidence project [context=N] [resume=N]» extracts what a copied project has left, timed, with its clips to compare.
+if (args.Length >= 5 && args[0] == "--live-extract-copy") return await LiveExtractCopy.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();

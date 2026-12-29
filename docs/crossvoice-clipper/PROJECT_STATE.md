@@ -1,5 +1,14 @@
 # Project state
 
+## Candidate `paralelo` · the extraction classifies four requests at the same time (D310) · 2026-12-25 · not tried by hand yet
+
+For Windows, 1.2.0 with this change (Technical Architecture §52) and the two corrections made after it. The model, its instructions and the format of the projects are the same, so 1.2.0 can open them afterwards.
+
+- **Measured** on the RTX 5090 with Qwen4-35B-A3B (EXPERIMENT_LOG, 2026-12-25): six episodes in 436 s instead of 717 to 798 s, with as many right on the labelled clips.
+- **Live-executed on a copy of my larger project:** its paused extraction goes on where it was, and the clips it had do not change.
+- **Fixture-tested:** 672 of the 679 checks of the Engine suite, and the other 7 are for the other system.
+- **Not checked:** a long extraction; a card with room for two at the same time; other models; Linux.
+
 ## 1.2.0 · 2026-12-24 · published
 
 The public version (D309), tag `v1.2.0` on `92650c2`, with everything since 1.1.0: the assistant, the 30 languages, Qwen4 as the recommended model, and what `asistente.7` has. **Projects go from version 12 of their database to 14**, 1.1.0 cannot open them

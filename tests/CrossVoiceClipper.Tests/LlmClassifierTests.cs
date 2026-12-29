@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using CrossVoiceClipper.Engine.Contracts;
+using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Inference;
 
 namespace CrossVoiceClipper.Tests;
@@ -24,6 +25,8 @@ static class LlmClassifierTests
         public Func<JsonObject, string> Answer { get; set; } = _ => "{}";
         /// <summary>S9: why an answer stopped («stop»; «length» when cut at the token limit).</summary>
         public Func<JsonObject, string> Finish { get; set; } = _ => "stop";
+        /// <summary>What an answer waits for, outside the lock, so several can be waiting at the same time.</summary>
+        public Func<JsonObject, Task> Before { get; set; } = _ => Task.CompletedTask;
 
         public FakeLlmServer()
         {
@@ -60,6 +63,7 @@ static class LlmClassifierTests
             var body = new byte[length];
             await stream.ReadExactlyAsync(body);
             var request = JsonNode.Parse(body)!.AsObject();
+            await Before(request);
             string content, finish;
             lock (Requests)
             {
@@ -229,6 +233,92 @@ static class LlmClassifierTests
             var ok = matches.Single(m => m.UnitId == "ok");
             Assert.True(ok.CategoryId == "follow" && !ok.Verified && !ok.Failed, "classified alone; the unreadable check did not confirm it");
             Assert.True(matches.Single(m => m.UnitId == "crash").Failed, "a unit that never fits is reported failed");
+        });
+
+        t.Add("llm classifier: four batches at the same time, told in their order whichever ends first, with the answers of one at a time", async () =>
+        {
+            using var server = new FakeLlmServer();
+            // Every third line does it, and the check turns down the odd ones.
+            server.Answer = request => System(request).StartsWith("You check", StringComparison.Ordinal)
+                ? Results(Lines(request).Select(l => new JsonObject { ["id"] = (string)l!["id"]!, ["reason"] = "r", ["fits"] = int.Parse(((string)l["id"]!)[1..]) % 2 == 0 }))
+                : Results(Lines(request).Select(l => Classified((string)l!["id"]!, int.Parse(((string)l["id"]!)[1..]) % 3 == 0 ? "follow" : "none", 0, 0)));
+            var units = Enumerable.Range(0, 63).Select(i => new ClassifyUnit($"u{i}", ["Follow"], null, null)).ToList();
+            async Task<(string Matches, string Told, int Most)> Run(int together, ClassifyCategory category)
+            {
+                int now = 0, most = 0;
+                server.Before = async request =>
+                {
+                    lock (server) most = Math.Max(most, ++now);
+                    // The earlier a batch, the longer it takes: the later ones end first.
+                    await Task.Delay(Math.Max(5, 60 - int.Parse(((string)Lines(request)[0]!["id"]!)[1..])));
+                    lock (server) now--;
+                };
+                var told = new List<string>();
+                var progress = new List<double>();
+                var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")), turn: new LlmTurn { Together = together });
+                var matches = await classifier.ClassifyAsync(units, [category], progress.Add,
+                    r => told.Add(r.Starting ? "checks" : $"{r.Phase} {r.Batch}/{r.Batches}"), CancellationToken.None);
+                Assert.True(progress.SequenceEqual(progress.Order()) && progress[^1] == 1, "the progress only grows");
+                return (string.Join(' ', matches.Select(m => $"{m.UnitId}:{m.CategoryId}:{m.Verified}")), string.Join(", ", told), most);
+            }
+            var (alone, four) = (await Run(1, Follow), await Run(4, Follow));
+            Assert.True(alone.Most == 1 && four.Most == 4, $"at the same time: {alone.Most} and {four.Most}");
+            Assert.Equal(alone.Matches, four.Matches, "the same answers, in the same order");
+            Assert.Equal(alone.Told, four.Told, "the same responses, in the same order");
+            // Categories too long for a share of the context: only the checks, which carry one category's text per line, could go together, and here not even they.
+            var huge = await Run(4, Follow with { Text = new CategoryTextDto(new string('x', 20_000), [], "") });
+            Assert.True(huge.Most == 1 && huge.Matches == alone.Matches, $"long requests go alone: {huge.Most}");
+            // The same with lines whose letters go as «\uXXXX» in the request, many more tokens than an English line as long.
+            var english = units;
+            units = [.. english.Select(u => u with { Words = [.. Enumerable.Repeat("Follow", 40)] })];
+            Assert.Equal(4, (await Run(4, Follow)).Most, "lines of 240 letters in English go together");
+            units = [.. english.Select(u => u with { Words = [.. Enumerable.Repeat("Следуй", 40)] })];
+            Assert.Equal(1, (await Run(4, Follow)).Most, "and in Russian alone");
+        });
+
+        t.Add("llm classifier: with four at the same time, an answer that cannot be read is asked again and then line by line, as one at a time", async () =>
+        {
+            using var server = new FakeLlmServer();
+            // Lines 7 and 23 spoil every batch they are in; alone, 7 can be read and 23 never.
+            server.Answer = request =>
+            {
+                var ids = Lines(request).Select(l => (string)l!["id"]!).ToList();
+                if (System(request).StartsWith("You check", StringComparison.Ordinal)) return Results(ids.Select(id => new JsonObject { ["id"] = id, ["reason"] = "r", ["fits"] = true }));
+                if (ids.Contains("u23") || ids.Count > 1 && ids.Contains("u7")) return "{\"results\": []}";
+                return Results(ids.Select(id => Classified(id, "follow", 0, 0)));
+            };
+            var units = Enumerable.Range(0, 40).Select(i => new ClassifyUnit($"u{i}", ["Follow"], null, null)).ToList();
+            async Task<(string Matches, string Told)> Run(int together)
+            {
+                var told = new List<string>();
+                var classifier = new LlmClipClassifier(_ => Task.FromResult((server.Address, "key")), turn: new LlmTurn { Together = together });
+                var matches = await classifier.ClassifyAsync(units, [Follow], _ => { }, r => told.Add($"{r.Phase} {r.Batch}/{r.Batches} {r.Attempt} {r.Error is null}"), CancellationToken.None);
+                Assert.True(matches.Where(m => m.Failed).Select(m => m.UnitId).SequenceEqual(["u23"]) && matches.Count(m => m.CategoryId == "follow") == 39, "only the line that never can be read fails");
+                return (string.Join(' ', matches.Select(m => $"{m.UnitId}:{m.CategoryId}:{m.Verified}:{m.Failed}")), string.Join(", ", told));
+            }
+            Assert.Equal(await Run(1), await Run(4), "the same answers and responses, in the same order");
+        });
+
+        t.Add("llm classifier: with four at the same time, one that fails or a pause stops the rest at once", async () =>
+        {
+            using var server = new FakeLlmServer();
+            var units = Enumerable.Range(0, 40).Select(i => new ClassifyUnit($"u{i}", ["Follow"], null, null)).ToList();
+            var turn = new LlmTurn { Together = 4 };
+            var asked = 0;
+            // The fourth request has no server; the three before it are going and would wait a minute.
+            var classifier = new LlmClipClassifier(_ => Interlocked.Increment(ref asked) == 4 ? throw new ClipperException(ErrorCodes.ModelsNotReady, "gone") : Task.FromResult((server.Address, "key")),
+                turn: turn);
+            server.Before = _ => Task.Delay(TimeSpan.FromMinutes(1));
+            try { await classifier.ClassifyAsync(units, [Follow], _ => { }, _ => { }, CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(10)); throw new Exception("it went on"); }
+            catch (ClipperException ex) { Assert.Equal(ErrorCodes.ModelsNotReady, ex.Code, "the first failure is the one told"); }
+            Assert.True(!turn.Busy && turn.Count == 0, "nobody is left in the line");
+            using var stop = new CancellationTokenSource();
+            var going = classifier.ClassifyAsync(units, [Follow], _ => { }, _ => { }, stop.Token);
+            for (var i = 0; i < 500 && !turn.Busy; i++) await Task.Delay(10);
+            stop.Cancel();
+            try { await going.WaitAsync(TimeSpan.FromSeconds(10)); throw new Exception("it went on"); }
+            catch (OperationCanceledException) { }
+            Assert.True(!turn.Busy && turn.Count == 0, "nor after a pause");
         });
 
         t.Add("llm classifier: a category text the model cannot translate gives null, so it is not kept (D104, review 15)", async () =>

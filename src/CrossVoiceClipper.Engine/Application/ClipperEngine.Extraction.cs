@@ -863,6 +863,10 @@ public sealed partial class ClipperEngine
         return removed;
     }
 
+    /// <summary>The units of the next call to the classifier: as many times more as requests the model answers at the same time, so all of them have
+    /// work. A pause loses the call being answered, some 20 seconds at most where it was 10.</summary>
+    int ClassifyChunkNow => _classifyChunk * _llmTurn.Together;
+
     /// <summary>Classifies a file's units in calls of <see cref="ExtractionOptions.ClassifyChunk"/>, keeping each
     /// call's answers by the units' content, the model and the categories: after a pause only the rest is asked
     /// (README point 2, review 2).</summary>
@@ -892,9 +896,10 @@ public sealed partial class ClipperEngine
         var done = units.Count - todo.Count;
         ExtractProgress(job, ExtractionStage.Classifying, done / (double)units.Count);
         var groups = (units.Count + ExtractionRules.BatchSize - 1) / ExtractionRules.BatchSize;
-        for (var at = 0; at < todo.Count; at += _classifyChunk)
+        for (int at = 0, taken; at < todo.Count; at += taken)
         {
-            var chunk = todo.Skip(at).Take(_classifyChunk).ToList();
+            var chunk = todo.Skip(at).Take(ClassifyChunkNow).ToList();
+            taken = chunk.Count;
             var before = done;
             var chunkUnits = chunk.Select(i => units[i]).ToList();
             var proposals = new Dictionary<string, ClassifierAnswer>();

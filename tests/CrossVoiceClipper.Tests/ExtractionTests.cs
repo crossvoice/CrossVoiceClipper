@@ -484,6 +484,25 @@ static class ExtractionTests
             Assert.True(s.Engine.GetClips(s.Project).Clips.Any(c => c.Text.Contains("light")), "extracted after «Extraer»");
         });
 
+        t.Add("extraction: with two classifications at the same time the calls are twice as long, and a pause keeps the ones answered", () =>
+        {
+            using var s = new Setup(chunk: 2);
+            s.Classifier.GateAfter = 1;
+            s.Classifier.Gate = new TaskCompletionSource();
+            // The model is loaded by the first request; from there on two go together.
+            s.Classifier.Asked = () => s.Engine.LlmTogether = 2;
+            s.MandoFile("ep1", MandoLines());
+            s.Engine.StartExtraction(s.Project);
+            s.WaitUntil(() => s.Classifier.Classified >= 2, "the second call to the classifier");
+            s.Engine.PauseExtraction(s.Project);
+            Assert.Equal(2, s.Classifier.UnitsClassified, "the first call, before the model was loaded, had two lines");
+            s.Classifier.Gate = null;
+            s.Engine.ResumeExtraction(s.Project);
+            s.WaitDone();
+            Assert.Equal(5, s.Classifier.UnitsClassified, "and the other three were asked once");
+            Assert.True(s.Classifier.Classified == 3, $"in one call, not two: {s.Classifier.Classified} calls with the one the pause stopped");
+        });
+
         t.Add("extraction (L3.4): pausing or cancelling a project that is not being extracted leaves the running file alone", () =>
         {
             // A browser tab whose project waits for another tab (D156) can pause or cancel its own queue. The other project here is

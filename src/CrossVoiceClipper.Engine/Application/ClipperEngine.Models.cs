@@ -1110,6 +1110,7 @@ public sealed partial class ClipperEngine
             // M8: only the load a question caused is the assistant's to release (one asked for in Modelos meanwhile is not).
             _questionLoadedLlm = restarted ? questions : _question.Value;
             _llmVision = projector is not null;
+            _llmTurn.Together = LlmContext.Together(context, margin);
             lock (_modelsSync) { _llmState = LlmRuntimeState.Loaded; _llmMemory = memory; _llmContext = context; _llmPartial = margin is not null; }
             // D232: the context chosen and the larger ones that did not fit go to the diagnostics; M1: and the fit margin, when part of
             // the model stays in system memory.
@@ -1119,6 +1120,7 @@ public sealed partial class ClipperEngine
                 ["fit_margin"] = margin?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "",
                 ["extra_memory"] = _llmExtraMemory.ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ["images"] = projector is null ? "0" : "1",
+                ["together"] = _llmTurn.Together.ToString(System.Globalization.CultureInfo.InvariantCulture),
             });
             RaiseModelsChanged();
             return GetModels();
@@ -1165,6 +1167,8 @@ public sealed partial class ClipperEngine
 
     /// <summary>L1: the loaded llama-server, for the live check that it refuses a request without its key.</summary>
     internal ILlmServer? LoadedLlm => _llm;
+    /// <summary>How many classification requests the loaded model answers at the same time, for a test.</summary>
+    internal int LlmTogether { get => _llmTurn.Together; set => _llmTurn.Together = value; }
 
     /// <summary>D232: the context the loaded server was started with (0 before the first load).</summary>
     internal int LlmContextTokens => _llmContext;
@@ -1174,6 +1178,7 @@ public sealed partial class ClipperEngine
         var server = _llm;
         _llm = null;
         _llmVision = false;
+        _llmTurn.Together = 1;
         if (server is not null) await server.DisposeAsync().ConfigureAwait(false);
     }
 

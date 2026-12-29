@@ -51,6 +51,33 @@ internal static class LlmContext
     public static long FitMargin(long? inferenceHeldBytes) =>
         Math.Max(MinFitMarginBytes, ReserveBytes - Math.Max(0, inferenceHeldBytes ?? 0));
 
+    /// <summary>The most classification requests answered at the same time.</summary>
+    public const int MaxTogether = 4;
+    /// <summary>What each of them must have of the context: twice the smallest context a model is loaded with, which holds one.</summary>
+    public const int TogetherTokens = 8192;
+
+    /// <summary>How many classification requests a load answers at the same time: they share its context, so 4 at 32,768 tokens, 2 at 16,384 and
+    /// one below; and one when part of the model is in system memory, where the card is not what they wait for.</summary>
+    public static int Together(int context, long? fitMarginBytes) =>
+        fitMarginBytes is not null ? 1 : Math.Clamp(context / TogetherTokens, 1, MaxTogether);
+
+    /// <summary>Whether a request and its answer fit in <see cref="TogetherTokens"/>, so it may go beside others.</summary>
+    public static bool FitsTogether(int requestTokens, int answerTokens) => requestTokens + answerTokens <= TogetherTokens;
+
+    /// <summary>The most tokens <paramref name="text"/> can be, near enough and never less. English has over three characters for each; the lines go
+    /// as JSON, which writes a letter outside English, and an apostrophe, as «\uXXXX»: five or six tokens, as the model reads digits one by one.</summary>
+    public static int MostTokens(string text)
+    {
+        int plain = 0, other = 0, escapes = 0;
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (text[i] == '\\' && i + 5 < text.Length && text[i + 1] == 'u') { escapes++; i += 5; }
+            else if (text[i] < 128) plain++;
+            else other++;
+        }
+        return plain / 3 + other * 2 + escapes * 6;
+    }
+
     /// <summary>The remembered context of a model as stored: «context|card name|card bytes»; null when it was for another card.</summary>
     public static int? Remembered(string? stored, string? cardName, long? cardBytes)
     {

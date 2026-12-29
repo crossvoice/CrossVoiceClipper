@@ -208,9 +208,13 @@ internal sealed class LlamaServerLauncher(Func<ChosenCard?>? chosen = null, Func
             list.AddRange(["--fit", "on", "--fit-target", Math.Max(1, margin / (1024 * 1024)).ToString(System.Globalization.CultureInfo.InvariantCulture)]);
         else
             list.AddRange(["-ngl", "99"]);
+        // One slot per classification answered at the same time. They share one context («--kv-unified»), so a request that goes alone, as the
+        // Compositor's and the assistant's do, still has all of it, and it takes no more memory than one slot.
+        var together = LlmContext.Together(contextSize, fitMarginBytes);
         list.AddRange(["-c", contextSize.ToString(System.Globalization.CultureInfo.InvariantCulture), "--host", "127.0.0.1",
-            "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "-np", "1", "--no-webui",
+            "--port", port.ToString(System.Globalization.CultureInfo.InvariantCulture), "-np", together.ToString(System.Globalization.CultureInfo.InvariantCulture), "--no-webui",
             "--cache-ram", extraMemoryMib.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+        if (together > 1) list.Add("--kv-unified");
         if (projectorPath is not null)
             list.AddRange(["--mmproj", projectorPath, "--image-max-tokens", AssistantImages.Tokens.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
         return list;

@@ -71,6 +71,8 @@ static class LiveClassifyModels
         var context = 4096;
         // «extra=a,b,c» adds llama-server arguments for the models after it («extra=» clears them): measuring expert offload.
         string[] extra = [];
+        // «together=N» asks N batches at the same time for the models after it, as the product does with the context for it.
+        var together = 1;
         // M1: «fit=MiB» loads the models after it as Clipper does when they do not fit whole on the card («fit=» back to whole).
         long? fitMargin = null;
         // M6.1: «template=file.json» gives the models after it that file's texts for the same categories («template=» back to the
@@ -84,6 +86,7 @@ static class LiveClassifyModels
                 categories = templateFile is null ? builtIn : ReadTexts(templateFile, builtIn);
                 continue;
             }
+            if (model.StartsWith("together=", StringComparison.Ordinal)) { together = int.Parse(model[9..], System.Globalization.CultureInfo.InvariantCulture); continue; }
             if (model.StartsWith("fit=", StringComparison.Ordinal))
             {
                 fitMargin = model.Length > 4 ? long.Parse(model[4..], System.Globalization.CultureInfo.InvariantCulture) * 1024 * 1024 : null;
@@ -96,6 +99,7 @@ static class LiveClassifyModels
             var variant = $"{(format == ClassifyLineFormat.Sentences ? "sentences" : "words")}{(tolerate ? "-tolerant" : "")}-ctx{context}"
                 + (extra.Length > 0 ? "-x" + string.Concat(string.Join('_', extra).Select(ch => char.IsLetterOrDigit(ch) || ch is '_' or '-' ? ch : '-')) : "")
                 + (fitMargin is long marginBytes ? $"-fit{marginBytes / (1024 * 1024)}" : "")
+                + (together > 1 ? $"-together{together}" : "")
                 + (templateFile is null ? "" : "-t." + Path.GetFileNameWithoutExtension(templateFile));
             var name = Path.GetFileNameWithoutExtension(model) + "." + variant;
             var folder = Path.Combine(evidence, name);
@@ -109,7 +113,8 @@ static class LiveClassifyModels
                 result["load_seconds"] = Math.Round(watch.Elapsed.TotalSeconds, 1);
                 result["gpu_memory_bytes"] = ProcessGpuMemory.Read(server.ProcessId);
                 var retried = 0;
-                var classifier = new LlmClipClassifier(_ => Task.FromResult((server.BaseAddress, server.ApiKey)), _ => Interlocked.Increment(ref retried))
+                var classifier = new LlmClipClassifier(_ => Task.FromResult((server.BaseAddress, server.ApiKey)), _ => Interlocked.Increment(ref retried),
+                    new LlmTurn { Together = together })
                 {
                     Format = format,
                     ExclusiveEndTolerated = tolerate,
