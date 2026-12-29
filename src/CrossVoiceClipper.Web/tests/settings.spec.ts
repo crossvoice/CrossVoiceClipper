@@ -88,6 +88,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(browser.getByTestId('FolderPath')).not.toHaveValue('');
       await browser.getByTestId('FolderPath').fill(clipper.data);
       await browser.getByTestId('FolderPath').press('Enter');
+      // The folder written is open: a new one is made in the one on screen.
+      await expect(browser.locator('.fb-crumb.last')).toHaveText(clipper.data.split(/[\\/]/).pop()!);
       await browser.getByTestId('NewFolder').click();
       await browser.getByTestId('NewFolderName').fill('Otra biblioteca');
       await browser.getByTestId('NewFolderCreate').click();

@@ -95,6 +95,8 @@ The panel on the right, or the one below in a narrow window (**Layout** changes 
 - The search filters the tab shown.
 - **Also show the N words it said only in fluent speech**, at the foot, adds, dimmed, the words the character only said inside connected speech. They can't be used alone.
 
+![The inventory's joined lines, with the mark that says how each was joined](images/D319-inventory-en.png)
+
 ![The Words tab grouped by kind](images/171A-words-by-kind-en.png)
 
 In **Words**, the words are grouped by kind: **Nouns**, **Verbs**, **Adjectives**, **Pronouns** and **Others**, each with its count and its colour. The local model sorts them the first time you open the tab, reading each word in a line the character said it in; later it only sorts the new ones. While the project is extracting, the words stay in one list until the extraction is not running.

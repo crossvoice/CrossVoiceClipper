@@ -10,6 +10,29 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-29 · Updating the published 1.2.0 to 1.3.0 (D321)
+
+**What:** what happens to someone who has 1.2.0 and installs 1.3.0. Made-up projects written by 1.2.0's own code (tag `v1.2.0`): with composed lines, a Library, voices, exports and sources waiting. Each one opened with the published
+1.2.0, then with 1.3.0, then with 1.2.0 again, in folders of their own and with the network cut.
+
+- **Nothing is lost, and nothing to do first:** the five sets stay at version 14 of their database with the same clips, sources and voices, and no file of the library changes. What reads differently is what 1.3.0 changed: how far each
+  character has got in Voces.
+- **There is a way back:** 1.2.0 opens the projects after 1.3.0 and reads them as before. Also one with joined lines made by 1.3.0, whose lines it shows as made of loose pieces.
+- **The setup:** a test build, with its own name, installed with the program published as 1.2.0 and updated to 1.3.0 while its Host ran: it closed that Host and not another one from a different folder, kept the shortcuts, the language, the data and the library, and uninstalled
+  whole. The first time two checks failed, both the check's own: it looked in 1.2.0 for files that are new in 1.3.0, and its second Host, with no browser, ended by itself before a run that a busy PC made longer. Corrected, all pass.
+
+**Limits:** made-up data, on my own PC. A project extracted by an earlier version was not extracted again for this check.
+
+## 2026-12-29 · 1.3.0 on Linux
+
+**What:** the candidate and the package of 1.3.0 on the Kubuntu PC (26.04, RTX 3080 Ti), with synthetic data.
+
+- **The Engine's tests:** 716 pass and 25 are for the other system. Three fail there only because they read the repository, which the candidate does not carry: they pass on Windows, and CI runs them on Ubuntu with it.
+- **The web client's:** none ran at first, because two of them now read the client's own code and the candidate did not carry it. With it, 220 of 226 passed in Chromium; the other six are of Voces and need the test video, which is made and not kept in Git, and I had not put it there. With the video the whole file of Voces passes.
+- **The package,** installed, updated to a newer number, used through a link, refused where it should and removed: 53 of 55 the first time. Both failures were the check's own, older than the 30 languages: it answered «s» to a question in English, and left a file of texts in a copy that stands for one from before them. Corrected, 55 of 55.
+
+**Limits:** no extraction with real models on Linux in this run.
+
 ## 2026-12-29 · Joined lines of three, four and five parts, and with a word said alone
 
 **What:** the joins of the entries below chained, on copies of the same series and two characters, with Qwen4-35B-A3B (IQ2_M) and an RTX 5090, with the echo out and the noise reduction on. First how many there are and how many hold; then the whole pass with D320.

@@ -4097,3 +4097,15 @@ Listening to the lines of `escena.2`, all of them had two parts, always of sente
 - **Everything goes to the inventory,** and to the Library what a category takes, as in D319. A project with no voice category active had no joined lines at all; now it has them, in the inventory alone.
 
 Alternatives considered: five parts, which on two characters gave four different lines, one of them in six orders; lines of loose words alone, of which a whole series has two possible ones, both over noise; a middle part that is only the word both share, which tells nothing new.
+
+## D321 · 2026-12-29 · The next public version is 1.3.0
+
+After trying the candidates since 1.2.0 on projects of mine I publish what they have, D311 to D320 and the corrections noted after 1.2.0:
+
+- **The number is 1.3.0.** The format of the projects does not change, so 1.2.0 opens them afterwards and there is nothing to copy before updating.
+- **What is already extracted stays as it is.** The lines left without words, the noise of each clip and the room's echo act when a clip is cut, so an earlier project needs «Volver a extraer» to have them, and the
+  release notes say so. It can keep the clips I reviewed.
+- **What changes the sound of a clip is off by default** (D316, D318), and so is automatic composition, as it was.
+- **The echo's model is downloaded only by who switches it on.** The audio package is the one of 1.2.0, so updating downloads nothing.
+
+Alternatives considered: 1.2.1, too little for a tab that changes what it says and lines that did not exist; extracting every project again by itself, hours of the card without asking.

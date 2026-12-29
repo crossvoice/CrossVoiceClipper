@@ -1,6 +1,17 @@
 # Project state
 
-## Candidate `escena.3` · joined lines of up to four parts, and with a word said alone (D320) · 2026-12-29 · not tried by hand yet
+## 1.3.0 · prepared · 2026-12-29
+
+Everything since 1.2.0 in one version (D321): what the candidates below bring, D311 to D320, and the corrections noted after 1.2.0. It is on this PC only: `main`, the tag, the release, the wiki and the website are still to do, in that order (NEXT_STEPS).
+
+- **What I have to do on an update:** nothing. The projects keep the format of 1.2.0 and nothing is downloaded. What acts when a clip is cut reaches an earlier project with «Volver a extraer».
+- **Updating from the published 1.2.0** (EXPERIMENT_LOG, 2026-12-29): five made-up sets of projects open in 1.3.0 with the same clips, sources and voices, and 1.2.0 opens them again afterwards, also one with joined lines. A test build of the setup, installed with the published program and updated, passes its whole check.
+- **On Windows:** the Engine's 744 tests, 737 pass and 7 are for the other system; the web client's 226, all pass in Firefox; the drawings of the Desktop for the Library, the Compositor, Voces, Ajustes and the narrow windows.
+- **On Linux,** on the Kubuntu PC: 716 of the Engine's tests pass, 25 are for the other system and three look for the repository, which a package does not carry (CI has it); the web client's 226 pass in Chromium; and the package installed, updated and removed in a folder of its own, 55 checks.
+- **The guide** has the new screenshots of Voces, Ajustes and the Library, and two more: a character that needs no more answers, and the joined lines of the inventory.
+- **Not checked:** the signed setup, not built yet, over my own 1.2.0; an extraction on Linux with this version; the new texts by a native reader of the 28 languages translated by a language model; and what each candidate below lists.
+
+## Candidate `escena.3` · joined lines of up to four parts, and with a word said alone (D320) · in 1.3.0 · 2026-12-29
 
 For Windows, in place of `escena.2`: the same, and the lines joined inside a scene can have three or four parts, and a word the character said alone, with the same rules for the whole line (Technical Architecture §31). The mark under each says every join it has. In both clients, with the texts there were. The format of the projects does not change.
 
@@ -11,7 +22,6 @@ For Windows, in place of `escena.2`: the same, and the lines joined inside a sce
 - **Fixture-tested:** the Engine's 744 tests with the final code (737 pass, 7 are for the other system). In an earlier run beside the pass above two failed: an example in the guide written as a button's name, corrected, and one that ran out of its time with the disk at its limit, which now has the time the others have. The web checks of the Compositor, Extracción and the Library, and the Desktop's
   inventory, drawn with a line of three parts.
 - **Not checked:** by ear, the lines of four parts, and the new ones of this copy one by one; another series or language; Linux.
-- **The guide's screenshot** of the inventory shows it as it was until it is taken again with the next release.
 
 ## Candidate `escena.2` · the lines joined inside a scene, in the Compositor's inventory (D319) · replaced by `escena.3` · 2026-12-29
 
@@ -25,7 +35,6 @@ For Windows, in place of `escena.1`: the same, and «Frases», in the Compositor
   at its limit; the three pass alone. The Desktop's inventory, drawn with and without joined lines.
 - **By ear,** in my own project: they sound very good, above all the joins, and better than the loose pieces ever did. All of them have two parts, always of sentences, which `escena.3` goes on from.
 - **Not checked:** the three new texts by a native reader of the 28 languages translated by a language model; Linux.
-- **The guide's screenshot** of the inventory shows it as it was until it is taken again with the next release.
 
 ## Candidate `escena.1` · «Volver a componer» also while composing or paused · replaced by `escena.2` · 2026-12-29
 
@@ -49,7 +58,6 @@ off by default, that takes the room's echo out of the clips cut from then on (§
 - **Fixture-tested:** the Engine's 735 tests (728 pass, 7 are for the other system); the web client's 222, 219 in their complete run and the other three, corrected, in their files; the drawings of the Desktop for the Library, the Compositor, Voces, Ajustes and the narrow windows.
 - **What does not change:** a line typed or asked for in the Compositor is still made of loose pieces. A project of single-line files gets no automatic lines.
 - **Not checked:** the 84 lines by ear, beyond the samples I chose the way with; the new texts by a native reader of the 28 languages translated by a language model; Linux.
-- **The guide's screenshots** of the Library and Ajustes show them as they were until they are taken again with the next release.
 
 ## Candidate `tono` · «Igualar el tono de los clips» (D316) · replaced by `escena` · 2026-12-28 · not tried by hand yet
 
@@ -71,7 +79,6 @@ it down; and the figures say whether they are the character's or everyone's. In 
 - **Fixture-tested:** the Engine's 702 tests (695 pass, 7 are for the other system) and the 222 of the web client; the drawings of Voces, Extracción and the narrow windows in the Desktop. With the suites running
   together, a moment cut again at once failed in the complete run (a file still in use) and passes alone three times; in the runs before it, so did the disk-full banner and the categories of a template, which pass in the complete one.
 - **Not checked:** by hand, on a project of mine; the new texts by a native reader of the 28 languages translated by a language model; Linux.
-- **The guide's screenshots of Voces** show the old box and bar until they are taken again with the next release.
 
 ## Candidate `cuando-parar` · Voces says when to stop confirming (D314) · replaced by `avance` · 2026-12-28
 

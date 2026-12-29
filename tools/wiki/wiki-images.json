@@ -55,7 +55,7 @@
     {
       "shot": "161A-settings",
       "name": "161A-settings",
-      "cut": 0.595
+      "cut": 0.586
     },
     {
       "shot": "51-character",
@@ -180,6 +180,14 @@
     {
       "shot": "121B-report-github",
       "name": "121B-report-github"
+    },
+    {
+      "shot": "264-enough",
+      "name": "264-enough"
+    },
+    {
+      "shot": "D319-inventory",
+      "name": "D319-inventory"
     }
   ],
   "gifs": [

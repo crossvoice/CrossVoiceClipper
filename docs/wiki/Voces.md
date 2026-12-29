@@ -105,6 +105,8 @@ La barra no sabe si las referencias son correctas: si confirmas frases de otra p
 
 ## Cuándo parar
 
+![La página de un personaje que ya no necesita más respuestas](images/264-enough-es.png)
+
 El recuadro de al lado de la barra dice si el personaje necesita más respuestas:
 
 - **A *nombre* le faltan 2 referencias**: aún no se reconoce su voz; con 3 empieza.

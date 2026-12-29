@@ -95,6 +95,8 @@ El panel de la derecha, o el de debajo en una ventana estrecha (**Colocación** 
 - La búsqueda filtra la pestaña que se ve.
 - **Mostrar también las N palabras que solo dijo en habla seguida**, al pie, añade atenuadas las palabras que el personaje solo dijo dentro del habla seguida. No se pueden usar solas.
 
+![Las frases unidas del inventario, con la marca que dice cómo se unió cada una](images/D319-inventory-es.png)
+
 ![La pestaña Palabras agrupada por tipo](images/171A-words-by-kind-es.png)
 
 En **Palabras**, las palabras se agrupan por tipo: **Nombres**, **Verbos**, **Adjetivos**, **Pronombres** y **Otras**, cada uno con su número y su color. El modelo local las ordena la primera vez que abres la pestaña, leyendo cada palabra en una frase en la que el personaje la dijo; después solo ordena las nuevas. Mientras el proyecto está extrayendo, las palabras se quedan en una sola lista hasta que no se esté extrayendo.

@@ -105,6 +105,8 @@ The bar doesn't know whether the references are right: if you confirm another pe
 
 ## When to stop
 
+![The page of a character that needs no more answers](images/264-enough-en.png)
+
 The box beside the bar says whether the character needs more answers:
 
 - ***name* needs 2 more references**: their voice is not recognized yet; it starts with 3.

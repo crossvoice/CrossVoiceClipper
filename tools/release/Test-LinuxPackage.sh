@@ -160,7 +160,8 @@ code=$?
 check "foreign: the uninstall refuses (exit 1), the file and the program kept" sh -c "[ $code = 1 ] && grep -qx mine \"$h5/.local/opt/crossvoice-clipper/notes.txt\" && [ -x \"$h5/.local/opt/crossvoice-clipper/host/CrossVoiceClipper.Host\" ]"
 rm -f -- "$h5/.local/opt/crossvoice-clipper/notes.txt"
 
-# 12. 0.22.0's first build wrote only the version into INSTALLED: such a copy still updates.
+# 12. 0.22.0's first build wrote only the version into INSTALLED, and had no texts of other languages: such a copy still updates.
+rm -f -- "$h5/.local/opt/crossvoice-clipper/messages.txt"
 echo "$version" > "$h5/.local/opt/crossvoice-clipper/INSTALLED"
 run "$h5" "" C sh "$work/newer/install.sh" > "$work/install-m.txt" 2>&1
 check "legacy: a copy with the version alone in INSTALLED updates" grep -qx 9.9.9 "$h5/.local/opt/crossvoice-clipper/VERSION"
@@ -206,8 +207,8 @@ while [ ! -f "$d5/host.json" ] && [ "$waited" -lt 60 ]; do sleep 0.5; waited=$((
 ttypid=$(tr -d ' \r\n' < "$d5/host.json" 2>/dev/null | sed -n 's/.*"processId":\([0-9][0-9]*\).*/\1/p')
 (sleep 2; printf 'n\n') | env -i PATH="$PATH" HOME="$h8" LANG=C TERM=xterm script -qec "sh '$work/newer/install.sh' --no-desktop" /dev/null > "$work/tty-update-no.txt" 2>&1
 check "tty: «n» to closing Clipper changes nothing" sh -c "grep -q 'Nothing was changed' \"$work/tty-update-no.txt\" && [ -n \"$ttypid\" ] && kill -0 \"$ttypid\" && grep -qx \"$version\" \"$h8/.local/opt/crossvoice-clipper/VERSION\""
-(sleep 2; printf 's\n'; sleep 1; printf '\n') | env -i PATH="$PATH" HOME="$h8" LANG=C TERM=xterm script -qec "sh '$h8/.local/opt/crossvoice-clipper/uninstall.sh'" /dev/null > "$work/tty-uninstall.txt" 2>&1
-check "tty: the data question, then «s» and Enter (close Clipper) remove program and data" sh -c "grep -q '\[y/N\]' \"$work/tty-uninstall.txt\" && [ ! -e \"$h8/.local/opt/crossvoice-clipper\" ] && [ ! -e \"$d5/clipper.db\" ] && ! kill -0 \"$ttypid\" 2>/dev/null"
+(sleep 2; printf 'y\n'; sleep 1; printf '\n') | env -i PATH="$PATH" HOME="$h8" LANG=C TERM=xterm script -qec "sh '$h8/.local/opt/crossvoice-clipper/uninstall.sh'" /dev/null > "$work/tty-uninstall.txt" 2>&1
+check "tty: the data question, then «y» and Enter (close Clipper) remove program and data" sh -c "grep -q '\[y/N\]' \"$work/tty-uninstall.txt\" && [ ! -e \"$h8/.local/opt/crossvoice-clipper\" ] && [ ! -e \"$d5/clipper.db\" ] && ! kill -0 \"$ttypid\" 2>/dev/null"
 
 echo "failed: $failed" | tee -a "$results"
 exit "$failed"

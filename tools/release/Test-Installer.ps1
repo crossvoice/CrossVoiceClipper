@@ -105,7 +105,8 @@ Note "new: $NewSetup ($((Get-FileHash -LiteralPath $NewSetup -Algorithm SHA256).
 $foreign = $null
 try {
     if ($ForeignHost) {
-        $foreign = Start-Host $ForeignHost $foreignData $null
+        # With no browser a Host ends by itself in a minute, and on a busy PC the steps take longer than that.
+        $foreign = Start-Host $ForeignHost $foreignData @{ CROSSVOICE_CLIPPER_IDLE_SECONDS = '3600' }
         Note "foreign Host from $(Split-Path -Parent $ForeignHost): pid $($foreign.Process.Id), $($foreign.Line)"
     }
 
@@ -114,7 +115,7 @@ try {
     $desktopExe = Join-Path $install 'CrossVoiceClipper.Desktop.exe'
     Check ((Test-Path -LiteralPath $desktopExe) -and (Test-Path -LiteralPath (Join-Path $install 'CrossVoiceClipper.Host.exe'))) 'both programs installed'
     Check ((Get-Item -LiteralPath $desktopExe).VersionInfo.ProductVersion -like "$OldVersion*") "the Desktop is $OldVersion"
-    foreach ($f in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'web\index.html', 'inference\clipper_inference.py', 'inference\scene_joins.py', 'inference\bs_roformer\LICENSE', 'hostfxr.dll', 'coreclr.dll') {
+    foreach ($f in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'web\index.html', 'inference\clipper_inference.py', 'hostfxr.dll', 'coreclr.dll') {
         Check (Test-Path -LiteralPath (Join-Path $install $f)) "installed: $f"
     }
     Check (-not (Get-ChildItem -LiteralPath $install -Recurse -Filter '*.pdb')) 'no .pdb files'
@@ -161,6 +162,7 @@ try {
     Check ($hostRun.Process.WaitForExit(5000)) 'the running Host from the install folder was closed'
     if ($foreign) { Check (-not $foreign.Process.HasExited) 'the Host from another folder still runs' }
     Check ((Get-Item -LiteralPath $desktopExe).VersionInfo.ProductVersion -like "$NewVersion*") "the Desktop is $NewVersion"
+    foreach ($f in 'inference\scene_joins.py', 'inference\bs_roformer\LICENSE', 'source\clipper-source.zip') { Check (Test-Path -LiteralPath (Join-Path $install $f)) "installed by the update: $f" }
     # S11.4 (D189): a signed setup installs a signed uninstaller and signed programs, all by the setup's own signer.
     $setupSigner = (Get-AuthenticodeSignature -LiteralPath $NewSetup).SignerCertificate
     if ($setupSigner) {
