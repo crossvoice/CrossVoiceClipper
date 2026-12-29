@@ -3521,4 +3521,10 @@ Leikkeesi.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Vain koottavissa olevat: {whole} kokonaista lausetta, {runs} osuutta, {joined} liitettyä</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>liitetyt ensin</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Lisätty Koostajan sanavarastoon</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Leikkaa vain uudelleen</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Leikkeet säilyttävät tekstinsä, kategoriansa ja päätöksesi. Käsin leikkaamasi, hylätyt ja koostetut leikkeet eivät muutu. Nykyistä leikkausta ei säilytetä.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Mitään ei poimita uudelleen eikä kielimallia käytetä: vain se muuttuu, mistä kukin leike alkaa ja mihin se päättyy.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Leikkaa uudelleen</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Kirjaston leikkeitä leikataan uudelleen</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Leikkeet leikattu uudelleen: {name} (muuttuneita {changed}/{clips})</value></data>
 </root>

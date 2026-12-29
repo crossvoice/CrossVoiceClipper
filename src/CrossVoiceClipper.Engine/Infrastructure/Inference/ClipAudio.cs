@@ -68,6 +68,12 @@ internal interface IClipAudio
     /// <summary>D318: a stretch of a 48 kHz WAV without the room's echo; the model hears the whole WAV.</summary>
     Task RemoveEchoAsync(string inputWav, long startMs, long lengthMs, string outputWav, CancellationToken cancellation);
 
+    /// <summary>D322: where a clip starts and ends in a 48 kHz WAV of its phrase and what is around it, in milliseconds of that WAV.</summary>
+    Task<ClipEdges> EdgesAsync(string wav, ClipWordTimes words, CancellationToken cancellation);
+
+    /// <summary>D322: the edges clips are left with once each is heard on its own.</summary>
+    Task<IReadOnlyList<ClipEdges>> ListenAsync(IReadOnlyList<ClipToHear> clips, string? language, CancellationToken cancellation);
+
     /// <summary>D317: how alike the parts of each possible join of a file sound; null for one that could not be measured.</summary>
     Task<(IReadOnlyList<SceneWordFit?> Words, IReadOnlyList<ScenePhraseFit?> Phrases)> SceneFitAsync(string flac, SceneFitRequest request, CancellationToken cancellation);
 
@@ -151,6 +157,40 @@ internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host
         if (!File.Exists(outputWav)) throw new ClipperException(ErrorCodes.ExtractionFailed, $"no audio without echo at {outputWav}", ClipperException.Arg("reason", "audio"));
     }
 
+    static long Ms(JsonNode? seconds) => (long)Math.Round((double)seconds! * 1000);
+
+    static JsonArray Span(long startMs, long endMs) => new(startMs / 1000.0, endMs / 1000.0);
+
+    public async Task<ClipEdges> EdgesAsync(string wav, ClipWordTimes words, CancellationToken cancellation)
+    {
+        var request = new JsonObject
+        {
+            ["op"] = "edges", ["audio"] = wav, ["first"] = Span(words.FirstStartMs, words.FirstEndMs), ["last"] = words.LastEndMs / 1000.0,
+            ["previous"] = words.PreviousEndMs / 1000.0, ["next"] = words.NextStartMs / 1000.0,
+        };
+        var reply = await host.RequestAsync(request, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(1), cancellation).ConfigureAwait(false);
+        return new ClipEdges(Ms(reply["start"]), Ms(reply["end"]), (bool)reply["doubtful"]!);
+    }
+
+    public async Task<IReadOnlyList<ClipEdges>> ListenAsync(IReadOnlyList<ClipToHear> clips, string? language, CancellationToken cancellation)
+    {
+        var request = new JsonObject
+        {
+            ["op"] = "listen", ["language"] = language,
+            ["clips"] = new JsonArray([.. clips.Select(c => (JsonNode)new JsonObject
+            {
+                ["audio"] = c.Wav, ["start"] = c.StartMs / 1000.0, ["end"] = c.EndMs / 1000.0, ["first"] = Span(c.Words.FirstStartMs, c.Words.FirstEndMs),
+                ["last"] = c.Words.LastEndMs / 1000.0, ["text"] = c.Text, ["before"] = c.Before, ["after"] = c.After,
+                ["previous"] = c.Words.PreviousEndMs / 1000.0, ["next"] = c.Words.NextStartMs / 1000.0,
+            })]),
+        };
+        var reply = await host.RequestAsync(request, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(3) + TimeSpan.FromSeconds(clips.Count * 5), cancellation).ConfigureAwait(false);
+        var edges = reply["clips"]?.AsArray().Select(c => new ClipEdges(Ms(c![0]), Ms(c[1]))).ToList() ?? [];
+        if (edges.Count == clips.Count) return edges;
+        await host.DiscardAsync().ConfigureAwait(false);
+        throw new ClipperException(ErrorCodes.ExtractionFailed, $"{edges.Count} clips heard of {clips.Count}", ClipperException.Arg("reason", "audio"));
+    }
+
     public async Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation)
     {
         var request = new JsonObject
@@ -208,13 +248,14 @@ internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host
         var body = new JsonObject
         {
             ["op"] = "scene_join", ["audio"] = flac, ["output"] = outputWav, ["clean"] = clean, ["echo"] = echo, ["pause"] = pauseMs / 1000.0,
-            ["joins"] = new JsonArray([.. line.Joins.Select(Join)]),
+            ["joins"] = new JsonArray([.. line.Joins.Select(Join)]), ["opens"] = line.First.Words[0].EndMs / 1000.0,
         };
         var reply = await host.RequestAsync(body, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(5), cancellation).ConfigureAwait(false);
         if (!File.Exists(outputWav)) throw new ClipperException(ErrorCodes.ExtractionFailed, $"no line at {outputWav}", ClipperException.Arg("reason", "audio"));
         static (long, long) Edges(JsonNode? node) => ((long)Math.Round((double)node![0]! * 1000), (long)Math.Round((double)node[1]! * 1000));
         return new SceneJoinResult([.. reply["noise"]!.AsArray().Select(v => (double)v!)], [.. reply["likes"]!.AsArray().Select(v => (double?)v)], (bool?)reply["runsOn"] ?? false,
-            [.. reply["parts"]!.AsArray().Select(Edges)], ((double?)reply["pause"] ?? 0) * 1000, ((double?)reply["missing"] ?? 0) * 1000);
+            [.. reply["parts"]!.AsArray().Select(Edges)], ((double?)reply["pause"] ?? 0) * 1000, ((double?)reply["missing"] ?? 0) * 1000,
+            (bool?)reply["doubtful"] ?? false);
     }
 
     /// <summary>Longer than any file: a sentence with nothing after it.</summary>

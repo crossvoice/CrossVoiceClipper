@@ -143,14 +143,15 @@ Al reclasificar, cada clip conserva sus bordes y su personaje y se le pregunta d
 
 ## Volver a extraer toda la Biblioteca
 
-Para rehacer todos los clips de un proyecto, por ejemplo con un modelo nuevo, usa **⋯** > **Volver a extraer toda la Biblioteca…**. En **De quién** elige **Todos los personajes** o uno solo. La confirmación ofrece dos opciones:
+Para rehacer todos los clips de un proyecto, por ejemplo con un modelo nuevo, usa **⋯** > **Volver a extraer toda la Biblioteca…**. En **De quién** elige **Todos los personajes** o uno solo. La confirmación ofrece tres opciones:
 
 - **Conservar lo que revisaste**: los clips que aprobaste, editaste o rechazaste se quedan como están; solo se rehacen los automáticos.
+- **Solo volver a cortar**: no se extrae nada. Cada clip se queda con su texto, su categoría y tu decisión, y solo se ajusta dónde empieza y dónde acaba, siguiendo la voz. Sirve para los clips extraídos con la versión 1.2.0 o una anterior, que se cortaban a una distancia fija de las palabras. No cambian los que cortaste, dividiste o uniste a mano, los rechazados, los sonidos ni las frases compuestas. El corte que tenían no se guarda.
 - **Borrar todo**: se borran todos los clips con su audio, también los que revisaste, y las fuentes se extraen de nuevo. No se puede deshacer. Empieza de cero, así que pueden volver a salir también los clips que habías borrado.
 
-Para un solo personaje solo vale **Conservar lo que revisaste**: sus frases se vuelven a extraer en todas las fuentes, también las que ahora se reconocen como suyas después de confirmar más de su voz, y se sustituyen sus clips automáticos. Los clips de los demás personajes y las frases compuestas no se tocan.
+**Borrar todo** es solo para todos los personajes. Si conservas lo que revisaste de uno solo, sus frases se vuelven a extraer en todas las fuentes, también las que ahora se reconocen como suyas después de confirmar más de su voz, y se sustituyen sus clips automáticos. Los clips de los demás personajes y las frases compuestas no se tocan.
 
-Pulsa **Volver a extraer** para empezar. Clipper primero carga el modelo de lenguaje para comprobar que funciona; si no se puede cargar, te dice por qué y no se borra nada. El avance se ve en la pestaña [Extracción](Extraccion).
+Pulsa **Volver a extraer**, o **Volver a cortar**, para empezar. Para extraer, Clipper primero carga el modelo de lenguaje para comprobar que funciona; si no se puede cargar, te dice por qué y no se borra nada. El avance se ve en la pestaña [Extracción](Extraccion).
 
 ## En una ventana estrecha o vertical
 

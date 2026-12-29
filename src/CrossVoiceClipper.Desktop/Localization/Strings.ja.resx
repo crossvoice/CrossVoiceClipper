@@ -3338,4 +3338,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>組み立て可能なもののみ：フレーズ全体 {whole} 件、区間 {runs} 個、接続した行 {joined} 件</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>接続した行を先に</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>コンポジターの素材一覧に追加</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>切り直すだけ</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>クリップのテキスト、カテゴリー、あなたの判断はそのまま残ります。手動で切ったもの、不採用のもの、合成したものは変わりません。今の切り方は残りません。</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>再抽出は行わず、言語モデルも使いません。変わるのは、各クリップの始まりと終わりの位置だけです。</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>切り直す</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>ライブラリのクリップを切り直しています</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>クリップを切り直しました：{name}（{clips} 件中 {changed} 件が変更）</value></data>
 </root>

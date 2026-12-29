@@ -286,4 +286,4 @@ public sealed record ClipDeleteCheckDto(int Clips, int Exported, long SizeBytes,
 
 /// <summary>«Volver a extraer toda la Biblioteca» (D109): keep the clips the user reviewed, or delete everything. D226:
 /// with a character, only that character's part of the Library, keeping what was reviewed.</summary>
-public sealed record LibraryReextractRequest(bool KeepReviewed, Guid? VoiceId = null);
+public sealed record LibraryReextractRequest(bool KeepReviewed, Guid? VoiceId = null, bool OnlyCut = false);

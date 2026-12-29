@@ -3521,4 +3521,10 @@ Dina klipp.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Bara det som kan sättas ihop: {whole} hela fraser, {runs} sekvenser, {joined} hopfogade</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>hopfogade först</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Tillagd i Kompositörens ordförråd</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Klipp bara om</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Klippen behåller sin text, sin kategori och ditt beslut. De som du har klippt för hand, de avvisade och de komponerade ändras inte. Den nuvarande klippningen sparas inte.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Inget extraheras igen och språkmodellen används inte: det enda som ändras är var varje klipp börjar och slutar.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Klipp om</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Ett biblioteks klipp klipps om</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Klipp omklippta: {name} ({changed} av {clips} ändrade)</value></data>
 </root>

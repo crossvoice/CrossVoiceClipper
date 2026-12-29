@@ -3704,4 +3704,10 @@ Vos extraits.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Seulement ce qui peut être monté : {whole} phrases entières, {runs} segments, {joined} reliées</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>reliées d’abord</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Ajoutée à l’inventaire du Compositeur</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Recouper seulement</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Les extraits gardent leur texte, leur catégorie et votre décision. Ceux que vous avez coupés à la main, les rejetés et les composés ne changent pas. La coupe actuelle n’est pas conservée.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Rien n’est extrait à nouveau et le modèle de langage n’est pas utilisé : seuls le début et la fin de chaque extrait changent.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Recouper</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Les extraits d’une Bibliothèque sont recoupés</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Extraits recoupés : {name} ({changed} modifiés sur {clips})</value></data>
 </root>

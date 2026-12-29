@@ -432,7 +432,8 @@ public sealed partial class ClipperEngine
     /// the history), every file's extraction is forgotten and the queue starts again with the active model. The
     /// active language model is loaded first (s8.1): one that cannot load refuses the request with its reason, and
     /// nothing is deleted. D226: with a character, only that character's part of each extracted file is extracted
-    /// again (<see cref="ReextractScope"/>), keeping what the user reviewed; nothing is deleted up front.</summary>
+    /// again (<see cref="ReextractScope"/>), keeping what the user reviewed; nothing is deleted up front. D322: or nothing is extracted, and the
+    /// clips there already are, everybody's or one character's, are only cut again.</summary>
     public ClipLibraryDto ReextractLibrary(Guid projectId, LibraryReextractRequest request)
     {
         lock (_sync)
@@ -446,6 +447,7 @@ public sealed partial class ClipperEngine
                     throw new ClipperException(ErrorCodes.VoiceNotFound, wanted.ToString("D"));
             }
         }
+        if (request.OnlyCut) return RecutLibrary(projectId, request.VoiceId);
         _llmFailure = null;
         try { _classifier.PrepareAsync(CancellationToken.None).GetAwaiter().GetResult(); }
         catch (OperationCanceledException ex)
@@ -515,7 +517,9 @@ public sealed partial class ClipperEngine
     /// so a restart goes on with it.</summary>
     const string ReextractScopeKey = "reextract_scope";
 
-    sealed record ReextractScope(string Identity, List<Guid> Voices);
+    /// <summary>D322: <see cref="Recut"/>, when the file's clips are to be cut again, has whose, and nobody in particular for everybody's; that goes
+    /// first, and then the characters to extract again, if any.</summary>
+    sealed record ReextractScope(string Identity, List<Guid> Voices, List<Guid>? Recut = null);
 
     static Dictionary<Guid, ReextractScope> ReadReextractScopes(string folder)
     {
@@ -543,7 +547,7 @@ public sealed partial class ClipperEngine
             var extracted = extractions.TryGetValue(item.Id, out var e) && e.Identity == identity && e.Stage == ExtractionStage.Done;
             var waiting = scopes.TryGetValue(item.Id, out var scope) && scope.Identity == identity;
             if (!extracted && !waiting) continue;
-            scopes[item.Id] = new ReextractScope(identity, [.. (waiting ? scope!.Voices : []).Append(voice).Distinct()]);
+            scopes[item.Id] = new ReextractScope(identity, [.. (waiting ? scope!.Voices : []).Append(voice).Distinct()], waiting ? scope!.Recut : null);
             ProjectStore.ClearExtraction(folder, item.Id);
             lock (_extractSync)
             {

@@ -3521,4 +3521,10 @@ Jouw clips.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Alleen wat gemonteerd kan worden: {whole} hele zinnen, {runs} reeksen, {joined} samengevoegde</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>samengevoegde eerst</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Toegevoegd aan de inventaris van de Componist</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Alleen opnieuw knippen</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>De clips houden hun tekst, hun categorie en jouw beslissing. De clips die je met de hand hebt geknipt, de afgewezen en de samengestelde veranderen niet. De huidige knip wordt niet bewaard.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Er wordt niets opnieuw geëxtraheerd en het taalmodel wordt niet gebruikt: alleen waar elke clip begint en eindigt verandert.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Opnieuw knippen</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>De clips van een Bibliotheek worden opnieuw geknipt</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Clips opnieuw geknipt: {name} ({changed} van {clips} veranderd)</value></data>
 </root>

@@ -4109,3 +4109,19 @@ After trying the candidates since 1.2.0 on projects of mine I publish what they 
 - **The echo's model is downloaded only by who switches it on.** The audio package is the one of 1.2.0, so updating downloads nothing.
 
 Alternatives considered: 1.2.1, too little for a tab that changes what it says and lines that did not exist; extracting every project again by itself, hours of the card without asking.
+
+## D322 · 2026-12-29 · Every clip is cut where its voice starts and ends
+
+With a series extracted, the composed lines had a better cut than the clips of one phrase. They were cut by two rules: a composed line looks for its edges in the sound, and a clip left 0.10 s before its first word and 0.25 s after its last one, whatever was there. The transcription's times are often one or two tenths off, so one clip in three
+started with silence and one in six with the end of something else.
+
+- **One rule for both,** in the sound: up to 50 ms before the voice starts, and 350 ms after the last word, less when something else comes and more when the word is still sounding. The joins inside a composed line do not change.
+- **A second listening of the doubtful ones only.** When another sound runs into an edge, the clip is transcribed on its own. A word that is not its phrase's goes only if the piece is under 150 ms or is what the phrase beside it says. I listened to it: an «Ohh» of the same character before «Sure, yeah, thanks.» belongs there, and the «Who» of the next phrase does not.
+- **It also gives back a word cut short.** The first pass over the whole series cut the last word of some clips in a consonant («stu·pid»), where the transcription ended it too soon and the next phrase was near. When the clip alone lacks one of its own words, the edge goes on to the first pause where it is heard whole.
+- **What it cannot do:** two voices at once. That edge is adjusted by hand.
+- **The clips I have can be cut again without extracting:** «Solo volver a cortar», in the dialog that extracts the Library again, for everybody or one character. They keep their text, category and my decision. The ones I cut by hand, the rejected ones, sounds and composed lines do not change.
+- **It rewrites their masters,** which D20 said never happens: it is asked for, the audio they come from is still in the project, and the cut before is not kept, except the sound a «Deshacer» would bring back.
+- **Nothing is extracted again by itself:** what I have keeps its cut until I ask.
+- **It goes into 1.3.0** (D321), prepared and not published yet.
+
+Alternatives considered: other fixed margins, which leave out what one clip needs and another does not; hearing every clip twice, when nearly half have no doubt; taking off any extra word heard, which also took words of the same character; cutting everything again on updating, which changes clips nobody asked to change.

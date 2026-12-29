@@ -108,6 +108,8 @@ static class HostApiTests
             // Both answers come before the language model loads, so they show the voice reached the Engine.
             await Assert.FailsAsync(ErrorCodes.VoiceNotFound, () => s.Client.ReextractLibraryAsync(project.Id, keepReviewed: true, voiceId: Guid.NewGuid()));
             await Assert.FailsAsync(ErrorCodes.InvalidRequest, () => s.Client.ReextractLibraryAsync(project.Id, keepReviewed: false, voiceId: Guid.NewGuid()));
+            // D322: cutting again asks no language model, so without one it answers.
+            Assert.Equal(0, (await s.Client.ReextractLibraryAsync(project.Id, keepReviewed: true, onlyCut: true)).Clips.Count, "cut again without a model");
         });
 
         t.Add("host: the Compositor's live progress is read over the named pipe, not running without a request (D229)", async () =>

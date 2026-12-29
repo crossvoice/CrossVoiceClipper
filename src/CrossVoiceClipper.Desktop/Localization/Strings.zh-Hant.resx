@@ -3338,4 +3338,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>只顯示可拼接的內容：{whole} 個完整語句、{runs} 個段落、{joined} 個銜接句</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>銜接句優先</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>已加入組句器的詞彙清單</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>僅重新剪切</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>片段會保留其文字、類別和你的決定。你手動剪切的、已拒絕的和組合的片段不會改變。現在的剪切不會保留。</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>不會重新擷取任何內容，也不使用語言模型：只改變每個片段的開始和結束位置。</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>重新剪切</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>正在重新剪切一個資料庫的片段</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>片段已重新剪切：{name}（{clips} 個中有 {changed} 個改變）</value></data>
 </root>

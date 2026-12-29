@@ -116,9 +116,9 @@ static class EchoTests
             Assert.Equal(speech.Count, s.Audio.WithoutEcho.Count, "each clip with words once");
             foreach (var clip in speech)
             {
-                // A clip that is cleaned too keeps the half second the noise reduction needs.
-                var around = clip.Cleaned ? ExtractionRules.CleanContextMs : 0;
-                var piece = s.Audio.WithoutEcho.Single(p => p.LengthMs == clip.DurationMs + 2 * around && p.StartMs == Math.Min(ExtractionRules.EchoContextMs, clip.StartMs - around));
+                // Its words with a second on each side, where its edges are looked for (D322); the made-up edges are the words' margins.
+                var (first, last) = (clip.StartMs + ExtractionRules.LeadMs, clip.EndMs - ExtractionRules.TailMs);
+                var piece = s.Audio.WithoutEcho.First(p => p.LengthMs == last - first + 2 * ClipCuts.AroundMs && p.StartMs == Math.Min(ExtractionRules.EchoContextMs, first - ClipCuts.AroundMs));
                 Assert.True(Math.Abs(piece.Heard - (piece.StartMs + piece.LengthMs + ExtractionRules.EchoContextMs) / 1000.0) < 0.01, $"the scene around it: {piece}");
             }
             Assert.True(clips.All(c => File.Exists(Path.Combine(s.W.ProjectFolder, "clips", c.Id + ".wav"))), "every master there");
@@ -161,6 +161,8 @@ static class EchoTests
             s.WaitDone();
             var clip = s.Engine.GetClips(s.Project).Clips.Single(c => c.CategoryId == "follow");
             Assert.True(!clip.Cleaned, "not noisy");
+            // Its edges were looked for in the cleaned sound (D322).
+            var looked = s.Audio.Denoised;
             byte[] Draft(bool clean, bool echo) =>
                 s.Engine.GetAudioAsync(s.Project, clip.ItemId, clip.StartMs, 1500, CancellationToken.None, clean, echo).GetAwaiter().GetResult();
             var before = Draft(false, true);
@@ -168,15 +170,15 @@ static class EchoTests
             s.Audio.EchoReady = true;
             RemoveEcho(s.Engine, true);
             Assert.True(s.Engine.GetClips(s.Project).RemovesEcho, "the editor is told");
-            Assert.True(!Draft(false, true).AsSpan().SequenceEqual(before) && s.Audio.WithoutEcho.Count == 1 && s.Audio.Denoised == 0, "without the echo, and not cleaned of noise");
+            Assert.True(!Draft(false, true).AsSpan().SequenceEqual(before) && s.Audio.WithoutEcho.Count == 1 && s.Audio.Denoised == looked, "without the echo, and not cleaned of noise");
             Draft(true, false);
-            Assert.True(s.Audio.WithoutEcho.Count == 2 && s.Audio.Denoised == 1, "a cleaned clip's draft loses both");
+            Assert.True(s.Audio.WithoutEcho.Count == 2 && s.Audio.Denoised == looked + 1, "a cleaned clip's draft loses both");
             Draft(false, false);
             Assert.Equal(2, s.Audio.WithoutEcho.Count, "the copy as it is, when asked so");
 
             s.Engine.SaveClipAsync(s.Project, clip.Id, new ClipSaveRequest(clip.StartMs + 150, clip.EndMs - 100, null, [new ClipFragmentRequest(mando, "follow")], null),
                 CancellationToken.None).GetAwaiter().GetResult();
-            Assert.True(s.Audio.WithoutEcho.Count == 3 && s.Audio.WithoutEcho[^1].LengthMs == clip.DurationMs - 250 && s.Audio.Denoised == 1, "the save cuts it without the echo");
+            Assert.True(s.Audio.WithoutEcho.Count == 3 && s.Audio.WithoutEcho[^1].LengthMs == clip.DurationMs - 250 && s.Audio.Denoised == looked + 1, "the save cuts it without the echo");
         });
     }
 }

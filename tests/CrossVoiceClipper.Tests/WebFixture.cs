@@ -281,7 +281,12 @@ static class WebFixture
         if (scenario == "sources") SeedSources(engine, data, language, library);
         if (scenario == "voices") SeedVoices(engine, data, language, library);
         if (scenario == "extraction") SeedExtraction(engine, data, language, library);
-        if (scenario == "library") SeedLibrary(engine, data, language, library);
+        if (scenario == "library")
+        {
+            SeedLibrary(engine, data, language, library);
+            // D322: from here a clip is cut closer to its words, so «Solo volver a cortar» changes the edges of those it has.
+            if (extraction?.Audio is ExtractionTests.FakeClipAudio audio) audio.Edges = words => new(words.FirstStartMs - 40, words.LastEndMs + 120);
+        }
         if (scenario == "exports") SeedExports(engine, data, language, library);
         if (scenario == "composer") SeedComposer(engine, data, language, library);
         if (scenario == "repeats") SeedRepeats(engine, data, language, library);

@@ -45,6 +45,12 @@ Changes you make afterwards in Voices or in the categories don't extract a sourc
 
 **Extract again** also looks for lines that had been missed, in sources prepared with version 1.2.0 or earlier: before extracting, Clipper listens again to the stretches left without words. Your answers in Voices are kept. It is done once per source; the ones you add now already have it.
 
+## Where a clip starts and ends
+
+Clipper looks in the sound for where the voice starts and ends, and cuts there: it does not always leave the same margin. When an edge may hold a bit of something else, it listens to the clip again and takes that bit off only when it is very short (under 0.15 seconds) or when it is a word of the phrase beside it. When one of the clip's own words is cut short instead, it makes the clip longer until the whole word is heard. Two voices that sound at once cannot be separated: adjust that edge by hand in [the Library](The-Library).
+
+Sources you already extracted with version 1.2.0 or earlier keep their cut. To give them this one without extracting them again, use **Only cut again** (see [the Library](The-Library)).
+
 ## Composed lines
 
 ![The Composed lines row after the files](images/155A-composition-en.png)

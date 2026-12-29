@@ -72,9 +72,10 @@ internal sealed record ScenePhraseFit(double Tone, double Pitch, double Loudness
 
 /// <summary>What came out of making a line: how much the cleaning took off each part (dB), how alike the two waves run at the cut of each word
 /// join (null for a pause), whether a sentence before a pause was still sounding where its stretch ends, each part's edges in its file, and the
-/// quiet the scene did not have for the pauses (it is silence).</summary>
+/// quiet the scene did not have for the pauses (it is silence). <see cref="Doubtful"/>: where the line starts or ends may hold a bit of something
+/// else, so it is heard once more, as a clip is (D322).</summary>
 internal sealed record SceneJoinResult(IReadOnlyList<double> NoiseDb, IReadOnlyList<double?> Likes, bool RunsOn, IReadOnlyList<(long StartMs, long EndMs)> Parts,
-    double PauseMs = 0, double MissingMs = 0);
+    double PauseMs = 0, double MissingMs = 0, bool Doubtful = false);
 
 /// <summary>D319: a line joined inside a scene as the Compositor's inventory has it: its words, its own sound (<see cref="MasterFile"/>, in the
 /// project's folder) and the pieces it was made of, two or more. <see cref="LineKey"/> is the scene line's own key.</summary>

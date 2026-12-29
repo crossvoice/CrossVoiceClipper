@@ -575,6 +575,77 @@ for (const language of ['es', 'en'] as const) {
     }
   });
 
+  test(`library (${language}): the clips cut again without extracting (D322)`, async ({ page }) => {
+    const clipper = await startClipper('library', language);
+    try {
+      await page.goto(clipper.launch);
+      await openLibrary(page);
+      const rows = page.getByTestId('ClipRow');
+      const before = await rows.allTextContents();
+      const badge = await page.getByTestId('LibraryBadge').textContent();
+      // One of them is open in the editor meanwhile, its waveform read.
+      await choose(page, 'Follow me now');
+      const wave = page.getByTestId('EditorWaveform');
+      await expect(wave).not.toHaveAttribute('data-peaks', '0');
+      const length = async () => Number(await wave.getAttribute('data-end')) - Number(await wave.getAttribute('data-start'));
+      const old = await length();
+      const id = await page.locator('[data-testid="ClipRow"][aria-selected="true"]').getAttribute('data-clip');
+      const open = async () => {
+        await page.getByTestId('ProjectMenu').click();
+        await page.getByTestId('LibraryMenuReextract').click();
+      };
+      await open();
+      const recut = page.getByTestId('ReextractRecut');
+      await expect(recut).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.getByTestId('ReextractAction')).toHaveText(es ? 'Volver a extraer' : 'Extract again');
+      const model = await page.getByTestId('ReextractModel').textContent();
+      await recut.click();
+      await expect(recut).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByTestId('ReextractKeep')).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.getByTestId('ReextractWipe')).toHaveAttribute('aria-pressed', 'false');
+      await expect(page.getByTestId('ReextractAction')).toHaveText(es ? 'Volver a cortar' : 'Cut again');
+      await expect(page.getByTestId('ReextractModel')).toContainText(es ? 'No se extrae nada otra vez' : 'Nothing is extracted again');
+      await expect(page.getByTestId('ReextractRecutText')).toContainText(es ? 'Los que cortaste a mano' : 'The ones you cut by hand');
+      await shot(page, `74-recut-${language}`);
+      // The choice stays when a character is chosen, and going back to the first one says the model again.
+      const who = page.getByTestId('ReextractWho');
+      const mando = await who.locator('option', { hasText: 'Mando' }).getAttribute('value');
+      await who.selectOption(mando!);
+      await expect(recut).toHaveAttribute('aria-pressed', 'true');
+      await expect(page.getByTestId('ReextractWipe')).toBeDisabled();
+      await who.selectOption('');
+      await page.getByTestId('ReextractKeep').click();
+      await expect(page.getByTestId('ReextractModel')).toHaveText(model!);
+      await recut.click();
+      await who.selectOption(mando!);
+      const request = page.waitForRequest(r => r.url().endsWith('/clips/reextract') && r.method() === 'POST');
+      await page.getByTestId('ReextractAction').click();
+      expect((await request).postDataJSON()).toEqual({ keepReviewed: true, voiceId: mando, onlyCut: true });
+      await expect(page.getByTestId('ReextractDialog')).toHaveCount(0);
+      await expect(page.getByTestId('ProjectTabExtraction')).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('ExtractionShowLibrary')).toBeVisible({ timeout: 20_000 });
+      const sound = page.waitForRequest(r => new URL(r.url()).pathname.endsWith(`/clips/${id}/audio`));
+      await page.getByTestId('ExtractionShowLibrary').click();
+      // The open clip has its new edges and its new sound's waveform, and playing another one asks nothing.
+      await sound;
+      await expect.poll(length).not.toBe(old);
+      await expect(wave).not.toHaveAttribute('data-peaks', '0');
+      const other = page.locator('[data-testid="ClipRow"][aria-selected="false"]').first();
+      const chosen = page.locator(`[data-testid="ClipRow"][data-clip="${await other.getAttribute('data-clip')}"]`);
+      await chosen.locator('button').first().click();
+      await expect(chosen).toHaveAttribute('aria-selected', 'true');
+      await expect(page.getByTestId('ConfirmText')).toHaveCount(0);
+      // The same clips, with the same texts, categories and decisions.
+      await expect(page.getByTestId('LibraryRejected')).toHaveText(es ? 'Rechazados 1' : 'Rejected 1');
+      await expect(page.getByTestId('LibraryBadge')).toHaveText(badge!);
+      const words = (rowsText: string[]) => rowsText.map(r => r.replace(/[\d:,.]+\s?s?/g, '')).sort();
+      await expect.poll(async () => words(await rows.allTextContents())).toEqual(words(before));
+      await expect(page.getByTestId('Reconnecting')).toHaveCount(0);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
   test(`library (${language}): the whole Library again for one character (D226)`, async ({ page }) => {
     const clipper = await startClipper('library', language);
     try {
@@ -605,7 +676,7 @@ for (const language of ['es', 'en'] as const) {
       await shot(page, `74-reextract-voice-${language}`);
       const request = page.waitForRequest(r => r.url().endsWith('/clips/reextract') && r.method() === 'POST');
       await page.getByTestId('ReextractAction').click();
-      expect((await request).postDataJSON()).toEqual({ keepReviewed: true, voiceId: mando });
+      expect((await request).postDataJSON()).toEqual({ keepReviewed: true, voiceId: mando, onlyCut: false });
       await expect(page.getByTestId('ReextractDialog')).toHaveCount(0);
       await expect(page.getByTestId('ProjectTabExtraction')).toHaveAttribute('aria-selected', 'true');
       await expect(page.getByTestId('ExtractionShowLibrary')).toBeVisible({ timeout: 20_000 });

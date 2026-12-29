@@ -3521,4 +3521,10 @@ Deine Clips.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Nur, was sich montieren lässt: {whole} ganze Sätze, {runs} Abschnitte, {joined} verbundene</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>verbundene zuerst</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Zum Inventar des Compositors hinzugefügt</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Nur neu schneiden</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Die Clips behalten ihren Text, ihre Kategorie und deine Entscheidung. Von Hand geschnittene, abgelehnte und komponierte Clips ändern sich nicht. Der jetzige Schnitt wird nicht aufbewahrt.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Es wird nichts erneut extrahiert und das Sprachmodell wird nicht verwendet: Es ändert sich nur, wo jeder Clip anfängt und aufhört.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Neu schneiden</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Die Clips einer Bibliothek werden neu geschnitten</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Clips neu geschnitten: {name} ({changed} von {clips} geändert)</value></data>
 </root>

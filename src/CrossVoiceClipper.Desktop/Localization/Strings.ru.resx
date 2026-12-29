@@ -3887,4 +3887,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Только то, что можно смонтировать: целых фраз — {whole}, участков — {runs}, соединённых — {joined}</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>сначала соединённые</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Добавлено в запас слов Компоновщика</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Только обрезать заново</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Клипы сохраняют свой текст, категорию и ваше решение. Обрезанные вручную, отклонённые и составные клипы не меняются. Нынешняя обрезка не сохраняется.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Ничего не извлекается заново, и языковая модель не используется: меняется только то, где каждый клип начинается и где заканчивается.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Обрезать заново</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Клипы Библиотеки обрезаются заново</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Клипы обрезаны заново: {name} (изменено {changed} из {clips})</value></data>
 </root>

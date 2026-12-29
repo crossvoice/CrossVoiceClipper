@@ -256,12 +256,13 @@ def power(audio):
 def join(request, clean, echo=None):
     """One line from two or more parts of a file. «joins» are its joins in order, each with its «kind», «first» and «second», their spans in
     seconds, and «firstLimit» and «secondLimit», the stretch each one can take around it without reaching other words; the second sentence of
-    one is the first of the next. «clean» takes 48 kHz samples and gives them without noise; the parts are measured on the cleaned sound, and
+    one is the first of the next, and «opens» is where the first word of all ends. «clean» takes 48 kHz samples and gives them without noise; the parts are measured on the cleaned sound, and
     made of it unless «clean» is false in the request. «echo», when given, runs before it.
 
     Gives the samples and what the Host judges the line by: «noise», how much the cleaning took off each part (dB); «likes», how alike the two
     waves run at each cut (a word) or None; «runsOn», whether a sentence is still sounding where its stretch ends, or is entered and left with
-    nothing between; and «parts», each part's edges."""
+    nothing between; «parts», each part's edges; and «doubtful», whether where the line starts or ends may hold a bit of something else. A line starts
+    and ends as the clip of one phrase does (D322, clip_cuts.py)."""
     joins = request["joins"]
     spans = [span for one in joins for span in (one["first"], one["second"])]
     begin, finish = min(s for s, _ in spans), max(e for _, e in spans)
@@ -302,8 +303,33 @@ def join(request, clean, echo=None):
             parts.append((start_b, end_b))
         likes.append(details["like"])
         runs_on, pause, missing, before = runs_on or details["runsOn"], pause + details["pause"], missing + details["missing"], details
-    return line, {"noise": noise, "likes": likes, "runsOn": runs_on, "pause": round(pause, 3), "missing": round(missing, 3),
+    line, parts, doubtful = outer_edges(request, line, parts, cleaned, used, at)
+    return line, {"doubtful": doubtful, "noise": noise, "likes": likes, "runsOn": runs_on, "pause": round(pause, 3), "missing": round(missing, 3),
                   "parts": [[round(at + s / RATE, 3), round(at + e / RATE, 3)] for s, e in parts]}
+
+
+def outer_edges(request, line, parts, cleaned, used, at):
+    """The line from where its first sentence starts to where its last one ends, each found in its own sound as a clip's are."""
+    from clip_cuts import Phrase
+
+    first, last = request["joins"][0], request["joins"][-1]
+
+    def around(span, limits, opens):
+        low, high = max(0, int(round((span[0] - 1 - at) * RATE))), min(len(cleaned), int(round((span[1] + 1 - at) * RATE)))
+        zero = at + low / RATE
+        # Without another word near, a limit is the start of the file or a time after its end.
+        phrase = Phrase(cleaned[low:high], (span[0] - zero, opens - zero), span[1] - zero, limits[0] - zero, limits[1] - zero)
+        start, end, doubtful = phrase.edges()
+        return low + int(round(start * RATE)), low + int(round(end * RATE)), doubtful
+
+    start, _, unsure_start = around(first["first"], first["firstLimit"], request["opens"])
+    _, end, unsure_end = around(last["second"], last["secondLimit"], min(last["second"][1], last["second"][0] + 0.3))
+    (was, leaves), (enters, until) = parts[0], parts[-1]
+    start, end = min(start, leaves - 480), max(end, enters + 480)
+    line = np.concatenate([used[start:was], line]) if start < was else line[start - was:]
+    line = np.concatenate([line, used[until:end]]) if end > until else line[:len(line) - (until - end)]
+    parts = [(start, leaves), *parts[1:]]
+    return line, [*parts[:-1], (parts[-1][0], end)], unsure_start or unsure_end
 
 
 def pause_join(request, cleaned, used, place, _):

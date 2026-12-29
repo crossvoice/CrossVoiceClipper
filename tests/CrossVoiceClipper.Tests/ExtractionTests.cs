@@ -134,8 +134,38 @@ static class ExtractionTests
         public Task RemoveEchoAsync(string inputWav, long startMs, long lengthMs, string outputWav, CancellationToken cancellation)
         {
             lock (WithoutEcho) WithoutEcho.Add((startMs, lengthMs, (new FileInfo(inputWav).Length - 44) / 96_000.0));
+            Interlocked.Add(ref _pieceMs, startMs);
             WriteWav(outputWav, lengthMs, 700);
             return Task.CompletedTask;
+        }
+
+        /// <summary>D322: where a phrase starts and ends, from its words' times in the file; by default a tenth of a second before its first word and a
+        /// quarter after its last one, never into the words beside it. And each one asked for, with the file it was looked for in.</summary>
+        public Func<ClipWordTimes, ClipEdges>? Edges { get; set; }
+        public readonly List<(ClipWordTimes Words, string Wav)> Looked = [];
+        /// <summary>D322: what a clip is left with once heard, all of it by default, and each one heard.</summary>
+        public Func<ClipToHear, ClipEdges>? Listens { get; set; }
+        public readonly List<(ClipToHear Clip, string? Language)> Listened = [];
+
+        long _pieceMs;
+
+        public static ClipEdges Margins(ClipWordTimes words) => new(Math.Max(words.FirstStartMs - ExtractionRules.LeadMs, words.PreviousEndMs ?? long.MinValue),
+            Math.Min(words.LastEndMs + ExtractionRules.TailMs, words.NextStartMs ?? long.MaxValue));
+
+        public Task<ClipEdges> EdgesAsync(string wav, ClipWordTimes words, CancellationToken cancellation)
+        {
+            // The piece asked for last is the one in the WAV: from where it starts in the file, its times there.
+            var from = Interlocked.Read(ref _pieceMs);
+            var file = words.From(-from);
+            lock (Looked) Looked.Add((file, wav));
+            var edges = (Edges ?? Margins)(file);
+            return Task.FromResult(edges with { StartMs = edges.StartMs - from, EndMs = edges.EndMs - from });
+        }
+
+        public Task<IReadOnlyList<ClipEdges>> ListenAsync(IReadOnlyList<ClipToHear> clips, string? language, CancellationToken cancellation)
+        {
+            lock (Listened) Listened.AddRange(clips.Select(c => (c, language)));
+            return Task.FromResult<IReadOnlyList<ClipEdges>>([.. clips.Select(c => Listens?.Invoke(c) ?? new ClipEdges(c.StartMs, c.EndMs))]);
         }
 
         /// <summary>D317: how alike the parts of a join sound, by its place in the request; alike by default. And each file asked about.</summary>
@@ -211,6 +241,7 @@ static class ExtractionTests
         public Task CutRawAsync(string flac, long startMs, long lengthMs, string outputWav, CancellationToken cancellation)
         {
             lock (RawCuts) RawCuts.Add((startMs, lengthMs));
+            Interlocked.Exchange(ref _pieceMs, startMs);
             WriteWav(outputWav, lengthMs);
             return Task.CompletedTask;
         }
@@ -224,14 +255,18 @@ static class ExtractionTests
         public Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation)
         {
             Interlocked.Increment(ref Denoised);
-            File.Copy(inputWav, outputWav, overwrite: true);
+            // A cleaned piece sounds different from a raw cut, so a master written over shows.
+            WriteWav(outputWav, (new FileInfo(inputWav).Length - 44) / 96, 400);
             return Task.CompletedTask;
         }
 
         public Task TrimAsync(string inputWav, long startMs, long lengthMs, string outputWav, long fadeMs, CancellationToken cancellation)
         {
-            // A cleaned master sounds different from a raw cut, so a master written over shows.
-            WriteWav(outputWav, lengthMs, 400);
+            // As loud as the piece it comes from.
+            var piece = File.ReadAllBytes(inputWav).AsSpan(44);
+            short loudest = 0;
+            for (var i = 0; i + 1 < piece.Length; i += 2) loudest = Math.Max(loudest, BinaryPrimitives.ReadInt16LittleEndian(piece[i..]));
+            WriteWav(outputWav, lengthMs, loudest);
             return Task.CompletedTask;
         }
 
@@ -676,7 +711,9 @@ static class ExtractionTests
             Assert.True(hiss.Cleaned && !hiss.Reasons.Contains(ClipReasons.Background), $"cleaned, not in doubt for it: {string.Join(",", hiss.Reasons)}");
             Assert.True(clips.Single(c => c.StartMs < 7000 && c.EndMs > 5000).Cleaned, "music behind, as before");
             Assert.True(clips.Where(c => c.StartMs > 14_000).All(c => !c.Cleaned) && clips.Any(c => c.StartMs > 14_000), "the others are left as they are");
-            Assert.Equal(2, s.Audio.Denoised, "only those two");
+            Assert.Equal(2, clips.Count(c => c.Cleaned), "only those two");
+            Assert.True(s.Audio.Denoised == clips.Count && s.Audio.Looked.Count == clips.Count && s.Audio.Looked.All(l => l.Wav.EndsWith(".clean.wav", StringComparison.Ordinal)),
+                "each clip's edges are looked for in the cleaned sound, once (D322)");
             Assert.True(s.Audio.Measured.All(m => clips.Any(c => c.StartMs == m.StartMs && c.EndMs == m.EndMs)) && s.Audio.Measured.All(m => m.StartMs > 8000),
                 "a clip already to be cleaned and a special sound are not measured");
 
@@ -697,6 +734,7 @@ static class ExtractionTests
             off.WaitDone();
             var raw = off.Engine.GetClips(off.Project).Clips.Single();
             Assert.True(!raw.Cleaned && !raw.Reasons.Contains(ClipReasons.Background) && off.Audio.Measured.Count == 0, "noise reduction off: as before");
+            Assert.True(off.Audio.Denoised == 0 && off.Audio.Looked.Single().Wav.EndsWith(".raw.wav", StringComparison.Ordinal), "and its edges are looked for in its own sound (D322)");
         });
 
         t.Add("extraction: a cleaned clip whose voice changed waits with background", () =>

@@ -363,8 +363,8 @@ export const api = {
   undoClip: (id: string, clipId: string) => post<ClipChangeDto>(`projects/${id}/clips/${esc(clipId)}/undo`),
   reclassify: (id: string) => post<ClipLibraryDto>(`projects/${id}/clips/reclassify`),
   // D226: with a character, only that character's part of the Library (keeping what was reviewed).
-  reextractLibrary: (id: string, keepReviewed: boolean, voiceId: string | null = null) =>
-    post<ClipLibraryDto>(`projects/${id}/clips/reextract`, { keepReviewed, voiceId }),
+  reextractLibrary: (id: string, keepReviewed: boolean, voiceId: string | null = null, onlyCut = false) =>
+    post<ClipLibraryDto>(`projects/${id}/clips/reextract`, { keepReviewed, voiceId, onlyCut }),
 
   // L3.6: S8's exports (Technical Architecture §14): the global profiles and export folder, a project's export.
   exportProfiles: () => get<ExportProfileDto[]>('exports/profiles'),

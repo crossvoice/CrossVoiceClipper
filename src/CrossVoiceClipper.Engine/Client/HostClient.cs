@@ -396,8 +396,8 @@ public sealed class HostClient : IDisposable
         Send<ClipChangeDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/delete", request, ct);
     public Task<ClipLibraryDto> ReclassifyAsync(Guid id, CancellationToken ct = default) =>
         Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reclassify", null, ct);
-    public Task<ClipLibraryDto> ReextractLibraryAsync(Guid id, bool keepReviewed, Guid? voiceId = null, CancellationToken ct = default) =>
-        Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reextract", new LibraryReextractRequest(keepReviewed, voiceId), ct);
+    public Task<ClipLibraryDto> ReextractLibraryAsync(Guid id, bool keepReviewed, Guid? voiceId = null, bool onlyCut = false, CancellationToken ct = default) =>
+        Send<ClipLibraryDto>(HttpMethod.Post, $"api/projects/{id:D}/clips/reextract", new LibraryReextractRequest(keepReviewed, voiceId, onlyCut), ct);
 
     // N2: the phrase composer (D212).
     public Task<ComposerDto> ComposerAsync(Guid id, CancellationToken ct = default) => Get<ComposerDto>($"api/projects/{id:D}/composer", ct);

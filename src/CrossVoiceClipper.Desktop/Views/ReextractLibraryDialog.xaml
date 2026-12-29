@@ -31,6 +31,14 @@
             <TextBlock x:Name="KeepText" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
           </StackPanel>
         </RadioButton>
+        <!-- D322: only where each clip starts and ends, extracting nothing. -->
+        <RadioButton x:Name="RecutOption" Style="{StaticResource Clipper.RadioCard}" GroupName="Reextract" Margin="0,0,0,10" Checked="OptionChanged" Unchecked="OptionChanged"
+                     AutomationProperties.AutomationId="ReextractRecut">
+          <StackPanel>
+            <TextBlock Text="{l:Loc Clips.Reextract.Recut}" FontWeight="SemiBold" FontSize="14"/>
+            <TextBlock Text="{l:Loc Clips.Reextract.RecutText}" Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+          </StackPanel>
+        </RadioButton>
         <RadioButton x:Name="WipeOption" Style="{StaticResource Clipper.RadioCard}" GroupName="Reextract" AutomationProperties.AutomationId="ReextractWipe">
           <StackPanel>
             <TextBlock Text="{l:Loc Clips.Reextract.Wipe}" FontWeight="SemiBold" FontSize="14"/>
@@ -46,7 +54,7 @@
           <Button x:Name="Action" Style="{StaticResource Clipper.Primary}" Click="ActionClick" AutomationProperties.AutomationId="ReextractAction">
             <StackPanel Orientation="Horizontal">
               <ui:Icon Data="{x:Static ui:Icons.Refresh}" Foreground="{DynamicResource Clipper.OnAccent}" Margin="0,0,8,0"/>
-              <TextBlock Text="{l:Loc Clips.Reextract.Action}" FontWeight="SemiBold"/>
+              <TextBlock x:Name="ActionText" FontWeight="SemiBold"/>
             </StackPanel>
           </Button>
         </StackPanel>

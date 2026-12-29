@@ -361,6 +361,25 @@ sealed partial class Renderer
         library.Apply(data);
         await Settle(300);
 
+        // D322: the clips are cut again while one is open. Without a draft the editor follows it, with its new waveform, and nothing is
+        // asked when another clip is chosen; edges moved by hand stay a draft.
+        var open = library.Detail!;
+        var was = open.Row.Dto;
+        var (oldPeaks, oldKey) = (open.Peaks, open.PeaksKey);
+        ClipLibraryDto Recut(long start, long end) => data with { Clips = [.. data.Clips.Select(c => c.Id != was.Id ? c : c with { StartMs = was.StartMs + start, EndMs = was.EndMs + end, DurationMs = was.DurationMs + end - start })] };
+        library.Apply(Recut(100, -40));
+        if (open.Dirty || library.HasDraft) _problems.Add($"recut ({language}): the open clip, cut again, looks like it has changes");
+        await Settle(600);
+        if (!ReferenceEquals(library.Detail, open) || open.RangeEnd - open.RangeStart != was.DurationMs - 140) _problems.Add($"recut ({language}): the editor keeps the old edges");
+        if (open.Peaks is not { Count: > 0 } || ReferenceEquals(open.Peaks, oldPeaks) || open.PeaksKey == oldKey) _problems.Add($"recut ({language}): the waveform is the old sound's");
+        open.RangeEnd -= 150;
+        library.Apply(Recut(60, -80));
+        if (!open.Dirty || open.RangeEnd - open.RangeStart != was.DurationMs - 290) _problems.Add($"recut ({language}): edges moved by hand did not stay when the clip was cut again");
+        open.DiscardCommand.Execute(null);
+        if (open.Dirty || open.RangeEnd - open.RangeStart != was.DurationMs - 140) _problems.Add($"recut ({language}): «Descartar los cambios» does not take the last cut");
+        library.Apply(data);
+        await Settle(300);
+
         // Review 2: a draft stays in the editor when the search takes its clip out of the list, and a filter brings it back.
         var drafted = library.Detail!;
         drafted.RangeEnd -= 150;
@@ -439,6 +458,10 @@ sealed partial class Renderer
 
         // 74 case 2: extracting the whole Library again (D109).
         await ShotDialogAsync($"74-volver-a-extraer-{language}", new ReextractLibraryDialog(_shell, id, "Mandalorian", library.Data!));
+        // D322: only cut again, which uses no language model.
+        var recut = new ReextractLibraryDialog(_shell, id, "Mandalorian", library.Data!);
+        ((System.Windows.Controls.RadioButton)recut.FindName("RecutOption")).IsChecked = true;
+        await ShotDialogAsync($"74-volver-a-cortar-{language}", recut);
         library.Apply(S7Data.Library(id, language));
         await Settle(300);
     }

@@ -3521,4 +3521,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>केवल जो मोंटाज हो सकता है: {whole} पूरे वाक्य, {runs} हिस्से, {joined} जोड़े गए</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>पहले जोड़े गए</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>कंपोज़िटर की इन्वेंटरी में जोड़ा गया</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>सिर्फ़ फिर से काटें</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>क्लिप का टेक्स्ट, उनकी श्रेणी और आपका फ़ैसला वैसे ही रहते हैं। जिन्हें आपने हाथ से काटा, अस्वीकृत और कंपोज़ किए गए क्लिप नहीं बदलते। अभी की कटाई सहेजी नहीं जाती।</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>कुछ भी फिर से एक्सट्रैक्ट नहीं होता और भाषा मॉडल का इस्तेमाल नहीं होता: सिर्फ़ यह बदलता है कि हर क्लिप कहाँ शुरू और कहाँ ख़त्म होता है।</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>फिर से काटें</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>एक लाइब्रेरी के क्लिप फिर से काटे जा रहे हैं</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>क्लिप फिर से काटे गए: {name} ({clips} में से {changed} बदले)</value></data>
 </root>

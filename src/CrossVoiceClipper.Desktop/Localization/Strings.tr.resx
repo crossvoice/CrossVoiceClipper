@@ -3521,4 +3521,10 @@ Klipleriniz.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Yalnızca montajı yapılabilenler: {whole} tam cümle, {runs} kesit, {joined} birleştirilmiş</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>önce birleştirilmişler</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Birleştirici envanterine eklendi</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Yalnızca yeniden kes</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Klipler metinlerini, kategorilerini ve kararınızı korur. Elle kestikleriniz, reddedilenler ve birleştirilenler değişmez. Şimdiki kesim saklanmaz.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Hiçbir şey yeniden çıkarılmaz ve dil modeli kullanılmaz: yalnızca her klibin başladığı ve bittiği yer değişir.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Yeniden kes</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Bir Kitaplık'ın klipleri yeniden kesiliyor</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Klipler yeniden kesildi: {name} ({clips} klipten {changed} tanesi değişti)</value></data>
 </root>

@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.52"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299, D314–D318"
+version: "0.53"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299, D314–D318, D322"
 date: "2026-11-18"
 ---
 
@@ -235,7 +235,8 @@ project:
    - Pending clips classified with another model, or with an older text of their category, are
      reclassified only when the user asks (D22).
    - A whole Library can be extracted again; the confirmation offers, every time, keeping what the user
-     reviewed or deleting everything (D109).
+     reviewed or deleting everything (D109). Or it is only cut again: every clip keeps its text, category and
+     decision, and only where it starts and ends changes (D322).
    - Corrections do not teach the Clipper yet; my review is measured to decide which rules
      change (D110).
    - A divider between the clips table and the editor drags both ways (D113).
@@ -290,6 +291,8 @@ Application-wide (shared by every project):
 - **One tone for a character's clips (D316):** «Igualar el tono de los clips», off by default and one for every project: clips from
   different scenes are heard and exported with their tone brought closer to the character's usual one, a composed line piece by piece.
   It does not remove a room's echo, and the masters stay as they were cut.
+- **Where a clip starts and ends (D322):** where the voice does, found in its sound, the same for the clips of one phrase and for composed lines. A clip that may hold a bit of something else
+  at an edge is listened to once more on its own, and only a scrap or a word of the phrase beside it is taken off. When it is one of its own words that is cut short, the clip goes on until the word is whole.
 - **The room's echo (D318):** «Quitar el eco de la sala en los clips», off by default and one for every project: with it on, a clip is cut without the echo of its room.
   It holds for what is cut from then on, and its model (118 MB) is downloaded when it is turned on.
 - **Voice threshold default (D15, D70):** the starting recognition threshold for new voices: a

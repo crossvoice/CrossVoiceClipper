@@ -1152,6 +1152,8 @@ export const EventCodes = {
   CompositionRestarted: "composer.restarted",
   LibraryReextracted: "clip.library_reextracted",
   LibraryReextractedVoice: "clip.library_reextracted_voice",
+  LibraryRecut: "clip.library_recut",
+  ClipsRecut: "clip.recut",
   ReclassifyRequested: "clip.reclassify_requested",
   ReclassifyDone: "clip.reclassify_done",
   ExportDone: "export.done",
@@ -1590,6 +1592,7 @@ export const LibraryRecoveryDtoValues = {
 export interface LibraryReextractRequest {
   keepReviewed: boolean;
   voiceId: string | null;
+  onlyCut: boolean;
 }
 
 export interface LicenseItemDto {

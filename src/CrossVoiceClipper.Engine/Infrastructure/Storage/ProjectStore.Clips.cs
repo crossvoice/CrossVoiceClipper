@@ -347,6 +347,15 @@ internal static partial class ProjectStore
             .ToDictionary(x => x.Item, x => (x.Published, x.Pending));
     });
 
+    /// <summary>D322: how many clips of each file and character a new cut can change: speech that was not rejected.</summary>
+    public static ILookup<Guid, (Guid? Voice, int Clips)> CountToRecut(string projectFolder) => SqliteStore.Guard("clips count", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        return Query(connection, "SELECT item_id, voice_id, COUNT(*) FROM clips WHERE kind = 'Speech' AND state <> 'Rejected' GROUP BY item_id, voice_id;",
+            r => (Item: Guid.Parse(r.GetString(0)), Voice: r.IsDBNull(1) ? (Guid?)null : Guid.Parse(r.GetString(1)), Clips: r.GetInt32(2)))
+            .ToLookup(x => x.Item, x => (x.Voice, x.Clips));
+    });
+
     /// <summary>D228: the published clips of each character.</summary>
     public static IReadOnlyDictionary<Guid, int> CountPublishedByVoice(string projectFolder) => SqliteStore.Guard("clips count", () =>
     {
@@ -402,14 +411,7 @@ internal static partial class ProjectStore
                 InsertClip(connection, transaction, clip);
                 inserted.Add(clip);
             }
-            Run(connection, transaction, """
-                INSERT INTO extractions (item_id, identity, stage, error_code, published, pending, extracted_utc)
-                VALUES ($item, $identity, $stage, $error, $published, $pending, $utc)
-                ON CONFLICT(item_id) DO UPDATE SET identity = excluded.identity, stage = excluded.stage, error_code = excluded.error_code,
-                    published = excluded.published, pending = excluded.pending, extracted_utc = excluded.extracted_utc;
-                """, ("$item", item), ("$identity", extraction.Identity), ("$stage", extraction.Stage.ToString()), ("$error", extraction.ErrorCode),
-                ("$published", extraction.Published), ("$pending", extraction.Pending),
-                ("$utc", extraction.ExtractedUtc.ToString("O", CultureInfo.InvariantCulture)));
+            InsertExtraction(connection, transaction, extraction);
         });
         return (inserted, replaced, dropped);
     }
@@ -428,6 +430,37 @@ internal static partial class ProjectStore
         ("$category", c.CategoryId), ("$group", c.SoundGroup), ("$state", c.State.ToString()), ("$reasons", string.Join(',', c.Reasons)),
         ("$model", c.Model), ("$cleaned", c.Cleaned ? 1 : 0), ("$master", c.MasterFile), ("$sha", c.Sha256), ("$phrases", string.Join(',', c.PhraseIds)),
         ("$utc", c.CreatedUtc.ToString("O", CultureInfo.InvariantCulture)));
+
+    /// <summary>D322: the clips of a file cut again: only their edges and their sound change, and only in those that are still the one that was cut.
+    /// <paramref name="writeMaster"/> puts each one's new master in place just before its row. With <paramref name="extraction"/>, the file has nothing
+    /// else to do. Returns the clips changed.</summary>
+    public static IReadOnlyList<ClipRecord> SaveRecut(string projectFolder, ExtractionRecord? extraction, IReadOnlyList<(ClipRecord Was, ClipRecord Now)> clips,
+        Action<ClipRecord> writeMaster)
+    {
+        var stored = new List<ClipRecord>();
+        Write(projectFolder, "recut write", (connection, transaction) =>
+        {
+            foreach (var (was, now) in clips)
+            {
+                if (ReadClipIn(connection, transaction, was.Id) is not { } current || current.StartMs != was.StartMs || current.EndMs != was.EndMs || current.Sha256 != was.Sha256) continue;
+                writeMaster(current);
+                Run(connection, transaction, "UPDATE clips SET start_ms = $start, end_ms = $end, sha256 = $sha WHERE id = $id;",
+                    ("$id", was.Id), ("$start", now.StartMs), ("$end", now.EndMs), ("$sha", now.Sha256));
+                stored.Add(now);
+            }
+            if (extraction is not null) InsertExtraction(connection, transaction, extraction);
+        });
+        return stored;
+    }
+
+    static void InsertExtraction(SqliteConnection connection, SqliteTransaction transaction, ExtractionRecord extraction) => Run(connection, transaction, """
+        INSERT INTO extractions (item_id, identity, stage, error_code, published, pending, extracted_utc)
+        VALUES ($item, $identity, $stage, $error, $published, $pending, $utc)
+        ON CONFLICT(item_id) DO UPDATE SET identity = excluded.identity, stage = excluded.stage, error_code = excluded.error_code,
+            published = excluded.published, pending = excluded.pending, extracted_utc = excluded.extracted_utc;
+        """, ("$item", Id(extraction.ItemId)), ("$identity", extraction.Identity), ("$stage", extraction.Stage.ToString()), ("$error", extraction.ErrorCode),
+        ("$published", extraction.Published), ("$pending", extraction.Pending),
+        ("$utc", extraction.ExtractedUtc.ToString("O", CultureInfo.InvariantCulture)));
 
     /// <summary>Records a failed extraction; the file's clips stay as they were.</summary>
     public static void SaveExtractionFailure(string projectFolder, ExtractionRecord extraction) =>

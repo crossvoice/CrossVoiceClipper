@@ -3338,4 +3338,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>조립할 수 있는 것만: 전체 문장 {whole}개, 구간 {runs}개, 연결한 문장 {joined}개</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>연결한 문장 먼저</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>컴포지터 목록에 추가됨</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>다시 자르기만</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>클립의 텍스트, 카테고리, 내린 결정은 그대로 유지됩니다. 직접 자른 클립, 거부된 클립, 합성 클립은 바뀌지 않습니다. 지금의 자른 상태는 보관되지 않습니다.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>아무것도 다시 추출하지 않고 언어 모델도 사용하지 않습니다. 각 클립이 시작하고 끝나는 위치만 바뀝니다.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>다시 자르기</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>라이브러리의 클립을 다시 자르는 중</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>클립을 다시 잘랐습니다: {name}({clips}개 중 {changed}개 변경)</value></data>
 </root>

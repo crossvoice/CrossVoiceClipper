@@ -298,6 +298,7 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     {
         _owner = owner;
         Row = row;
+        Dto = row.Dto;
         PlayCommand = new RelayCommand(Play);
         StopCommand = new RelayCommand(() => _owner.Stop());
         SplitCommand = new RelayCommand(Split, () => CanSplit);
@@ -319,7 +320,9 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     }
 
     public ClipRow Row { get; private set; }
-    ClipDto Dto => Row.Dto;
+    /// <summary>The clip as the editor last took it. Its row changes in place when the Library is read again: compared with that one, a
+    /// clip cut again while it is open (D322) would look like one with unsaved edges.</summary>
+    ClipDto Dto { get; set; }
     public string Id => Dto.Id;
     public Guid ItemId => Dto.ItemId;
     public string Title => Row.Title;
@@ -505,7 +508,7 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     public long ViewDuration => Math.Max(1, _viewEnd - _viewStart);
     /// <summary>The master's waveform serves while the view is the clip as it was.</summary>
     public bool UsesMaster => _viewStart == Dto.StartMs && _viewEnd == Dto.EndMs;
-    public string PeaksKey => UsesMaster ? Dto.Id : $"{Dto.ItemId:N}:{_viewStart}:{_viewEnd}";
+    public string PeaksKey => UsesMaster ? LibraryViewModel.SoundKey(Dto) : $"{Dto.ItemId:N}:{_viewStart}:{_viewEnd}";
 
     public long RangeStart
     {
@@ -995,10 +998,15 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     public void Update(ClipRow row)
     {
         var dirty = Dirty;
+        var sound = LibraryViewModel.SoundKey(Dto);
         Row = row;
+        Dto = row.Dto;
         BuildPieces();
         if (!dirty && (_start != Dto.StartMs || _end != Dto.EndMs || Fragments.Count != 1
             || _initialVoice != NormalVoice() || _initialCategory != NormalCategory())) Reset();
+        // Cut again under a draft: what is shown goes with the clip's new edges.
+        else if (sound != LibraryViewModel.SoundKey(Dto)) View();
+        if (sound != LibraryViewModel.SoundKey(Dto)) _owner.SoundChanged(this);
         Raise(string.Empty);
     }
 
@@ -1778,6 +1786,15 @@ public sealed partial class LibraryViewModel : ObservableObject
             });
     }
 
+    /// <summary>A clip's sound: a clip cut again keeps its name with other edges (D322), so its waveform is another one.</summary>
+    public static string SoundKey(ClipDto clip) => $"{clip.Id}:{clip.StartMs}:{clip.EndMs}";
+
+    /// <summary>The open clip was cut again: its level is read again.</summary>
+    public void SoundChanged(ClipDetail detail)
+    {
+        if (ReferenceEquals(detail, Detail) && Visible) _ = LoadLevelAsync(detail);
+    }
+
     /// <summary>What the editor shows changed: its waveform is read again (from the master or the copy).</summary>
     public void ViewChanged(ClipDetail detail)
     {
@@ -1867,7 +1884,8 @@ public sealed partial class LibraryViewModel : ObservableObject
         var index = Rows.IndexOf(_selected);
         foreach (var row in Rows.Skip(index + 1).Take(2))
         {
-            if (_peaks.ContainsKey(row.Id) || !_loading.Add(row.Id)) continue;
+            var key = SoundKey(row.Dto);
+            if (_peaks.ContainsKey(key) || !_loading.Add(key)) continue;
             var id = row.Id;
             var duration = Math.Clamp(row.Dto.DurationMs, 1, 30_000);
             _ = Task.Run(async () =>
@@ -1875,10 +1893,10 @@ public sealed partial class LibraryViewModel : ObservableObject
                 try
                 {
                     var peaks = Peaks(await AudioSource(id, 0, duration, CancellationToken.None), 160);
-                    Application.Current?.Dispatcher.BeginInvoke(() => { if (_peaks.Count <= 500) _peaks[id] = peaks; });
+                    Application.Current?.Dispatcher.BeginInvoke(() => { if (_peaks.Count <= 500) _peaks[key] = peaks; });
                 }
                 catch (HostApiException) { }
-                finally { Application.Current?.Dispatcher.BeginInvoke(() => PeaksRead(id, null)); }
+                finally { Application.Current?.Dispatcher.BeginInvoke(() => PeaksRead(key, null)); }
             });
         }
     }
@@ -2234,7 +2252,8 @@ public sealed partial class LibraryViewModel : ObservableObject
 
     async Task LoadCoveragePeaksAsync(ClipRow row)
     {
-        if (_peaks.TryGetValue(row.Id, out var known))
+        var key = SoundKey(row.Dto);
+        if (_peaks.TryGetValue(key, out var known))
         {
             CoveragePeaks = known;
             return;
@@ -2242,7 +2261,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         try
         {
             var peaks = Peaks(await AudioSource(row.Id, 0, Math.Clamp(row.Dto.DurationMs, 1, 30_000), CancellationToken.None), 160);
-            if (_peaks.Count <= 500) _peaks[row.Id] = peaks;
+            if (_peaks.Count <= 500) _peaks[key] = peaks;
             if (ReferenceEquals(_coverageSelected, row)) CoveragePeaks = peaks;
         }
         catch (HostApiException ex)

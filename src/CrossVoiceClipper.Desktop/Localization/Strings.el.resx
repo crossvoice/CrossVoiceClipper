@@ -3521,4 +3521,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Μόνο ό,τι μπορεί να μονταριστεί: {whole} ολόκληρες φράσεις, {runs} τμήματα, {joined} ενωμένες</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>πρώτα οι ενωμένες</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Προστέθηκε στο ρεπερτόριο του Συνθέτη</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Μόνο νέα κοπή</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Τα κλιπ κρατούν το κείμενό τους, την κατηγορία τους και την απόφασή σας. Όσα κόψατε με το χέρι, τα απορριμμένα και τα συντεθειμένα δεν αλλάζουν. Η τωρινή κοπή δεν διατηρείται.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Δεν γίνεται νέα εξόρυξη ούτε χρησιμοποιείται το γλωσσικό μοντέλο: αλλάζει μόνο πού αρχίζει και πού τελειώνει κάθε κλιπ.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Νέα κοπή</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Τα κλιπ μιας Βιβλιοθήκης κόβονται ξανά</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Κλιπ που κόπηκαν ξανά: {name} (άλλαξαν {changed} από {clips})</value></data>
 </root>

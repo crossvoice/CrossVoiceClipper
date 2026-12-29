@@ -38,6 +38,8 @@ if (args.Length >= 5 && args[0] == "--live-sources")
 // Live qualification of S4's real chain (GPU, the S1 store, the S4 measurement's synthetic files), never part of the normal run.
 if (args.Length >= 6 && args[0] == "--live-voices") return await LiveVoices.RunAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 5 && args[0] == "--live-audio") return await LiveAudio.RunAsync(args[1], args[2], args[3], args[4..]);
+// D322: «--live-recut store data evidence project [files]» cuts a copied project's clips again and says what the second listening took off.
+if (args.Length >= 5 && args[0] == "--live-recut") return await LiveRecut.RunAsync(args[1], args[2], args[3], args[4], args.Length > 5 ? int.Parse(args[5]) : int.MaxValue);
 // S5: --live-extraction <store> <work> <evidence> <file> [<file>...]
 // S7: «--live-editing store data evidence» measures the Library on a copy of a real project.
 // s7.1: «--live-reextract store data evidence project» extracts a copied project again, without and with D114.
@@ -160,6 +162,7 @@ GroundedComposerTests.Register(runner);
 SceneJoinsTests.Register(runner);
 // D318: the room's echo taken out of the clips.
 EchoTests.Register(runner);
+ClipCutTests.Register(runner);
 LlmClassifierTests.Register(runner);
 RobustnessTests.Register(runner);
 ReportTests.Register(runner);

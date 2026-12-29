@@ -162,7 +162,7 @@ try {
     Check ($hostRun.Process.WaitForExit(5000)) 'the running Host from the install folder was closed'
     if ($foreign) { Check (-not $foreign.Process.HasExited) 'the Host from another folder still runs' }
     Check ((Get-Item -LiteralPath $desktopExe).VersionInfo.ProductVersion -like "$NewVersion*") "the Desktop is $NewVersion"
-    foreach ($f in 'inference\scene_joins.py', 'inference\bs_roformer\LICENSE', 'source\clipper-source.zip') { Check (Test-Path -LiteralPath (Join-Path $install $f)) "installed by the update: $f" }
+    foreach ($f in 'inference\scene_joins.py', 'inference\clip_cuts.py', 'inference\bs_roformer\LICENSE', 'source\clipper-source.zip') { Check (Test-Path -LiteralPath (Join-Path $install $f)) "installed by the update: $f" }
     # S11.4 (D189): a signed setup installs a signed uninstaller and signed programs, all by the setup's own signer.
     $setupSigner = (Get-AuthenticodeSignature -LiteralPath $NewSetup).SignerCertificate
     if ($setupSigner) {

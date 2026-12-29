@@ -3704,4 +3704,10 @@ Clipurile tale.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Doar ce se poate monta: fraze întregi ({whole}), secvențe ({runs}), unite ({joined})</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>cele unite întâi</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Adăugată în inventarul Compozitorului</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Doar taie din nou</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Clipurile își păstrează textul, categoria și decizia ta. Cele tăiate de tine manual, cele respinse și cele compuse nu se schimbă. Tăietura de acum nu se păstrează.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Nu se extrage nimic din nou și nu se folosește modelul lingvistic: se schimbă doar unde începe și unde se termină fiecare clip.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Taie din nou</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Clipurile unei Biblioteci sunt tăiate din nou</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Clipuri tăiate din nou: {name} (schimbate: {changed} din {clips})</value></data>
 </root>

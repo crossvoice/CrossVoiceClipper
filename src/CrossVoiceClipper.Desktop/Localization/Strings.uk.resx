@@ -3887,4 +3887,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Лише те, що можна змонтувати: цілі фрази — {whole}, відрізки — {runs}, з’єднані — {joined}</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>спершу з’єднані</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Додано до інвентаря Компонувальника</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Лише обрізати знову</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Кліпи зберігають свій текст, категорію та ваше рішення. Кліпи, які ви обрізали вручну, відхилені та скомпоновані не змінюються. Теперішнє обрізання не зберігається.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Нічого не видобувається знову, а мовна модель не використовується: змінюється лише те, де кожен кліп починається і де закінчується.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Обрізати знову</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Кліпи Бібліотеки обрізаються знову</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Кліпи обрізано знову: {name} (змінено {changed} із {clips})</value></data>
 </root>

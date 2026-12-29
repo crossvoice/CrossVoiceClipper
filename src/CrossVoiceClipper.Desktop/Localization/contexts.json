@@ -5932,7 +5932,7 @@
  ],
  "Clips.Reextract.Action": [
   "ReextractLibraryDialog.tsx",
-  "ReextractLibraryDialog.xaml"
+  "ReextractLibraryDialog.xaml.cs"
  ],
  "Clips.Reextract.Loading": [
   "ReextractLibraryDialog.tsx",
@@ -12479,11 +12479,34 @@
   "view.ts"
  ],
  "Composer.Inventory.UsableJoined": [
+  "Composer.tsx",
   "ComposerViewModels.cs"
  ],
- "Composer.Inventory.Sort.Joined": [],
+ "Composer.Inventory.Sort.Joined": [
+  "Composer.tsx",
+  "ComposerView.xaml"
+ ],
  "Composer.Outcome.inventory": [
   "ComposerViewModels.cs",
   "ExtractionViewModels.cs"
- ]
+ ],
+ "Clips.Reextract.Recut": [
+  "ReextractLibraryDialog.tsx",
+  "ReextractLibraryDialog.xaml",
+  "ReextractLibraryDialog.xaml.cs"
+ ],
+ "Clips.Reextract.RecutText": [
+  "ReextractLibraryDialog.tsx",
+  "ReextractLibraryDialog.xaml"
+ ],
+ "Clips.Reextract.RecutModel": [
+  "ReextractLibraryDialog.tsx",
+  "ReextractLibraryDialog.xaml.cs"
+ ],
+ "Clips.Reextract.RecutAction": [
+  "ReextractLibraryDialog.tsx",
+  "ReextractLibraryDialog.xaml.cs"
+ ],
+ "Event.clip.library_recut": [],
+ "Event.clip.recut": []
 }

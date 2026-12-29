@@ -3338,4 +3338,10 @@ Clip của bạn.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Chỉ những gì dựng được: {whole} câu nguyên vẹn, {runs} đoạn, {joined} câu nối</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>câu nối trước</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Đã thêm vào vốn từ của Trình ghép câu</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Chỉ cắt lại</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Các clip giữ nguyên văn bản, danh mục và quyết định của bạn. Những clip bạn cắt bằng tay, clip đã từ chối và câu ghép không thay đổi. Cách cắt hiện tại không được giữ lại.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Không trích xuất lại gì và không dùng mô hình ngôn ngữ: chỉ thay đổi chỗ bắt đầu và chỗ kết thúc của mỗi clip.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Cắt lại</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Đang cắt lại các clip của một Thư viện</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Đã cắt lại clip: {name} ({changed} trên {clips} thay đổi)</value></data>
 </root>

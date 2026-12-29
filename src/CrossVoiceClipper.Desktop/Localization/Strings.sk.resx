@@ -3704,4 +3704,10 @@ Vaše klipy.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Iba to, čo sa dá zostrihať (celé vety: {whole}, úseky: {runs}, spojené: {joined})</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>spojené najprv</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Pridané do inventára Kompozitora</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Iba znova ostrihať</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Klipy si ponechajú svoj text, kategóriu aj vaše rozhodnutie. Klipy, ktoré ste ostrihali ručne, zamietnuté a zložené sa nezmenia. Terajší strih sa neuchová.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Nič sa znova neextrahuje a jazykový model sa nepoužije: zmení sa iba to, kde každý klip začína a kde končí.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Znova ostrihať</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Klipy Knižnice sa znova strihajú</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Klipy znova ostrihané: {name} (zmenené {changed} z {clips})</value></data>
 </root>

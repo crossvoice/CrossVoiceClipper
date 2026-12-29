@@ -143,14 +143,15 @@ Reclassifying keeps each clip's edges and character and asks the active model ag
 
 ## Extracting the whole Library again
 
-To redo every clip of a project, for example with a new model, use **⋯** > **Extract the whole Library again…**. Under **Whose clips** choose **Every character** or one character. The confirmation offers two choices:
+To redo every clip of a project, for example with a new model, use **⋯** > **Extract the whole Library again…**. Under **Whose clips** choose **Every character** or one character. The confirmation offers three choices:
 
 - **Keep what you reviewed**: clips you approved, edited or rejected stay as they are; only the automatic ones are made again.
+- **Only cut again**: nothing is extracted. Each clip keeps its text, its category and your decision, and only where it starts and ends is adjusted, following the voice. It is for clips extracted with version 1.2.0 or earlier, which were cut at a fixed distance from the words. The ones you cut, split or joined by hand, the rejected ones, sounds and composed lines don't change. The cut they had is not kept.
 - **Delete everything**: every clip is deleted with its audio, including the ones you reviewed, and the sources are extracted again. This can't be undone. It starts from nothing, so the clips you had deleted can come out again too.
 
-For one character only **Keep what you reviewed** applies: their lines are extracted again in every source, including the phrases now recognized as theirs after you confirmed more of their voice, and their automatic clips are replaced. Other characters' clips and composed lines are not touched.
+**Delete everything** is only for every character. If you keep what you reviewed of one character, their lines are extracted again in every source, including the phrases now recognized as theirs after you confirmed more of their voice, and their automatic clips are replaced. Other characters' clips and composed lines are not touched.
 
-Select **Extract again** to start. Clipper first loads the language model to check that it works; if it cannot load, it says why and nothing is deleted. Progress shows in the [Extraction](Extraction) tab.
+Select **Extract again**, or **Cut again**, to start. To extract, Clipper first loads the language model to check that it works; if it cannot load, it says why and nothing is deleted. Progress shows in the [Extraction](Extraction) tab.
 
 ## In a narrow or vertical window
 

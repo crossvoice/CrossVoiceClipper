@@ -3526,4 +3526,10 @@ Tus clips.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Solo lo que se puede montar: {whole} frases enteras, {runs} tramos, {joined} unidas</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>unidas primero</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Añadida al inventario del Compositor</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Solo volver a cortar</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Los clips se quedan con su texto, su categoría y tu decisión. Los que cortaste a mano, los rechazados y los compuestos no cambian. El corte que tienen ahora no se guarda.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>No se extrae nada otra vez ni se usa el modelo de lenguaje: solo cambia dónde empieza y dónde acaba cada clip.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Volver a cortar</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Se vuelven a cortar los clips de una Biblioteca</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Clips vueltos a cortar: {name} (cambian {changed} de {clips})</value></data>
 </root>

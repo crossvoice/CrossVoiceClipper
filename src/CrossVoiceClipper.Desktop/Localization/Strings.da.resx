@@ -3521,4 +3521,10 @@ Dine klip.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Kun det, der kan monteres: {whole} hele sætninger, {runs} stræk, {joined} sammensatte</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>sammensatte først</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Føjet til Kompositorens ordforråd</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Klip kun om</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Klippene beholder deres tekst, deres kategori og din beslutning. Dem, du har klippet i hånden, de afviste og de komponerede ændres ikke. Den nuværende klipning gemmes ikke.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Intet trækkes ud igen, og sprogmodellen bruges ikke: det eneste, der ændres, er, hvor hvert klip begynder og slutter.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Klip om</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Klippene i et Bibliotek klippes om</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Klip klippet om: {name} ({changed} af {clips} ændret)</value></data>
 </root>

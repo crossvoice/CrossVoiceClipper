@@ -3338,4 +3338,10 @@ Klip Anda.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Hanya yang dapat dirangkai: {whole} frasa utuh, {runs} segmen, {joined} sambungan</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>sambungan dulu</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Ditambahkan ke inventaris Penyusun</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Hanya potong ulang</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Klip tetap menyimpan teks, kategori, dan keputusan Anda. Klip yang Anda potong sendiri, yang ditolak, dan yang disusun tidak berubah. Potongan yang sekarang tidak disimpan.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Tidak ada yang diekstrak ulang dan model bahasa tidak digunakan: yang berubah hanya tempat setiap klip mulai dan berakhir.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Potong ulang</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Klip sebuah Pustaka sedang dipotong ulang</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Klip dipotong ulang: {name} ({changed} dari {clips} berubah)</value></data>
 </root>

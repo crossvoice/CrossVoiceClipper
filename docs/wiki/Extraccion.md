@@ -45,6 +45,12 @@ Los cambios que hagas después en Voces o en las categorías no vuelven a extrae
 
 **Volver a extraer** también busca frases que se habían escapado, en las fuentes preparadas con la versión 1.2.0 o una anterior: antes de extraer, Clipper escucha otra vez los tramos que se quedaron sin palabras. Tus respuestas en Voces se conservan. Se hace una sola vez por fuente; las que añadas ahora ya lo llevan.
 
+## Dónde empieza y dónde acaba un clip
+
+Clipper busca en el sonido dónde empieza y dónde acaba la voz, y corta ahí: no deja siempre el mismo margen. Si en un borde puede quedar un trozo de otra cosa, vuelve a escuchar el clip y quita ese trozo solo cuando es muy corto (menos de 0,15 segundos) o cuando es una palabra de la frase de al lado. Si lo que ocurre es que una palabra del clip queda a medias, lo alarga hasta que se oye entera. Si dos voces suenan a la vez, no se pueden separar: ajusta ese borde a mano en [la Biblioteca](La-Biblioteca).
+
+Las fuentes que ya extrajiste con la versión 1.2.0 o una anterior conservan su corte. Para darles este sin extraerlas otra vez, usa **Solo volver a cortar** (consulta [la Biblioteca](La-Biblioteca)).
+
 ## Frases compuestas
 
 ![La fila Frases compuestas después de los archivos](images/155A-composition-es.png)

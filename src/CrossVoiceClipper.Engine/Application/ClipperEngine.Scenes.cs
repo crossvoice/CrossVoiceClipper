@@ -760,10 +760,9 @@ public sealed partial class ClipperEngine
                     outcomes[lines[i].Key] = fault;
                     continue;
                 }
-                var length = Math.Max(1, ReadWavSamples(raw).Length / 48);
-                await _clipAudio.TrimAsync(raw, 0, length, wav, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
-                made.Add((lines[i], result, wav, length));
+                made.Add((lines[i], result, wav, Math.Max(1, ReadWavSamples(raw).Length / 48)));
             }
+            await HearLinesAsync(projectId, made, spoken, cancellation).ConfigureAwait(false);
             foreach (var language in made.GroupBy(m => spoken.GetValueOrDefault(m.Line.First.ItemId)).ToList())
             {
                 var heard = await _clipAudio.HeardAsync(language.Select(m => m.Wav).ToList(), language.Key, cancellation).ConfigureAwait(false);
@@ -817,6 +816,41 @@ public sealed partial class ClipperEngine
         {
             try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>D322: the lines whose start or end may hold a bit of something else are heard once more, as clips are, and every line gets its master.</summary>
+    async Task HearLinesAsync(Guid projectId, List<(SceneLine Line, SceneJoinResult Result, string Wav, long DurationMs)> made, Dictionary<Guid, string?> spoken,
+        CancellationToken cancellation)
+    {
+        static string Raw(string wav) => Path.ChangeExtension(wav, ".raw.wav");
+        var cut = made.Select(m => new ClipEdges(0, m.DurationMs)).ToList();
+        foreach (var language in Enumerable.Range(0, made.Count).Where(i => made[i].Result.Doubtful).GroupBy(i => spoken.GetValueOrDefault(made[i].Line.First.ItemId)).ToList())
+        {
+            var words = new Dictionary<Guid, List<PhraseWord>>();
+            var clips = language.Select(i =>
+            {
+                var (line, result, wav, duration) = made[i];
+                var (first, last) = (line.First, line.Joins.Last().Second);
+                if (!words.TryGetValue(first.ItemId, out var said))
+                    lock (_sync) words[first.ItemId] = said = [.. ProjectStore.ReadPhraseWords(ProjectFolder(projectId), first.ItemId).Values.SelectMany(w => w).OrderBy(w => w.StartMs)];
+                // The line starts where its first part does and ends where its last one ends: from there, its words' times in it.
+                var (open, close) = (result.Parts[0].StartMs, duration - result.Parts[^1].EndMs);
+                return new ClipToHear(Raw(wav), 0, duration, new ClipWordTimes(first.StartMs - open, first.Words[0].EndMs - open, last.EndMs + close, null, null), line.Text,
+                    Beside(said, first.StartMs, first.EndMs).Before, Beside(said, last.StartMs, last.EndMs).After);
+            }).ToList();
+            foreach (var (i, edges) in language.Zip(await ListenAsync(clips, language.Key, cancellation).ConfigureAwait(false))) cut[i] = edges;
+        }
+        for (var i = 0; i < made.Count; i++)
+        {
+            var (line, result, wav, duration) = made[i];
+            var length = Math.Max(1, cut[i].EndMs - cut[i].StartMs);
+            await _clipAudio.TrimAsync(Raw(wav), cut[i].StartMs, length, wav, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
+            if (length == duration) continue;
+            var parts = result.Parts.ToList();
+            parts[0] = (parts[0].StartMs + cut[i].StartMs, parts[0].EndMs);
+            parts[^1] = (parts[^1].StartMs, parts[^1].EndMs - (duration - cut[i].EndMs));
+            made[i] = (line, result with { Parts = parts }, wav, length);
         }
     }
 

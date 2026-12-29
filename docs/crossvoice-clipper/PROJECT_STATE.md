@@ -2,16 +2,30 @@
 
 ## 1.3.0 · prepared · 2026-12-29
 
-Everything since 1.2.0 in one version (D321): what the candidates below bring, D311 to D320, and the corrections noted after 1.2.0. It is on this PC only: `main`, the tag, the release, the wiki and the website are still to do, in that order (NEXT_STEPS).
+Everything since 1.2.0 in one version (D321): what the candidates below bring, D311 to D320 and D322, and the corrections noted after 1.2.0. Its files were built before D322, so they are built again; the checks listed here are of that build. It is on this PC only: `main`, the tag, the release, the wiki and the website are still to do, in that order (NEXT_STEPS).
 
-- **What I have to do on an update:** nothing. The projects keep the format of 1.2.0 and nothing is downloaded. What acts when a clip is cut reaches an earlier project with «Volver a extraer».
+- **What I have to do on an update:** nothing. The projects keep the format of 1.2.0 and nothing is downloaded. What acts when a clip is cut reaches an earlier project with «Volver a extraer», and the new cut also with «Solo volver a cortar», which does not extract.
 - **Updating from the published 1.2.0** (EXPERIMENT_LOG, 2026-12-29): five made-up sets of projects open in 1.3.0 with the same clips, sources and voices, and 1.2.0 opens them again afterwards, also one with joined lines. A test build of the setup, installed with the published program and updated, passes its whole check.
 - **On Windows:** the Engine's 744 tests, 737 pass and 7 are for the other system; the web client's 226, all pass in Firefox; the drawings of the Desktop for the Library, the Compositor, Voces, Ajustes and the narrow windows.
 - **On Linux,** on the Kubuntu PC: 716 of the Engine's tests pass, 25 are for the other system and three look for the repository, which a package does not carry (CI has it); the web client's 226 pass in Chromium; and the package installed, updated and removed in a folder of its own, 55 checks.
 - **The guide** has the new screenshots of Voces, Ajustes and the Library, and two more: a character that needs no more answers, and the joined lines of the inventory.
 - **Not checked:** the signed setup, not built yet, over my own 1.2.0; an extraction on Linux with this version; the new texts by a native reader of the 28 languages translated by a language model; and what each candidate below lists.
 
-## Candidate `escena.3` · joined lines of up to four parts, and with a word said alone (D320) · in 1.3.0 · 2026-12-29
+## Candidate `corte.2` · one cut for every clip, found in its sound (D322) · in 1.3.0 · 2026-12-29
+
+For Windows, in place of `escena.3`: the same, and every clip is cut where its voice starts and ends, as the composed lines are (Technical Architecture §58). The clips that may hold a bit of something else, or miss some of a word, are heard once more on their own. In both clients, with six new texts in the 30 languages. The format of the projects does not change.
+
+- **What I have to do:** nothing for what I extract from now on. For the clips I have, the Library's «Volver a extraer toda la Biblioteca…» > «Solo volver a cortar»: about 0.35 s a clip, and it does not extract. Composed lines take it with «Volver a componer».
+- **Live-executed on a copy of my largest series** (62 files, EXPERIMENT_LOG, 2026-12-29): 3,824 clips cut again in about 22 minutes with the PC free, with nothing else of them changed. The second listening took something off 47 and made 39 longer. The composed lines made again on another copy: 110, where there were 101, with fewer leftovers and hardly any silence at the start.
+- **Corrected on the way:** the first pass cut the last word of some clips short. The clips now lack fewer words than with the cut they had, and carry fewer of somebody else's.
+- **Tried built:** its own Host over the copy, through the web client's door, cut one character's clips again and no one else's. The time it gave counted everybody's clips, and sounds too; corrected, with its test.
+- **Corrected after `corte.1`:** the clip open in the Desktop's editor while the clips were cut again kept its old edges, so the first clip played afterwards asked whether to discard changes nobody had made. It follows the new cut now; edges moved by hand still stay. In both clients the waveform is read again for a clip cut again, where the old one was kept in memory. Both have their check, which fails without the correction.
+- **What it cannot do:** two voices at once; that edge is adjusted by hand. The cut a clip had is not kept.
+- **Fixture-tested:** of the Engine's 752 tests with the final code, 745 pass and 7 are for the other system. In an earlier run beside the pass above one failed, with a video file still in use and the disk at its limit; alone it passed five times out of five. The web client's 228 pass in Firefox; the rule's own 17, on made-up sounds; and the dialog drawn in the Desktop.
+- **A known limit:** a composed line is already made when it is heard again, so it can only be cut back. In 385 lines, one lost the last syllable of its last word.
+- **Not checked:** by ear, most of the clips one by one; another language; Linux.
+
+## Candidate `escena.3` · joined lines of up to four parts, and with a word said alone (D320) · replaced by `corte.2` · in 1.3.0 · 2026-12-29
 
 For Windows, in place of `escena.2`: the same, and the lines joined inside a scene can have three or four parts, and a word the character said alone, with the same rules for the whole line (Technical Architecture §31). The mark under each says every join it has. In both clients, with the texts there were. The format of the projects does not change.
 

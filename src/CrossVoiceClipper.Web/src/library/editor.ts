@@ -15,6 +15,9 @@ export const MinFragmentMs = 120;
 export type Fragment = { number: number; start: number; end: number; voiceId: string | null; categoryId: string | null };
 export type JoinCheck = { next: ClipDto | null; problem: string | null };
 
+/** A clip's sound: a clip cut again keeps its name with other edges (D322), so its waveform is another one. */
+export const soundKey = (clip: ClipDto) => `${clip.id}:${clip.startMs}:${clip.endMs}`;
+
 export type DraftHost = {
   library: () => ClipLibraryDto | null;
   /** The next clip of the same file that «Unir con el siguiente» could join, and why not (D112 point 5). */
@@ -103,7 +106,7 @@ export class ClipDraft {
   get viewDuration() { return Math.max(1, this.viewEnd - this.viewStart); }
   /** The master's waveform serves while the view is the clip as it was. */
   get usesMaster() { return this.viewStart === this.clip.startMs && this.viewEnd === this.clip.endMs; }
-  get peaksKey() { return this.usesMaster ? this.clip.id : `${this.clip.itemId}:${this.viewStart}:${this.viewEnd}`; }
+  get peaksKey() { return this.usesMaster ? soundKey(this.clip) : `${this.clip.itemId}:${this.viewStart}:${this.viewEnd}`; }
   get rangeStart() { return this.start - this.viewStart; }
   get rangeEnd() { return this.end - this.viewStart; }
   get originalStart() { return this.clip.startMs - this.viewStart; }
@@ -418,10 +421,13 @@ export class ClipDraft {
   /** The Host's data changed: a clip without a draft follows it; a draft stays (a save then says the clip changed, D112 point 11). */
   update(clip: ClipDto) {
     const dirty = this.dirty;
+    const sound = soundKey(this.clip);
     this.clip = clip;
     if (!dirty) this.base = clip;
     if (!dirty && (this.start !== clip.startMs || this.end !== clip.endMs || this.fragments.length !== 1
       || this.initialVoice !== this.normalVoice() || this.initialCategory !== this.normalCategory())) this.reset(false);
+    // Cut again under a draft: what is shown goes with the clip's new edges.
+    else if (sound !== soundKey(clip)) this.view(false);
     this.host.changed();
   }
 }

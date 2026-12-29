@@ -10,6 +10,31 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-29 · One cut for every clip, found in its sound (D322)
+
+**What:** whether the clips of one phrase can be cut as the composed lines are, and what each rule leaves at the edges. All on copies, with the echo out and the noise reduction on, and an RTX 5090.
+
+- **How they compare.** 514 clips of six projects, 226 of them cleaned. A leftover is the end of something else, a pause, and then the phrase; silence is more than 0.2 s before the voice.
+
+  | At the edges | A fixed margin, as in 1.2.0 | The composed lines' | One cut (D322) |
+  | --- | --- | --- | --- |
+  | A leftover at the start | 17.7 % | 8.8 % | 0.8 % |
+  | Silence at the start | 33.1 % | 3.3 % | 0.6 % |
+  | A leftover at the end | 8.9 % | 2.3 % | 0.2 % |
+  | The start is still loud | 11.9 % | 13.2 % | 4.9 % |
+  | The end is still loud | 13.4 % | 7.6 % | 5.1 % |
+
+- **«Solo volver a cortar» over a whole series,** the same one as the entries below: 62 files and 3,824 clips. The first pass was whole, but heard afterwards on their own the clips it shortened most said less than before: a word was missing in 67 of 480, and in 43 with the cut they had. The transcription had ended the last word too soon, and the quietest point before the next phrase was a consonant
+  inside it («stu·pid»).
+- **Corrected:** the second listening also makes a clip longer when it lacks one of its own words. Measured on 894 clips of that series heard with both cuts. In 417 taken at random a word is missing at the start in 27 and at the end in 26, against 29 and 30 with the cut before, and one is over in 27 and 21, against 38 and 21. In the 477 it shortens most, 31 and 33 against 30 and 35, and 21 and 25
+  against 35 and 26. Part of what is left is the transcription's own: it hears «Alright» for «All right» in the same sound. Two attempts were left out: going back to any earlier sound brought a knock and a pause into the clip, and hearing only the clips whose next phrase is far missed two of the last words it repairs now.
+- **The whole series again,** from a fresh copy: every clip has other edges, about 2,070 were heard twice, and that changed 86: it took something off 47 and made 39 longer. I stopped it at 50 files, because it took the card from a game, and went on later. With the PC free it takes 0.35 s a clip, 0.07 of them listening: about 22 minutes for the series. The start moves 0.10 s later in the middle case and the end 0.01 s. Nothing else of any clip changed.
+
+- **The composed lines made again** on another copy, both characters: 110 in the Library, where there were 101. In the 385 of the inventory that say the same as before, something is over at the start in 16 instead of 29, a word is missing there in 5 instead of 8, and one starts with more than 0.2 s of silence instead of 35. The ends stay as they were, 19 and 20 against 18 and 19: one line lost the last syllable
+  of its last word, because a line that is made can only be cut back. One of the characters had failed the first time: the language model ran out of the PC's memory with a game and the other pass open, and alone it finished.
+
+**Limits:** one language, English, and for the whole pass one series. The transcription is judge and part: what it mishears in both cuts is not seen here. Two voices at once stay as they are.
+
 ## 2026-12-29 · Updating the published 1.2.0 to 1.3.0 (D321)
 
 **What:** what happens to someone who has 1.2.0 and installs 1.3.0. Made-up projects written by 1.2.0's own code (tag `v1.2.0`): with composed lines, a Library, voices, exports and sources waiting. Each one opened with the published

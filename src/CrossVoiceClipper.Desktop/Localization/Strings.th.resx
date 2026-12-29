@@ -3338,4 +3338,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>เฉพาะที่ตัดต่อได้: ประโยคเต็ม {whole} ประโยค, {runs} ช่วง และประโยคที่ต่อกัน {joined} ประโยค</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>ที่ต่อกันก่อน</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>เพิ่มลงในบัญชีคำของตัวประกอบประโยคแล้ว</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>ตัดใหม่เท่านั้น</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>คลิปยังคงข้อความ หมวดหมู่ และการตัดสินใจของคุณไว้ คลิปที่คุณตัดเอง คลิปที่ปฏิเสธแล้ว และประโยคประกอบจะไม่เปลี่ยน การตัดที่มีอยู่ตอนนี้จะไม่ถูกเก็บไว้</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>ไม่มีการแยกคลิปใหม่และไม่ใช้โมเดลภาษา เปลี่ยนเฉพาะจุดที่แต่ละคลิปเริ่มและจบเท่านั้น</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>ตัดใหม่</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>กำลังตัดคลิปของคลังใหม่</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>ตัดคลิปใหม่แล้ว: {name} (เปลี่ยน {changed} จาก {clips} รายการ)</value></data>
 </root>

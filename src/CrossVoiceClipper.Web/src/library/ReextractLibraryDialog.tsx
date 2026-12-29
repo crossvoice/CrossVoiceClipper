@@ -2,6 +2,7 @@
 // everything, each choice with its counts, then the queue extracts every file again with the active model. The call runs here, so a
 // failure shows in place; the language model loads first, so a model that does not load deletes nothing (s8.1). D226: «De quién» (as
 // «Volver a componer» chooses, D217) narrows it to one character, keeping what was reviewed; the texts count that character's clips.
+// D322: «Solo volver a cortar» extracts nothing: only where each clip starts and ends changes.
 import { useState } from 'react';
 import { api } from '../api';
 import { Button, Dialog, DialogHead, ErrorText } from '../components';
@@ -12,7 +13,7 @@ import { voiceError } from '../voices/text';
 export function ReextractLibraryDialog({ projectId, projectName, library, onDone, onClose }: {
   projectId: string; projectName: string; library: ClipLibraryDto; onDone: (result: ClipLibraryDto) => void; onClose: () => void;
 }) {
-  const [keep, setKeep] = useState(true);
+  const [choice, setChoice] = useState<'keep' | 'recut' | 'wipe'>('keep');
   // «Todos los personajes» is '' (the default, as before D226).
   const [voice, setVoice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -28,7 +29,8 @@ export function ReextractLibraryDialog({ projectId, projectName, library, onDone
   const pending = clips.filter(c => c.state === 'Pending').length;
   const counts = { kept: number(kept), approved: number(approved), rejected: number(rejected), auto: number(published + pending),
     published: number(published), pending: number(pending) };
-  const modelText = voice
+  const recutting = choice === 'recut';
+  const modelText = recutting ? t('Clips.Reextract.RecutModel') : voice
     ? tf('Clips.Reextract.ModelVoice', { name, model: library.activeModel ?? '' })
     : tf('Clips.Reextract.Model', { model: library.activeModel ?? '' });
   const keepText = voice
@@ -40,14 +42,15 @@ export function ReextractLibraryDialog({ projectId, projectName, library, onDone
     : (kept === 0
       ? tf('Clips.Reextract.WipeNone', { total: number(clips.length) })
       : tf('Clips.Reextract.WipeText', { total: number(clips.length), kept: number(kept) })) + ' ' + t('Clips.Reextract.WipeDeleted');
-  const keeping = keep || voice !== '';
+  const keeping = choice === 'keep' || (choice === 'wipe' && voice !== '');
+  const wiping = !keeping && !recutting;
 
   const act = async () => {
     if (busy) return;
     setBusy(true);
     setError(null);
     try {
-      onDone(await api.reextractLibrary(projectId, keeping, voice || null));
+      onDone(await api.reextractLibrary(projectId, keeping || recutting, voice || null, recutting));
     } catch (failure) {
       setError(voiceError(failure));
       setBusy(false);
@@ -66,22 +69,27 @@ export function ReextractLibraryDialog({ projectId, projectName, library, onDone
         </select>
       </div>
       <div className="stack" style={{ gap: 10 }}>
-        <button type="button" className={'radio' + (keeping ? ' on' : '')} disabled={busy} onClick={() => setKeep(true)} aria-pressed={keeping} data-testid="ReextractKeep">
+        <button type="button" className={'radio' + (keeping ? ' on' : '')} disabled={busy} onClick={() => setChoice('keep')} aria-pressed={keeping} data-testid="ReextractKeep">
           <span className="dot" />
           <span><span className="strong" style={{ display: 'block' }}>{t('Clips.Reextract.Keep')}</span>
             <span className="small secondary" style={{ display: 'block', marginTop: 3 }} data-testid="ReextractKeepText">{keepText}</span></span>
         </button>
-        <button type="button" className={'radio' + (!keeping ? ' on' : '')} disabled={busy || voice !== ''} onClick={() => setKeep(false)} aria-pressed={!keeping} data-testid="ReextractWipe">
+        <button type="button" className={'radio' + (recutting ? ' on' : '')} disabled={busy} onClick={() => setChoice('recut')} aria-pressed={recutting} data-testid="ReextractRecut">
+          <span className="dot" />
+          <span><span className="strong" style={{ display: 'block' }}>{t('Clips.Reextract.Recut')}</span>
+            <span className="small secondary" style={{ display: 'block', marginTop: 3 }} data-testid="ReextractRecutText">{t('Clips.Reextract.RecutText')}</span></span>
+        </button>
+        <button type="button" className={'radio' + (wiping ? ' on' : '')} disabled={busy || voice !== ''} onClick={() => setChoice('wipe')} aria-pressed={wiping} data-testid="ReextractWipe">
           <span className="dot" />
           <span><span className="strong" style={{ display: 'block' }}>{t('Clips.Reextract.Wipe')}</span>
             <span className="small secondary" style={{ display: 'block', marginTop: 3 }} data-testid="ReextractWipeText">{wipeText}</span></span>
         </button>
       </div>
       <div style={{ marginTop: 10 }}><ErrorText message={error} testId="ReextractError" /></div>
-      {busy && <div className="small secondary" style={{ marginTop: 10 }} data-testid="ReextractLoading">{t('Clips.Reextract.Loading')}</div>}
+      {busy && !recutting && <div className="small secondary" style={{ marginTop: 10 }} data-testid="ReextractLoading">{t('Clips.Reextract.Loading')}</div>}
       <div className="dialog-actions">
         <Button onClick={onClose} disabled={busy} autoFocus testId="ReextractCancel">{t('Common.Cancel')}</Button>
-        <Button kind="primary" icon="refresh" onClick={() => void act()} disabled={busy} testId="ReextractAction">{t('Clips.Reextract.Action')}</Button>
+        <Button kind="primary" icon="refresh" onClick={() => void act()} disabled={busy} testId="ReextractAction">{t(recutting ? 'Clips.Reextract.RecutAction' : 'Clips.Reextract.Action')}</Button>
       </div>
     </Dialog>
   );

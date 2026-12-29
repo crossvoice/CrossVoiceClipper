@@ -3521,4 +3521,10 @@ Saját klipjeid.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Csak ami összevágható: {whole} teljes mondat, {runs} szakasz, {joined} összefűzött</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>összefűzöttek elöl</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Bekerült a Komponáló szókészletébe</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Csak újravágás</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>A klipek megtartják a szövegüket, a kategóriájukat és a döntésedet. A kézzel vágott, az elutasított és a komponált klipek nem változnak. A mostani vágás nem marad meg.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Semmi sem lesz újra kinyerve, és a nyelvi modell sem fut: csak az változik, hogy az egyes klipek hol kezdődnek és hol érnek véget.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Újravágás</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Egy Könyvtár klipjeinek újravágása folyik</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Újravágott klipek: {name} ({clips} klipből {changed} változott)</value></data>
 </root>

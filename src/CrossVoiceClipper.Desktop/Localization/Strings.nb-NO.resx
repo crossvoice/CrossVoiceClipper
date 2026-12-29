@@ -3521,4 +3521,10 @@ Dine klipp.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Bare det som kan monteres: {whole} hele fraser, {runs} partier, {joined} sammensatte</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>sammensatte først</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Lagt til i Kompositorens beholdning</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Bare klipp på nytt</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Klippene beholder teksten, kategorien og avgjørelsen din. De du har klippet for hånd, de avviste og de komponerte endres ikke. Den nåværende klippingen blir ikke tatt vare på.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Ingenting trekkes ut på nytt, og språkmodellen brukes ikke: det eneste som endres, er hvor hvert klipp begynner og slutter.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Klipp på nytt</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Klippene i et bibliotek klippes på nytt</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Klipp klippet på nytt: {name} ({changed} av {clips} endret)</value></data>
 </root>

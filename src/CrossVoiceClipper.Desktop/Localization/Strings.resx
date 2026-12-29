@@ -3526,4 +3526,10 @@ Your clips.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Only what can be montaged: {whole} whole lines, {runs} runs, {joined} joined</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>joined first</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Added to the Compositor's inventory</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Only cut again</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>The clips keep their text, their category and your decision. The ones you cut by hand, the rejected ones and the composed ones don't change. The cut they have now is not kept.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Nothing is extracted again and the language model is not used: only where each clip starts and ends changes.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Cut again</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>A Library's clips are being cut again</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Clips cut again: {name} ({changed} of {clips} changed)</value></data>
 </root>

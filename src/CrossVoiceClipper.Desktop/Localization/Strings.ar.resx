@@ -4253,4 +4253,10 @@
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>ما يمكن تجميعه فقط: {whole} من العبارات الكاملة و{runs} من الامتدادات و{joined} من العبارات الموصولة</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>الموصولة أولًا</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>أُضيفت إلى مخزون المُركِّب</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>إعادة القص فقط</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>تحتفظ المقاطع بنصها وفئتها وبقرارك. ولا تتغير المقاطع التي قصصتها يدويًا ولا المرفوضة ولا المُركَّبة. ولا يُحتفظ بالقص الحالي.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>لا يُعاد استخراج أي شيء ولا يُستخدم النموذج اللغوي: لا يتغير إلا موضع بداية كل مقطع ونهايته.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>إعادة القص</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>تجري إعادة قص مقاطع مكتبة</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>أُعيد قص المقاطع: {name} (تغيّر {changed} من {clips})</value></data>
 </root>

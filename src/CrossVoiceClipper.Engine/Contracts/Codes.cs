@@ -337,6 +337,9 @@ public static class EventCodes
     public const string LibraryReextracted = "clip.library_reextracted";
     /// <summary>D226: one character's part of the Library is extracted again.</summary>
     public const string LibraryReextractedVoice = "clip.library_reextracted_voice";
+    /// <summary>D322: the clips there already are, cut again without extracting: asked for, and a file's done.</summary>
+    public const string LibraryRecut = "clip.library_recut";
+    public const string ClipsRecut = "clip.recut";
     public const string ReclassifyRequested = "clip.reclassify_requested";
     public const string ReclassifyDone = "clip.reclassify_done";
     public const string ExportDone = "export.done";
@@ -399,7 +402,7 @@ public static class EventCodes
         SourceAnswered, NewVoiceNamed, NewVoiceSetAside, GpuChosen, ExtractionStarted, ExtractionPaused, ExtractionResumed, ExtractionCancelled, ProjectWorkPaused, ProjectWorkResumed, ExtractionDone,
         ExtractionRetried, ExtractionFailedRetried, TranslationFailed, ClassificationRetried, ClipEdited, ClipRejected, ClipRecovered, ClipsDeleted, ClipUndone,
         CompositionDone, CompositionFailed, ComposedSaved, CompositionRestarted,
-        LibraryReextracted, LibraryReextractedVoice, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
+        LibraryReextracted, LibraryReextractedVoice, LibraryRecut, ClipsRecut, ReclassifyRequested, ReclassifyDone, ExportDone, ExportCancelled, ExportProfileCreated,
         ExportProfileChanged, ExportProfileDeleted, ExportFolderChanged, ExportFileUntouched, AssistantActed, AssistantAnswered, AssistantChecked, AssistantDrafted, AssistantWeb,
     ];
 }

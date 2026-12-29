@@ -191,8 +191,26 @@ static class WebTour
         // Nothing in the tour is noisy, so nothing is cleaned.
         public Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation) =>
             Task.FromResult<IReadOnlyList<double?>>([.. spans.Select(_ => (double?)60)]);
-        public Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation) => throw new NotSupportedException();
-        public Task TrimAsync(string inputWav, long startMs, long lengthMs, string outputWav, long fadeMs, CancellationToken cancellation) => throw new NotSupportedException();
+        // Every clip is looked at cleaned, to find where its voice starts and ends (D322).
+        public Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation)
+        {
+            File.Copy(inputWav, outputWav, overwrite: true);
+            return Task.CompletedTask;
+        }
+
+        public Task TrimAsync(string inputWav, long startMs, long lengthMs, string outputWav, long fadeMs, CancellationToken cancellation)
+        {
+            ExtractionTests.FakeClipAudio.WriteWav(outputWav, lengthMs);
+            var (from, to) = (File.ReadAllBytes(inputWav), File.ReadAllBytes(outputWav));
+            var start = 44 + (int)startMs * 96;
+            from.AsSpan(start, Math.Min(from.Length - start, to.Length - 44)).CopyTo(to.AsSpan(44));
+            File.WriteAllBytes(outputWav, to);
+            return Task.CompletedTask;
+        }
+
+        public Task<ClipEdges> EdgesAsync(string wav, ClipWordTimes words, CancellationToken cancellation) => Task.FromResult(ExtractionTests.FakeClipAudio.Margins(words));
+        public Task<IReadOnlyList<ClipEdges>> ListenAsync(IReadOnlyList<ClipToHear> clips, string? language, CancellationToken cancellation) =>
+            Task.FromResult<IReadOnlyList<ClipEdges>>([.. clips.Select(c => new ClipEdges(c.StartMs, c.EndMs))]);
 
         // The echo's model is not there, and lines are only composed when asked for in the Compositor.
         public bool EchoReady => false;

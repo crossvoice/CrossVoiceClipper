@@ -504,6 +504,53 @@ def scene_joins():
     return module
 
 
+def clip_cuts():
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import clip_cuts as module
+
+    return module
+
+
+def read_48k(path):
+    import soundfile
+
+    audio, rate = soundfile.read(path, dtype="float32", always_2d=True)
+    if rate != 48000:
+        raise ValueError(f"{path}: {rate} Hz, expected 48000")
+    return audio.mean(axis=1)
+
+
+def edges(request):
+    """D322: where a clip starts and ends in a 48 kHz WAV of its phrase and what is around it, in seconds, and whether either edge may hold a
+    bit of something else. No model."""
+    start, end, doubtful = clip_cuts().edges(read_48k(request["audio"]), request["first"], request["last"], request.get("previous"), request.get("next"))
+    return {"start": round(start, 4), "end": round(end, 4), "doubtful": doubtful}
+
+
+def listen(request):
+    """D322: the clips that may hold a bit of something else or miss some of their own, each heard alone: the edges each is left with, in
+    seconds."""
+    import numpy as np
+    from scipy.signal import resample_poly
+
+    model = whisper_model()
+
+    def hear(audio):
+        # A tenth of a second of silence on each side: a word right at the edge is heard.
+        low = np.pad(resample_poly(audio, 1, 3).astype("float32"), 1600)
+        segments, _ = model.transcribe(low, language=request.get("language"), beam_size=5, temperature=0, condition_on_previous_text=False)
+        return "".join(segment.text for segment in segments)
+
+    result = []
+    for index, clip in enumerate(request["clips"]):
+        start, end = clip_cuts().listen(read_48k(clip["audio"]), clip["start"], clip["end"], clip["first"], clip["last"], clip["text"],
+                                        clip.get("before") or "", clip.get("after") or "", hear, clip.get("previous"), clip.get("next"))
+        result.append([round(start, 4), round(end, 4)])
+        progress(request, (index + 1) / len(request["clips"]))
+    return {"clips": result}
+
+
 def scene_fit(request):
     """D317: how alike the parts of each possible join of a file sound, and where in a shared word they are most alike. No model."""
     return scene_joins().fit(request)
@@ -572,7 +619,8 @@ def progress(request, fraction):
 
 
 OPERATIONS = {"verify": verify, "detect_language": detect_language, "transcribe": transcribe, "embed": embed,
-              "sounds": sounds, "denoise": denoise, "echo": echo, "noise": noise, "scene_fit": scene_fit, "scene_join": scene_join, "warm": warm,
+              "sounds": sounds, "denoise": denoise, "echo": echo, "noise": noise, "edges": edges, "listen": listen,
+              "scene_fit": scene_fit, "scene_join": scene_join, "warm": warm,
               "ping": lambda _r: {"pid": os.getpid()}}
 
 

@@ -22,7 +22,7 @@ import {
 import { errorHelp, errorTitle, forPlatform, language, number, plural, t, tf } from '../i18n';
 import { useConnection, useHostEvents } from '../live';
 import { voiceError } from '../voices/text';
-import { ClipDraft, type JoinCheck } from './editor';
+import { ClipDraft, soundKey, type JoinCheck } from './editor';
 import { plain, retired } from './text';
 import { keyOf, known, next, sorted, Unordered, type OrderKey } from './order';
 import { MontageMaxMs, montageSource, refOf, takeOf, withinReach, type EdgePanelState, type Edges } from '../composer/text';
@@ -530,18 +530,19 @@ export class LibraryModel {
     const index = this.rows.findIndex(r => r.id === this.selectedId);
     if (index < 0) return;
     for (const row of this.rows.slice(index + 1, index + 3)) {
-      if (this.peaks.has(row.id) || this.loading.has(row.id)) continue;
-      this.loading.add(row.id);
+      const key = soundKey(row);
+      if (this.peaks.has(key) || this.loading.has(key)) continue;
+      this.loading.add(key);
       const duration = Math.min(Math.max(row.durationMs, 1), 30_000);
       api.clipAudio(this.projectId, row.id, 0, duration)
         .then(pcm => {
           const peaks = peaksOf(pcm, 160);
-          if (this.peaks.size <= 500) this.peaks.set(row.id, peaks);
+          if (this.peaks.size <= 500) this.peaks.set(key, peaks);
           // The clip was chosen while it was read ahead: its editor gets the waveform now (review of L3.5).
           const draft = this.draft;
-          if (draft && draft.peaksKey === row.id && draft.peaks === null) draft.setPeaks(peaks);
+          if (draft && draft.peaksKey === key && draft.peaks === null) draft.setPeaks(peaks);
         }, () => {})
-        .finally(() => this.loading.delete(row.id));
+        .finally(() => this.loading.delete(key));
     }
   }
 
@@ -928,8 +929,7 @@ export class LibraryModel {
       const id = change.produced[0] ?? clip.id;
       // The pieces' «Bordes» stay as they were open on the clip montaged again (162 C).
       if (this.edgePanels?.clipId === clip.id) this.edgePanels = { clipId: id, open: this.edgePanels.open };
-      this.peaks.delete(clip.id);
-      this.peaks.delete(id);
+      for (const key of [...this.peaks.keys()]) if (key.startsWith(`${clip.id}:`) || key.startsWith(`${id}:`)) this.peaks.delete(key);
       this.choosing = true;
       try {
         if (this.draft === draft) draft.reset(false);
@@ -1018,14 +1018,16 @@ export class LibraryModel {
 
   /** A clip's waveform from its master, read once and kept (the coverage panel's composed line). */
   peaksFor(id: string): number[] | null {
-    const known = this.peaks.get(id);
-    if (known) return known;
     const clip = this.all.find(c => c.id === id);
-    if (!clip || this.loading.has(id)) return null;
-    this.loading.add(id);
+    if (!clip) return null;
+    const key = soundKey(clip);
+    const known = this.peaks.get(key);
+    if (known) return known;
+    if (this.loading.has(key)) return null;
+    this.loading.add(key);
     api.clipAudio(this.projectId, id, 0, Math.min(Math.max(clip.durationMs, 1), 30_000))
-      .then(pcm => { if (this.peaks.size <= 500) this.peaks.set(id, peaksOf(pcm, 160)); this.changed(); }, () => {})
-      .finally(() => this.loading.delete(id));
+      .then(pcm => { if (this.peaks.size <= 500) this.peaks.set(key, peaksOf(pcm, 160)); this.changed(); }, () => {})
+      .finally(() => this.loading.delete(key));
     return null;
   }
 
@@ -1182,7 +1184,10 @@ export class LibraryModel {
     const draft = this.draft;
     if (draft) {
       const clip = this.all.find(c => c.id === draft.id);
+      const sound = soundKey(draft.clip);
       if (clip) draft.update(clip);
+      // Cut again while it is open (D322): its level is read again too.
+      if (clip && this.visible && sound !== soundKey(clip)) void this.loadLevel(draft.id);
       // The tab just showed: the chosen clip's waveform is read now.
       if (this.visible && draft.peaks === null) void this.loadPeaks(draft);
     }

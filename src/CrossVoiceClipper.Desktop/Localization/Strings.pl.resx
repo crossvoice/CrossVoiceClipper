@@ -3887,4 +3887,10 @@ Twoje klipy.</value></data>
   <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Tylko to, co da się zmontować (całe frazy: {whole}, odcinki: {runs}, połączone: {joined})</value></data>
   <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>połączone najpierw</value></data>
   <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Dodano do inwentarza Kompozytora</value></data>
+  <data name="Clips.Reextract.Recut" xml:space="preserve"><value>Tylko przytnij ponownie</value></data>
+  <data name="Clips.Reextract.RecutText" xml:space="preserve"><value>Klipy zachowują swój tekst, kategorię i twoją decyzję. Klipy przycięte ręcznie, odrzucone i skomponowane się nie zmieniają. Obecne przycięcie nie zostanie zachowane.</value></data>
+  <data name="Clips.Reextract.RecutModel" xml:space="preserve"><value>Nic nie jest wyodrębniane ponownie, a model językowy nie jest używany: zmienia się tylko to, gdzie każdy klip się zaczyna i gdzie się kończy.</value></data>
+  <data name="Clips.Reextract.RecutAction" xml:space="preserve"><value>Przytnij ponownie</value></data>
+  <data name="Event.clip.library_recut" xml:space="preserve"><value>Klipy Biblioteki są przycinane ponownie</value></data>
+  <data name="Event.clip.recut" xml:space="preserve"><value>Klipy przycięte ponownie: {name} (zmienione: {changed} z {clips})</value></data>
 </root>
