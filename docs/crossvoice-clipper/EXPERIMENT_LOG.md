@@ -10,6 +10,49 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-28 · The notice to stop came and went
+
+**What:** the answers of eleven projects given again one by one, on copies of their databases, to see how often the notice of D314 was withdrawn after it first appeared, and what each character had then. 19 characters.
+
+- **It came and went with most of them:** 14 of the 19 lost it at least once before their 40 references. One lost it in 23 of its next 27 answers, and another in 19 of 45.
+- **The first moment is almost as good as a stricter one:**
+
+| The notice appears | References (median) | Of today's phrases, recognized then (mean / median / worst) |
+| --- | --- | --- |
+| **The first time at 90 %** (as it was, and stays) | 14 | 80 % / 86 % / 52 % |
+| Three answers in a row at 90 % | 15.5 | 81 % / 86 % / 53 % |
+| Five in a row | 17 | 83 % / 89 % / 52 % |
+| The first time at 95 % | 15.5 | 82 % / 86 % / 52 % |
+| Three in a row at 95 % | 16 | 83 % / 89 % / 53 % |
+
+- **Against the entry below,** 80 % and not 85 %: answer by answer the first moment comes earlier than in its 25 steps, and there are more small projects.
+- **Limits:** compared with today's answers, not with the truth; the same series is in more than one project; a character whose voice is like others in its series had only 43 % right at that moment.
+
+## 2026-12-27 · When a character has enough confirmations
+
+**What:** my answers of eight projects given again to recognition, in the order I gave them and only the first ones each time, on copies of their databases. For each character: how many of the phrases recognized today were already recognized at that
+point, and how many of those recognized then still are today. 18 characters, from 13 references to more than 100.
+
+- **What each rule would have done,** stopping at the first moment it says enough:
+
+| References and meter, or references alone | Characters it stops | References (median) | Of today's phrases, recognized then (mean) | The worst character |
+| --- | --- | --- | --- | --- |
+| **10 and 90 %, or 40** (chosen) | 17 of 18 | 16 | 85 % | 53 % |
+| 10 and 95 %, or 40 | 15 of 18 | 22 | 86 % | 60 % |
+| 10 and 85 %, or 40 | 18 of 18 | 16 | 83 % | 53 % |
+| 15 and 90 %, or 40 | 15 of 18 | 21 | 84 % | 53 % |
+| 10 and 90 %, or 30 | 17 of 18 | 16 | 84 % | 53 % |
+| 10 and 95 %, or 20 | 17 of 18 | 20 | 84 % | 56 % |
+
+- **With the chosen one,** 88 % of what was recognized then is still right today, and the median character has 90 % of its phrases.
+- **The doubtful phrases are no signal:** with one character of my longest series they go from 10,800 to 30,200 and back while its own hardly move.
+- **What helps after that** is another character's answers: with 8 of each of two, Clipper tells them apart (D234).
+- **The meter had a defect.** The phrases I confirmed left the ones the character has now but stayed in those it had before, so each one counted as a change. With 25 references and five phrases of its own, a made-up character read 0 %. Corrected, the
+  rule stops the 18 characters at the same point: it only matters with few phrases.
+- **Limits:** what is recognized is compared with today's answers, not with the truth; the answers were given again in some 25 steps, so the moment of stopping is approximate; two of the eight projects have the sources of another two; one character,
+  whose voice is like others in its series, had only 35 % of its phrases right when the rule stops it, with 23 references and the meter at 95 %; the mean also hides the character at 53 %, which with its first 16 references knew half of its phrases
+  and gained the rest with 28 more.
+
 ## 2026-12-27 · Clips with hiss or a noisy room that were not cleaned
 
 **What:** the clips extracted with the second pass (D312) had much more noise than usual. Clipper cleans a clip when the sound model gives 0.20 to music or 0.30 to effects; hiss or a noisy room often gets neither, and the quiet clip is then levelled up

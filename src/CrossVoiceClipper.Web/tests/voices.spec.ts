@@ -37,8 +37,8 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('PoolEntry')).toHaveAttribute('aria-pressed', 'true');
       await expect(page.getByTestId('VoicesPanelTitle')).toHaveText(es ? 'Muestras por asignar' : 'Samples to assign');
       const mando = page.getByTestId('VoiceEntry').filter({ hasText: 'Mando' });
-      await expect(mando.getByTestId('VoiceEntryState')).toContainText(es ? 'Se reconoce' : 'Recognized');
-      await expect(mando.getByTestId('VoiceEntryState')).toContainText('%');
+      // D315: no percentage here; the bar of the character's page has it.
+      await expect(mando.getByTestId('VoiceEntryState')).toHaveText(es ? '✓ Se reconoce · aprendiendo' : '✓ Recognized · learning');
       await expect(page.getByTestId('VoiceEntry').filter({ hasText: 'Cara Dune' }).getByTestId('VoiceEntryState')).toHaveText(es ? '● Faltan muestras' : '● Needs more samples');
       await shot(page, `51A-voices-${language}`);
 

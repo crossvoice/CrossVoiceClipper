@@ -1151,10 +1151,6 @@
   <data name="Voices.Entry.References.Many" xml:space="preserve"><value>{count} эталонов</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} эталона</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>строгость: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>не хватает {count}</value></data>
-  <data name="Voices.Entry.Missing.Few" xml:space="preserve"><value>не хватает {count}</value></data>
-  <data name="Voices.Entry.Missing.Many" xml:space="preserve"><value>не хватает {count}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>не хватает {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Пока нет эталонов</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>очень мягкая</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>мягкая</value></data>
@@ -1162,7 +1158,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>строгая</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>очень строгая</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>своя</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>автоматическая</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Распознаётся</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Нужно больше образцов</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Назначьте ему образцы</value></data>
@@ -1209,12 +1204,12 @@
   <data name="Voices.Character.Recognized.Many" xml:space="preserve"><value>✓ {count} эталонов</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} эталона</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>Эталонов: {count} из {min}</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Его голос распознаётся; с 5 и более разными эталонами — лучше. Предложения учатся на каждом ответе: подтверждённое предложение становится эталоном, а «Нет» означает, что это не этот персонаж.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Нужен ещё {count} эталон, и его голос будет распознаваться; с 5 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Нужно ещё {count} эталона, и его голос будет распознаваться; с 5 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>Нужно ещё {count} эталонов, и его голос будет распознаваться; с 5 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Нужно ещё {count} эталона, и его голос будет распознаваться; с 5 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Назначьте ему не менее {min} образцов в разделе «Образцы для назначения»; с 5 и более разными эталонами — лучше.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Его голос распознаётся; с 10 и более разными эталонами — лучше. Предложения учатся на каждом ответе: подтверждённое предложение становится эталоном, а «Нет» означает, что это не этот персонаж.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Нужен ещё {count} эталон, и его голос будет распознаваться; с 10 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Нужно ещё {count} эталона, и его голос будет распознаваться; с 10 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>Нужно ещё {count} эталонов, и его голос будет распознаваться; с 10 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Нужно ещё {count} эталона, и его голос будет распознаваться; с 10 и более разными — лучше. До тех пор его фразы не распознаются и не извлекаются как принадлежащие ему.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Назначьте ему не менее {min} образцов в разделе «Образцы для назначения»; с 10 и более разными эталонами — лучше.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Целый источник принадлежит ему, потому что вы это подтвердили. Чтобы его голос распознавался в других источниках, назначьте ему не менее {min} эталонов.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Пока нет ни эталонов, ни предложений.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · подтверждён вами</value></data>
@@ -1223,25 +1218,21 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Очень похож</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Похож</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Уже назначен: {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Насколько устоялось распознавание персонажа {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Ваш прогресс: {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Автоматическая строгость · минимальное сходство {similarity} % · отрыв {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Строгость задана вручную · минимальное сходство {similarity} % · отрыв {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Задать вручную</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Вернуть автоматическую</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Полоса показывает, насколько мало ваши последние ответы ещё меняют распознавание, а не то, верны ли эталоны; строгость сама подстраивается под ваши ответы.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Полоса показывает, насколько мало ваши последние ответы ещё меняют распознавание, а не то, верны ли эталоны; строгость задана вручную.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Полоса заполняется вашими ответами; когда она заполнена, можно остановиться. Новые подтверждения её никогда не уменьшают. Строгость сама подстраивается под ваши ответы.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Полоса заполняется вашими ответами; когда она заполнена, можно остановиться. Новые подтверждения её никогда не уменьшают. Строгость задана вручную.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Нужен ещё {count} эталон: индикатор заработает, когда его голос начнёт распознаваться.</value></data>
   <data name="Voices.Meter.Missing.Few" xml:space="preserve"><value>Нужно ещё {count} эталона: индикатор заработает, когда его голос начнёт распознаваться.</value></data>
   <data name="Voices.Meter.Missing.Many" xml:space="preserve"><value>Нужно ещё {count} эталонов: индикатор заработает, когда его голос начнёт распознаваться.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Нужно ещё {count} эталона: индикатор заработает, когда его голос начнёт распознаваться.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Обучение</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Почти готово</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Распознаётся · ответы устоялись на {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Распознаётся · обучение</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Из того, что похоже на персонажа {name}, Clipper уже сам решает {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Из того, что похоже на персонажа {name}, Clipper уже сам решает {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Полоса показывает, насколько мало ещё меняют ваши последние ответы: она заработает после нескольких новых ответов.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Устоялось</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} эталон</value></data>
   <data name="Voices.References.Line.Few" xml:space="preserve"><value>{count} эталона</value></data>
@@ -1266,10 +1257,10 @@
   <data name="Voices.Count.Files.Few" xml:space="preserve"><value>{count} файла</value></data>
   <data name="Voices.Count.Files.Many" xml:space="preserve"><value>{count} файлов</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} файла</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} сомнительная фраза ушла бы на проверку</value></data>
-  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>{count} сомнительные фразы ушли бы на проверку</value></data>
-  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>{count} сомнительных фраз ушло бы на проверку</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} сомнительной фразы ушло бы на проверку</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>Ещё {count} сомнительная фраза ждёт решения в Библиотеке, а не здесь.</value></data>
+  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>Ещё {count} сомнительные фразы ждут решения в Библиотеке, а не здесь.</value></data>
+  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>Ещё {count} сомнительных фраз ждут решения в Библиотеке, а не здесь.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Ещё {count} сомнительной фразы ждёт решения в Библиотеке, а не здесь.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Убрать персонажа</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Убрать персонажа {name}?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Его {count} эталон больше не используется, и этот образец возвращается в «Образцы для назначения». Аудио не удаляется.</value></data>
@@ -1432,11 +1423,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Примерно {time} на {sources} с этой видеокартой</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Меньше минуты на {sources} с этой видеокартой</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Перед началом</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Чем лучше Clipper знает каждый голос, тем больше клипов публикуется автоматически. Индикатор обучения на вкладке «Голоса» покажет, когда голос готов.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Чем лучше Clipper знает каждый голос, тем больше клипов публикуется автоматически. Полоса прогресса на вкладке «Голоса» покажет, когда голос готов.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Пока ни один персонаж не распознаётся.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Во время извлечения можно продолжать подтверждать голоса: это учитывается для ещё не извлечённых источников.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Обучение {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Обучение</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Прогресс {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Готов</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Ещё обучается</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Пока нет подготовленных источников.</value></data>
@@ -3847,4 +3837,37 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● Поиск там, где звучит имя</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Подтвердите {min} фразы персонажа, и Clipper будет распознавать его голос во всём проекте.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>С 3 эталонами голос персонажа уже распознаётся, а поиск по имени выключается сам.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name}: нужен ещё {count} эталон</value></data>
+  <data name="Voices.Enough.Missing.Few" xml:space="preserve"><value>{name}: нужно ещё {count} эталона</value></data>
+  <data name="Voices.Enough.Missing.Many" xml:space="preserve"><value>{name}: нужно ещё {count} эталонов</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name}: нужно ещё {count} эталона</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Начиная с {min} Clipper распознаёт голос персонажа.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Продолжайте: эталонов {count} из {total}</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Ищите разные фразы: спокойные, на крике, шёпотом, издалека.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Продолжайте: обучение ещё идёт</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Ваши последние ответы ещё меняют {changed} из каждых 100 его фраз. Будет достаточно {limit} или меньше либо {many} эталонов.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name}: можно остановиться</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Ваши последние ответы уже почти не меняют распознавание.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Когда эталонов уже {count}, ещё несколько почти не меняют распознавание.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Для этого персонажа отвечать больше не на что.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Чтобы повысить точность, подтвердите фразы другого персонажа (достаточно {count}): Clipper научится их различать.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Можно извлекать</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>{count} ваш персонаж готов.</value></data>
+  <data name="Voices.Enough.AllText.Few" xml:space="preserve"><value>{count} ваших персонажа готовы.</value></data>
+  <data name="Voices.Enough.AllText.Many" xml:space="preserve"><value>{count} ваших персонажей готовы.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>{count} вашего персонажа готово.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Продолжить: {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Больше не нужно</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Продолжайте здесь</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>Готово персонажей: {ready} из {count}</value></data>
+  <data name="Voices.Ready.Few" xml:space="preserve"><value>Готово персонажей: {ready} из {count}</value></data>
+  <data name="Voices.Ready.Many" xml:space="preserve"><value>Готово персонажей: {ready} из {count}</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>Готово персонажей: {ready} из {count}</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Можно извлекать.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Извлекать уже можно, но персонаж {name} ещё не распознаётся.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Извлекать уже можно, но {count} персонаж ещё не распознаётся.</value></data>
+  <data name="Voices.Ready.Missing.Few" xml:space="preserve"><value>Извлекать уже можно, но {count} персонажа ещё не распознаются.</value></data>
+  <data name="Voices.Ready.Missing.Many" xml:space="preserve"><value>Извлекать уже можно, но {count} персонажей ещё не распознаются.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Извлекать уже можно, но {count} персонажа ещё не распознаётся.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Извлекать уже можно; остальные персонажи ещё улучшатся с новыми ответами.</value></data>
 </root>

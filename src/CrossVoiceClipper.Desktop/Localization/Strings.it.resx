@@ -1129,9 +1129,6 @@ Le tue clip.</value></data>
   <data name="Voices.Entry.References.Many" xml:space="preserve"><value>{count} riferimenti</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} riferimenti</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>severità {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>ne manca {count}</value></data>
-  <data name="Voices.Entry.Missing.Many" xml:space="preserve"><value>ne mancano {count}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>ne mancano {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Ancora nessun riferimento</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>molto permissiva</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>permissiva</value></data>
@@ -1139,7 +1136,6 @@ Le tue clip.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>severa</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>molto severa</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>personalizzata</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automatica</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Riconosciuto</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Servono altri campioni</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Assegnagli dei campioni</value></data>
@@ -1184,11 +1180,11 @@ Le tue clip.</value></data>
   <data name="Voices.Character.Recognized.Many" xml:space="preserve"><value>✓ {count} riferimenti</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} riferimenti</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} di {min} riferimenti</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>La sua voce è riconosciuta; con 5 o più riferimenti vari funziona meglio. I suggerimenti imparano da ogni risposta: confermarne uno lo rende un riferimento, e «No» indica che non è questo personaggio.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Manca ancora {count} riferimento perché la sua voce sia riconosciuta; con 5 o più vari funziona meglio. Fino ad allora, le sue frasi non vengono riconosciute né estratte come sue.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>Mancano ancora {count} riferimenti perché la sua voce sia riconosciuta; con 5 o più vari funziona meglio. Fino ad allora, le sue frasi non vengono riconosciute né estratte come sue.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Mancano ancora {count} riferimenti perché la sua voce sia riconosciuta; con 5 o più vari funziona meglio. Fino ad allora, le sue frasi non vengono riconosciute né estratte come sue.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Assegna a questo personaggio almeno {min} campioni in «Campioni da assegnare»; con 5 o più riferimenti vari funziona meglio.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>La sua voce è riconosciuta; con 10 o più riferimenti vari funziona meglio. I suggerimenti imparano da ogni risposta: confermarne uno lo rende un riferimento, e «No» indica che non è questo personaggio.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Manca ancora {count} riferimento perché la sua voce sia riconosciuta; con 10 o più vari funziona meglio. Fino ad allora, le sue frasi non vengono riconosciute né estratte come sue.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>Mancano ancora {count} riferimenti perché la sua voce sia riconosciuta; con 10 o più vari funziona meglio. Fino ad allora, le sue frasi non vengono riconosciute né estratte come sue.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Mancano ancora {count} riferimenti perché la sua voce sia riconosciuta; con 10 o più vari funziona meglio. Fino ad allora, le sue frasi non vengono riconosciute né estratte come sue.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Assegna a questo personaggio almeno {min} campioni in «Campioni da assegnare»; con 10 o più riferimenti vari funziona meglio.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Un'intera fonte è sua perché l'hai confermato tu. Per riconoscere la sua voce nelle altre fonti, assegna a questo personaggio almeno {min} riferimenti.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Ancora nessun riferimento né suggerimento.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · confermato da te</value></data>
@@ -1197,24 +1193,20 @@ Le tue clip.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Molto simile</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Simile</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Già di {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Quanto è stabile il riconoscimento di {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>I tuoi progressi con {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Severità automatica · somiglianza minima {similarity} % · vantaggio {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Severità impostata a mano · somiglianza minima {similarity} % · vantaggio {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Impostala a mano</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Rimetti in automatico</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>La barra indica quanto poco le tue ultime risposte cambiano ancora ciò che viene riconosciuto, non se i riferimenti sono corretti; la severità si regola da sola in base a esse.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>La barra indica quanto poco le tue ultime risposte cambiano ancora ciò che viene riconosciuto, non se i riferimenti sono corretti; la severità la imposti tu.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>La barra si riempie con le tue risposte; quando è piena, puoi fermarti. Confermarne altre non la fa mai scendere. La severità si regola da sola in base alle risposte.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>La barra si riempie con le tue risposte; quando è piena, puoi fermarti. Confermarne altre non la fa mai scendere. La severità la imposti tu.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Serve ancora {count} riferimento: l'indicatore parte quando la sua voce è riconosciuta.</value></data>
   <data name="Voices.Meter.Missing.Many" xml:space="preserve"><value>Servono ancora {count} riferimenti: l'indicatore parte quando la sua voce è riconosciuta.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Servono ancora {count} riferimenti: l'indicatore parte quando la sua voce è riconosciuta.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>In apprendimento</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Quasi pronto</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Riconosciuto · risposte stabili al {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Riconosciuto · in apprendimento</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Di ciò che somiglia a {name}, Clipper decide già il {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Di ciò che somiglia a {name}, Clipper decide già il {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>La barra misura quanto poco cambiano ancora le tue ultime risposte: parte dopo qualche altra risposta.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Stabile</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} riferimento</value></data>
   <data name="Voices.References.Line.Many" xml:space="preserve"><value>{count} riferimenti</value></data>
@@ -1236,9 +1228,9 @@ Le tue clip.</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} file</value></data>
   <data name="Voices.Count.Files.Many" xml:space="preserve"><value>{count} file</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} file</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} dubbia andrebbe in revisione</value></data>
-  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>{count} dubbie andrebbero in revisione</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} dubbie andrebbero in revisione</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>Un'altra dubbia si decide nella Libreria, non qui.</value></data>
+  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>Altre {count} dubbie si decidono nella Libreria, non qui.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Altre {count} dubbie si decidono nella Libreria, non qui.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Rimuovi personaggio</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Rimuovere {name}?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>{count} riferimento di questo personaggio non viene più usato e quel campione torna in «Campioni da assegnare». Nessun audio viene eliminato.</value></data>
@@ -1384,11 +1376,10 @@ Le tue clip.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Circa {time} per {sources} su questa scheda grafica</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Meno di un minuto per {sources} su questa scheda grafica</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Prima di iniziare</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Più Clipper conosce ogni voce, più clip vengono pubblicate da sole. L'indicatore di apprendimento in Voci ti dice quando una voce è pronta.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Più Clipper conosce ogni voce, più clip vengono pubblicate da sole. La barra dei progressi in Voci ti dice quando una voce è pronta.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Ancora nessun personaggio riconosciuto.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Puoi continuare a confermare voci durante l'estrazione: vale per le fonti non ancora estratte.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Apprendimento {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>In apprendimento</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Progressi {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Pronta</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Ancora in apprendimento</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Ancora nessuna fonte preparata.</value></data>
@@ -3667,4 +3658,33 @@ Le tue clip.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Si cerca dove dicono il suo nome</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Conferma {min} delle sue frasi e Clipper riconoscerà la sua voce in tutto il progetto.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Con 3 riferimenti la voce di un personaggio viene riconosciuta, e la ricerca del suo nome si disattiva da sola.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>A {name} manca {count} riferimento</value></data>
+  <data name="Voices.Enough.Missing.Many" xml:space="preserve"><value>A {name} mancano {count} riferimenti</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>A {name} mancano {count} riferimenti</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Con {min}, Clipper inizia a riconoscere la sua voce.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Continua: {count} di {total} riferimenti</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Cerca frasi diverse: calme, urlate, sussurrate, da lontano.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Continua: sta ancora imparando</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Le tue ultime risposte cambiano ancora {changed} sue frasi su 100. Basterà arrivare a {limit} o meno, oppure a {many} riferimenti.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Con {name} puoi fermarti</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Le tue ultime risposte non cambiano quasi più ciò che viene riconosciuto.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Con {count} riferimenti, qualcuno in più non cambia quasi nulla di ciò che viene riconosciuto.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Non resta nessuna sua frase a cui rispondere.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Se vuoi affinare ancora, conferma {count} frasi di un altro personaggio: Clipper impara a distinguerli.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Ora puoi estrarre</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>Il tuo {count} personaggio è pronto.</value></data>
+  <data name="Voices.Enough.AllText.Many" xml:space="preserve"><value>I tuoi {count} personaggi sono pronti.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>I tuoi {count} personaggi sono pronti.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Continua con {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Non ne servono altri</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Continua da qui</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{ready} di {count} personaggio pronto</value></data>
+  <data name="Voices.Ready.Many" xml:space="preserve"><value>{ready} di {count} personaggi pronti</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready} di {count} personaggi pronti</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Ora puoi estrarre.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Puoi già estrarre, ma {name} non è ancora riconosciuto.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Puoi già estrarre, ma {count} personaggio non è ancora riconosciuto.</value></data>
+  <data name="Voices.Ready.Missing.Many" xml:space="preserve"><value>Puoi già estrarre, ma {count} personaggi non sono ancora riconosciuti.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Puoi già estrarre, ma {count} personaggi non sono ancora riconosciuti.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Puoi già estrarre; gli altri migliorano ancora con più risposte.</value></data>
 </root>

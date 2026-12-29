@@ -24,9 +24,6 @@ import {
   activity, compositionStages, compositionText, compositionWorking, consoleText, estimate, failedCode, isActiveRow, names, rightText, stages, stageText, timeLeft, timeWorked,
 } from './text';
 
-/** From 80 % a character reads «Lista», under it «Aún aprendiendo» (D93). */
-const ReadyLearning = 0.8;
-
 type Blocked = 'noPrepared' | 'noVoices' | string;
 
 function blockedKeys(blocked: Blocked): { title: string; text: string; action: string; error: boolean } {
@@ -158,14 +155,14 @@ function Before({ projectId, projectName, templateName, extraction, nav }: {
         <div className="extraction-voices" data-testid="ExtractionVoiceList">
           {recognized.length === 0 && <div className="small muted">{t('Extraction.Before.None')}</div>}
           {recognized.map(v => {
-            const ready = v.learning !== null && v.learning >= ReadyLearning;
+            const ready = v.progress !== null && v.progress >= 1;
             return (
               <div key={v.id} className="extraction-voice" data-voice={v.id}>
                 <div className="voice-avatar" style={{ width: 40, height: 40 }}>{initials(v.name)}</div>
                 <div className="grow">
                   <div className="strong ellipsis">{v.name}</div>
                   <div className="small secondary" style={{ marginTop: 2 }}>
-                    {v.learning !== null ? tf('Extraction.Voice.Learning', { percent: Math.round(v.learning * 100) }) : t('Extraction.Voice.StillLearning')}
+                    {tf('Extraction.Voice.Learning', { percent: Math.round((v.progress ?? 0) * 100) })}
                   </div>
                   <div className="small" style={{ marginTop: 4, color: ready ? 'var(--active)' : 'var(--warning)' }}>{t(ready ? 'Extraction.Voice.Ready' : 'Extraction.Voice.NotReady')}</div>
                 </div>

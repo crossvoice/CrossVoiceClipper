@@ -1107,8 +1107,6 @@ Dina klipp.</value></data>
   <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} referens</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} referenser</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>stränghet: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>{count} saknas</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>{count} saknas</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Inga referenser än</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>mycket tillåtande</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>tillåtande</value></data>
@@ -1116,7 +1114,6 @@ Dina klipp.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>sträng</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>mycket sträng</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>anpassad</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automatisk</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Känns igen</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Behöver fler röstprov</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Tilldela röstprov</value></data>
@@ -1159,10 +1156,10 @@ Dina klipp.</value></data>
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} referens</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} referenser</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} av {min} referenser</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Rösten känns igen; 5 eller fler varierade referenser fungerar bättre. Förslagen lär sig av varje svar: att bekräfta ett gör det till en referens, och ”Nej” anger att det inte är den här rollfiguren.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>{count} referens till, så känns rösten igen; 5 eller fler varierade fungerar bättre. Till dess känns fraserna inte igen och extraheras inte som rollfigurens.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>{count} referenser till, så känns rösten igen; 5 eller fler varierade fungerar bättre. Till dess känns fraserna inte igen och extraheras inte som rollfigurens.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Tilldela rollfiguren minst {min} röstprov i ”Röstprov att tilldela”; 5 eller fler varierade referenser fungerar bättre.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Rösten känns igen; 10 eller fler varierade referenser fungerar bättre. Förslagen lär sig av varje svar: att bekräfta ett gör det till en referens, och ”Nej” anger att det inte är den här rollfiguren.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>{count} referens till, så känns rösten igen; 10 eller fler varierade fungerar bättre. Till dess känns fraserna inte igen och extraheras inte som rollfigurens.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>{count} referenser till, så känns rösten igen; 10 eller fler varierade fungerar bättre. Till dess känns fraserna inte igen och extraheras inte som rollfigurens.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Tilldela rollfiguren minst {min} röstprov i ”Röstprov att tilldela”; 10 eller fler varierade referenser fungerar bättre.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>En hel källa tillhör rollfiguren eftersom du har bekräftat det. För att känna igen rösten i de andra källorna, tilldela rollfiguren minst {min} referenser.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Inga referenser eller förslag än.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · bekräftad av dig</value></data>
@@ -1171,23 +1168,19 @@ Dina klipp.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Mycket lik</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Lik</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Tillhör redan {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Hur stabil igenkänningen av {name} är</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Dina framsteg med {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Automatisk stränghet · minsta likhet {similarity} % · försprång {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Manuellt inställd stränghet · minsta likhet {similarity} % · försprång {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Ställ in manuellt</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Tillbaka till automatisk</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Stapeln visar hur lite dina senaste svar fortfarande ändrar det som känns igen, inte om referenserna är rätt; strängheten anpassar sig själv efter dem.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Stapeln visar hur lite dina senaste svar fortfarande ändrar det som känns igen, inte om referenserna är rätt; strängheten har ställts in manuellt.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Stapeln fylls av dina svar; när den är full kan du sluta. Den sjunker aldrig för att du bekräftar fler. Strängheten anpassar sig själv efter svaren.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Stapeln fylls av dina svar; när den är full kan du sluta. Den sjunker aldrig för att du bekräftar fler. Strängheten har ställts in manuellt.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Det behövs {count} referens till: mätaren startar när rösten känns igen.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Det behövs {count} referenser till: mätaren startar när rösten känns igen.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Lär sig</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Nästan klar</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Känns igen · svar {percent} % stabila</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Känns igen · lär sig</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Av det som låter som {name} avgör Clipper redan {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Av det som låter som {name} avgör Clipper redan {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Stapeln mäter hur lite dina senaste svar fortfarande ändrar: den startar efter några svar till.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Stabil</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} referens</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} referenser</value></data>
@@ -1206,8 +1199,8 @@ Dina klipp.</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} fraser</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} fil</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} filer</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} osäker skulle hamna i granskning</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} osäkra skulle hamna i granskning</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} osäker till avgör du i biblioteket, inte här.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} osäkra till avgör du i biblioteket, inte här.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Ta bort rollfigur</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Ta bort {name}?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Rollfigurens {count} referens används inte längre och det röstprovet går tillbaka till ”Röstprov att tilldela”. Inget ljud raderas.</value></data>
@@ -1336,11 +1329,10 @@ Dina klipp.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Cirka {time} för {sources} på det här grafikkortet</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Mindre än en minut för {sources} på det här grafikkortet</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Innan du börjar</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Ju bättre Clipper känner varje röst, desto fler klipp publiceras av sig själva. Inlärningsmätaren i Röster visar när en röst är klar.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Ju bättre Clipper känner varje röst, desto fler klipp publiceras av sig själva. Framstegsstapeln i Röster visar när en röst är klar.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Ingen rollfigur känns igen än.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Du kan fortsätta bekräfta röster under extraheringen: det gäller för de källor som inte har extraherats än.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Inlärning {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Lär sig</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Framsteg {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Klar</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Lär sig fortfarande</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Ingen källa är förberedd än.</value></data>
@@ -3487,4 +3479,29 @@ Dina klipp.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Letar där namnet nämns</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bekräfta {min} av rollfigurens fraser så känner Clipper igen rösten i hela projektet.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Med 3 referenser känns en rollfigurs röst igen, och sökningen efter namnet stängs av automatiskt.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name} behöver {count} referens till</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} behöver {count} referenser till</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Med {min} börjar Clipper känna igen rösten.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Fortsätt: {count} av {total} referenser</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Leta efter olika fraser: lugnt, skrikande, viskande, på avstånd.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Fortsätt: Clipper lär sig fortfarande</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Dina senaste svar ändrar fortfarande {changed} av varje 100 av rollfigurens fraser. Det räcker vid {limit} eller färre, eller med {many} referenser.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Du kan sluta med {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Dina senaste svar ändrar knappt längre det som känns igen.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Med {count} referenser ändrar några till knappt det som känns igen.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Det finns inget mer att svara på för den här rollfiguren.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Vill du förfina det mer, bekräfta {count} fraser från en annan rollfigur: Clipper lär sig skilja dem åt.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Du kan extrahera nu</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>Din {count} rollfigur är klar.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>Dina {count} rollfigurer är klara.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Fortsätt med {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Behöver inga fler</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Fortsätt här</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{ready} av {count} rollfigur klar</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready} av {count} rollfigurer klara</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Du kan extrahera nu.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Du kan extrahera nu, men {name} känns inte igen än.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Du kan extrahera nu, men {count} rollfigur känns inte igen än.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Du kan extrahera nu, men {count} rollfigurer känns inte igen än.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Du kan extrahera nu; de andra blir fortfarande bättre med fler svar.</value></data>
 </root>

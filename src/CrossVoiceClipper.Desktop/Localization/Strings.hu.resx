@@ -1107,8 +1107,6 @@ Saját klipjeid.</value></data>
   <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} referencia</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} referencia</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>szigorúság: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>{count} hiányzik</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>{count} hiányzik</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Még nincs referencia</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>nagyon engedékeny</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>engedékeny</value></data>
@@ -1116,7 +1114,6 @@ Saját klipjeid.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>szigorú</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>nagyon szigorú</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>egyéni</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automatikus</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Felismerve</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Több hangminta kell</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Rendelj hozzá hangmintákat</value></data>
@@ -1159,10 +1156,10 @@ Saját klipjeid.</value></data>
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} referencia</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} referencia</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} / {min} referencia</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>A hangját már felismeri a Clipper; 5 vagy több változatos referenciával jobban működik. A javaslatok minden válaszból tanulnak: ha megerősítesz egyet, referencia lesz belőle, a „Nem” pedig azt jelzi, hogy nem ez a karakter.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Még {count} referencia, és felismerhető lesz a hangja; 5 vagy több változatos referenciával jobban működik. Addig a Clipper nem ismeri fel és nem nyeri ki a mondatait az övéiként.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Még {count} referencia, és felismerhető lesz a hangja; 5 vagy több változatos referenciával jobban működik. Addig a Clipper nem ismeri fel és nem nyeri ki a mondatait az övéiként.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Rendelj hozzá legalább {min} hangmintát a „Kiosztandó hangminták” részben; 5 vagy több változatos referenciával jobban működik.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>A hangját már felismeri a Clipper; 10 vagy több változatos referenciával jobban működik. A javaslatok minden válaszból tanulnak: ha megerősítesz egyet, referencia lesz belőle, a „Nem” pedig azt jelzi, hogy nem ez a karakter.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Még {count} referencia, és felismerhető lesz a hangja; 10 vagy több változatos referenciával jobban működik. Addig a Clipper nem ismeri fel és nem nyeri ki a mondatait az övéiként.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Még {count} referencia, és felismerhető lesz a hangja; 10 vagy több változatos referenciával jobban működik. Addig a Clipper nem ismeri fel és nem nyeri ki a mondatait az övéiként.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Rendelj hozzá legalább {min} hangmintát a „Kiosztandó hangminták” részben; 10 vagy több változatos referenciával jobban működik.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Egy teljes forrás az övé, mert te megerősítetted. Hogy a többi forrásban is felismerhető legyen a hangja, rendelj hozzá legalább {min} referenciát.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Még nincs se referenciája, se javaslata.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · általad megerősítve</value></data>
@@ -1171,23 +1168,19 @@ Saját klipjeid.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Nagyon hasonló</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Hasonló</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Már hozzárendelve: {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Mennyire stabil {name} felismerése</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Így állsz: {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Automatikus szigorúság · minimális hasonlóság: {similarity} % · előny: {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Kézzel beállított szigorúság · minimális hasonlóság: {similarity} % · előny: {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Beállítás kézzel</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Vissza automatikusra</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>A sáv azt mutatja, mennyire kevéssé változtatnak már a legutóbbi válaszaid azon, amit a Clipper felismer, és nem azt, hogy helyesek-e a referenciák; a szigorúság magától igazodik hozzájuk.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>A sáv azt mutatja, mennyire kevéssé változtatnak már a legutóbbi válaszaid azon, amit a Clipper felismer, és nem azt, hogy helyesek-e a referenciák; a szigorúságot te állítod be.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>A sáv a válaszaiddal telik meg; ha megtelt, abbahagyhatod. A további megerősítésektől soha nem csökken. A szigorúság magától igazodik a válaszokhoz.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>A sáv a válaszaiddal telik meg; ha megtelt, abbahagyhatod. A további megerősítésektől soha nem csökken. A szigorúságot te állítod be.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Még {count} referencia kell: a mérő akkor indul el, amikor a Clipper már felismeri a hangját.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Még {count} referencia kell: a mérő akkor indul el, amikor a Clipper már felismeri a hangját.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Tanul</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Majdnem kész</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Felismerve · a válaszok {percent} %-a stabil</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Felismerve · tanul</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Ami {name} hangjára hasonlít, annak {percent} %-áról a Clipper már maga dönt; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Ami {name} hangjára hasonlít, annak {percent} %-áról a Clipper már maga dönt.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>A sáv azt méri, mennyire kevéssé változtatnak már a legutóbbi válaszaid: néhány további válasz után indul el.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Stabil</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} referencia</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} referencia</value></data>
@@ -1206,8 +1199,8 @@ Saját klipjeid.</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} mondat</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} fájl</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} fájl</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} kétes ellenőrzésre kerülne</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} kétes ellenőrzésre kerülne</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>További {count} kétesről a Könyvtárban döntesz, nem itt.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>További {count} kétesről a Könyvtárban döntesz, nem itt.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Karakter eltávolítása</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Eltávolítod a(z) {name} karaktert?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>{count} referenciáját a Clipper többé nem használja, és ez a hangminta visszakerül a „Kiosztandó hangminták” közé. Egyetlen hanganyag sem törlődik.</value></data>
@@ -1336,11 +1329,10 @@ Saját klipjeid.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>{sources} esetén körülbelül {time} ezen a videokártyán</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>{sources} esetén kevesebb, mint egy perc ezen a videokártyán</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Mielőtt elkezded</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Minél jobban ismeri a Clipper az egyes hangokat, annál több klipet tesz közzé magától. A Hangok lapon a tanulásmérő mutatja meg, mikor áll készen egy hang.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Minél jobban ismeri a Clipper az egyes hangokat, annál több klipet tesz közzé magától. A Hangok lapon a haladást jelző sáv mutatja meg, mikor áll készen egy hang.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Még nincs felismert karakter.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>A kinyerés közben is megerősíthetsz hangokat: ez a még ki nem nyert forrásoknál számít.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Tanulás: {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Tanul</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Haladás: {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Kész</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Még tanul</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Még nincs előkészített forrás.</value></data>
@@ -3487,4 +3479,29 @@ Saját klipjeid.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Keresés ott, ahol elhangzik a neve</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Erősítsd meg {min} mondatát, és a Clipper az egész projektben felismeri a hangját.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>3 referenciával a Clipper már felismeri egy karakter hangját, és a név szerinti keresés magától kikapcsol.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name}: még {count} referencia kell</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name}: még {count} referencia kell</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>{min} referenciától a Clipper már elkezdi felismerni a hangját.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Folytasd: {count} / {total} referencia</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Keress eltérő mondatokat: nyugodt, kiabált, suttogott, távoli.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Folytasd: a Clipper még tanul</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>A legutóbbi válaszaid még {changed} mondatát változtatják meg minden 100-ból. Elég lesz {limit} vagy kevesebb, illetve {many} referencia.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name}: már abbahagyhatod</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>A legutóbbi válaszaid már alig változtatnak azon, amit a Clipper felismer.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>{count} referenciánál néhány további már alig változtat azon, amit a Clipper felismer.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Nem maradt tőle megválaszolható mondat.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Ha tovább finomítanád, erősítsd meg egy másik karakter {count} mondatát: a Clipper megtanulja megkülönböztetni őket.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Már kinyerheted a klipeket</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>{count} karaktered készen áll.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>Mind a {count} karaktered készen áll.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Folytatás: {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Nem kell több</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Itt folytasd</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{ready} / {count} karakter kész</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready} / {count} karakter kész</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Már kinyerheted a klipeket.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Már kinyerheted a klipeket, de {name} hangját a Clipper még nem ismeri fel.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Már kinyerheted a klipeket, de {count} karaktert a Clipper még nem ismer fel.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Már kinyerheted a klipeket, de {count} karaktert a Clipper még nem ismer fel.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Már kinyerheted a klipeket; a többi karakter további válaszokkal még javul.</value></data>
 </root>

@@ -1107,8 +1107,6 @@
   <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} δείγμα αναφοράς</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} δείγματα αναφοράς</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>{step} αυστηρότητα</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>λείπει {count}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>λείπουν {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Χωρίς δείγματα αναφοράς ακόμη</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>πολύ χαλαρή</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>χαλαρή</value></data>
@@ -1116,7 +1114,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>αυστηρή</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>πολύ αυστηρή</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>προσαρμοσμένη</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>αυτόματη</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Αναγνωρίζεται</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Λείπουν δείγματα</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Αναθέστε του δείγματα</value></data>
@@ -1159,10 +1156,10 @@
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} δείγμα αναφοράς</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} δείγματα αναφοράς</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} από {min} δείγματα αναφοράς</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Η φωνή του αναγνωρίζεται. Με 5 ή περισσότερα διαφορετικά δείγματα αναφοράς, ακόμη καλύτερα. Οι προτάσεις μαθαίνουν από κάθε απάντηση: αν επιβεβαιώσετε μία, γίνεται δείγμα αναφοράς, και το «Όχι» δηλώνει ότι δεν είναι αυτός ο χαρακτήρας.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Χρειάζεται ακόμη {count} δείγμα αναφοράς για να αναγνωρίζεται η φωνή του. Με 5 ή περισσότερα διαφορετικά, ακόμη καλύτερα. Ως τότε, οι φράσεις του δεν αναγνωρίζονται ούτε περνούν ως δικές του στην εξόρυξη.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Χρειάζονται ακόμη {count} δείγματα αναφοράς για να αναγνωρίζεται η φωνή του. Με 5 ή περισσότερα διαφορετικά, ακόμη καλύτερα. Ως τότε, οι φράσεις του δεν αναγνωρίζονται ούτε περνούν ως δικές του στην εξόρυξη.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Αναθέστε του τουλάχιστον {min} δείγματα στα «Δείγματα προς ανάθεση». Με 5 ή περισσότερα διαφορετικά δείγματα αναφοράς, ακόμη καλύτερα.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Η φωνή του αναγνωρίζεται. Με 10 ή περισσότερα διαφορετικά δείγματα αναφοράς, ακόμη καλύτερα. Οι προτάσεις μαθαίνουν από κάθε απάντηση: αν επιβεβαιώσετε μία, γίνεται δείγμα αναφοράς, και το «Όχι» δηλώνει ότι δεν είναι αυτός ο χαρακτήρας.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Χρειάζεται ακόμη {count} δείγμα αναφοράς για να αναγνωρίζεται η φωνή του. Με 10 ή περισσότερα διαφορετικά, ακόμη καλύτερα. Ως τότε, οι φράσεις του δεν αναγνωρίζονται ούτε περνούν ως δικές του στην εξόρυξη.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Χρειάζονται ακόμη {count} δείγματα αναφοράς για να αναγνωρίζεται η φωνή του. Με 10 ή περισσότερα διαφορετικά, ακόμη καλύτερα. Ως τότε, οι φράσεις του δεν αναγνωρίζονται ούτε περνούν ως δικές του στην εξόρυξη.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Αναθέστε του τουλάχιστον {min} δείγματα στα «Δείγματα προς ανάθεση». Με 10 ή περισσότερα διαφορετικά δείγματα αναφοράς, ακόμη καλύτερα.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Μια ολόκληρη πηγή είναι δική του επειδή το δηλώσατε εσείς. Για να αναγνωρίζεται η φωνή του στις άλλες πηγές, αναθέστε του τουλάχιστον {min} δείγματα αναφοράς.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Δεν υπάρχουν ακόμη δείγματα αναφοράς ούτε προτάσεις.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · επιβεβαιώθηκε από εσάς</value></data>
@@ -1171,23 +1168,19 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Πολύ παρόμοια</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Παρόμοια</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Ήδη: {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Πόσο σταθερή είναι η αναγνώριση του χαρακτήρα {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Η πρόοδός σας: {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Αυτόματη αυστηρότητα · ελάχιστη ομοιότητα {similarity} % · προβάδισμα {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Χειροκίνητη αυστηρότητα · ελάχιστη ομοιότητα {similarity} % · προβάδισμα {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Χειροκίνητη ρύθμιση</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Επιστροφή στην αυτόματη</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Η γραμμή δείχνει πόσο λίγο αλλάζουν πλέον οι τελευταίες απαντήσεις σας αυτό που αναγνωρίζεται, όχι αν τα δείγματα αναφοράς είναι σωστά. Η αυστηρότητα προσαρμόζεται μόνη της σε αυτές.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Η γραμμή δείχνει πόσο λίγο αλλάζουν πλέον οι τελευταίες απαντήσεις σας αυτό που αναγνωρίζεται, όχι αν τα δείγματα αναφοράς είναι σωστά. Η αυστηρότητα έχει οριστεί χειροκίνητα.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Η γραμμή γεμίζει με τις απαντήσεις σας· όταν γεμίσει, μπορείτε να σταματήσετε. Όσα ακόμη κι αν επιβεβαιώσετε, δεν μειώνεται ποτέ. Η αυστηρότητα προσαρμόζεται μόνη της στις απαντήσεις.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Η γραμμή γεμίζει με τις απαντήσεις σας· όταν γεμίσει, μπορείτε να σταματήσετε. Όσα ακόμη κι αν επιβεβαιώσετε, δεν μειώνεται ποτέ. Η αυστηρότητα έχει οριστεί χειροκίνητα.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Χρειάζεται ακόμη {count} δείγμα αναφοράς: ο μετρητής ξεκινά μόλις αναγνωριστεί η φωνή του.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Χρειάζεται ακόμη {count} δείγματα αναφοράς: ο μετρητής ξεκινά μόλις αναγνωριστεί η φωνή του.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Μαθαίνει</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Σχεδόν έτοιμη</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Αναγνωρίζεται · απαντήσεις {percent} % σταθερές</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Αναγνωρίζεται · μαθαίνει</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Από τις φράσεις που μοιάζουν με τη φωνή του χαρακτήρα {name}, το Clipper αποφασίζει ήδη μόνο του για το {percent} %, ενώ {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Από τις φράσεις που μοιάζουν με τη φωνή του χαρακτήρα {name}, το Clipper αποφασίζει ήδη μόνο του για το {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Η γραμμή μετρά πόσο λίγο αλλάζουν πλέον οι τελευταίες απαντήσεις σας: ξεκινά ύστερα από μερικές ακόμη απαντήσεις.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Σταθερή</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} δείγμα αναφοράς</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} δείγματα αναφοράς</value></data>
@@ -1206,8 +1199,8 @@
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} φράσεις</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} αρχείο</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} αρχεία</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} αμφίβολη θα πήγαινε για έλεγχο</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} αμφίβολες θα πήγαιναν για έλεγχο</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>Για ακόμη {count} αμφίβολη αποφασίζετε στη Βιβλιοθήκη, όχι εδώ.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Για ακόμη {count} αμφίβολες αποφασίζετε στη Βιβλιοθήκη, όχι εδώ.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Αφαίρεση χαρακτήρα</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Αφαίρεση του χαρακτήρα {name};</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Το {count} δείγμα αναφοράς του παύει να χρησιμοποιείται και το δείγμα αυτό επιστρέφει στα «Δείγματα προς ανάθεση». Δεν διαγράφεται κανένας ήχος.</value></data>
@@ -1336,11 +1329,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Περίπου {time} για {sources} σε αυτή την κάρτα γραφικών</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Λιγότερο από ένα λεπτό για {sources} σε αυτή την κάρτα γραφικών</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Πριν ξεκινήσετε</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Όσο καλύτερα γνωρίζει το Clipper κάθε φωνή, τόσο περισσότερα κλιπ δημοσιεύονται μόνα τους. Ο μετρητής εκμάθησης στις Φωνές σάς δείχνει πότε μια φωνή είναι έτοιμη.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Όσο καλύτερα γνωρίζει το Clipper κάθε φωνή, τόσο περισσότερα κλιπ δημοσιεύονται μόνα τους. Η γραμμή προόδου στις Φωνές σάς δείχνει πότε μια φωνή είναι έτοιμη.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Κανένας χαρακτήρας δεν αναγνωρίζεται ακόμη.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Μπορείτε να συνεχίσετε να επιβεβαιώνετε φωνές κατά την εξόρυξη: ισχύει για τις πηγές στις οποίες δεν έχει γίνει ακόμη εξόρυξη.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Εκμάθηση {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Μαθαίνει</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Πρόοδος {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Έτοιμη</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Μαθαίνει ακόμη</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Καμία πηγή δεν έχει προετοιμαστεί ακόμη.</value></data>
@@ -3487,4 +3479,29 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● Αναζήτηση όπου ακούγεται το όνομά του</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Επιβεβαιώστε {min} φράσεις του και το Clipper θα αναγνωρίζει τη φωνή του σε όλο το έργο.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Με 3 δείγματα αναφοράς η φωνή ενός χαρακτήρα αναγνωρίζεται πλέον και η αναζήτηση με το όνομά του απενεργοποιείται μόνη της.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name}: χρειάζεται ακόμη {count} δείγμα αναφοράς</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name}: χρειάζονται ακόμη {count} δείγματα αναφοράς</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Με {min}, το Clipper αρχίζει να αναγνωρίζει τη φωνή του χαρακτήρα.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Συνεχίστε: {count} από {total} δείγματα αναφοράς</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Βρείτε διαφορετικές φράσεις: ήρεμες, φωναχτές, ψιθυριστές, από μακριά.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Συνεχίστε: μαθαίνει ακόμη</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Οι τελευταίες απαντήσεις σας αλλάζουν ακόμη {changed} στις 100 φράσεις του χαρακτήρα. Θα αρκεί με {limit} ή λιγότερες, ή με {many} δείγματα αναφοράς.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Μπορείτε να σταματήσετε με: {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Οι τελευταίες απαντήσεις σας σχεδόν δεν αλλάζουν πια αυτό που αναγνωρίζεται.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Με {count} δείγματα αναφοράς, μερικά ακόμη σχεδόν δεν αλλάζουν αυτό που αναγνωρίζεται.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Δεν απομένει καμία φράση του χαρακτήρα για απάντηση.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Αν θέλετε μεγαλύτερη ακρίβεια, επιβεβαιώστε {count} φράσεις ενός άλλου χαρακτήρα: το Clipper μαθαίνει να τους ξεχωρίζει.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Μπορείτε να κάνετε εξόρυξη</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>Ο {count} χαρακτήρας σας είναι έτοιμος.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>Οι {count} χαρακτήρες σας είναι έτοιμοι.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Συνέχεια με: {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Δεν χρειάζεται άλλα</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Συνεχίστε εδώ</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{ready} από {count} χαρακτήρα έτοιμος</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready} από {count} χαρακτήρες έτοιμοι</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Μπορείτε να κάνετε εξόρυξη.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη, αλλά ο χαρακτήρας {name} δεν αναγνωρίζεται ακόμη.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη, αλλά {count} χαρακτήρας δεν αναγνωρίζεται ακόμη.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη, αλλά {count} χαρακτήρες δεν αναγνωρίζονται ακόμη.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη· οι υπόλοιποι βελτιώνονται ακόμη με περισσότερες απαντήσεις.</value></data>
 </root>

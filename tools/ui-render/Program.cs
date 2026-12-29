@@ -89,6 +89,8 @@ static class Program
         var m9 = args.Contains("--m9");
         // D307: «--voices-named» renders «Buscar donde dicen su nombre» on a character's page (261 A, 262); it takes «--es», «--en» or «--languages» too.
         var voicesNamed = args.Contains("--voices-named");
+        // D314: «--voices-enough» renders when a character has enough answers (264 A and C, 265); it takes «--es», «--en» or «--languages» too.
+        var voicesEnough = args.Contains("--voices-enough");
         string[] languages = args.Contains("--es") ? [Languages.Spanish] : args.Contains("--en") ? [Languages.English]
             : Array.IndexOf(args, "--languages") is var some and >= 0 && some + 1 < args.Length ? args[some + 1].Split(',') : [Languages.Spanish, Languages.English];
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
@@ -127,6 +129,7 @@ static class Program
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);
                 else if (libraryOrder) code = await new Renderer(output).RunLibraryOrderAsync();
                 else if (voicesNamed) code = await new Renderer(output).RunVoicesNamedAsync(languages);
+                else if (voicesEnough) code = await new Renderer(output).RunVoicesEnoughAsync(languages);
                 else if (narrow) code = await new Renderer(output).RunNarrowAsync(languages, shellOnly: args.Contains("--shell"));
                 else if (s3 is { } live) await new Renderer(output).RunSourcesAsync(live.Item1, live.Item2);
                 else await new Renderer(output)

@@ -4001,3 +4001,34 @@ loudness of the others, noise and all.
 
 Alternatives considered: cleaning only what the second pass adds, which leaves the same noise in the other lines, where it already was; cleaning every clip, simpler, but it processes voices that have nothing behind them; going back on the
 second pass, which would lose the lines again.
+
+## D314 · 2026-12-27 · Voces says when to stop confirming
+
+I kept confirming phrases without knowing when to stop. The box at the foot of a character's page gave how many phrases would be recognized and how many are doubtful, and I read the doubtful ones as work left. They never reach zero, and they go up
+and down with the automatic strictness.
+
+- **The box says it first** (screen 264 A): how many references are missing, that my answers still change what is recognized, or, in green, that I can stop with that character. The figures go under it, and a button goes on to the character that needs
+  answers, or to Extracción.
+- **The list on the left says it for all of them** (264 C): a bar of ten steps for each character, «No necesita más» or «Sigue por aquí», and at the foot how many are ready, with «Ir a Extracción».
+- **Enough is** 10 references with the meter at 90 % or more, or 40 whatever the meter says, or nothing left to answer. A character whose voice comes from a whole source of its own is ready.
+- **It is advice.** Nothing is blocked: I can extract before, and go on confirming after.
+- **The meter is corrected.** Confirming a phrase the character already had counted as a change, so one with few phrases could never get near 100 %. Its green zone now starts at 90 %, where the rule does.
+- **Two texts go,** since they said nothing about when to stop: «Clipper ya decide el N %», and «Con esta exigencia, en todo el proyecto», which stays only for a character known by a whole source of its own, asked for nothing. The doubtful phrases lose their amber, and the advice «5 o más» becomes «10 o más».
+
+Alternatives considered: a card once a character has enough (264 B), which cannot be missed but stops the rhythm of answering; the meter at 95 %, which asks for 22 references instead of 16 to recognize the same; 20 references whatever the meter says,
+which recognizes a little less with more answers.
+
+## D315 · 2026-12-28 · «Ya puedes parar» stays, and the bar only goes up with my answers
+
+Trying D314 on a series of 62 files, one «No es de la lista» took «Ya puedes extraer» back to «Sigue: aún está aprendiendo», and confirming a scene of the same character took the bar from 91 % to 82 %. The bar was the share of what is recognized that my
+last five answers left as it was, so it goes down each time an answer teaches something: doing it well looked like going back.
+
+- **Once a character has enough, it stays so** whatever the next answers change; only taking answers back, under 10 references, withdraws it. (With fewer than 10 and nothing left to answer, something new to answer does too.) The rule of D314 does not change: it was always measured by its first moment.
+- **The bar says how far I am from enough:** a tenth for each reference up to 10, a little more for each one until the answers settle, and full when I can stop. «Tu avance con X» in place of «Cuánto se ha asentado el reconocimiento de X».
+- **How much my last answers change** is still in the rule, and is only told where it helps: in «Sigue: aún está aprendiendo».
+- **The figures say whose they are.** With every character ready they are everyone's, and I took them for this one's.
+- **Extracción's list** shows the same figure, now «Avance» and not «Aprendizaje», and says «Lista» when Voces says that I can stop.
+- **It does not know whether I am right.** Confirming someone else's phrases fills the bar too, as it could before; the references are there to be listened to again.
+
+Alternatives considered: keeping the old bar and withdrawing the notice only under 80 %, which still goes down when I confirm; asking for 95 %, or for several answers in a row, which recognizes 3 points more at most; no bar at all, since the steps of the
+list already say it, which leaves the page without what I look at while answering.

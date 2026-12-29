@@ -256,7 +256,7 @@ export function ProjectPage({ projectId }: { projectId: string }) {
           the least height it is used at, Voces' characters and samples one above the other. */}
       <div className="tab-body" ref={body} style={{ minHeight: pageLeast(tab, bodyRoom.width, voicesArrangement) }}>
         {tab === 'sources' && <SourcesTab projectId={project.id} addRequest={addSource} onAddRequest={() => setAddSource(0)} workPaused={extraction.data?.workPaused === true} onCountChanged={() => void refresh()} />}
-        {tab === 'voices' && <VoicesTab projectId={project.id} voices={voices} onShowSources={() => setTab('sources')} />}
+        {tab === 'voices' && <VoicesTab projectId={project.id} voices={voices} onShowSources={() => setTab('sources')} onShowExtraction={() => setTab('extraction')} />}
         {tab === 'extraction' && (
           <ExtractionTab projectId={project.id} projectName={project.name} templateName={template?.name ?? null} extraction={extraction}
             onShowSources={() => setTab('sources')} onShowVoices={() => setTab('voices')} />

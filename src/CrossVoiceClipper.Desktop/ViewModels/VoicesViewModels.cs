@@ -53,6 +53,14 @@ public static class VoiceText
     /// <summary>A name error at its field: the help sentence alone for the name codes.</summary>
     public static string NameError(HostApiException ex) => NameCodes.Contains(ex.Code) ? Display.ErrorHelp(ex.Code, ex.Error.Args) : Error(ex);
 
+    /// <summary>D314: a character that needs no more answers; one with a whole source of theirs counts.</summary>
+    public static bool HasEnough(VoiceDto? voice) => voice is { Enough: >= VoiceEnough.Settled } or { State: VoiceState.AnsweredOnly };
+
+    /// <summary>D314: a character's bar of steps, one per reference it needs at least: green once it needs no more.</summary>
+    public static IReadOnlyList<Brush> StepBrushes(VoiceDto? voice, int total) => HasEnough(voice)
+        ? [.. Enumerable.Repeat(BrushOf("Clipper.Active"), total)]
+        : [.. Enumerable.Range(0, total).Select(i => BrushOf(i < (voice?.References ?? 0) ? "Clipper.Accent" : "Clipper.Border"))];
+
     public static Brush BrushOf(string key) => (Brush)Application.Current.FindResource(key);
 }
 
@@ -267,9 +275,14 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
     VoiceDto? Voice => Data?.Voices.FirstOrDefault(v => v.Id == id);
     SingleVoiceQuestionDto? Question => Data?.Questions.FirstOrDefault(q => q.ItemId == id);
     NewVoiceDto? NewVoice => Data?.NewVoices?.FirstOrDefault(n => n.Id == id);
-    int Min => Data?.MinReferences ?? 3;
+    int Total => Data?.Enough?.References ?? 10;
 
     public bool IsCharacter => kind == VoiceEntryKind.Character;
+    /// <summary>D314 (264 C): the bar of steps; a character with only a whole source of theirs has nothing to count.</summary>
+    public bool HasSteps => Voice is { State: not VoiceState.AnsweredOnly };
+    public IReadOnlyList<Brush> StepBrushes => HasSteps ? VoiceText.StepBrushes(Voice, Total) : [];
+    /// <summary>The one more answers help most, told once the character shown needs no more.</summary>
+    bool IsNext => IsCharacter && Data?.Enough?.Next == id && owner.SelectedHasEnough;
     public string Initials => Voice is { } voice ? Display.Initials(voice.Name) : "";
 
     public Geometry Icon => kind switch { VoiceEntryKind.Question => Icons.Mic, VoiceEntryKind.NewVoice => Icons.VoiceQuestion, _ => Icons.Wave };
@@ -292,11 +305,11 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
             {
                 case VoiceEntryKind.Character when Voice is { } voice:
                     if (voice.References == 0) return Loc.Text("Voices.Entry.None");
-                    var count = Loc.Plural("Voices.Entry.References", voice.References);
-                    var second = voice.References < Min
-                        ? Loc.Plural("Voices.Entry.Missing", Min - voice.References)
-                        : Loc.Format("Voices.Entry.Step", ("step", voice.Strictness.Automatic ? Loc.Text("Voices.Step.Automatic") : VoiceText.StepLower(voice.Strictness)));
-                    return Loc.Format("Voices.Join", ("first", count), ("second", second));
+                    var count = voice.References < Total && !VoiceText.HasEnough(voice)
+                        ? Loc.Format("Voices.Character.Progress", ("count", voice.References), ("min", Total))
+                        : Loc.Plural("Voices.Entry.References", voice.References);
+                    return voice.Strictness.Automatic ? count
+                        : Loc.Format("Voices.Join", ("first", count), ("second", Loc.Format("Voices.Entry.Step", ("step", VoiceText.StepLower(voice.Strictness)))));
                 case VoiceEntryKind.Question when Question is { } question:
                     return Loc.Format("Voices.Question.Line", ("kind", owner.KindText(question)));
                 case VoiceEntryKind.NewVoice when NewVoice is { } voice:
@@ -316,7 +329,8 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
     {
         VoiceEntryKind.Character => Voice?.State switch
         {
-            VoiceState.Recognized when Voice.Learning is { } learning => Loc.Format("Voices.State.RecognizedLearned", ("percent", Math.Round(learning * 100))),
+            not VoiceState.AnsweredOnly when VoiceText.HasEnough(Voice) => Loc.Text("Voices.State.Enough"),
+            not null when IsNext => Loc.Text("Voices.State.Next"),
             VoiceState.Recognized => Loc.Text("Voices.State.RecognizedLearning"),
             VoiceState.NeedsMore => Loc.Text("Voices.State.NeedsMore"),
             VoiceState.AnsweredOnly => Loc.Text("Voices.State.AnsweredOnly"),
@@ -332,6 +346,7 @@ public sealed class VoiceEntry(VoicesViewModel owner, VoiceEntryKind kind, Guid 
     {
         VoiceEntryKind.Character => Voice?.State switch
         {
+            not null when IsNext => "Clipper.Accent",
             VoiceState.Recognized or VoiceState.AnsweredOnly => "Clipper.Active",
             VoiceState.NeedsMore => "Clipper.Warning",
             VoiceState.NoReferences when Voice.SearchesName => "Clipper.Accent",
@@ -770,6 +785,7 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
             Deck.Renew();
             owner.RefreshSoon();
         });
+        StopCommand = new RelayCommand(Go);
         ReadStrictness();
     }
 
@@ -788,6 +804,7 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
     public ICommand CustomizeCommand { get; }
     public ICommand FixCommand { get; }
     public ICommand AutomaticCommand { get; }
+    public ICommand StopCommand { get; }
 
     public string Name => Voice?.Name ?? "";
     public double MinSimilarity => Voice?.Strictness.MinSimilarity ?? ProcessingLimits.DefaultMinSimilarity;
@@ -824,27 +841,22 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
     // ------------------------------------------------------------------ the meter and the strictness (D91; D15, D88)
 
     public string MeterTitle => Loc.Format("Voices.Meter.Title", ("name", Name));
-    double? Learning => Voice?.Learning;
-    public bool HasLearning => IsRecognized && Learning is not null;
-    public double LearningPercent => Math.Round((Learning ?? 0) * 100);
-    public string LearningText => Loc.Format("Voices.Meter.Percent", ("percent", LearningPercent));
-    public GridLength LearningStar => new(Math.Max(LearningPercent, 0.001), GridUnitType.Star);
-    public GridLength LearningRestStar => new(Math.Max(100 - LearningPercent, 0.001), GridUnitType.Star);
+    /// <summary>D314: how far its answers are from enough. Answering never takes it down.</summary>
+    public bool HasProgress => IsRecognized && Voice?.Progress is not null;
+    public double ProgressPercent => Math.Round((Voice?.Progress ?? 0) * 100);
+    public string ProgressText => Loc.Format("Voices.Meter.Percent", ("percent", ProgressPercent));
+    public GridLength ProgressStar => new(Math.Max(ProgressPercent, 0.001), GridUnitType.Star);
+    public GridLength ProgressRestStar => new(Math.Max(100 - ProgressPercent, 0.001), GridUnitType.Star);
     /// <summary>The label's column never narrower than its text near 0 % (review).</summary>
-    public GridLength LabelStar => new(Math.Max(LearningPercent, 7), GridUnitType.Star);
-    public GridLength LabelRestStar => new(Math.Max(100 - Math.Max(LearningPercent, 7), 0.001), GridUnitType.Star);
+    public GridLength LabelStar => new(Math.Max(ProgressPercent, 7), GridUnitType.Star);
+    public GridLength LabelRestStar => new(Math.Max(100 - Math.Max(ProgressPercent, 7), 0.001), GridUnitType.Star);
     public string MeterText
     {
         get
         {
             if (!IsRecognized)
                 return Voice is { State: VoiceState.AnsweredOnly } ? "" : Loc.Plural("Voices.Meter.Missing", Math.Max(1, Min - (Voice?.References ?? 0)));
-            var percent = Math.Round((Voice?.Security ?? 1) * 100);
-            var decided = Count is { } count
-                ? Loc.Format("Voices.Meter.Decided", ("name", Name), ("percent", percent), ("doubtful", Loc.Plural("Voices.Count.Doubtful", count.Doubtful)))
-                : Loc.Format("Voices.Meter.DecidedShort", ("name", Name), ("percent", percent));
-            var learning = Loc.Text(Learning is null ? "Voices.Meter.StillLearning" : Automatic ? "Voices.Meter.Text" : "Voices.Meter.TextManual");
-            return decided + " " + learning;
+            return Loc.Text(Automatic ? "Voices.Meter.Text" : "Voices.Meter.TextManual");
         }
     }
     public bool ShowMeter => Voice is not null && Voice.State != VoiceState.AnsweredOnly;
@@ -951,10 +963,68 @@ public sealed class CharacterPanel : ObservableObject, IPhrasePanel
         await _owner.RefreshAsync();
     }
 
+    // ------------------------------------------------------------------ when to stop (D314: 264 A, 265)
+
+    VoicesEnoughDto? Together => _owner.Data?.Enough;
+    int Characters => _owner.Data?.Voices.Count ?? 0;
+    /// <summary>One with only a whole source of theirs is asked for nothing, so it keeps the count alone.</summary>
+    public bool HasStop => Together is not null && Voice is { State: not VoiceState.AnsweredOnly };
+    public bool HasEnough => HasStop && VoiceText.HasEnough(Voice);
+    bool AllReady => HasEnough && Characters > 1 && Together?.Next is null;
+    VoiceDto? Next => _owner.Data?.Voices.FirstOrDefault(v => v.Id == Together?.Next);
+    /// <summary>Another character's phrases help now, and it has none of its own to show: they are among the samples.</summary>
+    bool FromSamples => Characters == 1 || Next is { References: 0, SearchesName: false };
+
+    public string StopTitle => Voice is not { } voice || !HasStop ? ""
+        : AllReady ? Loc.Text("Voices.Enough.All")
+        : HasEnough ? Loc.Format("Voices.Enough.Done", ("name", Name))
+        : voice.Enough switch
+        {
+            VoiceEnough.Missing => Loc.Plural("Voices.Enough.Missing", Math.Max(1, Min - voice.References), ("name", Name)),
+            VoiceEnough.More => Loc.Format("Voices.Enough.More", ("count", voice.References), ("total", Together!.References)),
+            _ => Loc.Text("Voices.Enough.Almost"),
+        };
+
+    public string StopText => Voice is not { } voice || !HasStop ? ""
+        : AllReady ? Loc.Plural("Voices.Enough.AllText", Characters)
+        : HasEnough && Characters == 1 ? Loc.Format("Voices.Enough.AloneText", ("count", Together!.Apart))
+        : voice.Enough switch
+        {
+            VoiceEnough.Missing => Loc.Format("Voices.Enough.MissingText", ("min", Min)),
+            // Once enough, always so: my last answers may be changing it more again.
+            VoiceEnough.Settled when voice.Learning >= Together!.Settled => Loc.Text("Voices.Enough.SettledText"),
+            VoiceEnough.Settled or VoiceEnough.Many => Loc.Format("Voices.Enough.ManyText", ("count", voice.References)),
+            VoiceEnough.NothingLeft => Loc.Text("Voices.Enough.NothingText"),
+            VoiceEnough.Almost when voice.Learning is { } learning => Loc.Format("Voices.Enough.AlmostText",
+                ("changed", Math.Round((1 - learning) * 100)), ("limit", Math.Round((1 - Together!.Settled) * 100)), ("many", Together.Many)),
+            _ => Loc.Text("Voices.Enough.MoreText"),
+        };
+
+    public Brush StopBrush => VoiceText.BrushOf(HasEnough ? "Clipper.Active" : Voice?.Enough == VoiceEnough.Missing ? "Clipper.Warning" : "Clipper.Text");
+    public bool HasStopSteps => HasStop && !HasEnough;
+    public IReadOnlyList<Brush> StepBrushes => HasStopSteps ? VoiceText.StepBrushes(Voice, Together!.References) : [];
+
+    public string StopAction => AllReady ? Loc.Text("Clips.Empty.Show")
+        : FromSamples ? Loc.Text("Voices.Named.ShowSamples")
+        : Loc.Format("Voices.Enough.Next", ("name", Next?.Name ?? ""));
+
+    void Go()
+    {
+        if (AllReady) _owner.ShowExtraction();
+        else if (FromSamples) _owner.ShowPool();
+        else if (Next is { } next) _owner.ShowCharacter(next.Id);
+    }
+
     // ------------------------------------------------------------------ the count (D87 point 8)
 
-    VoiceCountDto? Count => _detail?.Count;
-    public bool HasCount => Count is not null;
+    /// <summary>What it recognizes; with every character ready, what all of them do (D314).</summary>
+    VoiceCountDto? Count => CountsAll ? Together!.Total : _detail?.Count;
+    bool CountsAll => AllReady && Together?.Total is not null;
+    /// <summary>Whose the figures are: with every character ready they are everyone's, and were taken for this one's.</summary>
+    public string CountOf => CountsAll ? Loc.Text("Clips.Filter.AllCharacters") : Name;
+    /// <summary>D314: nothing to count until the voice is recognized.</summary>
+    public bool HasCount => Count is not null && (IsRecognized || !HasStop);
+    public bool HasBox => HasStop || HasCount;
     public string CountPhrases => Loc.Plural("Voices.Count.Phrases", Count?.Phrases ?? 0);
     public string CountMeta => Loc.Format("Voices.Join", ("first", VoiceText.Duration(Count?.SpeechMs ?? 0)), ("second", Loc.Plural("Voices.Count.Files", Count?.Items ?? 0)));
     public bool HasDoubtful => Count is { Doubtful: > 0 };
@@ -1148,6 +1218,7 @@ public sealed class VoicesViewModel : ObservableObject
         AddCommand = new RelayCommand(async () => await AddCharacterAsync());
         ShowModelsCommand = shell.ShowModelsCommand;
         ShowSourcesCommand = new RelayCommand(() => project.IsSourcesTab = true);
+        ShowExtractionCommand = new RelayCommand(ShowExtraction);
         _refreshSoon = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(400) };
         _refreshSoon.Tick += async (_, _) => { _refreshSoon.Stop(); if (!_project.Closed) await RefreshAsync(); };
     }
@@ -1165,6 +1236,7 @@ public sealed class VoicesViewModel : ObservableObject
     public ICommand AddCommand { get; }
     public ICommand ShowModelsCommand { get; }
     public ICommand ShowSourcesCommand { get; }
+    public ICommand ShowExtractionCommand { get; }
 
     IEnumerable<PhraseRow> PanelRows => (Panel as IPhrasePanel)?.PhraseRows ?? [];
 
@@ -1203,6 +1275,29 @@ public sealed class VoicesViewModel : ObservableObject
         || data.Voices.Any(v => v.State == VoiceState.NoReferences || v.State == VoiceState.NeedsMore && v.AnsweredSources == 0)
         || data.ItemsPrepared > 0 && data.Voices.Count == 0);
 
+    // ------------------------------------------------------------------ how many characters are ready (D314, 264 C)
+
+    public bool HasReady => _data?.Enough is { Ready: > 0 };
+    public string ReadyTitle => Loc.Plural("Voices.Ready", CharacterCount, ("ready", _data?.Enough?.Ready ?? 0));
+    public string ReadyText
+    {
+        get
+        {
+            var voices = _data?.Voices ?? [];
+            if (voices.All(VoiceText.HasEnough)) return Loc.Text("Voices.Ready.All");
+            var missing = voices.Where(v => v.State is VoiceState.NoReferences or VoiceState.NeedsMore).ToList();
+            return missing.Count switch
+            {
+                0 => Loc.Text("Voices.Ready.Others"),
+                1 => Loc.Format("Voices.Ready.MissingName", ("name", missing[0].Name)),
+                _ => Loc.Plural("Voices.Ready.Missing", missing.Count),
+            };
+        }
+    }
+
+    /// <summary>The character shown needs no more answers.</summary>
+    public bool SelectedHasEnough => _selection is { Kind: VoiceEntryKind.Character } shown && VoiceText.HasEnough(_data?.Voices.FirstOrDefault(v => v.Id == shown.Id));
+
     // ------------------------------------------------------------------ page conditions (51 sheet)
 
     /// <summary>Case 2: the audio models are not installed, so nothing is prepared.</summary>
@@ -1218,7 +1313,8 @@ public sealed class VoicesViewModel : ObservableObject
     void RaisePage()
     {
         foreach (var name in new[] { nameof(Loaded), nameof(HasCharacters), nameof(NoCharactersText), nameof(CharacterCount), nameof(NeedsAttention),
-                     nameof(ModelsMissing), nameof(ModelsText), nameof(Restarted), nameof(RestartedText) })
+                     nameof(ModelsMissing), nameof(ModelsText), nameof(Restarted), nameof(RestartedText),
+                     nameof(HasReady), nameof(ReadyTitle), nameof(ReadyText) })
             Raise(name);
     }
 
@@ -1242,6 +1338,12 @@ public sealed class VoicesViewModel : ObservableObject
 
     /// <summary>D307: «Ver las muestras», when nobody says the character's name.</summary>
     public void ShowPool() => Select(new VoiceSelection(VoiceEntryKind.Pool, Guid.Empty));
+
+    /// <summary>D314: «Seguir con X», the character more answers help most.</summary>
+    public void ShowCharacter(Guid id) => Select(new VoiceSelection(VoiceEntryKind.Character, id));
+
+    /// <summary>D314: «Ir a Extracción».</summary>
+    public void ShowExtraction() => _project.IsExtractionTab = true;
 
     void Select(VoiceSelection selection)
     {

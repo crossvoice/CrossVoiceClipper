@@ -550,15 +550,24 @@ table.sources-table tr.window-spacer td { padding: 0; border: 0; }
 .said-name, .said-here { color: var(--accent); }
 .said-here { flex: 0 1 auto; max-width: 150px; font-size: 13px; text-align: end; }
 .voice-meter { padding-block: 0 18px; padding-inline: 22px 24px; flex: none; }
-.voice-count { background: var(--row-hover); padding: 14px 16px; align-self: start; }
+.voice-meter-body { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(270px, 390px); gap: 18px; }
+.voice-count { background: var(--row-hover); padding: 14px 16px; align-self: start; min-width: 0; }
+/* D314 (264 A and C): the box that says when to stop, green once a character needs no more answers, and the bar of steps. */
+.voice-count.enough { border-color: var(--ok-border); background: linear-gradient(180deg, #10251B 0%, #121512 100%); }
+.voice-count .btn { max-width: 100%; }
+.voice-stop-title { display: flex; gap: 8px; align-items: flex-start; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.voice-stop-title svg { flex: none; margin-top: 3px; }
+.voice-steps { display: flex; gap: 4px; height: 6px; margin: 8px 0 5px; }
+.voice-steps i { flex: 1; border-radius: 3px; background: var(--border); }
+.voice-steps i.on { background: var(--accent); }
+.voice-steps i.enough { background: var(--active); }
+.voices-ready { flex: none; padding-block: 0 16px; padding-inline: 20px 16px; }
 .gauge-label-row { position: relative; height: 18px; margin-top: 8px; }
 .gauge-label { position: absolute; top: 0; transform: translateX(-100%); font-size: 13px; font-weight: 700; white-space: nowrap; }
 .gauge { position: relative; height: 16px; margin-top: 2px; border-radius: 8px; background: var(--raised); }
-.gauge-zones { position: absolute; inset: 0; display: flex; opacity: .22; border-radius: 8px; overflow: hidden; }
-.gauge-zones i:nth-child(1) { background: var(--warning); }
-.gauge-zones i:nth-child(2) { background: var(--accent); }
-.gauge-zones i:nth-child(3) { background: var(--active); }
-.gauge-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #E7BF70 0%, #58A6FF 70%, #69DA9B 100%); background-size: 100% 100%; }
+.gauge-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 8px; background: linear-gradient(90deg, #E7BF70 0%, #58A6FF 100%); }
+/* Green at its end only once it is full, as the box beside it (D314). */
+.gauge-fill.full { background: linear-gradient(90deg, #E7BF70 0%, #58A6FF 70%, #69DA9B 100%); }
 .gauge-needle { position: absolute; right: -1px; top: -2px; bottom: -2px; width: 3px; border-radius: 1.5px; background: var(--text); }
 
 /* L3.4: Extracción (61 A with the 61 sheet, D162): before «Extraer» the panel and «Antes de empezar»; once started four totals and one
@@ -1301,7 +1310,7 @@ button.word-chip.dim, button.word-chip:disabled { color: var(--muted); cursor: d
 [dir="rtl"] .cat-chip-x { border-radius: 6px 0 0 6px; }
 [dir="rtl"] .assistant-turn .me { border-radius: 12px 12px 12px 3px; }
 [dir="rtl"] .assistant-grip.on { background: linear-gradient(270deg, transparent 2px, var(--accent) 2px, var(--accent) 5px, transparent 5px); }
-[dir="rtl"] .waveform, [dir="rtl"] .composed-wave, [dir="rtl"] .moment-bar, [dir="rtl"] .moment-frame, [dir="rtl"] .gauge { direction: ltr; }
+[dir="rtl"] .waveform, [dir="rtl"] .composed-wave, [dir="rtl"] .moment-bar, [dir="rtl"] .moment-frame, [dir="rtl"] .gauge, [dir="rtl"] .gauge-ends { direction: ltr; }
 
 /* D292 (248 A, 249, 251 A): images with a question: numbered thumbnails in the box and in my question, the viewer over the conversation, and where dropped files go. */
 .assistant-middle { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }

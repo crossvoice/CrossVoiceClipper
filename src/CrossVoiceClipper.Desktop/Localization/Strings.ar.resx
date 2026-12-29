@@ -1195,12 +1195,6 @@
   <data name="Voices.Entry.References.Many" xml:space="preserve"><value>{count} مرجعًا</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} مرجع</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>صرامة {step}</value></data>
-  <data name="Voices.Entry.Missing.Zero" xml:space="preserve"><value>ينقصها {count}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>ينقصها {count}</value></data>
-  <data name="Voices.Entry.Missing.Two" xml:space="preserve"><value>ينقصها {count}</value></data>
-  <data name="Voices.Entry.Missing.Few" xml:space="preserve"><value>ينقصها {count}</value></data>
-  <data name="Voices.Entry.Missing.Many" xml:space="preserve"><value>ينقصها {count}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>ينقصها {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>لا مراجع بعد</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>متساهلة جدًا</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>متساهلة</value></data>
@@ -1208,7 +1202,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>صارمة</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>صارمة جدًا</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>مخصّصة</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>تلقائية</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ يُتعرَّف عليها</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● تحتاج إلى مزيد من العيّنات</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>أسند إليها عيّنات</value></data>
@@ -1259,14 +1252,14 @@
   <data name="Voices.Character.Recognized.Many" xml:space="preserve"><value>✓ {count} مرجعًا</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} مرجع</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>المراجع: {count} من {min}</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>يُتعرَّف على صوتها الآن؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. تتعلّم الاقتراحات من كل إجابة: تأكيد اقتراح يجعله مرجعًا، و«لا» تعني أنه ليس لهذه الشخصية.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Zero" xml:space="preserve"><value>ينقصها {count} مرجع ليُتعرَّف على صوتها؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>ينقصها {count} مرجع آخر ليُتعرَّف على صوتها؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Two" xml:space="preserve"><value>ينقصها مرجعان آخران ({count}) ليُتعرَّف على صوتها؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>ينقصها {count} مراجع أخرى ليُتعرَّف على صوتها؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>ينقصها {count} مرجعًا آخر ليُتعرَّف على صوتها؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>ينقصها {count} مرجع آخر ليُتعرَّف على صوتها؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>أسند إليها ما لا يقل عن {min} من العيّنات في «عيّنات للإسناد»؛ و5 مراجع متنوعة أو أكثر تعطي نتيجة أفضل.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>يُتعرَّف على صوتها الآن؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. تتعلّم الاقتراحات من كل إجابة: تأكيد اقتراح يجعله مرجعًا، و«لا» تعني أنه ليس لهذه الشخصية.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Zero" xml:space="preserve"><value>ينقصها {count} مرجع ليُتعرَّف على صوتها؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>ينقصها {count} مرجع آخر ليُتعرَّف على صوتها؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Two" xml:space="preserve"><value>ينقصها مرجعان آخران ({count}) ليُتعرَّف على صوتها؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>ينقصها {count} مراجع أخرى ليُتعرَّف على صوتها؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>ينقصها {count} مرجعًا آخر ليُتعرَّف على صوتها؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>ينقصها {count} مرجع آخر ليُتعرَّف على صوتها؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل. وإلى ذلك الحين، لا يُتعرَّف على عباراتها ولا تُستخرج على أنها لها.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>أسند إليها ما لا يقل عن {min} من العيّنات في «عيّنات للإسناد»؛ و10 مراجع متنوعة أو أكثر تعطي نتيجة أفضل.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>مصدر كامل لها لأنك أكّدت ذلك. وللتعرّف على صوتها في المصادر الأخرى، أسند إليها ما لا يقل عن {min} من المراجع.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>لا مراجع ولا اقتراحات بعد.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · أكّدتها أنت</value></data>
@@ -1275,13 +1268,13 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>مشابه جدًا</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>مشابه</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>لـ{name} بالفعل</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>مدى استقرار التعرّف على {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>تقدّمك مع {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>صرامة تلقائية · الحد الأدنى للتشابه {similarity} % · الأفضلية {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>صرامة مضبوطة يدويًا · الحد الأدنى للتشابه {similarity} % · الأفضلية {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>ضبطها يدويًا</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>العودة إلى التلقائي</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>يقيس الشريط مدى قلّة ما تغيّره إجاباتك الأخيرة فيما يُتعرَّف عليه، لا ما إذا كانت المراجع صحيحة؛ والصرامة تتكيّف معها تلقائيًا.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>يقيس الشريط مدى قلّة ما تغيّره إجاباتك الأخيرة فيما يُتعرَّف عليه، لا ما إذا كانت المراجع صحيحة؛ والصرامة تضبطها أنت يدويًا.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>يمتلئ الشريط بإجاباتك، وعندما يمتلئ يمكنك التوقف. تأكيد المزيد لا يُنقصه أبدًا. وتتكيّف الصرامة مع إجاباتك تلقائيًا.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>يمتلئ الشريط بإجاباتك، وعندما يمتلئ يمكنك التوقف. تأكيد المزيد لا يُنقصه أبدًا. أما الصرامة فتضبطها أنت يدويًا.</value></data>
   <data name="Voices.Meter.Missing.Zero" xml:space="preserve"><value>ينقصها {count} مرجع: يبدأ المقياس عندما يُتعرَّف على صوتها.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>ينقصها {count} مرجع آخر: يبدأ المقياس عندما يُتعرَّف على صوتها.</value></data>
   <data name="Voices.Meter.Missing.Two" xml:space="preserve"><value>ينقصها مرجعان آخران ({count}): يبدأ المقياس عندما يُتعرَّف على صوتها.</value></data>
@@ -1290,12 +1283,8 @@
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>ينقصها {count} مرجع آخر: يبدأ المقياس عندما يُتعرَّف على صوتها.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>قيد التعلّم</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>يكاد يكتمل</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ يُتعرَّف عليها · الإجابات مستقرة بنسبة {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ يُتعرَّف عليها · قيد التعلّم</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>مما يشبه صوت {name}، يحسم Clipper بالفعل {percent} %؛ {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>مما يشبه صوت {name}، يحسم Clipper بالفعل {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>يقيس الشريط مدى قلّة ما تغيّره إجاباتك الأخيرة: ويبدأ بعد بضع إجابات أخرى.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>مستقر</value></data>
   <data name="Voices.References.Line.Zero" xml:space="preserve"><value>{count} مرجع</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} مرجع</value></data>
@@ -1326,12 +1315,12 @@
   <data name="Voices.Count.Files.Few" xml:space="preserve"><value>{count} ملفات</value></data>
   <data name="Voices.Count.Files.Many" xml:space="preserve"><value>{count} ملفًا</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} ملف</value></data>
-  <data name="Voices.Count.Doubtful.Zero" xml:space="preserve"><value>ستُحال {count} عبارة غير مؤكدة إلى المراجعة</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>ستُحال {count} عبارة غير مؤكدة إلى المراجعة</value></data>
-  <data name="Voices.Count.Doubtful.Two" xml:space="preserve"><value>ستُحال عبارتان غير مؤكدتين ({count}) إلى المراجعة</value></data>
-  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>ستُحال {count} عبارات غير مؤكدة إلى المراجعة</value></data>
-  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>ستُحال {count} عبارةً غير مؤكدة إلى المراجعة</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>ستُحال {count} عبارة غير مؤكدة إلى المراجعة</value></data>
+  <data name="Voices.Count.Doubtful.Zero" xml:space="preserve"><value>العبارات الأخرى غير المؤكدة ({count}) تُحسم في المكتبة، لا هنا.</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>عبارة أخرى غير مؤكدة ({count}) تُحسم في المكتبة، لا هنا.</value></data>
+  <data name="Voices.Count.Doubtful.Two" xml:space="preserve"><value>عبارتان أخريان غير مؤكدتين ({count}) تُحسمان في المكتبة، لا هنا.</value></data>
+  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>{count} عبارات أخرى غير مؤكدة تُحسم في المكتبة، لا هنا.</value></data>
+  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>{count} عبارةً أخرى غير مؤكدة تُحسم في المكتبة، لا هنا.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} عبارة أخرى غير مؤكدة تُحسم في المكتبة، لا هنا.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>إزالة الشخصية</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>إزالة {name}؟</value></data>
   <data name="Voices.Remove.Text.Zero" xml:space="preserve"><value>لن تُستخدم مراجعها الـ{count} بعد الآن، وتعود تلك العيّنات إلى «عيّنات للإسناد». لا يُحذف أي صوت.</value></data>
@@ -1528,11 +1517,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>نحو {time} لـ{sources} على بطاقة الرسومات هذه</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>أقل من دقيقة لـ{sources} على بطاقة الرسومات هذه</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>قبل أن تبدأ</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>كلما عرف Clipper كل صوت بشكل أفضل، زاد عدد المقاطع التي تُنشر تلقائيًا. ويخبرك مقياس التعلّم في تبويب الأصوات متى يصبح الصوت جاهزًا.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>كلما عرف Clipper كل صوت بشكل أفضل، زاد عدد المقاطع التي تُنشر تلقائيًا. ويخبرك شريط التقدّم في تبويب الأصوات متى يصبح الصوت جاهزًا.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>لم يُتعرَّف على أي شخصية بعد.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>يمكنك مواصلة تأكيد الأصوات أثناء الاستخراج: فذلك يُحتسب للمصادر التي لم تُستخرج بعد.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>التعلّم {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>قيد التعلّم</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>التقدّم {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ جاهز</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● لا يزال قيد التعلّم</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>لم يُحضَّر أي مصدر بعد.</value></data>
@@ -4207,4 +4195,45 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● يجري البحث حيث يُذكر اسمها</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>أكّد {min} من عباراتها وسيتعرّف Clipper على صوتها في المشروع كله.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>مع 3 مراجع يُتعرَّف على صوت الشخصية، ويتوقف البحث عن اسمها تلقائيًا.</value></data>
+  <data name="Voices.Enough.Missing.Zero" xml:space="preserve"><value>لا ينقص {name} أي مرجع ({count})</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>ينقص {name} مرجع آخر ({count})</value></data>
+  <data name="Voices.Enough.Missing.Two" xml:space="preserve"><value>ينقص {name} مرجعان آخران ({count})</value></data>
+  <data name="Voices.Enough.Missing.Few" xml:space="preserve"><value>ينقص {name} {count} مراجع أخرى</value></data>
+  <data name="Voices.Enough.Missing.Many" xml:space="preserve"><value>ينقص {name} {count} مرجعًا آخر</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>ينقص {name} {count} مرجع آخر</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>ابتداءً من {min} يبدأ Clipper في التعرّف على صوتها.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>تابع: {count} من {total} مراجع</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>ابحث عن عبارات متنوعة: هادئة، بالصراخ، همسًا، من بعيد.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>تابع: ما زال يتعلّم</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>ما زالت إجاباتك الأخيرة تغيّر {changed} من كل 100 عبارة لها. يكفي أن يصل العدد إلى {limit} أو أقل، أو أن تبلغ المراجع {many}.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>يمكنك التوقف مع {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>لم تعد إجاباتك الأخيرة تغيّر ما يُتعرَّف عليه إلا قليلًا.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>مع وصول المراجع إلى {count}، فإن إضافة القليل منها لا تكاد تغيّر ما يُتعرَّف عليه.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>لم يتبقَّ لهذه الشخصية ما تجيب عنه.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>إن أردت دقة أكبر، فأكّد {count} عبارات لشخصية أخرى: يتعلّم Clipper التمييز بينهما.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>يمكنك الاستخراج الآن</value></data>
+  <data name="Voices.Enough.AllText.Zero" xml:space="preserve"><value>شخصياتك جاهزة ({count}).</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>شخصيتك جاهزة ({count}).</value></data>
+  <data name="Voices.Enough.AllText.Two" xml:space="preserve"><value>شخصيتاك جاهزتان ({count}).</value></data>
+  <data name="Voices.Enough.AllText.Few" xml:space="preserve"><value>شخصياتك الـ{count} جاهزة.</value></data>
+  <data name="Voices.Enough.AllText.Many" xml:space="preserve"><value>شخصياتك الـ{count} جاهزة.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>شخصياتك الـ{count} جاهزة.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>المتابعة مع {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ لا تحتاج إلى المزيد</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>← تابع من هنا</value></data>
+  <data name="Voices.Ready.Zero" xml:space="preserve"><value>الشخصيات الجاهزة: {ready} من {count}</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>الشخصيات الجاهزة: {ready} من {count}</value></data>
+  <data name="Voices.Ready.Two" xml:space="preserve"><value>الشخصيات الجاهزة: {ready} من {count}</value></data>
+  <data name="Voices.Ready.Few" xml:space="preserve"><value>الشخصيات الجاهزة: {ready} من {count}</value></data>
+  <data name="Voices.Ready.Many" xml:space="preserve"><value>الشخصيات الجاهزة: {ready} من {count}</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>الشخصيات الجاهزة: {ready} من {count}</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>يمكنك الاستخراج الآن.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>يمكنك الاستخراج الآن، لكن لم يُتعرَّف على {name} بعد.</value></data>
+  <data name="Voices.Ready.Missing.Zero" xml:space="preserve"><value>يمكنك الاستخراج الآن. الشخصيات التي لم يُتعرَّف عليها بعد: {count}.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>يمكنك الاستخراج الآن، لكن لم يُتعرَّف على شخصية واحدة بعد ({count}).</value></data>
+  <data name="Voices.Ready.Missing.Two" xml:space="preserve"><value>يمكنك الاستخراج الآن، لكن لم يُتعرَّف على شخصيتين بعد ({count}).</value></data>
+  <data name="Voices.Ready.Missing.Few" xml:space="preserve"><value>يمكنك الاستخراج الآن، لكن لم يُتعرَّف على {count} شخصيات بعد.</value></data>
+  <data name="Voices.Ready.Missing.Many" xml:space="preserve"><value>يمكنك الاستخراج الآن، لكن لم يُتعرَّف على {count} شخصيةً بعد.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>يمكنك الاستخراج الآن، لكن لم يُتعرَّف على {count} شخصية بعد.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>يمكنك الاستخراج الآن؛ أما البقية فتتحسّن بمزيد من الإجابات.</value></data>
 </root>

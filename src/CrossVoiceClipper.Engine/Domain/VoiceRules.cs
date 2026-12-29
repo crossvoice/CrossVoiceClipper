@@ -101,6 +101,13 @@ internal static class VoiceRules
     public const int NameMax = 5;
     /// <summary>The meter (D93) compares recognition now with recognition before the project's last answers.</summary>
     public const int LearningAnswers = 5;
+    /// <summary>D314: a character has enough answers with this many references once the bar is this high, or with
+    /// <see cref="EnoughAnyway"/> whatever the bar says, since with few phrases it keeps jumping. Measured on 18 characters of eight
+    /// projects of mine by giving recognition only my first answers: a bar of 0.95 asks for 22 references instead of 16 (median) and
+    /// recognizes the same (EXPERIMENT_LOG, 2026-12-27).</summary>
+    public const int EnoughReferences = 10;
+    public const double EnoughSettled = 0.90;
+    public const int EnoughAnyway = 40;
     /// <summary>A sample plays a little before its start and after its end (D94, measured: speech goes on past
     /// the stored end by 0.26 s at p90), never into its neighbours.</summary>
     public const long PlayLeadMs = 100;

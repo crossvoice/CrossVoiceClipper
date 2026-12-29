@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.48"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299"
+version: "0.50"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299, D314, D315"
 date: "2026-11-18"
 ---
 
@@ -211,8 +211,9 @@ project:
    source of the project (D86). Once a character is recognized, its own page keeps suggesting
    phrases to confirm or reject, doubtful ones first, and learns from every answer; no source asks
    because of speech nobody recognizes (D90). Its strictness adjusts itself from those answers, and a
-   meter of how much it has learned (how little the last answers still change) stays in sight while
-   answering (D91, D93). A phrase that is the
+   bar with how far the character is from having enough stays in sight while answering, and never goes
+   down for answering (D91, D315). Beside it, and in the list of characters, Clipper says when a character
+   needs no more answers and which one to go on with (D314). A phrase that is the
    character under heavy noise can be marked so: it stays the character's without teaching its voice
    (D92).
 3. **Extraction:** each project has its own queue of sources, and only the open project

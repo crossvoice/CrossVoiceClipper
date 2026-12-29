@@ -12,7 +12,7 @@ Abre la pestaña **Extracción**. Antes de la primera vez muestra lo que se va a
 - hay al menos un personaje reconocido (consulta [Voces](Voces));
 - están instalados los modelos de audio y el modelo de lenguaje (consulta la página **Modelos**).
 
-Consejo: cuanto mejor conozca Clipper cada voz, más clips se publican solos. El medidor de aprendizaje de **Voces** te dice cuándo una voz está lista. Puedes seguir confirmando voces durante la extracción: cuenta para las fuentes que aún no se han extraído.
+Consejo: cuanto mejor conozca Clipper cada voz, más clips se publican solos. La pestaña **Voces** te dice cuándo un personaje no necesita más. Puedes seguir confirmando voces durante la extracción: cuenta para las fuentes que aún no se han extraído.
 
 ## La cola
 

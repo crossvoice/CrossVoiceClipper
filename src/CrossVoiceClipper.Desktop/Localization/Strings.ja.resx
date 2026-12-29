@@ -1085,7 +1085,6 @@
   <data name="Voices.Join" xml:space="preserve"><value>{first} · {second}</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>リファレンス {count} 件</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>厳しさ：{step}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>あと {count} 件</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>リファレンスはまだありません</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>とても緩い</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>緩い</value></data>
@@ -1093,7 +1092,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>厳しい</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>とても厳しい</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>カスタム</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>自動</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ 認識可能</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● サンプル不足</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>サンプルを割り当ててください</value></data>
@@ -1134,9 +1132,9 @@
   <data name="Voices.Character.Remove" xml:space="preserve"><value>キャラクターを削除…</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ リファレンス {count} 件</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>リファレンス {count}/{min} 件</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>声は認識されています。さまざまなリファレンスが 5 件以上あると、さらに精度が上がります。候補はすべての回答から学習します。確認した候補はリファレンスになり、「いいえ」はこのキャラクターではないことを示します。</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>あと {count} 件のリファレンスで声が認識されます。さまざまなリファレンスが 5 件以上あると、さらに精度が上がります。それまでは、フレーズがこのキャラクターのものとして認識されることも抽出されることもありません。</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>「割り当て待ちのサンプル」で、このキャラクターに {min} 件以上のサンプルを割り当ててください。さまざまなリファレンスが 5 件以上あると、さらに精度が上がります。</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>声は認識されています。さまざまなリファレンスが 10 件以上あると、さらに精度が上がります。候補はすべての回答から学習します。確認した候補はリファレンスになり、「いいえ」はこのキャラクターではないことを示します。</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>あと {count} 件のリファレンスで声が認識されます。さまざまなリファレンスが 10 件以上あると、さらに精度が上がります。それまでは、フレーズがこのキャラクターのものとして認識されることも抽出されることもありません。</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>「割り当て待ちのサンプル」で、このキャラクターに {min} 件以上のサンプルを割り当ててください。さまざまなリファレンスが 10 件以上あると、さらに精度が上がります。</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>あなたが確認したため、ソース 1 つ全体がこのキャラクターのものです。ほかのソースでも声を認識するには、リファレンスを {min} 件以上割り当ててください。</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>リファレンスも候補もまだありません。</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · あなたが確認済み</value></data>
@@ -1145,22 +1143,18 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>とても似ている</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>似ている</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>すでに{name}のもの</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name}の認識の安定度</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name}の進み具合</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>厳しさ：自動 · 最低類似度 {similarity} % · マージン {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>厳しさ：手動設定 · 最低類似度 {similarity} % · マージン {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>手動で設定</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>自動に戻す</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>このバーが示すのは、最近の回答で認識結果がどれだけ変わらなくなったかであり、リファレンスが正しいかどうかではありません。厳しさは回答に合わせて自動で調整されます。</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>このバーが示すのは、最近の回答で認識結果がどれだけ変わらなくなったかであり、リファレンスが正しいかどうかではありません。厳しさは手動で設定されています。</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>バーは回答するたびに伸び、いっぱいになったら終えて大丈夫です。さらに確認しても、減ることはありません。厳しさは回答に合わせて自動で調整されます。</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>バーは回答するたびに伸び、いっぱいになったら終えて大丈夫です。さらに確認しても、減ることはありません。厳しさは手動で設定されています。</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>あと {count} 件のリファレンスが必要です。メーターは声が認識されてから動き始めます。</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>学習中</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>あと少し</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ 認識可能 · 回答の {percent} % が安定</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ 認識可能 · 学習中</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>{name}に似た音声のうち {percent} % を、Clipper はすでに判定しています。{doubtful}。</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>{name}に似た音声のうち {percent} % を、Clipper はすでに判定しています。</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>このバーは、最近の回答で結果がどれだけ変わらなくなったかを測ります。あと数回回答すると動き始めます。</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>安定</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>リファレンス {count} 件</value></data>
   <data name="Voices.References.Show" xml:space="preserve"><value>表示</value></data>
@@ -1176,7 +1170,7 @@
   <data name="Voices.Count.Title" xml:space="preserve"><value>この厳しさで、プロジェクト全体では</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} 個のフレーズ</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>ファイル {count} 個</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} 件は要確認に回ります</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>ほかの要確認 {count} 件は、ここではなくライブラリで判断します。</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>キャラクターを削除</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>{name}を削除しますか？</value></data>
   <data name="Voices.Remove.Text.Other" xml:space="preserve"><value>このキャラクターの {count} 件のリファレンスは使われなくなり、それらのサンプルは「割り当て待ちのサンプル」に戻ります。音声は削除されません。</value></data>
@@ -1288,11 +1282,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>このグラフィックカードで{sources}の処理に約 {time}</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>このグラフィックカードで{sources}の処理に 1 分未満</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>開始する前に</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper が各ボイスをよく知るほど、自動で公開されるクリップが増えます。ボイスの準備ができたかどうかは、「ボイス」の学習メーターでわかります。</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper が各ボイスをよく知るほど、自動で公開されるクリップが増えます。ボイスの準備ができたかどうかは、「ボイス」の進み具合のバーでわかります。</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>認識されているキャラクターはまだいません。</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>抽出中もボイスの確認を続けられます。まだ抽出されていないソースに反映されます。</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>学習 {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>学習中</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>進み具合 {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ 準備完了</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● まだ学習中</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>準備済みのソースはまだありません。</value></data>
@@ -3307,4 +3300,25 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● 名前が出る場面から検索中</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>このキャラクターのフレーズを {min} 個確認すると、Clipper がプロジェクト全体でその声を認識できるようになります。</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>リファレンスが 3 件あればキャラクターの声が認識され、名前による検索は自動的にオフになります。</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name}：あと {count} 件のリファレンスが必要です</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>{min} 件になると、Clipper が声を認識し始めます。</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>続けてください：リファレンス {count}/{total} 件</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>落ち着いた声、叫び声、ささやき声、遠くの声など、いろいろなフレーズを探してください。</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>続けてください：まだ学習中です</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>最近の回答で、まだフレーズ 100 個あたり {changed} 個が変わっています。{limit} 個以下になるか、リファレンスが {many} 件になれば十分です。</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name} はここまでで大丈夫です</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>最近の回答では、認識結果がほとんど変わらなくなっています。</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>リファレンスが {count} 件あれば、少し増やしても認識結果はほとんど変わりません。</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>このキャラクターについて回答できるフレーズは残っていません。</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>さらに精度を上げるには、別のキャラクターのフレーズを {count} 個確認してください。Clipper が聞き分け方を学習します。</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>抽出できます</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>{count} 人のキャラクターの準備ができました。</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>{name} に進む</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ これ以上は不要</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ 次はこちら</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>準備完了のキャラクター：{ready}/{count} 人</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>抽出できます。</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>もう抽出できますが、{name} はまだ認識されていません。</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>もう抽出できますが、{count} 人のキャラクターがまだ認識されていません。</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>もう抽出できます。残りのキャラクターは、回答を増やすとさらに良くなります。</value></data>
 </root>

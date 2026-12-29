@@ -98,7 +98,7 @@ test('languages: Arabic draws the page right to left (I3)', async ({ page }) => 
 // inside its own box, and a menu at a place of the window is put there by its coordinates.
 test('languages: the sheet and the components write one-sided styles as start and end (I3)', () => {
   const src = fileURLToPath(new URL('../src/', import.meta.url));
-  const time = /wave|moment|gauge|composed|phraseStartMs|learningPercent|s\.from|Math\.min\(100|x\((start|end|position)\)|place\.x|left: number/;
+  const time = /wave|moment|gauge|composed|phraseStartMs|progressPercent|s\.from|Math\.min\(100|x\((start|end|position)\)|place\.x|left: number/;
   const wrong: string[] = [];
   const uneven = (value: string) => { const part = value.trim().split(/\s+/); return part.length === 4 && part[1] !== part[3]; };
   for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' }).filter(f => /\.(css|tsx)$/.test(f))) {

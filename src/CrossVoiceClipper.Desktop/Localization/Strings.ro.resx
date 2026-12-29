@@ -1129,9 +1129,6 @@ Clipurile tale.</value></data>
   <data name="Voices.Entry.References.Few" xml:space="preserve"><value>{count} referințe</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} de referințe</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>strictețe {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>lipsește {count}</value></data>
-  <data name="Voices.Entry.Missing.Few" xml:space="preserve"><value>lipsesc {count}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>lipsesc {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Încă nicio referință</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>foarte permisivă</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>permisivă</value></data>
@@ -1139,7 +1136,6 @@ Clipurile tale.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>strictă</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>foarte strictă</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>personalizată</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automată</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Se recunoaște</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Lipsesc mostre</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Atribuie-i mostre</value></data>
@@ -1184,11 +1180,11 @@ Clipurile tale.</value></data>
   <data name="Voices.Character.Recognized.Few" xml:space="preserve"><value>✓ {count} referințe</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} de referințe</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} din {min} referințe</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Vocea îi este recunoscută; cu 5 sau mai multe referințe variate merge și mai bine. Sugestiile învață din fiecare răspuns: dacă confirmi una, devine referință, iar „Nu” arată că nu e acest personaj.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Încă {count} referință și vocea îi va fi recunoscută; cu 5 sau mai multe variate merge și mai bine. Până atunci, frazele sale nu sunt recunoscute și nici extrase ca fiind ale sale.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Încă {count} referințe și vocea îi va fi recunoscută; cu 5 sau mai multe variate merge și mai bine. Până atunci, frazele sale nu sunt recunoscute și nici extrase ca fiind ale sale.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Încă {count} de referințe și vocea îi va fi recunoscută; cu 5 sau mai multe variate merge și mai bine. Până atunci, frazele sale nu sunt recunoscute și nici extrase ca fiind ale sale.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Atribuie-i cel puțin {min} mostre în „Mostre de atribuit”; cu 5 sau mai multe referințe variate merge și mai bine.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Vocea îi este recunoscută; cu 10 sau mai multe referințe variate merge și mai bine. Sugestiile învață din fiecare răspuns: dacă confirmi una, devine referință, iar „Nu” arată că nu e acest personaj.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Încă {count} referință și vocea îi va fi recunoscută; cu 10 sau mai multe variate merge și mai bine. Până atunci, frazele sale nu sunt recunoscute și nici extrase ca fiind ale sale.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Încă {count} referințe și vocea îi va fi recunoscută; cu 10 sau mai multe variate merge și mai bine. Până atunci, frazele sale nu sunt recunoscute și nici extrase ca fiind ale sale.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Încă {count} de referințe și vocea îi va fi recunoscută; cu 10 sau mai multe variate merge și mai bine. Până atunci, frazele sale nu sunt recunoscute și nici extrase ca fiind ale sale.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Atribuie-i cel puțin {min} mostre în „Mostre de atribuit”; cu 10 sau mai multe referințe variate merge și mai bine.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>O sursă întreagă îi aparține pentru că ai spus-o tu. Ca să-i fie recunoscută vocea și în celelalte surse, atribuie-i cel puțin {min} referințe.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Încă nicio referință sau sugestie.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · confirmată de tine</value></data>
@@ -1197,24 +1193,20 @@ Clipurile tale.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Foarte asemănătoare</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Asemănătoare</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>E deja {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Cât de stabilă e recunoașterea pentru {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Progresul tău cu {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Strictețe automată · asemănare minimă {similarity} % · avantaj {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Strictețe setată manual · asemănare minimă {similarity} % · avantaj {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Setează manual</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Înapoi la automat</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Bara arată cât de puțin mai schimbă ultimele tale răspunsuri ce se recunoaște, nu dacă referințele sunt corecte; strictețea se ajustează singură după ele.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Bara arată cât de puțin mai schimbă ultimele tale răspunsuri ce se recunoaște, nu dacă referințele sunt corecte; strictețea e setată manual.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Bara se umple cu răspunsurile tale; când e plină, te poți opri. Dacă mai confirmi, nu scade niciodată. Strictețea se ajustează singură după răspunsuri.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Bara se umple cu răspunsurile tale; când e plină, te poți opri. Dacă mai confirmi, nu scade niciodată. Strictețea e setată manual.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Mai are nevoie de {count} referință: indicatorul pornește după ce vocea îi e recunoscută.</value></data>
   <data name="Voices.Meter.Missing.Few" xml:space="preserve"><value>Mai are nevoie de {count} referințe: indicatorul pornește după ce vocea îi e recunoscută.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Mai are nevoie de {count} de referințe: indicatorul pornește după ce vocea îi e recunoscută.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Învață</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Aproape gata</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Se recunoaște · răspunsuri stabile {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Se recunoaște · învață</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Din ce seamănă cu {name}, Clipper decide deja {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Din ce seamănă cu {name}, Clipper decide deja {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Bara măsoară cât de puțin mai schimbă ultimele tale răspunsuri: pornește după încă câteva răspunsuri.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Stabil</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} referință</value></data>
   <data name="Voices.References.Line.Few" xml:space="preserve"><value>{count} referințe</value></data>
@@ -1236,9 +1228,9 @@ Clipurile tale.</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} fișier</value></data>
   <data name="Voices.Count.Files.Few" xml:space="preserve"><value>{count} fișiere</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} de fișiere</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} îndoielnică ar ajunge la revizuire</value></data>
-  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>{count} îndoielnice ar ajunge la revizuire</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} de îndoielnice ar ajunge la revizuire</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>Încă {count} îndoielnică se decide în Bibliotecă, nu aici.</value></data>
+  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>Alte {count} îndoielnice se decid în Bibliotecă, nu aici.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Alte {count} de îndoielnice se decid în Bibliotecă, nu aici.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Elimină personajul</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Elimini personajul {name}?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Referința sa ({count}) nu mai e folosită, iar mostra respectivă revine la „Mostre de atribuit”. Nu se șterge niciun fișier audio.</value></data>
@@ -1384,11 +1376,10 @@ Clipurile tale.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Cam {time} pentru {sources} pe această placă video</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Sub un minut pentru {sources} pe această placă video</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Înainte să începi</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Cu cât Clipper cunoaște mai bine fiecare voce, cu atât mai multe clipuri se publică singure. Indicatorul de învățare din Voci îți arată când o voce e gata.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Cu cât Clipper cunoaște mai bine fiecare voce, cu atât mai multe clipuri se publică singure. Bara de progres din Voci îți arată când o voce e gata.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Niciun personaj nu e recunoscut încă.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Poți continua să confirmi voci în timpul extragerii: contează pentru sursele care nu au fost extrase încă.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Învățare {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Învață</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Progres {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Gata</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Încă învață</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Nicio sursă nu e pregătită încă.</value></data>
@@ -3667,4 +3658,33 @@ Clipurile tale.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Se caută unde i se rostește numele</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Confirmă {min} dintre frazele sale, iar Clipper îi va recunoaște vocea în tot proiectul.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Cu 3 referințe, vocea unui personaj este recunoscută, iar căutarea numelui său se dezactivează singură.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name} mai are nevoie de {count} referință</value></data>
+  <data name="Voices.Enough.Missing.Few" xml:space="preserve"><value>{name} mai are nevoie de {count} referințe</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} mai are nevoie de {count} de referințe</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Cu {min}, Clipper începe să îi recunoască vocea.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Continuă: {count} din {total} referințe</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Caută fraze diferite: calme, strigate, șoptite, de departe.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Continuă: încă învață</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Ultimele tale răspunsuri mai schimbă {changed} din fiecare 100 de fraze ale personajului. Va fi destul la {limit} sau mai puține, ori cu {many} de referințe.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Te poți opri cu {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Ultimele tale răspunsuri aproape că nu mai schimbă ce se recunoaște.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Cu {count} de referințe, câteva în plus aproape că nu mai schimbă ce se recunoaște.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Nu a mai rămas nicio frază a personajului la care să răspunzi.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Dacă vrei să rafinezi mai mult, confirmă {count} fraze ale altui personaj: Clipper învață să le deosebească.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Acum poți extrage</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>Personajul tău ({count}) este gata.</value></data>
+  <data name="Voices.Enough.AllText.Few" xml:space="preserve"><value>Cele {count} personaje ale tale sunt gata.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>Cele {count} de personaje ale tale sunt gata.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Continuă cu {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Nu mai are nevoie</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Continuă aici</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{ready} din {count} personaj gata</value></data>
+  <data name="Voices.Ready.Few" xml:space="preserve"><value>{ready} din {count} personaje gata</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready} din {count} de personaje gata</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Acum poți extrage.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Poți extrage deja, dar {name} încă nu este recunoscut.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Poți extrage deja, dar {count} personaj încă nu este recunoscut.</value></data>
+  <data name="Voices.Ready.Missing.Few" xml:space="preserve"><value>Poți extrage deja, dar {count} personaje încă nu sunt recunoscute.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Poți extrage deja, dar {count} de personaje încă nu sunt recunoscute.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Poți extrage deja; celelalte se mai îmbunătățesc cu alte răspunsuri.</value></data>
 </root>

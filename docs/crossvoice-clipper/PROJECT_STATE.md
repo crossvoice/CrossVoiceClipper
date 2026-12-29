@@ -1,6 +1,23 @@
 # Project state
 
-## Candidate `ruido-medido` · a clip is cleaned for the noise it has (D313) · 2026-12-27 · not tried by hand yet
+## Candidate `avance` · «Ya puedes parar» stays, and the bar only goes up (D315) · 2026-12-28 · not tried by hand yet
+
+For Windows, in place of `cuando-parar`: the same, and what I found confusing in it corrected (Technical Architecture §55). A character that has enough stays so whatever the next answers change; the bar says how far I am from enough and no answer takes
+it down; and the figures say whether they are the character's or everyone's. In both clients and the 30 languages. The format of the projects does not change, and neither does what is recognized or extracted.
+
+- **Measured** on 19 characters of eleven projects of mine (EXPERIMENT_LOG, 2026-12-28): in `cuando-parar` 14 of them lost the notice at least once after having it. The first time it appears is as good a moment as any stricter one.
+- **Fixture-tested:** the Engine's 702 tests (695 pass, 7 are for the other system) and the 222 of the web client; the drawings of Voces, Extracción and the narrow windows in the Desktop. With the suites running
+  together, a moment cut again at once failed in the complete run (a file still in use) and passes alone three times; in the runs before it, so did the disk-full banner and the categories of a template, which pass in the complete one.
+- **Not checked:** by hand, on a project of mine; the new texts by a native reader of the 28 languages translated by a language model; Linux.
+- **The guide's screenshots of Voces** show the old box and bar until they are taken again with the next release.
+
+## Candidate `cuando-parar` · Voces says when to stop confirming (D314) · replaced by `avance` · 2026-12-28
+
+Tried by hand on a series of 62 files: one answer took the notice back, and confirming a character's own phrases took the bar down, which D315 corrects.
+
+For Windows, in place of `ruido-medido`: the same, and the box at the foot of a character's page and the list on the left say whether a character needs more answers, which one to go on with, and when I can extract (screens 264 A and 264 C).
+
+## Candidate `ruido-medido` · a clip is cleaned for the noise it has (D313) · replaced by `cuando-parar` · 2026-12-27 · not tried by hand yet
 
 For Windows, in place of `segunda-pasada`: the same, and each clip's own noise is measured, so hiss or a noisy room is cleaned as music and effects were (Technical Architecture §54). It also has the correction of the assistant's searches of 2026-12-25: a message written just before a
 search asks me something no longer ends that search. The format of the projects does not change.

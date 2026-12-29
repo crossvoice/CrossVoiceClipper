@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Text.Json;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Storage;
@@ -121,6 +122,10 @@ public sealed partial class ClipperEngine
         public required IReadOnlyDictionary<Guid, long> Unrecognized { get; init; }
         public required IReadOnlyDictionary<Guid, Dictionary<Guid, long>> VoiceSpeech { get; init; }
         public HashSet<Guid> Asking { get; } = [];
+        /// <summary>D314: the characters whose answers were already enough once, as the project keeps them; and what was worked out for each
+        /// character with these answers.</summary>
+        public HashSet<Guid> Settled { get; init; } = [];
+        public Dictionary<Guid, VoiceEnough> Enough { get; } = [];
 
         public PreparationRecord? Preparation(Guid itemId) => Preparations.GetValueOrDefault(itemId);
 
@@ -216,6 +221,7 @@ public sealed partial class ClipperEngine
         var light = ProjectStore.ReadVoices(folder, withPhrases: false);
         var files = FilesFor(projectId, folder, light.Preparations);
         var value = BuildRecognition(sources, light with { Phrases = AllPhrases(files) }, files);
+        value.Settled.UnionWith(ReadSettled(folder));
         lock (_voicesSync)
             if (version == _recognitionVersion) _recognitionCache = (projectId, version, signature, value);
         return value;
@@ -575,7 +581,7 @@ public sealed partial class ClipperEngine
             var take = Math.Clamp(pool, 1, 500);
             var open = PoolOrder(r, interleaved.Where(p => !r.Labels.ContainsKey(p.Id))).Take(take).ToList();
             var shown = answered.Concat(open).Select(p => Phrase(folder, r, p)).ToList();
-            var voices = r.Data.Voices.Select(v => VoiceDtoOf(r, v)).ToList();
+            var voices = r.Data.Voices.Select(v => VoiceDtoOf(folder, r, v)).ToList();
             var prepared = visible.Count(i => r.Current.Contains(i.Id));
             var modelsReady = _preparer.Ready;
             var preparing = visible.Count(i => i.State == SourceItemState.Ready && i.AudioFile is not null
@@ -588,7 +594,7 @@ public sealed partial class ClipperEngine
             return new ProjectVoicesDto(projectId, voices, shown, shown.Count(p => p.Label is not null), Math.Max(0, interleaved.Count - shown.Count),
                 byItem.Count, questions.Select(id => Question(folder, r, id)).ToList(),
                 r.Data.Answers.Where(a => r.Sources.Items.Any(i => i.Id == a.ItemId)).Select(a => AnsweredOf(r, a)).ToList(),
-                prepared, visible.Count, preparing, modelsReady, VoiceRules.MinReferences, restarted, NewVoices(folder, r));
+                prepared, visible.Count, preparing, modelsReady, VoiceRules.MinReferences, restarted, NewVoices(folder, r), EnoughOf(r, voices));
         }
     }
 
@@ -634,7 +640,7 @@ public sealed partial class ClipperEngine
             var suggestions = Suggestions(folder, r, voiceId);
             var (named, near) = Named(folder, r, voice);
             var shown = suggestions.Select(s => s.Id).ToHashSet(StringComparer.Ordinal);
-            return new VoiceDetailDto(projectId, VoiceDtoOf(r, voice), references, [.. suggestions, .. near.Where(n => !shown.Contains(n.Id))], Count(r, voiceId), named);
+            return new VoiceDetailDto(projectId, VoiceDtoOf(folder, r, voice), references, [.. suggestions, .. near.Where(n => !shown.Contains(n.Id))], Count(r, voiceId), named);
         }
     }
 
@@ -732,7 +738,7 @@ public sealed partial class ClipperEngine
         }
     }
 
-    static VoiceDto VoiceDtoOf(Recognition r, VoiceRecord v)
+    static VoiceDto VoiceDtoOf(string folder, Recognition r, VoiceRecord v)
     {
         var references = r.References(v.Id);
         var answered = r.Data.Answers.Count(a => a.VoiceId == v.Id);
@@ -741,21 +747,88 @@ public sealed partial class ClipperEngine
             : answered > 0 ? VoiceState.AnsweredOnly : VoiceState.NoReferences;
         var (min, margin, automatic) = r.Strictness[v.Id];
         return new VoiceDto(v.Id, v.Name, references, state, new VoiceStrictnessDto(min, margin, automatic), answered, Security(r, v.Id), Learning(r, v.Id),
-            SearchesName(r, v));
+            SearchesName(r, v), Enough(folder, r, v.Id), Progress(folder, r, v.Id));
     }
 
-    /// <summary>The meter's bar (D93): of the phrases recognition gives the character by itself now, the share
+    /// <summary>D314: whether a character needs more answers. The doubtful phrases do not count: they never reach zero, and go up and down
+    /// with the automatic strictness. Nor does <see cref="Learning"/> once it was high enough: it compares only my last answers, so it goes
+    /// down again when they teach something, and the notice came and went with each one. Only taking answers back withdraws it.</summary>
+    static VoiceEnough Enough(string folder, Recognition r, Guid voiceId)
+    {
+        if (r.Enough.TryGetValue(voiceId, out var known)) return known;
+        var references = r.References(voiceId);
+        var before = r.Settled.Contains(voiceId);
+        var could = r.Recognizes(voiceId) && references >= VoiceRules.EnoughReferences;
+        var settled = could && (before || Learning(r, voiceId) >= VoiceRules.EnoughSettled);
+        var nothing = !settled && r.Recognizes(voiceId) && references < VoiceRules.EnoughAnyway && !HasSuggestions(r, voiceId);
+        // Nothing left to answer is enough too, and stays so when a later answer or a new file brings something.
+        if ((settled || could && nothing) != before) KeepSettled(folder, r, voiceId, !before);
+        return r.Enough[voiceId] = !r.Recognizes(voiceId) ? VoiceEnough.Missing
+            : references >= VoiceRules.EnoughAnyway ? VoiceEnough.Many
+            : settled ? VoiceEnough.Settled
+            : nothing ? VoiceEnough.NothingLeft
+            : references >= VoiceRules.EnoughReferences ? VoiceEnough.Almost : VoiceEnough.More;
+    }
+
+    /// <summary>The project setting with the characters whose answers were enough once, as a JSON list of ids.</summary>
+    internal const string SettledKey = "voices_enough";
+
+    static HashSet<Guid> ReadSettled(string folder)
+    {
+        try { return ProjectStore.ReadSetting(folder, SettledKey) is { } json ? JsonSerializer.Deserialize<HashSet<Guid>>(json) ?? [] : []; }
+        catch (JsonException) { return []; }
+    }
+
+    static void KeepSettled(string folder, Recognition r, Guid voiceId, bool settled)
+    {
+        if (settled) r.Settled.Add(voiceId);
+        else r.Settled.Remove(voiceId);
+        r.Settled.IntersectWith(r.Voices.Keys);
+        // It is written while the page is read: a library that cannot be written to still shows it.
+        try { ProjectStore.WriteSetting(folder, SettledKey, r.Settled.Count == 0 ? null : JsonSerializer.Serialize(r.Settled.Order())); }
+        catch (ClipperException) { }
+    }
+
+    /// <summary>D314: how far a character's answers are from enough, 0–1, for the bar of its page and Extraction's list: a tenth for each
+    /// reference it needs, then a little more for each one until they settle, and 1 with enough. Answering never takes it down. Null while
+    /// it is not recognized.</summary>
+    static double? Progress(string folder, Recognition r, Guid voiceId)
+    {
+        var references = r.References(voiceId);
+        const int Least = VoiceRules.EnoughReferences, Many = VoiceRules.EnoughAnyway;
+        return Enough(folder, r, voiceId) switch
+        {
+            VoiceEnough.Missing => r.Data.Answers.Any(a => a.VoiceId == voiceId) && references == 0 ? 1 : null,
+            >= VoiceEnough.Settled => 1,
+            VoiceEnough.More => Math.Round(references / (double)Least, 2),
+            _ => Math.Round(0.91 + 0.08 * (references - Least) / (Many - 1 - Least), 2),
+        };
+    }
+
+    /// <summary>D314: how many characters need no more answers, the one they help most, and what all of them recognize once none does.
+    /// The next one is the one with the fewest references among those with something to answer on their own page.</summary>
+    static VoicesEnoughDto EnoughOf(Recognition r, IReadOnlyList<VoiceDto> voices)
+    {
+        static bool Ready(VoiceDto v) => v.Enough >= VoiceEnough.Settled || v.State == VoiceState.AnsweredOnly;
+        var next = voices.Where(v => !Ready(v)).OrderBy(v => v.State == VoiceState.NoReferences && !v.SearchesName).ThenBy(v => v.References).FirstOrDefault();
+        var ready = voices.Count(Ready);
+        return new VoicesEnoughDto(VoiceRules.EnoughReferences, VoiceRules.EnoughSettled, VoiceRules.EnoughAnyway, VoiceClassifier.MinAnswers,
+            ready, next?.Id, ready > 0 && next is null ? CountAll(r) : null);
+    }
+
+    /// <summary>How little the last answers changed (D93): of the phrases recognition gives the character by itself now, the share
     /// the project's last answers left as they were (given before and now); references, «con ruido» and whole
-    /// answered sources are left out, since they never change (review). Null until it was already recognized
-    /// before those answers.</summary>
+    /// answered sources are left out, since they never change (review). A phrase it already had and I confirmed did
+    /// not change either (D314): counted as a change, few phrases could never reach the top. Null until it was already
+    /// recognized before those answers. To the hundredth, as it is shown, so the rule and the page never disagree.</summary>
     static double? Learning(Recognition r, Guid voiceId)
     {
         if (!r.Recognizes(voiceId) || r.Previous is not { } before || !before.Recognizes(voiceId)) return null;
         var now = r.MatchedTo(voiceId);
         var then = before.PhrasesOf(voiceId);
         if (now.Count == 0) return null;
-        var changed = now.Count(p => !then.Contains(p)) + then.Count(p => !now.Contains(p));
-        return Math.Round(Math.Clamp(1 - changed / (double)now.Count, 0, 1), 3);
+        var changed = now.Count(p => !then.Contains(p)) + then.Count(p => r.PhraseVoice.GetValueOrDefault(p) != voiceId);
+        return Math.Round(Math.Clamp(1 - changed / (double)now.Count, 0, 1), 2, MidpointRounding.AwayFromZero);
     }
 
     /// <summary>The meter (D91): of the phrases recognition decides on its own that look like the character
@@ -781,6 +854,14 @@ public sealed partial class ClipperEngine
         return new VoiceCountDto(phrases.Count, phrases.Sum(p => p.DurationMs), phrases.Select(p => p.ItemId).Distinct().Count(), doubtful);
     }
 
+    /// <summary>What every character recognizes together, as <see cref="Count"/> counts one (D314).</summary>
+    static VoiceCountDto CountAll(Recognition r)
+    {
+        var phrases = r.Data.Phrases.Where(p => r.PhraseVoice.GetValueOrDefault(p.Id) is not null).ToList();
+        return new VoiceCountDto(phrases.Count, phrases.Sum(p => p.DurationMs), phrases.Select(p => p.ItemId).Distinct().Count(),
+            r.Matches.Values.Count(m => r.Models.Values.Any(model => VoiceMatcher.Doubtful(m, model))));
+    }
+
     /// <summary>A character's suggestions, which learn from every answer (D90): first phrases that look like
     /// it and nobody attributed to anyone, most alike first; then a few phrases already attributed to it,
     /// one per file, least alike first, to catch a voice that slipped in. From prepared files nobody
@@ -795,7 +876,7 @@ public sealed partial class ClipperEngine
         if (!r.Models.TryGetValue(voiceId, out var model) || model.References.Count == 0) return [];
         var (min, _, _) = r.Strictness[voiceId];
         var candidates = r.Data.Phrases
-            .Where(p => p.DurationMs is >= (long)(VoiceRules.SampleMin * 1000) and <= (long)(VoiceRules.SampleMax * 1000) && MaySuggest(r, voiceId, p))
+            .Where(p => SuggestionLength(p) && MaySuggest(r, voiceId, p))
             .Select(p => (Phrase: p, Score: VoiceMath.Dot(p.Vector!, model.Centroid)))
             .ToList();
         var nearest = AnswersAgainst(r, voiceId);
@@ -810,6 +891,21 @@ public sealed partial class ClipperEngine
             .OrderBy(x => x.Score).Take(VoiceRules.AttributedLimit)
             .Select(x => Phrase(folder, r, x.Phrase) with { Similarity = Math.Round(x.Score, 3), Attributed = true });
         return [.. doubtful, .. attributed];
+    }
+
+    static bool SuggestionLength(PhraseRecord p) => p.DurationMs is >= (long)(VoiceRules.SampleMin * 1000) and <= (long)(VoiceRules.SampleMax * 1000);
+
+    /// <summary>Whether <see cref="Suggestions"/> would bring any (D314): a phrase of theirs to check, found at once in nearly every
+    /// project, or else a doubtful one.</summary>
+    static bool HasSuggestions(Recognition r, Guid voiceId)
+    {
+        if (!r.Models.TryGetValue(voiceId, out var model) || model.References.Count == 0) return false;
+        var open = r.Data.Phrases.Where(p => SuggestionLength(p) && MaySuggest(r, voiceId, p));
+        if (open.Any(p => !r.Labels.ContainsKey(p.Id) && r.PhraseVoice.GetValueOrDefault(p.Id) == voiceId)) return true;
+        var (min, _, _) = r.Strictness[voiceId];
+        var nearest = AnswersAgainst(r, voiceId);
+        return open.Any(p => r.PhraseVoice.GetValueOrDefault(p.Id) is null && VoiceMath.Dot(p.Vector!, model.Centroid) >= min - VoiceRules.DoubtfulBand
+            && !(nearest.Nearest(p.Vector!) is (true, var voice) && voice != voiceId));
     }
 
     /// <summary>A phrase that may be suggested to a character: with a steady fingerprint, of a prepared file nobody answered for, and
@@ -1114,6 +1210,6 @@ public sealed partial class ClipperEngine
     VoiceDto VoiceOf(Guid projectId, string folder, Guid voiceId)
     {
         var r = RecognitionFor(projectId, folder);
-        return VoiceDtoOf(r, r.Voices[voiceId]);
+        return VoiceDtoOf(folder, r, r.Voices[voiceId]);
     }
 }

@@ -1107,8 +1107,6 @@ Leikkeesi.</value></data>
   <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} vertailunäyte</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} vertailunäytettä</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>tiukkuus: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>{count} puuttuu</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>{count} puuttuu</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Ei vielä vertailunäytteitä</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>hyvin salliva</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>salliva</value></data>
@@ -1116,7 +1114,6 @@ Leikkeesi.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>tiukka</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>hyvin tiukka</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>mukautettu</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automaattinen</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Tunnistetaan</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Tarvitsee lisää näytteitä</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Määritä sille näytteitä</value></data>
@@ -1159,10 +1156,10 @@ Leikkeesi.</value></data>
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} vertailunäyte</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} vertailunäytettä</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count}/{min} vertailunäytettä</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Hahmon ääni tunnistetaan; vähintään 5 vaihtelevaa vertailunäytettä toimii paremmin. Ehdotukset oppivat jokaisesta vastauksesta: vahvistettu ehdotus muuttuu vertailunäytteeksi, ja ”Ei” kertoo, ettei se ole tämä hahmo.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Vielä {count} vertailunäyte, niin hahmon ääni tunnistetaan; vähintään 5 vaihtelevaa toimii paremmin. Siihen asti sen lauseita ei tunnisteta eikä poimita sen omina.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Vielä {count} vertailunäytettä, niin hahmon ääni tunnistetaan; vähintään 5 vaihtelevaa toimii paremmin. Siihen asti sen lauseita ei tunnisteta eikä poimita sen omina.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Määritä hahmolle vähintään {min} näytettä kohdassa ”Määritettävät näytteet”; vähintään 5 vaihtelevaa vertailunäytettä toimii paremmin.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Hahmon ääni tunnistetaan; vähintään 10 vaihtelevaa vertailunäytettä toimii paremmin. Ehdotukset oppivat jokaisesta vastauksesta: vahvistettu ehdotus muuttuu vertailunäytteeksi, ja ”Ei” kertoo, ettei se ole tämä hahmo.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Vielä {count} vertailunäyte, niin hahmon ääni tunnistetaan; vähintään 10 vaihtelevaa toimii paremmin. Siihen asti sen lauseita ei tunnisteta eikä poimita sen omina.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Vielä {count} vertailunäytettä, niin hahmon ääni tunnistetaan; vähintään 10 vaihtelevaa toimii paremmin. Siihen asti sen lauseita ei tunnisteta eikä poimita sen omina.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Määritä hahmolle vähintään {min} näytettä kohdassa ”Määritettävät näytteet”; vähintään 10 vaihtelevaa vertailunäytettä toimii paremmin.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Kokonainen lähde on hahmon, koska vahvistit sen. Jotta hahmon ääni tunnistetaan muissa lähteissä, määritä sille vähintään {min} vertailunäytettä.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Ei vielä vertailunäytteitä eikä ehdotuksia.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · sinun vahvistamasi</value></data>
@@ -1171,23 +1168,19 @@ Leikkeesi.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Hyvin samankaltainen</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Samankaltainen</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Jo hahmon {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Kuinka vakiintunut hahmon {name} tunnistus on</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Edistymisesi: {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Automaattinen tiukkuus · samankaltaisuus vähintään {similarity} % · etumatka {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Tiukkuus asetettu käsin · samankaltaisuus vähintään {similarity} % · etumatka {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Aseta käsin</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Takaisin automaattiseen</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Palkki kertoo, kuinka vähän viimeisimmät vastauksesi vielä muuttavat tunnistusta, ei sitä, ovatko vertailunäytteet oikein; tiukkuus mukautuu niihin itsestään.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Palkki kertoo, kuinka vähän viimeisimmät vastauksesi vielä muuttavat tunnistusta, ei sitä, ovatko vertailunäytteet oikein; tiukkuus on asetettu käsin.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Palkki täyttyy vastauksistasi; kun se on täynnä, voit lopettaa. Lisävahvistukset eivät koskaan laske sitä. Tiukkuus mukautuu vastauksiin itsestään.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Palkki täyttyy vastauksistasi; kun se on täynnä, voit lopettaa. Lisävahvistukset eivät koskaan laske sitä. Tiukkuus on asetettu käsin.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Tarvitaan vielä {count} vertailunäyte: mittari käynnistyy, kun hahmon ääni tunnistetaan.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Tarvitaan vielä {count} vertailunäytettä: mittari käynnistyy, kun hahmon ääni tunnistetaan.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Oppii</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Melkein valmis</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Tunnistetaan · vastaukset {percent} % vakiintuneet</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Tunnistetaan · oppii</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Siitä, mikä kuulostaa hahmolta {name}, Clipper ratkaisee jo {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Siitä, mikä kuulostaa hahmolta {name}, Clipper ratkaisee jo {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Palkki mittaa, kuinka vähän viimeisimmät vastauksesi vielä muuttavat: se käynnistyy muutaman lisävastauksen jälkeen.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Vakiintunut</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} vertailunäyte</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} vertailunäytettä</value></data>
@@ -1206,8 +1199,8 @@ Leikkeesi.</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} lausetta</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} tiedosto</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} tiedostoa</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} epävarma menisi tarkistettavaksi</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} epävarmaa menisi tarkistettavaksi</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>Vielä {count} epävarma ratkaistaan Kirjastossa, ei täällä.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Vielä {count} epävarmaa ratkaistaan Kirjastossa, ei täällä.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Poista hahmo</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Poistetaanko {name}?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Hahmon {count} vertailunäyte jää pois käytöstä, ja näyte palaa kohtaan ”Määritettävät näytteet”. Ääntä ei poisteta.</value></data>
@@ -1336,11 +1329,10 @@ Leikkeesi.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>{sources}: noin {time} tällä näytönohjaimella</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>{sources}: alle minuutti tällä näytönohjaimella</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Ennen kuin aloitat</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Mitä paremmin Clipper tuntee kunkin äänen, sitä useampi leike julkaistaan automaattisesti. Äänet-välilehden oppimismittari kertoo, milloin ääni on valmis.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Mitä paremmin Clipper tuntee kunkin äänen, sitä useampi leike julkaistaan automaattisesti. Äänet-välilehden edistymispalkki kertoo, milloin ääni on valmis.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Yhtään hahmoa ei vielä tunnisteta.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Voit jatkaa äänten vahvistamista poiminnan aikana: se vaikuttaa lähteisiin, joita ei ole vielä poimittu.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Oppiminen {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Oppii</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Edistyminen {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Valmis</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Oppii vielä</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Yhtään lähdettä ei ole vielä valmisteltu.</value></data>
@@ -3487,4 +3479,29 @@ Leikkeesi.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Etsitään nimen mainintojen läheltä</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Vahvista {min} hahmon lausetta, niin Clipper tunnistaa äänen koko projektissa.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Kun hahmolla on 3 vertailunäytettä, sen ääni tunnistetaan ja nimen haku kytkeytyy itsestään pois päältä.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name}: tarvitaan vielä {count} vertailunäyte</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name}: tarvitaan vielä {count} vertailunäytettä</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Kun näytteitä on {min}, Clipper alkaa tunnistaa hahmon äänen.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Jatka: {count}/{total} vertailunäytettä</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Etsi erilaisia lauseita: rauhallisia, huudettuja, kuiskattuja, kaukaa kuuluvia.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Jatka: Clipper oppii vielä</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Viimeisimmät vastauksesi muuttavat vielä {changed} hahmon jokaisesta 100 lauseesta. Riittää, kun luku on enintään {limit} tai vertailunäytteitä on {many}.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Voit jo lopettaa: {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Viimeisimmät vastauksesi eivät enää juuri muuta tunnistusta.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Kun vertailunäytteitä on {count}, muutama lisää ei enää juuri muuta tunnistusta.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Tältä hahmolta ei ole enää mitään vastattavaa.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Jos haluat tarkentaa lisää, vahvista {count} toisen hahmon lausetta: Clipper oppii erottamaan ne toisistaan.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Voit nyt poimia</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>Sinun {count} hahmosi on valmis.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>Kaikki {count} hahmoasi ovat valmiita.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Jatka: {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Ei tarvitse enempää</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Jatka tästä</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{ready}/{count} hahmo valmiina</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready}/{count} hahmoa valmiina</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Voit nyt poimia.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Voit jo poimia, mutta hahmoa {name} ei vielä tunnisteta.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Voit jo poimia, mutta {count} hahmoa ei vielä tunnisteta.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Voit jo poimia, mutta {count} hahmoa ei vielä tunnisteta.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Voit jo poimia; muut paranevat vielä uusien vastausten myötä.</value></data>
 </root>

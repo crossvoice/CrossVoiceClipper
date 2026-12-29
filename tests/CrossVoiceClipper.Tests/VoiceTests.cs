@@ -848,6 +848,136 @@ static partial class VoiceTests
             Assert.True(moved is >= 0 and <= 1, $"after new references: {moved}");
         });
 
+        t.Add("voices: when a character needs no more answers, and which one is next (D314)", () =>
+        {
+            using var w = new World();
+            w.Preparer.Noise = 0.9;
+            w.AddFile("e1", Script(200, 5, ("Mando", 1), ("Cara", 1)), 1_100_000);
+            w.WaitPrepared(1);
+            VoiceDto Of(Guid id) => w.Voices().Voices.Single(v => v.Id == id);
+            // From the project's phrases: those of a voice already recognized are no samples any more.
+            var said = ProjectStore.ReadVoices(w.ProjectFolder).Phrases.GroupBy(p => p.Text.TrimEnd('.').Split(' ')[^1]).ToDictionary(g => g.Key, g => new Queue<string>(g.Select(p => p.Id)));
+            void Answer(Guid id, string who, int count)
+            {
+                for (var i = 0; i < count; i++) w.Engine.SetPhraseLabel(w.Project, said[who].Dequeue(), new PhraseLabelRequest(PhraseLabelKind.Voice, id, null));
+            }
+            var none = w.Voices().Enough!;
+            Assert.True(none is { References: VoiceRules.EnoughReferences, Settled: VoiceRules.EnoughSettled, Many: VoiceRules.EnoughAnyway, Ready: 0, Next: null, Total: null }, $"no characters: {none}");
+            var mando = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Mando"));
+            var cara = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Cara"));
+            Assert.Equal(VoiceEnough.Missing, Of(mando.Id).Enough, "no references");
+            Answer(mando.Id, "Mando", 2);
+            Assert.Equal(VoiceEnough.Missing, Of(mando.Id).Enough, "not recognized yet");
+            Assert.Equal((Guid?)cara.Id, w.Voices().Enough!.Next, "the one with the fewest references, looked for near her name");
+            w.Engine.SetVoiceNamed(w.Project, cara.Id, new VoiceNamedRequest(false, null));
+            Assert.Equal((Guid?)mando.Id, w.Voices().Enough!.Next, "with that search off her page has nothing to answer, so she goes last");
+            w.Engine.SetVoiceNamed(w.Project, cara.Id, new VoiceNamedRequest(true, null));
+            Answer(mando.Id, "Mando", 7);
+            Assert.True(Of(mando.Id) is { Enough: VoiceEnough.More, Progress: 0.9 }, $"recognized, with nine of the ten references it needs: {Of(mando.Id)}");
+            // From ten references on, the bar decides; it is steady here, since the voices are far apart.
+            Answer(mando.Id, "Mando", 6);
+            var ready = Of(mando.Id);
+            Assert.True(ready is { References: 15, Learning: >= VoiceRules.EnoughSettled, Enough: VoiceEnough.Settled, Progress: 1 }, $"settled: {ready}");
+            var one = w.Voices().Enough!;
+            Assert.True(one is { Ready: 1, Total: null } && one.Next == cara.Id, $"Cara is next: {one}");
+            Answer(cara.Id, "Cara", 15);
+            var all = w.Voices().Enough!;
+            Assert.True(all is { Ready: 2, Next: null }, $"both ready: {all}");
+            var counts = new[] { mando.Id, cara.Id }.Select(id => w.Engine.GetVoice(w.Project, id).Count).ToList();
+            Assert.True(all.Total!.Phrases == counts.Sum(c => c.Phrases) && all.Total.SpeechMs == counts.Sum(c => c.SpeechMs) && all.Total.Items == 1,
+                $"the total adds them up: {all.Total}");
+        });
+
+        t.Add("voices: confirming a phrase the character already had does not lower the bar, so few phrases reach the top too (D314)", () =>
+        {
+            using var w = new World();
+            w.Preparer.Noise = 0.9;
+            w.AddFile("f1", Script(60, 5, ("Mando", 1), ("Cara", 1)));
+            w.WaitPrepared(1);
+            var mando = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Mando")).Id;
+            var said = ProjectStore.ReadVoices(w.ProjectFolder).Phrases.Where(p => p.Text.TrimEnd('.').EndsWith("said by Mando", StringComparison.Ordinal)).Select(p => p.Id).ToList();
+            void Yes(string id) => w.Engine.SetPhraseLabel(w.Project, id, new PhraseLabelRequest(PhraseLabelKind.Voice, mando, null));
+            foreach (var id in said.Take(5)) Yes(id);
+            for (var i = 5; i < 12; i++)
+            {
+                var has = w.Engine.PhraseVoices(w.Project);
+                Yes(said.Skip(i).First(id => has.GetValueOrDefault(id) == mando));
+            }
+            var now = w.Voices().Voices.Single(v => v.Id == mando);
+            Assert.True(now is { References: >= 10, Learning: >= 0.95, Enough: VoiceEnough.Settled }, $"about 18 of his 30 phrases are left, and the last five were already his: {now}");
+        });
+
+        t.Add("voices: once enough, more answers never withdraw it nor take the bar down; taking answers back does (D315)", () =>
+        {
+            using var w = new World();
+            w.Preparer.Noise = 0.9;
+            w.AddFile("k1", Script(200, 5, ("Mando", 1), ("Cara", 1)), 1_100_000);
+            w.WaitPrepared(1);
+            var mando = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Mando")).Id;
+            var said = ProjectStore.ReadVoices(w.ProjectFolder).Phrases.GroupBy(p => p.Text.TrimEnd('.').Split(' ')[^1]).ToDictionary(g => g.Key, g => new Queue<string>(g.Select(p => p.Id)));
+            VoiceDto Now() => w.Voices().Voices.Single(v => v.Id == mando);
+            var given = new List<string>();
+            var steps = new List<VoiceDto>();
+            void Answer(string who)
+            {
+                given.Add(said[who].Dequeue());
+                w.Engine.SetPhraseLabel(w.Project, given[^1], new PhraseLabelRequest(PhraseLabelKind.Voice, mando, null));
+                steps.Add(Now());
+            }
+            for (var i = 0; i < 13; i++) Answer("Mando");
+            Assert.True(Now() is { Enough: VoiceEnough.Settled, Progress: 1 }, $"thirteen of his: {Now()}");
+            Assert.True(ProjectStore.ReadSetting(w.ProjectFolder, ClipperEngine.SettledKey)?.Contains(mando.ToString("D"), StringComparison.Ordinal) == true, "the project keeps it");
+
+            // Another person's phrases taken for his move the last answers' share under the rule, as mine did with a real voice.
+            for (var i = 0; i < 14; i++) Answer("Cara");
+            Assert.True(steps.Skip(13).Any(v => v.Learning < VoiceRules.EnoughSettled), $"these answers do change what is recognized: {string.Join(' ', steps.Select(v => v.Learning))}");
+            Assert.True(steps.Skip(13).All(v => v is { Enough: VoiceEnough.Settled, Progress: 1 }), $"and it still has enough: {string.Join(' ', steps.Select(v => v.Enough))}");
+            Assert.True(steps.Zip(steps.Skip(1)).All(x => (x.Second.Progress ?? 0) >= (x.First.Progress ?? 0)), $"the bar never goes down: {string.Join(' ', steps.Select(v => v.Progress))}");
+            w.Engine.InvalidateRecognitionForTests();
+            Assert.Equal(VoiceEnough.Settled, Now().Enough, "read again from the project");
+            var copy = w.Engine.DuplicateProject(w.Project, new ProjectDuplicateRequest("Copia", true, true, true, false));
+            Assert.Equal(ProjectStore.ReadSetting(w.ProjectFolder, ClipperEngine.SettledKey), ProjectStore.ReadSetting(w.Engine.GetProject(copy.Id).FolderPath, ClipperEngine.SettledKey), "a copy with the voices keeps it");
+
+            // Fewer references than it needs: there is something to answer again.
+            foreach (var phrase in given.Skip(9)) w.Engine.SetPhraseLabel(w.Project, phrase, new PhraseLabelRequest(null, null, null));
+            Assert.True(Now() is { References: 9, Enough: VoiceEnough.More, Progress: 0.9 }, $"all but nine taken back: {Now()}");
+            Assert.True(ProjectStore.ReadSetting(w.ProjectFolder, ClipperEngine.SettledKey) is null, "and the project forgets it");
+        });
+
+        t.Add("voices: enough for a whole answered source, with many references, and with nothing left to answer (D314)", () =>
+        {
+            using var w = new World();
+            w.Preparer.Noise = 0.9;
+            var single = w.AddFile("s1", Script(30, 5, ("Greef", 1)));
+            w.AddFile("s2", Script(12, 14, ("Mando", 1)));
+            w.WaitPrepared(2);
+            var greef = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Greef"));
+            var mando = w.Engine.AddVoice(w.Project, new VoiceCreateRequest("Mando"));
+            w.Engine.AnswerSource(w.Project, w.Item(single).Id, new SourceAnswerRequest(greef.Id, null));
+            var answered = w.Voices();
+            Assert.Equal(VoiceState.AnsweredOnly, answered.Voices.Single(v => v.Id == greef.Id).State, "its whole file is Greef's");
+            Assert.True(answered.Enough is { Ready: 1 } && answered.Enough.Next == mando.Id, $"a whole answered source counts as ready: {answered.Enough}");
+            // Every phrase of the other file is confirmed for Mando, so nothing of his is left to answer.
+            foreach (var item in w.Voices().Questions.ToList()) w.Engine.DeclineSingleVoice(w.Project, item.ItemId);
+            var said = ProjectStore.ReadVoices(w.ProjectFolder).Phrases.Where(p => p.Text.TrimEnd('.').EndsWith("said by Mando", StringComparison.Ordinal)).ToList();
+            foreach (var phrase in said.Take(6)) w.Engine.SetPhraseLabel(w.Project, phrase.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, mando.Id, null));
+            Assert.Equal(VoiceEnough.More, w.Voices().Voices.Single(v => v.Id == mando.Id).Enough, "six, with more to answer");
+            foreach (var phrase in said.Skip(6)) w.Engine.SetPhraseLabel(w.Project, phrase.Id, new PhraseLabelRequest(PhraseLabelKind.Voice, mando.Id, null));
+            var done = w.Voices();
+            var last = done.Voices.Single(v => v.Id == mando.Id);
+            Assert.True(last.Enough is VoiceEnough.NothingLeft && w.Engine.GetVoice(w.Project, mando.Id).Suggestions.Count == 0, $"nothing left to answer: {last}");
+            Assert.True(done.Enough is { Ready: 2, Next: null, Total: not null }, $"all ready: {done.Enough}");
+
+            // D315: with its ten references that was enough, and a new file with more of him does not take it back.
+            Assert.True(last.References >= VoiceRules.EnoughReferences && ProjectStore.ReadSetting(w.ProjectFolder, ClipperEngine.SettledKey)?.Contains(mando.Id.ToString("D"), StringComparison.Ordinal) == true,
+                $"the project keeps it: {last}");
+            w.AddFile("s3", Script(12, 21, ("Mando", 1), ("Cara", 1)));
+            w.WaitPrepared(3);
+            var more = w.Voices().Voices.Single(v => v.Id == mando.Id);
+            Assert.True(w.Engine.GetVoice(w.Project, mando.Id).Suggestions.Count > 0, "the new file brings something to answer");
+            Assert.True(more is { Enough: VoiceEnough.Settled, Progress: 1 }, $"and he still has enough: {more}");
+        });
+
         t.Add("voices: «Es X, con ruido» counts for the character without becoming a reference (D92)", () =>
         {
             using var w = new World();

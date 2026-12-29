@@ -40,7 +40,7 @@ Answering never changes the card. **Confirm and next** (or Enter) moves to the n
 
 The samples come in an order that learns from your answers: first, the voices your answers don't know yet; then those that sound like phrases you already answered, of a character already recognized or ones you marked **Not on the list**. Two samples of the same voice never come in a row while another can come between. That way you find the characters you are missing sooner.
 
-Each phrase you confirm becomes a **reference** for that character. A character is recognized from **3 references**; 5 or more varied ones work better. Until then, its phrases are not recognized or extracted as theirs.
+Each phrase you confirm becomes a **reference** for that character. A character is recognized from **3 references**; 10 or more varied ones work better. Until then, its phrases are not recognized or extracted as theirs. Clipper tells you when to stop: see [below](#when-to-stop).
 
 Confirmed voices are recognized in every source of the project, including sources you add later. Voices are not shared between projects.
 
@@ -79,7 +79,7 @@ In languages where a name changes its ending with the sentence, add the other fo
 
 ## Suggestions to confirm or reject
 
-![A character's page with a suggestion and how settled its recognition is](images/51-character-en.png)
+![A character's page with a suggestion and your progress with it](images/51-character-en.png)
 
 Once a character is recognized, its page keeps suggesting phrases that may be theirs, the doubtful ones first. They come one at a time, like the samples («Suggestions for *name* · 1 of N»), with the moment's video and the moment's other phrases. On all of them, the page's character comes first under **Who is speaking?**. Answer each one:
 
@@ -98,9 +98,26 @@ The strictness decides how closely a phrase must resemble a character to count a
 
 - By default the strictness is **automatic**: it adjusts itself from your answers.
 - **Set it by hand** fixes it yourself; **Back to automatic** returns it to automatic. The starting point for new voices is in [Settings](Settings).
-- The box **With this strictness, in the whole project** shows how many phrases would be the character's, and how many doubtful ones would go to review.
 
-At the bottom of the page, **How settled *name*'s recognition is** shows a bar from **Learning** to **Settled**: how little your last answers still change what is recognized. It doesn't tell whether the references are right, so it is worth listening again to any that seem out of place. When it barely moves, the voice is ready. Beside it, Clipper says how much of what sounds like the character it already decides by itself. The meter starts once the character is recognized, and its percentage also shows in the left panel.
+At the bottom of the page, **Your progress with *name*** shows how far you are from being able to stop: 10 % for each reference up to the tenth, a little more with each one while Clipper is still learning, and full once you can stop. It starts when the character is recognized. Answering never takes it down; it only goes down if you take answers back.
+
+The bar doesn't know whether the references are right: if you confirm another person's phrases it goes up all the same, and Clipper learns them as theirs. It is worth listening again to any that seem out of place and correcting them.
+
+## When to stop
+
+The box beside the bar says whether the character needs more answers:
+
+- ***name* needs 2 more references**: their voice is not recognized yet; it starts with 3.
+- **Keep going: 6 of 10 references**: it is recognized. Look for different phrases: calm, shouting, whispering, from afar.
+- **Keep going: still learning**: your last answers still change more than 10 of every 100 of their phrases.
+- **You can stop with *name***, in green: they have 10 references or more and your last answers hardly change what is recognized, or they have 40, or there is nothing of theirs left to answer. It stays even if you go on confirming. **Continue with…** takes you to the character your answers help most.
+- **You can extract now**: all your characters are ready. **Go to Extraction** takes you there.
+
+Under it, the box shows how many of the project's phrases are recognized as theirs, or as those of **All characters** once they are ready. Those figures go up and down while you answer, because the strictness adjusts itself. The doubtful ones are not work left in this tab: they never reach zero, and you decide them in [The Library](The-Library).
+
+In the left panel, each character has a bar of 10 steps, one for each reference, with **Needs no more** or **Continue here** under it. Its foot says how many characters are ready.
+
+It is advice: you can extract before, and go on confirming after. If you have a single character and want to refine it further, confirm 8 phrases of another one: Clipper learns to tell them apart.
 
 ## Marking noisy phrases
 

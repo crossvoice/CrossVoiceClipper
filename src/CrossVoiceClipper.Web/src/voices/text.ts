@@ -1,7 +1,7 @@
 // L3.3: the Desktop's VoiceText (S4, screens 51 A and 52 A) for the web client: seconds, minutes, the strictness steps' names and the
 // errors shown at an action or a name field.
 import { ApiError } from '../api';
-import { ErrorCodes, VoiceStrictnessSteps, type VoiceStrictnessDto } from '../generated/contracts';
+import { ErrorCodes, VoiceStrictnessSteps, type VoiceDto, type VoiceStrictnessDto } from '../generated/contracts';
 import { errorHelp, errorTitle, number, t, tf } from '../i18n';
 import { total } from '../sources/text';
 
@@ -9,6 +9,11 @@ export type Step = (typeof VoiceStrictnessSteps)[number];
 
 /** The name codes a name field shows at the field (51 sheet, case 8). */
 export const NameCodes = new Set<string>([ErrorCodes.VoiceNameEmpty, ErrorCodes.VoiceNameTooLong, ErrorCodes.VoiceNameInvalid, ErrorCodes.VoiceNameTaken]);
+
+/** D314: a character that needs no more answers; one with a whole source of theirs counts. */
+export function hasEnough(voice: VoiceDto | null | undefined): boolean {
+  return !!voice && (voice.state === 'AnsweredOnly' || voice.enough === 'Settled' || voice.enough === 'Many' || voice.enough === 'NothingLeft');
+}
 
 /** «2,8 s». */
 export function seconds(ms: number): string {

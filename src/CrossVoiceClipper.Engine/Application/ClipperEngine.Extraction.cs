@@ -1389,7 +1389,7 @@ public sealed partial class ClipperEngine
                     responses.GetValueOrDefault(item.Id)));
             }
             var byVoice = ProjectStore.CountPublishedByVoice(folder);
-            var voices = r.Voices.Values.OrderBy(v => v.Position).Select(v => new ExtractionVoiceDto(v.Id, v.Name, r.References(v.Id), Learning(r, v.Id),
+            var voices = r.Voices.Values.OrderBy(v => v.Position).Select(v => new ExtractionVoiceDto(v.Id, v.Name, r.References(v.Id), Progress(folder, r, v.Id),
                 r.Recognizes(v.Id) || r.Answers.Values.Any(a => a.VoiceId == v.Id), byVoice.GetValueOrDefault(v.Id))).ToList();
             string? blocked = null;
             GpuDto? gpu;

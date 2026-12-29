@@ -40,7 +40,7 @@ Responder nunca cambia la tarjeta. **Confirmar y siguiente** (o Intro) pasa a la
 
 Las muestras llegan en un orden que aprende de tus respuestas: primero, las voces que tus respuestas aún no conocen; después, las que se parecen a frases que ya contestaste, de un personaje que ya se reconoce o a las que dijiste **No es de la lista**. Nunca salen dos seguidas de la misma voz si otra puede ir en medio. Así encuentras antes los personajes que te faltan.
 
-Cada frase que confirmas se convierte en una **referencia** de ese personaje. Un personaje se reconoce a partir de **3 referencias**; con 5 variadas o más, mejor. Mientras le falten, sus frases no se reconocen ni se extraen como suyas.
+Cada frase que confirmas se convierte en una **referencia** de ese personaje. Un personaje se reconoce a partir de **3 referencias**; con 10 variadas o más, mejor. Mientras le falten, sus frases no se reconocen ni se extraen como suyas. Clipper te dice cuándo parar: mira [más abajo](#cuándo-parar).
 
 Las voces confirmadas se reconocen en todas las fuentes del proyecto, también en las que añadas después. Las voces no se comparten entre proyectos.
 
@@ -79,7 +79,7 @@ En los idiomas en los que un nombre cambia de terminación según la frase, aña
 
 ## Sugerencias para confirmar o rechazar
 
-![La página de un personaje con una sugerencia y lo asentado que está su reconocimiento](images/51-character-es.png)
+![La página de un personaje con una sugerencia y tu avance con él](images/51-character-es.png)
 
 En cuanto un personaje se reconoce, su página te va sugiriendo frases que pueden ser suyas, primero las dudosas. Llegan de una en una, como las muestras («Sugerencias de *nombre* · 1 de N»), con el vídeo del momento y sus otras frases. En todas ellas, el personaje de la página es el primero de **¿Quién habla?**. Responde a cada una:
 
@@ -98,9 +98,26 @@ La exigencia decide cuánto tiene que parecerse una frase a un personaje para co
 
 - Por defecto, la exigencia es **automática**: se ajusta sola con tus respuestas.
 - **Fijarla a mano** la fija a tu gusto; **Volver a automática** la devuelve a automática. El punto de partida de cada voz nueva está en [Ajustes](Ajustes).
-- El recuadro **Con esta exigencia, en todo el proyecto** indica cuántas frases serían del personaje y cuántas dudosas irían a revisión.
 
-Al pie de la página, **Cuánto se ha asentado el reconocimiento de *nombre*** muestra una barra de **Aprendiendo** a **Estable**: lo poco que cambian ya tus últimas respuestas lo que se reconoce. No dice si las referencias son correctas, así que conviene volver a escuchar las que parezcan fuera de lugar. Cuando apenas se mueve, la voz está lista. Al lado, Clipper indica cuánto de lo que se parece al personaje decide ya por sí solo. El medidor empieza cuando se reconoce al personaje, y su porcentaje también se ve en el panel izquierdo.
+Al pie de la página, **Tu avance con *nombre*** muestra cuánto te falta para poder parar: un 10 % por cada referencia hasta la décima, algo más con cada una mientras Clipper aún aprende, y llena cuando ya puedes parar. Empieza cuando se reconoce al personaje. Contestar nunca la baja; solo baja si quitas respuestas.
+
+La barra no sabe si las referencias son correctas: si confirmas frases de otra persona, sube igual, y Clipper las aprende como suyas. Conviene volver a escuchar las que parezcan fuera de lugar y corregirlas.
+
+## Cuándo parar
+
+El recuadro de al lado de la barra dice si el personaje necesita más respuestas:
+
+- **A *nombre* le faltan 2 referencias**: aún no se reconoce su voz; con 3 empieza.
+- **Sigue: 6 de 10 referencias**: ya se reconoce. Busca frases distintas: tranquilo, gritando, susurrando, de lejos.
+- **Sigue: aún está aprendiendo**: tus últimas respuestas todavía cambian más de 10 de cada 100 frases suyas.
+- **Ya puedes parar con *nombre***, en verde: tiene 10 referencias o más y tus últimas respuestas ya casi no cambian lo que se reconoce, o tiene 40, o no queda nada suyo por contestar. Se mantiene aunque sigas confirmando. **Seguir con…** te lleva al personaje al que más le ayudan tus respuestas.
+- **Ya puedes extraer**: todos tus personajes están listos. **Ir a Extracción** te lleva allí.
+
+Debajo, el recuadro indica cuántas frases del proyecto se reconocen como suyas, o como de **Todos los personajes** cuando ya están listos. Esas cifras suben y bajan mientras contestas, porque la exigencia se reajusta. Las dudosas no son trabajo pendiente en esta pestaña: nunca llegan a cero, y las decides en [la Biblioteca](La-Biblioteca).
+
+En el panel izquierdo, cada personaje tiene una barra de 10 pasos, uno por referencia, con **No necesita más** o **Sigue por aquí** debajo. Al pie pone cuántos personajes están listos.
+
+Es un consejo: puedes extraer antes y seguir confirmando después. Si solo tienes un personaje y quieres afinar más, confirma 8 frases de otro: Clipper aprende a distinguirlos.
 
 ## Marcar frases con ruido
 

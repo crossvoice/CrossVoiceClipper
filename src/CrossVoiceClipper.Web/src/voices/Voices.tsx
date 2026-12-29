@@ -13,7 +13,7 @@ import { useConfirm } from '../confirm';
 import { initials, percent as percentText } from '../display';
 import {
   ErrorCodes, ProcessingLimits, VoiceStrictnessSteps, type AnsweredItemDto, type MomentVideoDto, type PhraseDto, type PhraseLabelKind,
-  type MomentPhrasesDto, type NameSaidDto, type NewVoiceDto, type ProjectVoicesDto, type SingleVoiceQuestionDto, type VoiceDetailDto, type VoiceDto, type VoiceNamedDto,
+  type MomentPhrasesDto, type NameSaidDto, type NewVoiceDto, type ProjectVoicesDto, type SingleVoiceQuestionDto, type VoiceCountDto, type VoiceDetailDto, type VoiceDto, type VoiceNamedDto,
 } from '../generated/contracts';
 import { errorHelp, errorTitle, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
@@ -21,7 +21,7 @@ import { MoreMenu } from '../menu';
 import { useModelsSummary } from '../models/summary';
 import { clock, linkKind } from '../sources/text';
 import type { ProjectVoices } from './model';
-import { duration, matchStep, nameError, seconds, stepLabel, stepLower, voiceError, isNameError, type Step } from './text';
+import { duration, hasEnough, matchStep, nameError, seconds, stepLabel, stepLower, voiceError, isNameError, type Step } from './text';
 import { VoiceNameDialog } from './VoiceNameDialog';
 
 type Kind = 'pool' | 'character' | 'question' | 'newVoice';
@@ -69,7 +69,19 @@ const ListWidth = 330, Gap = 18, EntryWidth = 230;
 /** The least the characters and the samples are given one above the other; under their sum the page scrolls. */
 const ListLeast = 150, PanelLeast = 420;
 
-export function VoicesTab({ projectId, voices, onShowSources }: { projectId: string; voices: ProjectVoices; onShowSources: () => void }) {
+/** D314 (264): a character's bar of steps, one per reference it needs at least; green once it needs no more. */
+function Steps({ voice, total }: { voice: VoiceDto; total: number }) {
+  const enough = hasEnough(voice);
+  return (
+    <span className="voice-steps" data-testid="VoiceSteps" data-done={enough ? total : Math.min(voice.references, total)}>
+      {Array.from({ length: total }, (_, i) => <i key={i} className={enough ? 'enough' : i < voice.references ? 'on' : ''} />)}
+    </span>
+  );
+}
+
+export function VoicesTab({ projectId, voices, onShowSources, onShowExtraction }: {
+  projectId: string; voices: ProjectVoices; onShowSources: () => void; onShowExtraction: () => void;
+}) {
   useLanguage();
   const shell = useShell();
   const models = useModelsSummary();
@@ -178,7 +190,6 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   if (!data || !current) return <div className="center-fill"><span className="spinner" /></div>;
 
   const ctx: Context = { projectId, played, data, version, playing, playFailed, toggle, stopAudio, label, refresh };
-  const min = data.minReferences;
 
   // ------------------------------------------------------------------ actions
   const remove = async (voice: VoiceDto) => {
@@ -227,15 +238,17 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   };
 
   // ------------------------------------------------------------------ the left panel's entries
+  const steps = data.enough?.references ?? 10;
+  // The one more answers help most, told once the character shown needs no more (D314).
+  const next = current.kind === 'character' && hasEnough(data.voices.find(v => v.id === current.id)) ? data.enough?.next ?? null : null;
   const entryLine = (s: Selection): string => {
     if (s.kind === 'character') {
       const voice = data.voices.find(v => v.id === s.id);
       if (!voice) return '';
       if (voice.references === 0) return t('Voices.Entry.None');
-      const count = plural('Voices.Entry.References', voice.references);
-      const second = voice.references < min ? plural('Voices.Entry.Missing', min - voice.references)
-        : tf('Voices.Entry.Step', { step: voice.strictness.automatic ? t('Voices.Step.Automatic') : stepLower(voice.strictness) });
-      return tf('Voices.Join', { first: count, second });
+      const count = voice.references < steps && !hasEnough(voice) ? tf('Voices.Character.Progress', { count: voice.references, min: steps })
+        : plural('Voices.Entry.References', voice.references);
+      return voice.strictness.automatic ? count : tf('Voices.Join', { first: count, second: tf('Voices.Entry.Step', { step: stepLower(voice.strictness) }) });
     }
     if (s.kind === 'question') {
       const question = data.questions.find(q => q.itemId === s.id);
@@ -253,8 +266,10 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
     if (s.kind === 'newVoice') return [t('Voices.NewVoice.State'), 'var(--warning)'];
     if (s.kind === 'pool') return ['', 'var(--warning)'];
     const voice = data.voices.find(v => v.id === s.id);
+    if (voice && voice.state !== 'AnsweredOnly' && hasEnough(voice)) return [t('Voices.State.Enough'), 'var(--active)'];
+    if (voice && voice.id === next) return [t('Voices.State.Next'), 'var(--accent)'];
     switch (voice?.state) {
-      case 'Recognized': return [voice.learning !== null ? tf('Voices.State.RecognizedLearned', { percent: Math.round(voice.learning * 100) }) : t('Voices.State.RecognizedLearning'), 'var(--active)'];
+      case 'Recognized': return [t('Voices.State.RecognizedLearning'), 'var(--active)'];
       case 'NeedsMore': return [t('Voices.State.NeedsMore'), 'var(--warning)'];
       case 'AnsweredOnly': return [t('Voices.State.AnsweredOnly'), 'var(--active)'];
       case 'NoReferences': return voice.searchesName ? [t('Voices.Named.State'), 'var(--accent)'] : [t('Voices.State.NoReferences'), 'var(--muted)'];
@@ -264,6 +279,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   const entry = (s: Selection, title: string) => {
     const on = sameSelection(s, current);
     const [state, color] = entryState(s);
+    const voice = s.kind === 'character' ? data.voices.find(v => v.id === s.id) : undefined;
     return (
       <button type="button" key={s.kind + s.id} className={'voice-entry' + (on ? ' on' : '')} aria-pressed={on} onClick={() => choose(s)}
         data-testid={s.kind === 'character' ? 'VoiceEntry' : s.kind === 'question' ? 'QuestionEntry' : s.kind === 'newVoice' ? 'NewVoiceEntry' : 'PoolEntry'}>
@@ -274,10 +290,18 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
         <span className="grow">
           <span className="strong ellipsis" style={{ display: 'block', fontSize: 15 }}>{title}</span>
           <span className="secondary" style={{ display: 'block', fontSize: 13, marginTop: 2 }}>{entryLine(s)}</span>
+          {voice && voice.state !== 'AnsweredOnly' && <Steps voice={voice} total={steps} />}
           {state && <span style={{ display: 'block', fontSize: 13, marginTop: 3, color }} data-testid="VoiceEntryState">{state}</span>}
         </span>
       </button>
     );
+  };
+
+  const readyText = (): string => {
+    if (data.voices.every(hasEnough)) return t('Voices.Ready.All');
+    const missing = data.voices.filter(v => v.state === 'NoReferences' || v.state === 'NeedsMore');
+    return missing.length === 0 ? t('Voices.Ready.Others') : missing.length === 1 ? tf('Voices.Ready.MissingName', { name: missing[0]!.name })
+      : plural('Voices.Ready.Missing', missing.length);
   };
 
   const isQuestion = current.kind === 'question' || current.kind === 'newVoice';
@@ -286,7 +310,8 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
   // What the characters need above the samples, at most 45 % of the page, unless the line was left elsewhere.
   const perRow = Math.min(Math.max(Math.floor((room.width - 16) / EntryWidth), 1), 4);
   const pending = 1 + (data.newVoices ?? []).length + data.questions.length;
-  const needed = 56 + 2 * 28 + 68 * (Math.ceil(data.voices.length / perRow) + Math.ceil(pending / perRow)) + 12;
+  // A character's entry has its bar of steps too (D314), and a question's line may take two.
+  const needed = 56 + 2 * 28 + 104 * (Math.ceil(data.voices.length / perRow) + Math.ceil(pending / perRow)) + 12;
   // A page too low for both scrolls: the characters at what they need up to 300, the samples at the least they are used at.
   const low = layout === 'stacked' && room.height < ListLeast + Gap + PanelLeast;
   const list = low ? Math.min(Math.max(listHeight ?? Math.min(needed, 300), ListLeast), 400)
@@ -335,6 +360,15 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
             {data.questions.map(q => entry({ kind: 'question', id: q.itemId }, q.itemName))}
           </div>
         </div>
+        {/* D314 (264 C): how many need no more answers. Not above the samples, where the list has no room for it. */}
+        {layout === 'beside' && (data.enough?.ready ?? 0) > 0 && (
+          <div className="voices-ready" data-testid="VoicesReady">
+            <div className="divider" style={{ margin: '0 0 12px' }} />
+            <div className="strong" style={{ fontSize: 15 }}>{plural('Voices.Ready', data.voices.length, { ready: data.enough!.ready })}</div>
+            <div className="secondary" style={{ fontSize: 13, margin: '3px 0 10px' }}>{readyText()}</div>
+            <Button kind="compact" icon="chevronRight" onClick={onShowExtraction} testId="VoicesShowExtraction">{t('Clips.Empty.Show')}</Button>
+          </div>
+        )}
       </div>
 
       <div className={'panel voices-panel' + (isQuestion ? ' question' : '')} style={{ order: swap ? 0 : 2 }} data-testid="VoicesPanel">
@@ -375,6 +409,7 @@ export function VoicesTab({ projectId, voices, onShowSources }: { projectId: str
         {current.kind === 'pool' && <PoolPanel ctx={ctx} onMore={more} onShowSources={onShowSources} />}
         {current.kind === 'character' && (
           <CharacterPanel key={current.id} ctx={ctx} voiceId={current.id} onShowSamples={() => choose({ kind: 'pool', id: PoolId })}
+            onShowCharacter={id => choose({ kind: 'character', id })} onShowExtraction={onShowExtraction}
             onRename={voice => setDialog({ rename: voice })} onRemove={voice => void remove(voice)} />
         )}
         {current.kind === 'question' && (() => {
@@ -716,6 +751,8 @@ function Deck({ ctx, kind, cards, voice, reload, more, canMore, renewed = 0 }: {
       if (target && (target.tagName === 'INPUT' && (target as HTMLInputElement).type !== 'checkbox' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
       // Nor while a button of the search near the name has it: Enter there is that button's.
       if (target?.tagName === 'BUTTON' && target.closest('.name-search')) return;
+      // D314: Enter on «Seguir con X» or «Ir a Extracción» is theirs, not the card's.
+      if (event.key === 'Enter' && target?.tagName === 'BUTTON' && target.closest('.voice-count, .voices-ready')) return;
       if (document.querySelector('[role="dialog"]') || event.ctrlKey || event.metaKey || event.altKey) return;
       const k = keys.current;
       if (/^[1-9]$/.test(event.key)) {
@@ -1159,8 +1196,8 @@ function NameSearch({ named, recognized, onSave, onShowSamples }: {
 
 // ==================================================================== a character (51, shared; D90–D94, 56 A)
 
-function CharacterPanel({ ctx, voiceId, onRename, onRemove, onShowSamples }: {
-  ctx: Context; voiceId: string; onShowSamples: () => void; onRename: (voice: VoiceDto) => void; onRemove: (voice: VoiceDto) => void;
+function CharacterPanel({ ctx, voiceId, onRename, onRemove, onShowSamples, onShowCharacter, onShowExtraction }: {
+  ctx: Context; voiceId: string; onShowSamples: () => void; onShowCharacter: (id: string) => void; onShowExtraction: () => void; onRename: (voice: VoiceDto) => void; onRemove: (voice: VoiceDto) => void;
 }) {
   const { data, projectId, refresh } = ctx;
   const [detail, setDetail] = useState<VoiceDetailDto | null>(null);
@@ -1301,15 +1338,12 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove, onShowSamples }: {
   };
 
   // ---------------------------------------------------------------- the meter (D91, D93, D94)
-  const learning = voice.learning;
-  const hasLearning = recognized && learning !== null;
-  const learningPercent = Math.round((learning ?? 0) * 100);
-  const security = Math.round((voice.security ?? 1) * 100);
+  // D314: how far its answers are from enough. Answering never takes it down.
+  const hasProgress = recognized && voice.progress !== null;
+  const progressPercent = Math.round((voice.progress ?? 0) * 100);
   const meterText = !recognized
     ? (voice.state === 'AnsweredOnly' ? '' : plural('Voices.Meter.Missing', Math.max(1, min - voice.references)))
-    : (count ? tf('Voices.Meter.Decided', { name, percent: security, doubtful: plural('Voices.Count.Doubtful', count.doubtful) })
-      : tf('Voices.Meter.DecidedShort', { name, percent: security }))
-      + ' ' + t(learning === null ? 'Voices.Meter.StillLearning' : automatic ? 'Voices.Meter.Text' : 'Voices.Meter.TextManual');
+    : t(automatic ? 'Voices.Meter.Text' : 'Voices.Meter.TextManual');
   const showMeter = voice.state !== 'AnsweredOnly';
 
   return (
@@ -1381,7 +1415,7 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove, onShowSamples }: {
       {/* The meter and the strictness (D91, 56 A), at the foot outside what scrolls, with what it recognizes (D87 point 8). */}
       <div className="voice-meter" data-testid="VoiceMeter">
         <div className="divider" style={{ margin: '0 0 14px' }} />
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 300px', gap: 18 }}>
+        <div className="voice-meter-body">
           <div style={{ minWidth: 0 }}>
             <div className="subhead ellipsis">{tf('Voices.Meter.Title', { name })}</div>
             <div className="small secondary" style={{ marginTop: 3 }}>
@@ -1391,18 +1425,17 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove, onShowSamples }: {
             </div>
             {showMeter && (
               <div>
-                {hasLearning && (
+                {hasProgress && (
                   <div className="gauge-label-row">
-                    <span className="gauge-label" style={{ left: `min(calc(${Math.max(learningPercent, 7)}% + 18px), 100%)` }} data-testid="VoiceLearningLabel">
-                      {tf('Voices.Meter.Percent', { percent: learningPercent })}
+                    <span className="gauge-label" style={{ left: `min(calc(${Math.max(progressPercent, 7)}% + 18px), 100%)` }} data-testid="VoiceLearningLabel">
+                      {tf('Voices.Meter.Percent', { percent: progressPercent })}
                     </span>
                   </div>
                 )}
                 <div className="gauge" data-testid="VoiceGauge">
-                  <div className="gauge-zones"><i style={{ flex: 80 }} /><i style={{ flex: 15 }} /><i style={{ flex: 5 }} /></div>
-                  {hasLearning && <div className="gauge-fill" style={{ width: `${Math.max(learningPercent, 0)}%` }}><span className="gauge-needle" /></div>}
+                  {hasProgress && <div className={'gauge-fill' + (progressPercent >= 100 ? ' full' : '')} style={{ width: `${Math.max(progressPercent, 0)}%` }}><span className="gauge-needle" /></div>}
                 </div>
-                <div className="spread" style={{ marginTop: 4, fontSize: 11 }}>
+                <div className="spread gauge-ends" style={{ marginTop: 4, fontSize: 11 }}>
                   <span className="muted">{t('Voices.Meter.Learning')}</span><span className="muted">{t('Voices.Meter.Learned')}</span>
                 </div>
               </div>
@@ -1434,19 +1467,96 @@ function CharacterPanel({ ctx, voiceId, onRename, onRemove, onShowSamples }: {
               </div>
             )}
           </div>
-          {count && (
-            <div className="panel raised voice-count" data-testid="VoiceCount">
-              <div className="secondary" style={{ fontSize: 13 }}>{t('Voices.Count.Title')}</div>
-              <div className="row" style={{ alignItems: 'baseline', flexWrap: 'wrap', gap: '0 14px', marginTop: 6 }}>
-                <span style={{ fontSize: 24, fontWeight: 700 }} data-testid="VoiceCountPhrases">{plural('Voices.Count.Phrases', count.phrases)}</span>
-                <span className="secondary" style={{ fontSize: 15 }}>{tf('Voices.Join', { first: duration(count.speechMs), second: plural('Voices.Count.Files', count.items) })}</span>
-              </div>
-              {count.doubtful > 0 && <div className="warn-text" style={{ fontSize: 13, marginTop: 6 }}>{plural('Voices.Count.Doubtful', count.doubtful)}</div>}
-            </div>
-          )}
+          <StopBox data={data} voice={voice} count={count} onShowSamples={onShowSamples} onShowCharacter={onShowCharacter} onShowExtraction={onShowExtraction} />
         </div>
       </div>
     </>
+  );
+}
+
+/** D314 (264 A, 265): whether the character needs more answers, and under it what is recognized; green once it needs no more. One with only a whole
+    source of theirs is asked for nothing, so it keeps the count alone. */
+function StopBox({ data, voice, count: own, onShowSamples, onShowCharacter, onShowExtraction }: {
+  data: ProjectVoicesDto; voice: VoiceDto; count: VoiceCountDto | null; onShowSamples: () => void; onShowCharacter: (id: string) => void; onShowExtraction: () => void;
+}) {
+  const name = voice.name;
+  const characters = data.voices.length;
+  const together = voice.state === 'AnsweredOnly' ? null : data.enough;
+  const enough = together !== null && hasEnough(voice);
+  const next = data.voices.find(v => v.id === together?.next) ?? null;
+  const allReady = enough && characters > 1 && next === null;
+  // Another character's phrases help now, and it has none of its own to show: they are among the samples.
+  const fromSamples = characters === 1 || (next !== null && next.references === 0 && !next.searchesName);
+  // With every character ready, what all of them recognize; nothing to count until the voice is recognized.
+  const total = allReady ? together?.total ?? null : null;
+  const count = total ?? own;
+  const hasCount = count !== null && (voice.state === 'Recognized' || together === null);
+  if (together === null && !hasCount) return null;
+
+  const title = (): string => {
+    if (allReady) return t('Voices.Enough.All');
+    if (enough) return tf('Voices.Enough.Done', { name });
+    switch (voice.enough) {
+      case 'Missing': return plural('Voices.Enough.Missing', Math.max(1, data.minReferences - voice.references), { name });
+      case 'More': return tf('Voices.Enough.More', { count: voice.references, total: together!.references });
+      default: return t('Voices.Enough.Almost');
+    }
+  };
+  const text = (): string => {
+    if (allReady) return plural('Voices.Enough.AllText', characters);
+    if (enough && characters === 1) return tf('Voices.Enough.AloneText', { count: together!.apart });
+    // Once enough, always so: my last answers may be changing it more again.
+    if (voice.enough === 'Settled' && voice.learning !== null && voice.learning >= together!.settled) return t('Voices.Enough.SettledText');
+    switch (voice.enough) {
+      case 'Missing': return tf('Voices.Enough.MissingText', { min: data.minReferences });
+      case 'Settled':
+      case 'Many': return tf('Voices.Enough.ManyText', { count: voice.references });
+      case 'NothingLeft': return t('Voices.Enough.NothingText');
+      case 'Almost': {
+        if (voice.learning === null) return t('Voices.Enough.MoreText');
+        return tf('Voices.Enough.AlmostText',
+          { changed: Math.round((1 - voice.learning) * 100), limit: Math.round((1 - together!.settled) * 100), many: together!.many });
+      }
+      default: return t('Voices.Enough.MoreText');
+    }
+  };
+  const go = () => {
+    if (allReady) onShowExtraction();
+    else if (fromSamples) onShowSamples();
+    else if (next) onShowCharacter(next.id);
+  };
+  return (
+    <div className={'panel raised voice-count' + (enough ? ' enough' : '')} data-testid="VoiceCount">
+      {together !== null ? (
+        <>
+          <div className="voice-stop-title" style={{ color: enough ? 'var(--active)' : voice.enough === 'Missing' ? 'var(--warning)' : undefined }}>
+            {enough && <Icon name="check" size={16} color="var(--active)" />}
+            <span data-testid="VoiceStopTitle">{title()}</span>
+          </div>
+          <div className="secondary" style={{ fontSize: 13, marginTop: 4 }} data-testid="VoiceStopText">{text()}</div>
+          {!enough && <Steps voice={voice} total={together.references} />}
+          {hasCount && <div className="divider" style={{ margin: '10px 0 8px' }} />}
+        </>
+      ) : <div className="secondary" style={{ fontSize: 13, marginBottom: 6 }}>{t('Voices.Count.Title')}</div>}
+      {hasCount && (
+        <>
+          {/* Whose the figures are: with every character ready they are everyone's, and were taken for this one's. */}
+          {together !== null && <div className="ellipsis" style={{ fontSize: 13, marginBottom: 2 }} data-testid="VoiceCountOf">{total ? t('Clips.Filter.AllCharacters') : name}</div>}
+          <div className="secondary" style={{ fontSize: 13 }}>
+            <b style={{ color: 'var(--text)' }} data-testid="VoiceCountPhrases">{plural('Voices.Count.Phrases', count.phrases)}</b>
+            {' · '}{tf('Voices.Join', { first: duration(count.speechMs), second: plural('Voices.Count.Files', count.items) })}
+          </div>
+          {count.doubtful > 0 && <div className="secondary" style={{ fontSize: 13, marginTop: 2 }}>{plural('Voices.Count.Doubtful', count.doubtful)}</div>}
+        </>
+      )}
+      {enough && (
+        <div style={{ marginTop: 12 }}>
+          <Button kind="compact primary" icon="chevronRight" onClick={go} testId="VoiceStopGo">
+            <span className="ellipsis">{allReady ? t('Clips.Empty.Show') : fromSamples ? t('Voices.Named.ShowSamples') : tf('Voices.Enough.Next', { name: next?.name ?? '' })}</span>
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 

@@ -44,6 +44,29 @@ public enum VoiceState
     AnsweredOnly,
 }
 
+/// <summary>D314: whether a character needs more answers, for the notice in Voces. From <see cref="Settled"/> on, it has enough.</summary>
+public enum VoiceEnough
+{
+    /// <summary>Fewer references than recognizing it needs.</summary>
+    Missing,
+    /// <summary>Recognized, with fewer references than <see cref="VoicesEnoughDto.References"/>.</summary>
+    More,
+    /// <summary>With those references, while my last answers still change what is recognized.</summary>
+    Almost,
+    /// <summary>Enough: my last answers hardly changed what is recognized, once. It stays so whatever the next ones change.</summary>
+    Settled,
+    /// <summary>Enough: with this many references, a few more hardly change it, whatever the last ones did.</summary>
+    Many,
+    /// <summary>Enough: no suggestion is left to answer.</summary>
+    NothingLeft,
+}
+
+/// <summary>D314: the characters' answers together, and the numbers the notice tells. A character needs at least <c>References</c>, and then
+/// its meter at <c>Settled</c> or <c>Many</c> references; <c>Apart</c> is how many of each of two characters tell them apart (D234).
+/// <c>Ready</c> is how many characters need no more (a whole source of theirs counts); <c>Next</c> the one more answers help most, if any;
+/// <c>Total</c> what all of them recognize, once none needs more.</summary>
+public sealed record VoicesEnoughDto(int References, double Settled, int Many, int Apart, int Ready, Guid? Next, VoiceCountDto? Total);
+
 /// <summary>A character's strictness: the values in use and whether Clipper sets them from the answers
 /// (D91) or the user fixed them by hand.</summary>
 public sealed record VoiceStrictnessDto(double MinSimilarity, double Margin, bool Automatic);
@@ -58,10 +81,14 @@ public sealed record VoiceDto(
     int AnsweredSources,
     // The share decided of what looks like it (D91), 0–1; null while it is not recognized.
     double? Security = null,
-    // The meter's bar (D93), 0–1: the share of its phrases the last answers left as they were; null while learning.
+    // How little the last answers changed (D93), 0–1: the share of its phrases they left as they were; null while learning.
     double? Learning = null,
     // D307: its suggestions are looked for near the places where its name is said.
-    bool SearchesName = false);
+    bool SearchesName = false,
+    // D314: whether it needs more answers.
+    VoiceEnough Enough = VoiceEnough.Missing,
+    // D314: the bar, 0–1: how far its answers are from enough. Answering never takes it down; null while it is not recognized.
+    double? Progress = null);
 
 /// <summary>One phrase as the Voices tab shows it: its text, where it is, and how to play it (the
 /// project's audio copy between its start and end; no audio file is written, D87 point 12).</summary>
@@ -132,7 +159,9 @@ public sealed record ProjectVoicesDto(
     // The file being prepared again because the audio engine closed during its first attempt (sheet case 3).
     string? RestartedItem = null,
     // D278: voices I said «No» to several times, offered as possible new characters.
-    IReadOnlyList<NewVoiceDto>? NewVoices = null);
+    IReadOnlyList<NewVoiceDto>? NewVoices = null,
+    // D314: when to stop confirming.
+    VoicesEnoughDto? Enough = null);
 
 /// <summary>D278: a voice I said «No» to at least three times, in at least two files, offered once as a possible new character.
 /// <c>Id</c> names it while its first «No» stays one of it; <c>PhraseIds</c> are all its «No» answers; <c>Phrases</c> the few to listen to,

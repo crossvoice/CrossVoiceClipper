@@ -1107,8 +1107,6 @@ Klipleriniz.</value></data>
   <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} referans</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} referans</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>titizlik: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>{count} eksik</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>{count} eksik</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Henüz referans yok</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>çok esnek</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>esnek</value></data>
@@ -1116,7 +1114,6 @@ Klipleriniz.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>titiz</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>çok titiz</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>özel</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>otomatik</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Tanınıyor</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Daha çok örnek gerekli</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Örnek atayın</value></data>
@@ -1159,10 +1156,10 @@ Klipleriniz.</value></data>
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} referans</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} referans</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count}/{min} referans</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Sesi tanınıyor; 5 veya daha fazla çeşitli referansla daha iyi sonuç alınır. Öneriler her yanıttan öğrenir: birini onaylamak onu referans yapar, “Hayır” ise bunun bu karakter olmadığını belirtir.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Sesinin tanınması için {count} referans daha gerekli; 5 veya daha fazla çeşitli referansla daha iyi sonuç alınır. O zamana kadar cümleleri tanınmaz ve ona ait olarak çıkarılmaz.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Sesinin tanınması için {count} referans daha gerekli; 5 veya daha fazla çeşitli referansla daha iyi sonuç alınır. O zamana kadar cümleleri tanınmaz ve ona ait olarak çıkarılmaz.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>“Atanacak örnekler” bölümünde ona en az {min} örnek atayın; 5 veya daha fazla çeşitli referansla daha iyi sonuç alınır.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Sesi tanınıyor; 10 veya daha fazla çeşitli referansla daha iyi sonuç alınır. Öneriler her yanıttan öğrenir: birini onaylamak onu referans yapar, “Hayır” ise bunun bu karakter olmadığını belirtir.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Sesinin tanınması için {count} referans daha gerekli; 10 veya daha fazla çeşitli referansla daha iyi sonuç alınır. O zamana kadar cümleleri tanınmaz ve ona ait olarak çıkarılmaz.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Sesinin tanınması için {count} referans daha gerekli; 10 veya daha fazla çeşitli referansla daha iyi sonuç alınır. O zamana kadar cümleleri tanınmaz ve ona ait olarak çıkarılmaz.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>“Atanacak örnekler” bölümünde ona en az {min} örnek atayın; 10 veya daha fazla çeşitli referansla daha iyi sonuç alınır.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Siz öyle dediğiniz için bir kaynağın tamamı ona ait. Sesinin diğer kaynaklarda da tanınması için ona en az {min} referans atayın.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Henüz referans veya öneri yok.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · tarafınızdan onaylandı</value></data>
@@ -1171,23 +1168,19 @@ Klipleriniz.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Çok benzer</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Benzer</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Zaten {name} karakterine ait</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name} karakterinin tanınması ne kadar kararlı</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name} için ilerlemeniz</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Otomatik titizlik · en düşük benzerlik {similarity} % · üstünlük {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Elle ayarlanan titizlik · en düşük benzerlik {similarity} % · üstünlük {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Elle ayarla</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Otomatiğe dön</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Çubuk, son yanıtlarınızın tanınanı artık ne kadar az değiştirdiğini gösterir, referansların doğru olup olmadığını değil; titizlik onlara göre kendiliğinden ayarlanır.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Çubuk, son yanıtlarınızın tanınanı artık ne kadar az değiştirdiğini gösterir, referansların doğru olup olmadığını değil; titizlik elle ayarlanmış.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Çubuk yanıtlarınızla dolar; dolduğunda durabilirsiniz. Daha fazlasını onaylamak onu asla düşürmez. Titizlik yanıtlara göre kendiliğinden ayarlanır.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Çubuk yanıtlarınızla dolar; dolduğunda durabilirsiniz. Daha fazlasını onaylamak onu asla düşürmez. Titizlik elle ayarlanmış.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>{count} referans daha gerekli: gösterge, sesi tanındığında başlar.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>{count} referans daha gerekli: gösterge, sesi tanındığında başlar.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Öğreniyor</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Neredeyse hazır</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Tanınıyor · yanıtlar {percent} % kararlı</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Tanınıyor · öğreniyor</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>{name} karakterine benzeyenlerin {percent} % kadarına Clipper artık kendisi karar veriyor; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>{name} karakterine benzeyenlerin {percent} % kadarına Clipper artık kendisi karar veriyor.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Çubuk, son yanıtlarınızın artık ne kadar az değişiklik yaptığını ölçer: birkaç yanıt daha verdikten sonra başlar.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Kararlı</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} referans</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} referans</value></data>
@@ -1206,8 +1199,8 @@ Klipleriniz.</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} cümle</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} dosya</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} dosya</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} şüpheli cümle incelemeye giderdi</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} şüpheli cümle incelemeye giderdi</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} şüpheli cümleye daha burada değil, Kitaplık’ta karar verirsiniz.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} şüpheli cümleye daha burada değil, Kitaplık’ta karar verirsiniz.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Karakteri kaldır</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>{name} kaldırılsın mı?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>{count} referansı artık kullanılmaz ve o örnek “Atanacak örnekler” bölümüne geri döner. Hiçbir ses silinmez.</value></data>
@@ -1336,11 +1329,10 @@ Klipleriniz.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Bu ekran kartında {sources} için yaklaşık {time}</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Bu ekran kartında {sources} için bir dakikadan az</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Başlamadan önce</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper her sesi ne kadar iyi tanırsa o kadar çok klip kendiliğinden yayımlanır. Sesler sekmesindeki öğrenme göstergesi, bir sesin ne zaman hazır olduğunu size söyler.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper her sesi ne kadar iyi tanırsa o kadar çok klip kendiliğinden yayımlanır. Sesler sekmesindeki ilerleme çubuğu, bir sesin ne zaman hazır olduğunu size söyler.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Henüz tanınan karakter yok.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Çıkarma sırasında sesleri onaylamaya devam edebilirsiniz: bu, henüz çıkarılmamış kaynaklarda geçerli olur.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Öğrenme {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Öğreniyor</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>İlerleme {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Hazır</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Hâlâ öğreniyor</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Henüz hazırlanmış kaynak yok.</value></data>
@@ -3487,4 +3479,29 @@ Klipleriniz.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Adının geçtiği yerlerde aranıyor</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bu karakterin {min} cümlesini onaylayın; Clipper onun sesini tüm projede tanıyacak.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>3 referansla bir karakterin sesi tanınır ve adıyla yapılan arama kendiliğinden kapanır.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name} için {count} referans daha gerekli</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} için {count} referans daha gerekli</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>{min} referansla Clipper sesini tanımaya başlar.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Devam edin: {count}/{total} referans</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Farklı cümleler arayın: sakin, bağırarak, fısıldayarak, uzaktan.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Devam edin: hâlâ öğreniyor</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Son yanıtlarınız hâlâ her 100 cümlesinden {changed} tanesini değiştiriyor. {limit} veya daha azı ya da {many} referans yeterli olacak.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name} için artık durabilirsiniz</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Son yanıtlarınız artık tanınanı neredeyse hiç değiştirmiyor.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>{count} referansla, birkaç tane daha eklemek tanınanı neredeyse hiç değiştirmez.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Bu karakterden yanıtlanacak bir şey kalmadı.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Daha da iyileştirmek isterseniz başka bir karakterin {count} cümlesini onaylayın: Clipper onları ayırt etmeyi öğrenir.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Artık çıkarabilirsiniz</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>{count} karakteriniz hazır.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>{count} karakteriniz hazır.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>{name} ile devam et</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Daha fazlası gerekmiyor</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Buradan devam edin</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{count} karakterden {ready} tanesi hazır</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{count} karakterden {ready} tanesi hazır</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Artık çıkarabilirsiniz.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz, ancak {name} henüz tanınmıyor.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz, ancak {count} karakter henüz tanınmıyor.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz, ancak {count} karakter henüz tanınmıyor.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz; diğerleri daha fazla yanıtla hâlâ iyileşir.</value></data>
 </root>

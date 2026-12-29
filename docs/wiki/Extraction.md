@@ -12,7 +12,7 @@ Open the **Extraction** tab. Before the first run it shows what will be used: th
 - at least one character is recognized (see [Voices](Voices));
 - the audio models and the language model are installed (see the **Models** page).
 
-Tip: the better Clipper knows each voice, the more clips publish by themselves. The learning meter in **Voices** tells you when a voice is ready. You can keep confirming voices during the extraction: it counts for the sources not extracted yet.
+Tip: the better Clipper knows each voice, the more clips publish by themselves. The **Voices** tab tells you when a character needs no more. You can keep confirming voices during the extraction: it counts for the sources not extracted yet.
 
 ## The queue
 

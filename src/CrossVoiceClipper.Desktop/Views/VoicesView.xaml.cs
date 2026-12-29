@@ -61,6 +61,7 @@ public partial class VoicesView : UserControl
         if (width <= 0 || height <= 0) return;
         var arrangement = PanelArrangement.Voices;
         _layout = arrangement.LayoutFor(width, height, width >= ListWidth + Gap + PanelNeed);
+        VoicesReady.Visibility = _layout == PanelLayout.Beside ? Visibility.Visible : Visibility.Collapsed;
         var swap = arrangement.SecondFirst;
         var columns = VoicesSplit.ColumnDefinitions;
         var rows = VoicesSplit.RowDefinitions;
@@ -83,7 +84,8 @@ public partial class VoicesView : UserControl
             // The characters keep the height they were left at, else what their rows need, at most 45 % of the page; the samples have the rest.
             var perRow = Math.Clamp(Math.Floor((width - 16) / EntryWidth), 1, 4);
             static double Rows(int count, double perRow) => Math.Ceiling(count / perRow);
-            var needed = 56 + 2 * 28 + 68 * (Rows(CharacterEntries.Items.Count, perRow) + Rows(PendingEntries.Items.Count, perRow)) + 12;
+            // A character's entry has its bar of steps too (D314), and a question's line may take two.
+            var needed = 56 + 2 * 28 + 104 * (Rows(CharacterEntries.Items.Count, perRow) + Rows(PendingEntries.Items.Count, perRow)) + 12;
             // A page too low for both scrolls: the characters at what they need up to 300, the samples at the least they are used at.
             var low = height < ListLeast + Gap + PanelLeast;
             var list = low
@@ -135,6 +137,8 @@ public partial class VoicesView : UserControl
         if (DataContext is not VoicesViewModel { Deck: { } deck }) return;
         if (Keyboard.FocusedElement is TextBox or ComboBox or ComboBoxItem or Slider or RangeBase or Button { DataContext: NameSearchPanel or SpokenNameItem }) return;
         if (Keyboard.Modifiers != ModifierKeys.None) return;
+        // D314: Enter on «Seguir con X» or «Ir a Extracción» is theirs, not the card's.
+        if (e.Key is Key.Enter && Keyboard.FocusedElement is Button { Tag: "Enter" }) return;
         if (deck.HandleKey(e.Key)) e.Handled = true;
     }
 

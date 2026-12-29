@@ -155,7 +155,8 @@ public sealed record ExtractionDto(
     // D296: whether the active language model translates the clips into Clipper's language; the page says that it is done only then.
     bool Translates = true);
 
-public sealed record ExtractionVoiceDto(Guid Id, string Name, int References, double? Learning, bool Recognized,
+/// <summary>A character of the project; <c>Progress</c> is <see cref="VoiceDto.Progress"/>, 1 with enough answers or a whole source of theirs.</summary>
+public sealed record ExtractionVoiceDto(Guid Id, string Name, int References, double? Progress, bool Recognized,
     // D228: the character's published clips, for the «Clips publicados» tile (166 A).
     int Published = 0);
 

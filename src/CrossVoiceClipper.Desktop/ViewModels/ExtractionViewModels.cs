@@ -313,20 +313,16 @@ public sealed class ExtractionRow : ObservableObject
     }
 }
 
-/// <summary>A recognized character in «Antes de empezar» (61, shared) with its learning meter (D93):
-/// from 80 % it reads «Lista», under it «Aún aprendiendo».</summary>
+/// <summary>A recognized character in «Antes de empezar» (61, shared) with the bar of its page in Voces (D314): «Lista» once it has enough
+/// answers, «Aún aprendiendo» until then.</summary>
 public sealed class ExtractionVoiceRow(ExtractionVoiceDto dto) : ObservableObject
 {
-    public const double ReadyLearning = 0.8;
-
     public ExtractionVoiceDto Dto { get; private set; } = dto;
     public Guid Id => Dto.Id;
     public string Name => Dto.Name;
     public string Initials => Display.Initials(Dto.Name);
-    public bool Ready => Dto.Learning is >= ReadyLearning;
-    public string LearningText => Dto.Learning is { } learning
-        ? Loc.Format("Extraction.Voice.Learning", ("percent", Math.Round(learning * 100)))
-        : Loc.Text("Extraction.Voice.StillLearning");
+    public bool Ready => Dto.Progress is >= 1;
+    public string LearningText => Loc.Format("Extraction.Voice.Learning", ("percent", Math.Round((Dto.Progress ?? 0) * 100)));
     public string StateText => Loc.Text(Ready ? "Extraction.Voice.Ready" : "Extraction.Voice.NotReady");
     public Brush StateBrush => VoiceText.BrushOf(Ready ? "Clipper.Active" : "Clipper.Warning");
 

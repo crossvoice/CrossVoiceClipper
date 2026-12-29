@@ -1151,10 +1151,6 @@
   <data name="Voices.Entry.References.Many" xml:space="preserve"><value>{count} еталонів</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} еталона</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>суворість: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>бракує {count}</value></data>
-  <data name="Voices.Entry.Missing.Few" xml:space="preserve"><value>бракує {count}</value></data>
-  <data name="Voices.Entry.Missing.Many" xml:space="preserve"><value>бракує {count}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>бракує {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Ще немає еталонів</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>дуже поблажлива</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>поблажлива</value></data>
@@ -1162,7 +1158,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>сувора</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>дуже сувора</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>власна</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>автоматична</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Розпізнається</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Потрібно більше зразків</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Призначте йому зразки</value></data>
@@ -1209,12 +1204,12 @@
   <data name="Voices.Character.Recognized.Many" xml:space="preserve"><value>✓ {count} еталонів</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} еталона</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} з {min} еталонів</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Голос персонажа розпізнається; краще мати 5 або більше різних еталонів. Пропозиції навчаються на кожній відповіді: підтверджена пропозиція стає еталоном, а «Ні» означає, що це не цей персонаж.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Потрібен ще {count} еталон, щоб голос персонажа розпізнавався; краще мати 5 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Потрібні ще {count} еталони, щоб голос персонажа розпізнавався; краще мати 5 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>Потрібно ще {count} еталонів, щоб голос персонажа розпізнавався; краще мати 5 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Потрібно ще {count} еталона, щоб голос персонажа розпізнавався; краще мати 5 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Призначте йому зразки в розділі «Непризначені зразки» (щонайменше {min}); краще мати 5 або більше різних еталонів.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Голос персонажа розпізнається; краще мати 10 або більше різних еталонів. Пропозиції навчаються на кожній відповіді: підтверджена пропозиція стає еталоном, а «Ні» означає, що це не цей персонаж.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Потрібен ще {count} еталон, щоб голос персонажа розпізнавався; краще мати 10 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Потрібні ще {count} еталони, щоб голос персонажа розпізнавався; краще мати 10 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Many" xml:space="preserve"><value>Потрібно ще {count} еталонів, щоб голос персонажа розпізнавався; краще мати 10 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Потрібно ще {count} еталона, щоб голос персонажа розпізнавався; краще мати 10 або більше різних. Доти його фрази не розпізнаються й не видобуваються як його власні.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Призначте йому зразки в розділі «Непризначені зразки» (щонайменше {min}); краще мати 10 або більше різних еталонів.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Ціле джерело належить йому, бо ви це підтвердили. Щоб розпізнавати його голос в інших джерелах, призначте йому еталони (щонайменше {min}).</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Ще немає еталонів чи пропозицій.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · підтверджено вами</value></data>
@@ -1223,25 +1218,21 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Дуже схожий</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Схожий</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Уже призначено: {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Наскільки усталене розпізнавання персонажа {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Ваш поступ: {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Автоматична суворість · мінімальна схожість {similarity} % · перевага {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Суворість задано вручну · мінімальна схожість {similarity} % · перевага {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Задати вручну</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Повернути автоматичну</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Смуга показує, наскільки мало ваші останні відповіді ще змінюють розпізнане, а не те, чи правильні еталони; суворість сама підлаштовується під ваші відповіді.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Смуга показує, наскільки мало ваші останні відповіді ще змінюють розпізнане, а не те, чи правильні еталони; суворість задано вручну.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Смуга заповнюється вашими відповідями; коли вона повна, можна зупинитися. Нові підтвердження ніколи її не зменшують. Суворість сама підлаштовується під ваші відповіді.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Смуга заповнюється вашими відповідями; коли вона повна, можна зупинитися. Нові підтвердження ніколи її не зменшують. Суворість задано вручну.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Потрібен ще {count} еталон: індикатор запрацює, щойно голос персонажа почне розпізнаватися.</value></data>
   <data name="Voices.Meter.Missing.Few" xml:space="preserve"><value>Потрібні ще {count} еталони: індикатор запрацює, щойно голос персонажа почне розпізнаватися.</value></data>
   <data name="Voices.Meter.Missing.Many" xml:space="preserve"><value>Потрібно ще {count} еталонів: індикатор запрацює, щойно голос персонажа почне розпізнаватися.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Потрібно ще {count} еталона: індикатор запрацює, щойно голос персонажа почне розпізнаватися.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Навчається</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Майже готово</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Розпізнається · відповіді усталені на {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Розпізнається · навчається</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Із того, що схоже на {name}, Clipper уже сам вирішує {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Із того, що схоже на {name}, Clipper уже сам вирішує {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Смуга показує, наскільки мало ще змінюють ваші останні відповіді: вона запрацює після ще кількох відповідей.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Усталено</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} еталон</value></data>
   <data name="Voices.References.Line.Few" xml:space="preserve"><value>{count} еталони</value></data>
@@ -1266,10 +1257,10 @@
   <data name="Voices.Count.Files.Few" xml:space="preserve"><value>{count} файли</value></data>
   <data name="Voices.Count.Files.Many" xml:space="preserve"><value>{count} файлів</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} файлу</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} сумнівна пішла б на перевірку</value></data>
-  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>{count} сумнівні пішли б на перевірку</value></data>
-  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>{count} сумнівних пішли б на перевірку</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} сумнівної пішло б на перевірку</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>Ще {count} сумнівна чекає на рішення в Бібліотеці, а не тут.</value></data>
+  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>Ще {count} сумнівні чекають на рішення в Бібліотеці, а не тут.</value></data>
+  <data name="Voices.Count.Doubtful.Many" xml:space="preserve"><value>Ще {count} сумнівних чекають на рішення в Бібліотеці, а не тут.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Ще {count} сумнівної чекає на рішення в Бібліотеці, а не тут.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Вилучити персонажа</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Вилучити персонажа {name}?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Його {count} еталон більше не використовуватиметься й повернеться як зразок у розділ «Непризначені зразки». Жодного аудіо не буде видалено.</value></data>
@@ -1432,11 +1423,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Близько {time} на {sources} з цією відеокартою</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Менше хвилини на {sources} з цією відеокартою</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Перш ніж почати</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Що краще Clipper знає кожен голос, то більше кліпів публікується автоматично. Індикатор навчання на вкладці Голоси покаже, коли голос готовий.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Що краще Clipper знає кожен голос, то більше кліпів публікується автоматично. Смуга поступу на вкладці Голоси покаже, коли голос готовий.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Ще жоден персонаж не розпізнається.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Під час видобування ви можете й далі підтверджувати голоси: це враховуватиметься для джерел, які ще не видобуто.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Навчання: {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Навчається</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Поступ: {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Готовий</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Ще навчається</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Ще жодне джерело не підготовлено.</value></data>
@@ -3847,4 +3837,37 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● Пошук там, де звучить ім’я</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Підтвердьте {min} фрази персонажа, і Clipper розпізнаватиме його голос у всьому проєкті.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Із 3 еталонами голос персонажа вже розпізнається, а пошук за іменем вимикається сам.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name}: потрібен ще {count} еталон</value></data>
+  <data name="Voices.Enough.Missing.Few" xml:space="preserve"><value>{name}: потрібні ще {count} еталони</value></data>
+  <data name="Voices.Enough.Missing.Many" xml:space="preserve"><value>{name}: потрібно ще {count} еталонів</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name}: потрібно ще {count} еталона</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Починаючи з {min} Clipper розпізнає голос персонажа.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Продовжуйте: еталонів {count} з {total}</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Шукайте різні фрази: спокійні, на крику, пошепки, здалеку.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Продовжуйте: навчання ще триває</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Ваші останні відповіді ще змінюють {changed} з кожних 100 його фраз. Вистачить {limit} або менше чи {many} еталонів.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name}: можна зупинитися</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Ваші останні відповіді вже майже не змінюють розпізнане.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Коли еталонів уже {count}, ще кілька майже не змінюють розпізнане.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Для цього персонажа більше немає на що відповідати.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Щоб підвищити точність, підтвердьте фрази іншого персонажа (достатньо {count}): Clipper навчиться їх розрізняти.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Можна видобувати</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>{count} ваш персонаж готовий.</value></data>
+  <data name="Voices.Enough.AllText.Few" xml:space="preserve"><value>{count} ваші персонажі готові.</value></data>
+  <data name="Voices.Enough.AllText.Many" xml:space="preserve"><value>{count} ваших персонажів готові.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>{count} вашого персонажа готово.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Продовжити: {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Більше не потрібно</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Продовжуйте тут</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>Готово персонажів: {ready} з {count}</value></data>
+  <data name="Voices.Ready.Few" xml:space="preserve"><value>Готово персонажів: {ready} з {count}</value></data>
+  <data name="Voices.Ready.Many" xml:space="preserve"><value>Готово персонажів: {ready} з {count}</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>Готово персонажів: {ready} з {count}</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Можна видобувати.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Видобувати вже можна, але персонаж {name} ще не розпізнається.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Видобувати вже можна, але {count} персонаж ще не розпізнається.</value></data>
+  <data name="Voices.Ready.Missing.Few" xml:space="preserve"><value>Видобувати вже можна, але {count} персонажі ще не розпізнаються.</value></data>
+  <data name="Voices.Ready.Missing.Many" xml:space="preserve"><value>Видобувати вже можна, але {count} персонажів ще не розпізнаються.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Видобувати вже можна, але {count} персонажа ще не розпізнається.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Видобувати вже можна; інші персонажі ще покращаться з новими відповідями.</value></data>
 </root>

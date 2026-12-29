@@ -1085,7 +1085,6 @@
   <data name="Voices.Join" xml:space="preserve"><value>{first} · {second}</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>อ้างอิง {count} รายการ</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>ความเข้มงวด: {step}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>ขาดอีก {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>ยังไม่มีอ้างอิง</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>ผ่อนปรนมาก</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>ผ่อนปรน</value></data>
@@ -1093,7 +1092,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>เข้มงวด</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>เข้มงวดมาก</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>กำหนดเอง</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>อัตโนมัติ</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ จดจำได้</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● ตัวอย่างเสียงพูดยังไม่พอ</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>กำหนดตัวอย่างเสียงพูดให้</value></data>
@@ -1134,9 +1132,9 @@
   <data name="Voices.Character.Remove" xml:space="preserve"><value>นำตัวละครออก…</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ อ้างอิง {count} รายการ</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>อ้างอิง {count} จาก {min} รายการ</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>จดจำเสียงของตัวละครนี้ได้แล้ว อ้างอิงที่หลากหลาย 5 รายการขึ้นไปจะได้ผลดีกว่า คำแนะนำจะเรียนรู้จากทุกคำตอบ การยืนยันคำแนะนำจะทำให้กลายเป็นอ้างอิง และ “ไม่ใช่” หมายถึงไม่ใช่ตัวละครนี้</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>ต้องมีอ้างอิงอีก {count} รายการจึงจะจดจำเสียงของตัวละครนี้ได้ อ้างอิงที่หลากหลาย 5 รายการขึ้นไปจะได้ผลดีกว่า ระหว่างนี้ประโยคของตัวละครนี้จะยังไม่ถูกจดจำหรือแยกเป็นคลิปของตัวละครนี้</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>กำหนดตัวอย่างเสียงพูดให้ตัวละครนี้อย่างน้อย {min} รายการใน “ตัวอย่างเสียงพูดที่รอกำหนด” อ้างอิงที่หลากหลาย 5 รายการขึ้นไปจะได้ผลดีกว่า</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>จดจำเสียงของตัวละครนี้ได้แล้ว อ้างอิงที่หลากหลาย 10 รายการขึ้นไปจะได้ผลดีกว่า คำแนะนำจะเรียนรู้จากทุกคำตอบ การยืนยันคำแนะนำจะทำให้กลายเป็นอ้างอิง และ “ไม่ใช่” หมายถึงไม่ใช่ตัวละครนี้</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>ต้องมีอ้างอิงอีก {count} รายการจึงจะจดจำเสียงของตัวละครนี้ได้ อ้างอิงที่หลากหลาย 10 รายการขึ้นไปจะได้ผลดีกว่า ระหว่างนี้ประโยคของตัวละครนี้จะยังไม่ถูกจดจำหรือแยกเป็นคลิปของตัวละครนี้</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>กำหนดตัวอย่างเสียงพูดให้ตัวละครนี้อย่างน้อย {min} รายการใน “ตัวอย่างเสียงพูดที่รอกำหนด” อ้างอิงที่หลากหลาย 10 รายการขึ้นไปจะได้ผลดีกว่า</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>แหล่งที่มาหนึ่งทั้งหมดเป็นของตัวละครนี้เพราะคุณยืนยันไว้ หากต้องการให้จดจำเสียงของตัวละครนี้ในแหล่งที่มาอื่น ให้กำหนดอ้างอิงอย่างน้อย {min} รายการ</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>ยังไม่มีอ้างอิงหรือคำแนะนำ</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · คุณยืนยันแล้ว</value></data>
@@ -1145,22 +1143,18 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>คล้ายมาก</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>คล้าย</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>เป็นของ {name} แล้ว</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>การจดจำ {name} เสถียรแค่ไหน</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>ความคืบหน้าของคุณกับ {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>ความเข้มงวดอัตโนมัติ · ความคล้ายขั้นต่ำ {similarity} % · ส่วนต่าง {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>ความเข้มงวดที่ตั้งเอง · ความคล้ายขั้นต่ำ {similarity} % · ส่วนต่าง {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>ตั้งเอง</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>กลับเป็นอัตโนมัติ</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>แถบนี้แสดงว่าคำตอบล่าสุดของคุณยังเปลี่ยนสิ่งที่จดจำได้น้อยเพียงใด ไม่ได้บอกว่าอ้างอิงถูกต้องหรือไม่ ความเข้มงวดจะปรับตามคำตอบเอง</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>แถบนี้แสดงว่าคำตอบล่าสุดของคุณยังเปลี่ยนสิ่งที่จดจำได้น้อยเพียงใด ไม่ได้บอกว่าอ้างอิงถูกต้องหรือไม่ ความเข้มงวดเป็นค่าที่คุณตั้งเอง</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>แถบนี้จะเต็มขึ้นตามคำตอบของคุณ เมื่อเต็มแล้วคุณหยุดได้ การยืนยันเพิ่มไม่ทำให้แถบลดลง ความเข้มงวดจะปรับตามคำตอบเอง</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>แถบนี้จะเต็มขึ้นตามคำตอบของคุณ เมื่อเต็มแล้วคุณหยุดได้ การยืนยันเพิ่มไม่ทำให้แถบลดลง ความเข้มงวดเป็นค่าที่คุณตั้งเอง</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>ต้องมีอ้างอิงอีก {count} รายการ มาตรวัดจะเริ่มทำงานเมื่อจดจำเสียงของตัวละครนี้ได้</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>กำลังเรียนรู้</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>เกือบพร้อมแล้ว</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ จดจำได้ · คำตอบเสถียร {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ จดจำได้ · กำลังเรียนรู้</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>จากเสียงที่คล้าย {name} ตอนนี้ Clipper ตัดสินได้เอง {percent} % {doubtful}</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>จากเสียงที่คล้าย {name} ตอนนี้ Clipper ตัดสินได้เอง {percent} %</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>แถบนี้วัดว่าคำตอบล่าสุดของคุณยังเปลี่ยนผลน้อยเพียงใด จะเริ่มแสดงหลังจากตอบเพิ่มอีกสักสองสามครั้ง</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>เสถียร</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>อ้างอิง {count} รายการ</value></data>
   <data name="Voices.References.Show" xml:space="preserve"><value>แสดง</value></data>
@@ -1176,7 +1170,7 @@
   <data name="Voices.Count.Title" xml:space="preserve"><value>ด้วยความเข้มงวดนี้ ในทั้งโปรเจกต์</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} ประโยค</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} ไฟล์</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>รายการที่ไม่แน่ใจ {count} รายการจะไปรอตรวจ</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>รายการที่ไม่แน่ใจอีก {count} รายการให้ตัดสินในคลัง ไม่ใช่ที่นี่</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>นำตัวละครออก</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>นำ {name} ออกหรือไม่</value></data>
   <data name="Voices.Remove.Text.Other" xml:space="preserve"><value>อ้างอิง {count} รายการของตัวละครนี้จะไม่ถูกใช้อีก และตัวอย่างเสียงพูดเหล่านั้นจะกลับไปที่ “ตัวอย่างเสียงพูดที่รอกำหนด” ไม่มีเสียงใดถูกลบ</value></data>
@@ -1288,11 +1282,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>ประมาณ {time} สำหรับ {sources} บนการ์ดจอนี้</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>ไม่ถึงหนึ่งนาทีสำหรับ {sources} บนการ์ดจอนี้</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>ก่อนเริ่ม</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>ยิ่ง Clipper รู้จักแต่ละเสียงพูดดีเท่าไร คลิปก็จะเผยแพร่เองได้มากขึ้นเท่านั้น มาตรวัดการเรียนรู้ในแท็บเสียงพูดจะบอกคุณเมื่อเสียงพูดพร้อมแล้ว</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>ยิ่ง Clipper รู้จักแต่ละเสียงพูดดีเท่าไร คลิปก็จะเผยแพร่เองได้มากขึ้นเท่านั้น แถบความคืบหน้าในแท็บเสียงพูดจะบอกคุณเมื่อเสียงพูดพร้อมแล้ว</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>ยังไม่มีตัวละครที่จดจำได้</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>คุณยืนยันเสียงพูดต่อได้ระหว่างการแยกคลิป ซึ่งจะมีผลกับแหล่งที่มาที่ยังไม่ได้แยกคลิป</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>การเรียนรู้ {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>กำลังเรียนรู้</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>ความคืบหน้า {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ พร้อม</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● ยังเรียนรู้อยู่</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>ยังไม่มีแหล่งที่มาที่เตรียมแล้ว</value></data>
@@ -3307,4 +3300,25 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● กำลังค้นหาจากจุดที่พูดชื่อ</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>ยืนยันประโยคของตัวละครนี้ {min} ประโยค แล้ว Clipper จะจดจำเสียงของตัวละครนี้ได้ทั้งโปรเจกต์</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>เมื่อมีอ้างอิง 3 รายการ จะจดจำเสียงของตัวละครได้ และการค้นหาจากชื่อจะปิดเอง</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} ต้องมีอ้างอิงอีก {count} รายการ</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>เมื่อมีครบ {min} รายการ Clipper จะเริ่มจดจำเสียงของตัวละครนี้ได้</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>ทำต่อ: อ้างอิง {count} จาก {total} รายการ</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>หาประโยคที่ต่างกัน เช่น พูดเรียบๆ ตะโกน กระซิบ หรือพูดจากที่ไกล</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>ทำต่อ: ยังเรียนรู้อยู่</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>คำตอบล่าสุดของคุณยังเปลี่ยน {changed} จากทุก 100 ประโยคของตัวละครนี้ จะเพียงพอเมื่อเหลือ {limit} หรือน้อยกว่า หรือเมื่อมีอ้างอิง {many} รายการ</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>หยุดกับ {name} ได้แล้ว</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>คำตอบล่าสุดของคุณแทบไม่เปลี่ยนสิ่งที่จดจำได้แล้ว</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>เมื่อมีอ้างอิง {count} รายการ การเพิ่มอีกเล็กน้อยแทบไม่เปลี่ยนสิ่งที่จดจำได้</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>ไม่มีประโยคของตัวละครนี้ให้ตอบแล้ว</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>หากต้องการให้แม่นยำขึ้น ให้ยืนยัน {count} ประโยคของตัวละครอื่น Clipper จะเรียนรู้การแยกแยะตัวละครเหล่านั้น</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>แยกคลิปได้แล้ว</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>ตัวละครทั้ง {count} ตัวของคุณพร้อมแล้ว</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>ทำต่อกับ {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ ไม่ต้องเพิ่มแล้ว</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ ทำต่อที่นี่</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>ตัวละครพร้อมแล้ว {ready} จาก {count} ตัว</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>แยกคลิปได้แล้ว</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>แยกคลิปได้แล้ว แต่ยังจดจำ {name} ไม่ได้</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>แยกคลิปได้แล้ว แต่ยังจดจำตัวละครอีก {count} ตัวไม่ได้</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>แยกคลิปได้แล้ว ตัวละครที่เหลือจะยังดีขึ้นได้อีกเมื่อมีคำตอบเพิ่ม</value></data>
 </root>

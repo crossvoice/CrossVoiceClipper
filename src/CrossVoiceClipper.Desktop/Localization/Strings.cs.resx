@@ -1129,9 +1129,6 @@ Vaše klipy.</value></data>
   <data name="Voices.Entry.References.Few" xml:space="preserve"><value>{count} reference</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} referencí</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>přísnost: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>chybí {count}</value></data>
-  <data name="Voices.Entry.Missing.Few" xml:space="preserve"><value>chybí {count}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>chybí {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Zatím bez referencí</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>velmi mírná</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>mírná</value></data>
@@ -1139,7 +1136,6 @@ Vaše klipy.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>přísná</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>velmi přísná</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>vlastní</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automatická</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Rozpoznává se</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Potřebuje více vzorků</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Přiřaďte jí vzorky</value></data>
@@ -1184,11 +1180,11 @@ Vaše klipy.</value></data>
   <data name="Voices.Character.Recognized.Few" xml:space="preserve"><value>✓ {count} reference</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} referencí</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} z {min} referencí</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Její hlas se už rozpoznává; s 5 nebo více různorodými referencemi to funguje lépe. Návrhy se učí z každé odpovědi: potvrzený návrh se stane referencí a „Ne“ říká, že to není tato postava.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Ještě {count} reference a její hlas se začne rozpoznávat; s 5 nebo více různorodými to funguje lépe. Do té doby se její fráze nerozpoznávají ani neextrahují jako její.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Ještě {count} reference a její hlas se začne rozpoznávat; s 5 nebo více různorodými to funguje lépe. Do té doby se její fráze nerozpoznávají ani neextrahují jako její.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Ještě {count} referencí a její hlas se začne rozpoznávat; s 5 nebo více různorodými to funguje lépe. Do té doby se její fráze nerozpoznávají ani neextrahují jako její.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Přiřaďte jí alespoň {min} vzorky v sekci „Vzorky k přiřazení“; s 5 nebo více různorodými referencemi to funguje lépe.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Její hlas se už rozpoznává; s 10 nebo více různorodými referencemi to funguje lépe. Návrhy se učí z každé odpovědi: potvrzený návrh se stane referencí a „Ne“ říká, že to není tato postava.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Ještě {count} reference a její hlas se začne rozpoznávat; s 10 nebo více různorodými to funguje lépe. Do té doby se její fráze nerozpoznávají ani neextrahují jako její.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Few" xml:space="preserve"><value>Ještě {count} reference a její hlas se začne rozpoznávat; s 10 nebo více různorodými to funguje lépe. Do té doby se její fráze nerozpoznávají ani neextrahují jako její.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Ještě {count} referencí a její hlas se začne rozpoznávat; s 10 nebo více různorodými to funguje lépe. Do té doby se její fráze nerozpoznávají ani neextrahují jako její.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Přiřaďte jí alespoň {min} vzorky v sekci „Vzorky k přiřazení“; s 10 nebo více různorodými referencemi to funguje lépe.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Celý jeden zdroj patří této postavě podle vašeho potvrzení. Aby se její hlas rozpoznával i v ostatních zdrojích, přiřaďte jí alespoň {min} reference.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Zatím žádné reference ani návrhy.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · potvrzeno vámi</value></data>
@@ -1197,24 +1193,20 @@ Vaše klipy.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Velmi podobný</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Podobný</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Už přiřazeno: {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Jak ustálené je rozpoznávání postavy {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Váš postup: {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Automatická přísnost · minimální podobnost {similarity} % · náskok {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Přísnost nastavená ručně · minimální podobnost {similarity} % · náskok {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Nastavit ručně</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Zpět na automatickou</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Pruh ukazuje, jak málo už vaše poslední odpovědi mění to, co se rozpoznává, ne to, zda jsou reference správné; přísnost se jim přizpůsobuje sama.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Pruh ukazuje, jak málo už vaše poslední odpovědi mění to, co se rozpoznává, ne to, zda jsou reference správné; přísnost je nastavená ručně.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Pruh se plní vašimi odpověďmi; až bude plný, můžete skončit. Další potvrzování ho nikdy nesníží. Přísnost se odpovědím přizpůsobuje sama.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Pruh se plní vašimi odpověďmi; až bude plný, můžete skončit. Další potvrzování ho nikdy nesníží. Přísnost je nastavená ručně.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Chybí ještě {count} reference: měřič se spustí, jakmile se její hlas začne rozpoznávat.</value></data>
   <data name="Voices.Meter.Missing.Few" xml:space="preserve"><value>Chybí ještě {count} reference: měřič se spustí, jakmile se její hlas začne rozpoznávat.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Chybí ještě {count} referencí: měřič se spustí, jakmile se její hlas začne rozpoznávat.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Učí se</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Skoro hotovo</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Rozpoznává se · odpovědi ustálené na {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Rozpoznává se · učí se</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Z toho, co zní jako {name}, už Clipper rozhoduje sám o {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Z toho, co zní jako {name}, už Clipper rozhoduje sám o {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Pruh měří, jak málo už vaše poslední odpovědi něco mění: spustí se po několika dalších odpovědích.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Ustáleno</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} reference</value></data>
   <data name="Voices.References.Line.Few" xml:space="preserve"><value>{count} reference</value></data>
@@ -1236,9 +1228,9 @@ Vaše klipy.</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} soubor</value></data>
   <data name="Voices.Count.Files.Few" xml:space="preserve"><value>{count} soubory</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} souborů</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} nejistá by šla ke kontrole</value></data>
-  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>{count} nejisté by šly ke kontrole</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} nejistých by šlo ke kontrole</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>O {count} další nejisté rozhodujete v Knihovně, ne tady.</value></data>
+  <data name="Voices.Count.Doubtful.Few" xml:space="preserve"><value>O {count} dalších nejistých rozhodujete v Knihovně, ne tady.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>O {count} dalších nejistých rozhodujete v Knihovně, ne tady.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Odebrat postavu</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Odebrat postavu {name}?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>Její {count} reference se přestane používat a tento vzorek se vrátí do sekce „Vzorky k přiřazení“. Žádný zvuk se nesmaže.</value></data>
@@ -1384,11 +1376,10 @@ Vaše klipy.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Zhruba {time} pro {sources} na této grafické kartě</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Méně než minuta pro {sources} na této grafické kartě</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Než začnete</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Čím lépe Clipper zná jednotlivé hlasy, tím víc klipů se publikuje samo. Měřič učení na kartě Hlasy vám ukáže, kdy je hlas připravený.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Čím lépe Clipper zná jednotlivé hlasy, tím víc klipů se publikuje samo. Pruh postupu na kartě Hlasy vám ukáže, kdy je hlas připravený.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Zatím není rozpoznána žádná postava.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Během extrakce můžete hlasy dál potvrzovat: projeví se u zdrojů, které ještě nebyly extrahovány.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Učení {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Učí se</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Postup {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Připraveno</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Ještě se učí</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Zatím není připravený žádný zdroj.</value></data>
@@ -3667,4 +3658,33 @@ Vaše klipy.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Hledá se tam, kde zazní její jméno</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Potvrďte {min} fráze této postavy a Clipper rozpozná její hlas v celém projektu.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Se 3 referencemi se už hlas postavy rozpoznává a hledání podle jejího jména se samo vypne.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name}: chybí ještě {count} reference</value></data>
+  <data name="Voices.Enough.Missing.Few" xml:space="preserve"><value>{name}: chybí ještě {count} reference</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name}: chybí ještě {count} referencí</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Od {min} začíná Clipper hlas postavy rozpoznávat.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Pokračujte: {count} z {total} referencí</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Hledejte různé věty: klidné, křičené, šeptané, z dálky.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Pokračujte: Clipper se stále učí</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Vaše poslední odpovědi stále mění {changed} z každých 100 vět postavy. Bude stačit {limit} nebo méně, případně {many} referencí.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name}: už můžete skončit</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Vaše poslední odpovědi už skoro nemění to, co se rozpoznává.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Při počtu referencí {count} už několik dalších skoro nemění to, co se rozpoznává.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>U této postavy už nezbývá nic k zodpovězení.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Chcete-li větší přesnost, potvrďte věty jiné postavy (stačí {count}): Clipper se je učí rozlišovat.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Už můžete extrahovat</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>Vaše {count} postava je připravená.</value></data>
+  <data name="Voices.Enough.AllText.Few" xml:space="preserve"><value>Vaše {count} postavy jsou připravené.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>Vašich {count} postav je připravených.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Pokračovat: {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Víc nepotřebuje</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Pokračujte tady</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>Připravené postavy: {ready} z {count}</value></data>
+  <data name="Voices.Ready.Few" xml:space="preserve"><value>Připravené postavy: {ready} z {count}</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>Připravené postavy: {ready} z {count}</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Už můžete extrahovat.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Už můžete extrahovat, ale postava {name} se zatím nerozpoznává.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Už můžete extrahovat, ale {count} postava se zatím nerozpoznává.</value></data>
+  <data name="Voices.Ready.Missing.Few" xml:space="preserve"><value>Už můžete extrahovat, ale {count} postavy se zatím nerozpoznávají.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Už můžete extrahovat, ale {count} postav se zatím nerozpoznává.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Už můžete extrahovat; ostatní postavy se dalšími odpověďmi ještě zlepší.</value></data>
 </root>

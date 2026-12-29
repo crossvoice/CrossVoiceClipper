@@ -1085,7 +1085,6 @@
   <data name="Voices.Join" xml:space="preserve"><value>{first} · {second}</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} 个参考</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>严格度：{step}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>还差 {count} 个</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>尚无参考</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>非常宽松</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>宽松</value></data>
@@ -1093,7 +1092,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>严格</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>非常严格</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>自定义</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>自动</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ 可识别</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● 需要更多样本</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>为其分配样本</value></data>
@@ -1134,9 +1132,9 @@
   <data name="Voices.Character.Remove" xml:space="preserve"><value>移除角色…</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} 个参考</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count}/{min} 个参考</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>已能识别其语音；有 5 个或更多不同的参考效果更好。建议会从每次回答中学习：确认一条建议会使其成为参考，“不是”则表示它不是这个角色。</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>再有 {count} 个参考即可识别其语音；有 5 个或更多不同的参考效果更好。在此之前，其句子不会被识别或提取为该角色的句子。</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>请在“待分配的样本”中为其分配至少 {min} 个样本；有 5 个或更多不同的参考效果更好。</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>已能识别其语音；有 10 个或更多不同的参考效果更好。建议会从每次回答中学习：确认一条建议会使其成为参考，“不是”则表示它不是这个角色。</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>再有 {count} 个参考即可识别其语音；有 10 个或更多不同的参考效果更好。在此之前，其句子不会被识别或提取为该角色的句子。</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>请在“待分配的样本”中为其分配至少 {min} 个样本；有 10 个或更多不同的参考效果更好。</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>由于你已确认，整个来源都归属该角色。要在其他来源中识别其语音，请为其分配至少 {min} 个参考。</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>暂无参考或建议。</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · 由你确认</value></data>
@@ -1145,22 +1143,18 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>非常相似</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>相似</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>已归于 {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name} 的识别稳定程度</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name} 的进度</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>自动严格度 · 最低相似度 {similarity}% · 领先幅度 {margin}%</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>手动设置的严格度 · 最低相似度 {similarity}% · 领先幅度 {margin}%</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>手动设置</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>恢复自动</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>指示条显示你最近的回答对识别结果的改变已经有多小，而不是参考是否正确；严格度会根据这些回答自动调整。</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>指示条显示你最近的回答对识别结果的改变已经有多小，而不是参考是否正确；严格度由你手动设置。</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>指示条会随着你的回答逐渐填满；填满后就可以停下了。继续确认绝不会让它下降。严格度会根据这些回答自动调整。</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>指示条会随着你的回答逐渐填满；填满后就可以停下了。继续确认绝不会让它下降。严格度由你手动设置。</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>还需要 {count} 个参考：能识别其语音后，指示条才会开始计算。</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>学习中</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>即将就绪</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ 可识别 · 回答稳定度 {percent}%</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ 可识别 · 学习中</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>在听起来像 {name} 的内容中，Clipper 已能自行判定 {percent}%；{doubtful}。</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>在听起来像 {name} 的内容中，Clipper 已能自行判定 {percent}%。</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>指示条衡量你最近的回答还会带来多少变化：再回答几次后它就会开始计算。</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>已稳定</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} 个参考</value></data>
   <data name="Voices.References.Show" xml:space="preserve"><value>显示</value></data>
@@ -1176,7 +1170,7 @@
   <data name="Voices.Count.Title" xml:space="preserve"><value>按此严格度，在整个项目中</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} 句</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} 个文件</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>其中 {count} 句存疑，将进入审核</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>另有 {count} 句存疑，请在资料库中决定，不在这里。</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>移除角色</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>移除 {name}？</value></data>
   <data name="Voices.Remove.Text.Other" xml:space="preserve"><value>其 {count} 个参考将不再使用，这些样本会回到“待分配的样本”。不会删除任何音频。</value></data>
@@ -1288,11 +1282,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>在此显卡上处理 {sources} 约需 {time}</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>在此显卡上处理 {sources} 不到一分钟</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>开始之前</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper 对每个语音越熟悉，自动发布的片段就越多。“语音”中的学习进度指示条会告诉你某个语音何时就绪。</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper 对每个语音越熟悉，自动发布的片段就越多。“语音”中的进度指示条会告诉你某个语音何时就绪。</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>尚无已识别的角色。</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>提取期间你仍可继续确认语音：这对尚未提取的来源有效。</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>学习进度 {percent}%</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>学习中</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>进度 {percent}%</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ 就绪</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● 仍在学习</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>尚无已准备的来源。</value></data>
@@ -3307,4 +3300,25 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● 在提到名字的地方查找中</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>确认其 {min} 句话，Clipper 就能在整个项目中识别其语音。</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>有 3 个参考后即可识别角色的语音，按名字查找会自动关闭。</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} 还需要 {count} 个参考</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>达到 {min} 个后，Clipper 就开始识别其语音。</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>继续：{count}/{total} 个参考</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>找不同的句子：平静的、喊叫的、低语的、远处传来的。</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>继续：仍在学习</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>你最近的回答仍会改变其每 100 句中的 {changed} 句。降到 {limit} 句或更少，或有 {many} 个参考，就足够了。</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name} 可以到此为止了</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>你最近的回答几乎不再改变识别结果。</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>已有 {count} 个参考，再多几个也几乎不会改变识别结果。</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>该角色已没有可回答的句子。</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>想更精确的话，请确认另一个角色的 {count} 句：Clipper 会学会区分他们。</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>现在可以提取了</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>你的 {count} 个角色都已就绪。</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>继续处理 {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ 不需要更多</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ 从这里继续</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready}/{count} 个角色已就绪</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>现在可以提取了。</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>现在就可以提取，但还不能识别 {name}。</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>现在就可以提取，但还有 {count} 个角色不能识别。</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>现在就可以提取；其余角色有更多回答后还会更好。</value></data>
 </root>

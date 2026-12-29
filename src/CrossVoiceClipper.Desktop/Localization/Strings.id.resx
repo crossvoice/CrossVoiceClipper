@@ -1085,7 +1085,6 @@ Klip Anda.</value></data>
   <data name="Voices.Join" xml:space="preserve"><value>{first} · {second}</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} referensi</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>keketatan {step}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>kurang {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Belum ada referensi</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>sangat longgar</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>longgar</value></data>
@@ -1093,7 +1092,6 @@ Klip Anda.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>ketat</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>sangat ketat</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>kustom</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>otomatis</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Dikenali</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Kurang sampel</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Tetapkan sampel</value></data>
@@ -1134,9 +1132,9 @@ Klip Anda.</value></data>
   <data name="Voices.Character.Remove" xml:space="preserve"><value>Hapus karakter…</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} referensi</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} dari {min} referensi</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Suaranya sudah dikenali; 5 referensi beragam atau lebih akan lebih baik. Saran belajar dari setiap jawaban: mengonfirmasi satu saran menjadikannya referensi, dan “Tidak” menyatakan bahwa itu bukan karakter ini.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Perlu {count} referensi lagi agar suaranya dikenali; 5 referensi beragam atau lebih akan lebih baik. Sampai saat itu, frasanya tidak dikenali atau diekstrak sebagai miliknya.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Tetapkan setidaknya {min} sampel untuknya di “Sampel untuk ditetapkan”; 5 referensi beragam atau lebih akan lebih baik.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Suaranya sudah dikenali; 10 referensi beragam atau lebih akan lebih baik. Saran belajar dari setiap jawaban: mengonfirmasi satu saran menjadikannya referensi, dan “Tidak” menyatakan bahwa itu bukan karakter ini.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Perlu {count} referensi lagi agar suaranya dikenali; 10 referensi beragam atau lebih akan lebih baik. Sampai saat itu, frasanya tidak dikenali atau diekstrak sebagai miliknya.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Tetapkan setidaknya {min} sampel untuknya di “Sampel untuk ditetapkan”; 10 referensi beragam atau lebih akan lebih baik.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Satu sumber utuh adalah miliknya karena Anda yang mengonfirmasinya. Untuk mengenali suaranya di sumber lain, tetapkan setidaknya {min} referensi untuknya.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Belum ada referensi atau saran.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · dikonfirmasi oleh Anda</value></data>
@@ -1145,22 +1143,18 @@ Klip Anda.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Sangat mirip</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Mirip</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Sudah milik {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Seberapa stabil pengenalan {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Kemajuan Anda dengan {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Keketatan otomatis · kemiripan minimum {similarity} % · keunggulan {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Keketatan diatur secara manual · kemiripan minimum {similarity} % · keunggulan {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Atur secara manual</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Kembali ke otomatis</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Bilah ini menunjukkan seberapa sedikit jawaban terakhir Anda masih mengubah apa yang dikenali, bukan apakah referensinya benar; keketatan menyesuaikan diri secara otomatis dengan referensi tersebut.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Bilah ini menunjukkan seberapa sedikit jawaban terakhir Anda masih mengubah apa yang dikenali, bukan apakah referensinya benar; keketatannya Anda atur secara manual.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Bilah ini terisi oleh jawaban Anda; setelah penuh, Anda bisa berhenti. Mengonfirmasi lebih banyak tidak pernah menurunkannya. Keketatan menyesuaikan diri secara otomatis dengan jawaban tersebut.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Bilah ini terisi oleh jawaban Anda; setelah penuh, Anda bisa berhenti. Mengonfirmasi lebih banyak tidak pernah menurunkannya. Keketatannya Anda atur secara manual.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Perlu {count} referensi lagi: pengukur mulai bekerja setelah suaranya dikenali.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Sedang belajar</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Hampir siap</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Dikenali · jawaban {percent} % stabil</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Dikenali · sedang belajar</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Dari yang terdengar seperti {name}, Clipper sudah memutuskan {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Dari yang terdengar seperti {name}, Clipper sudah memutuskan {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Bilah ini mengukur seberapa sedikit jawaban terakhir Anda masih mengubah hasil: bilah mulai bekerja setelah beberapa jawaban lagi.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Stabil</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} referensi</value></data>
   <data name="Voices.References.Show" xml:space="preserve"><value>Tampilkan</value></data>
@@ -1176,7 +1170,7 @@ Klip Anda.</value></data>
   <data name="Voices.Count.Title" xml:space="preserve"><value>Dengan keketatan ini, di seluruh proyek</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} frasa</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} file</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} yang meragukan akan masuk peninjauan</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} lagi yang meragukan diputuskan di Pustaka, bukan di sini.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Hapus karakter</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Hapus {name}?</value></data>
   <data name="Voices.Remove.Text.Other" xml:space="preserve"><value>{count} referensinya tidak lagi digunakan dan sampel tersebut kembali ke “Sampel untuk ditetapkan”. Tidak ada audio yang dihapus.</value></data>
@@ -1288,11 +1282,10 @@ Klip Anda.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Sekitar {time} untuk {sources} di kartu grafis ini</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Kurang dari satu menit untuk {sources} di kartu grafis ini</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Sebelum Anda mulai</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Makin baik Clipper mengenal setiap suara, makin banyak klip yang dipublikasikan otomatis. Pengukur pembelajaran di Suara memberi tahu Anda kapan sebuah suara sudah siap.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Makin baik Clipper mengenal setiap suara, makin banyak klip yang dipublikasikan otomatis. Bilah kemajuan di Suara memberi tahu Anda kapan sebuah suara sudah siap.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Belum ada karakter yang dikenali.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Anda dapat terus mengonfirmasi suara selama ekstraksi: hasilnya berlaku untuk sumber yang belum diekstrak.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Pembelajaran {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Sedang belajar</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Kemajuan {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Siap</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Masih belajar</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Belum ada sumber yang disiapkan.</value></data>
@@ -3307,4 +3300,25 @@ Klip Anda.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Mencari di tempat namanya disebut</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Konfirmasi {min} frasa karakter ini, dan Clipper akan mengenali suaranya di seluruh proyek.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Dengan 3 referensi, suara karakter sudah dikenali, dan pencarian lewat namanya nonaktif dengan sendirinya.</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} perlu {count} referensi lagi</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Dengan {min}, Clipper mulai mengenali suaranya.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Lanjutkan: {count} dari {total} referensi</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Cari frasa yang berbeda-beda: tenang, berteriak, berbisik, dari jauh.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Lanjutkan: masih belajar</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Jawaban terakhir Anda masih mengubah {changed} dari setiap 100 frasanya. Cukup jika {limit} atau kurang, atau dengan {many} referensi.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Anda bisa berhenti dengan {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Jawaban terakhir Anda hampir tidak lagi mengubah apa yang dikenali.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Dengan {count} referensi, beberapa lagi hampir tidak mengubah apa yang dikenali.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Tidak ada lagi frasanya yang perlu dijawab.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Jika ingin lebih akurat, konfirmasi {count} frasa karakter lain: Clipper belajar membedakan mereka.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Anda sudah bisa mengekstrak</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>{count} karakter Anda sudah siap.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Lanjutkan dengan {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Tidak perlu lagi</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Lanjutkan di sini</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready} dari {count} karakter siap</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Anda sudah bisa mengekstrak.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Anda sudah bisa mengekstrak, tetapi {name} belum dikenali.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Anda sudah bisa mengekstrak, tetapi {count} karakter belum dikenali.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Anda sudah bisa mengekstrak; karakter lain masih membaik dengan lebih banyak jawaban.</value></data>
 </root>

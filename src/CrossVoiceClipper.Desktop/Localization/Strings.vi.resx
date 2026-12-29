@@ -1085,7 +1085,6 @@ Clip của bạn.</value></data>
   <data name="Voices.Join" xml:space="preserve"><value>{first} · {second}</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} tham chiếu</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>độ nghiêm ngặt: {step}</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>còn thiếu {count}</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Chưa có tham chiếu</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>rất dễ dãi</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>dễ dãi</value></data>
@@ -1093,7 +1092,6 @@ Clip của bạn.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>nghiêm ngặt</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>rất nghiêm ngặt</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>tùy chỉnh</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>tự động</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Nhận diện được</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Cần thêm mẫu</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Hãy gán mẫu</value></data>
@@ -1134,9 +1132,9 @@ Clip của bạn.</value></data>
   <data name="Voices.Character.Remove" xml:space="preserve"><value>Gỡ nhân vật…</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} tham chiếu</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count}/{min} tham chiếu</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Giọng của nhân vật này đã được nhận diện; có từ 5 tham chiếu đa dạng trở lên sẽ tốt hơn. Gợi ý học từ mọi câu trả lời: xác nhận một gợi ý sẽ biến nó thành tham chiếu, còn “Không” nghĩa là đó không phải nhân vật này.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Cần thêm {count} tham chiếu nữa để nhận diện giọng của nhân vật này; có từ 5 tham chiếu đa dạng trở lên sẽ tốt hơn. Cho đến lúc đó, các câu nhân vật này nói sẽ không được nhận diện hay trích xuất là của nhân vật.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Hãy gán cho nhân vật này ít nhất {min} mẫu trong “Mẫu cần gán”; có từ 5 tham chiếu đa dạng trở lên sẽ tốt hơn.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>Giọng của nhân vật này đã được nhận diện; có từ 10 tham chiếu đa dạng trở lên sẽ tốt hơn. Gợi ý học từ mọi câu trả lời: xác nhận một gợi ý sẽ biến nó thành tham chiếu, còn “Không” nghĩa là đó không phải nhân vật này.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Cần thêm {count} tham chiếu nữa để nhận diện giọng của nhân vật này; có từ 10 tham chiếu đa dạng trở lên sẽ tốt hơn. Cho đến lúc đó, các câu nhân vật này nói sẽ không được nhận diện hay trích xuất là của nhân vật.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Hãy gán cho nhân vật này ít nhất {min} mẫu trong “Mẫu cần gán”; có từ 10 tham chiếu đa dạng trở lên sẽ tốt hơn.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Toàn bộ một nguồn là của nhân vật này vì bạn đã xác nhận như vậy. Để nhận diện giọng của nhân vật trong các nguồn khác, hãy gán ít nhất {min} tham chiếu.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Chưa có tham chiếu hay gợi ý nào.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · do bạn xác nhận</value></data>
@@ -1145,22 +1143,18 @@ Clip của bạn.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Rất giống</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Giống</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Đã thuộc về {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Mức ổn định của việc nhận diện {name}</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Tiến độ của bạn với {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Độ nghiêm ngặt tự động · độ tương đồng tối thiểu {similarity} % · mức vượt trội {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Độ nghiêm ngặt đặt thủ công · độ tương đồng tối thiểu {similarity} % · mức vượt trội {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Đặt thủ công</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Quay lại tự động</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>Thanh này cho biết các câu trả lời gần đây của bạn còn làm thay đổi kết quả nhận diện ít đến mức nào, chứ không cho biết tham chiếu có đúng hay không; độ nghiêm ngặt tự điều chỉnh theo chúng.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Thanh này cho biết các câu trả lời gần đây của bạn còn làm thay đổi kết quả nhận diện ít đến mức nào, chứ không cho biết tham chiếu có đúng hay không; độ nghiêm ngặt do bạn đặt thủ công.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>Thanh này đầy dần theo các câu trả lời của bạn; khi đầy, bạn có thể dừng. Xác nhận thêm không bao giờ làm nó giảm. Độ nghiêm ngặt tự điều chỉnh theo các câu trả lời.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>Thanh này đầy dần theo các câu trả lời của bạn; khi đầy, bạn có thể dừng. Xác nhận thêm không bao giờ làm nó giảm. Độ nghiêm ngặt do bạn đặt thủ công.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Cần thêm {count} tham chiếu nữa: thước đo sẽ bắt đầu khi giọng của nhân vật được nhận diện.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Đang học</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Sắp xong</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Nhận diện được · câu trả lời ổn định {percent} %</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Nhận diện được · đang học</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Trong những gì nghe giống {name}, Clipper đã tự quyết định được {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Trong những gì nghe giống {name}, Clipper đã tự quyết định được {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>Thanh này đo xem các câu trả lời gần đây của bạn còn làm thay đổi ít đến mức nào: thanh sẽ bắt đầu sau vài câu trả lời nữa.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Ổn định</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} tham chiếu</value></data>
   <data name="Voices.References.Show" xml:space="preserve"><value>Hiện</value></data>
@@ -1176,7 +1170,7 @@ Clip của bạn.</value></data>
   <data name="Voices.Count.Title" xml:space="preserve"><value>Với độ nghiêm ngặt này, trong toàn bộ dự án</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} câu</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} tệp</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} câu nghi vấn sẽ được đưa đi xem lại</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Còn {count} câu nghi vấn khác được quyết định trong Thư viện, không phải ở đây.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Gỡ nhân vật</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>Gỡ {name}?</value></data>
   <data name="Voices.Remove.Text.Other" xml:space="preserve"><value>{count} tham chiếu của nhân vật này sẽ không còn được dùng và các mẫu đó quay lại “Mẫu cần gán”. Không có âm thanh nào bị xóa.</value></data>
@@ -1288,11 +1282,10 @@ Clip của bạn.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Khoảng {time} cho {sources} trên card đồ họa này</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Dưới một phút cho {sources} trên card đồ họa này</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Trước khi bắt đầu</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper càng hiểu rõ từng giọng nói thì càng có nhiều clip tự được xuất bản. Thước đo quá trình học trong Giọng nói cho bạn biết khi nào một giọng đã sẵn sàng.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper càng hiểu rõ từng giọng nói thì càng có nhiều clip tự được xuất bản. Thanh tiến độ trong Giọng nói cho bạn biết khi nào một giọng đã sẵn sàng.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Chưa có nhân vật nào được nhận diện.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Bạn có thể tiếp tục xác nhận giọng nói trong khi trích xuất: việc này có tác dụng với các nguồn chưa được trích xuất.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Đã học {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Đang học</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Tiến độ {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Sẵn sàng</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Vẫn đang học</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Chưa có nguồn nào được chuẩn bị.</value></data>
@@ -3307,4 +3300,25 @@ Clip của bạn.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Đang tìm ở chỗ tên được nhắc đến</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Hãy xác nhận {min} câu của nhân vật này, Clipper sẽ nhận diện được giọng nói đó trong toàn bộ dự án.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Với 3 tham chiếu, giọng nói của nhân vật sẽ được nhận diện và việc tìm theo tên sẽ tự tắt.</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} cần thêm {count} tham chiếu</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Từ {min} tham chiếu, Clipper bắt đầu nhận diện được giọng của nhân vật.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Tiếp tục: {count}/{total} tham chiếu</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Hãy tìm các câu khác nhau: bình tĩnh, hét to, thì thầm, từ xa.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Tiếp tục: Clipper vẫn đang học</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Các câu trả lời gần đây của bạn vẫn làm thay đổi {changed} trong mỗi 100 câu của nhân vật. Chỉ cần còn {limit} trở xuống, hoặc có {many} tham chiếu, là đủ.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Bạn có thể dừng với {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Các câu trả lời gần đây của bạn hầu như không còn làm thay đổi kết quả nhận diện.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Với {count} tham chiếu, thêm vài cái nữa hầu như không làm thay đổi kết quả nhận diện.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Không còn câu nào của nhân vật này để trả lời.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Nếu muốn chính xác hơn, hãy xác nhận {count} câu của một nhân vật khác: Clipper học cách phân biệt họ.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Bạn có thể trích xuất rồi</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>{count} nhân vật của bạn đã sẵn sàng.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Tiếp tục với {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Không cần thêm</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Tiếp tục ở đây</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready}/{count} nhân vật đã sẵn sàng</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Bạn có thể trích xuất rồi.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Bạn đã có thể trích xuất, nhưng {name} chưa được nhận diện.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Bạn đã có thể trích xuất, nhưng {count} nhân vật chưa được nhận diện.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Bạn đã có thể trích xuất; các nhân vật còn lại vẫn tốt hơn khi có thêm câu trả lời.</value></data>
 </root>

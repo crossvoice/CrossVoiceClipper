@@ -1354,7 +1354,7 @@ export interface ExtractionVoiceDto {
   id: string;
   name: string;
   references: number;
-  learning: number | null;
+  progress: number | null;
   recognized: boolean;
   published: number;
 }
@@ -1994,6 +1994,7 @@ export interface ProjectVoicesDto {
   minReferences: number;
   restartedItem: string | null;
   newVoices: NewVoiceDto[] | null;
+  enough: VoicesEnoughDto | null;
 }
 
 export interface ProvisioningDto {
@@ -2325,7 +2326,11 @@ export interface VoiceDto {
   security: number | null;
   learning: number | null;
   searchesName: boolean;
+  enough: VoiceEnough;
+  progress: number | null;
 }
+
+export type VoiceEnough = "Missing" | "More" | "Almost" | "Settled" | "Many" | "NothingLeft";
 
 export interface VoiceNameRequest {
   name: string;
@@ -2358,6 +2363,16 @@ export interface VoiceStrictnessDto {
 export interface VoiceStrictnessRequest {
   minSimilarity: number | null;
   margin: number | null;
+}
+
+export interface VoicesEnoughDto {
+  references: number;
+  settled: number;
+  many: number;
+  apart: number;
+  ready: number;
+  next: string | null;
+  total: VoiceCountDto | null;
 }
 
 export interface WaveformDto {

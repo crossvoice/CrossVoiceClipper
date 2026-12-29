@@ -1107,8 +1107,6 @@ Jouw clips.</value></data>
   <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} referentie</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} referenties</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>strengheid: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>{count} ontbreekt</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>{count} ontbreken</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>Nog geen referenties</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>zeer soepel</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>soepel</value></data>
@@ -1116,7 +1114,6 @@ Jouw clips.</value></data>
   <data name="Voices.Step.Strict" xml:space="preserve"><value>streng</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>zeer streng</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>aangepast</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>automatisch</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ Herkend</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● Meer stemfragmenten nodig</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>Wijs er stemfragmenten aan toe</value></data>
@@ -1159,10 +1156,10 @@ Jouw clips.</value></data>
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} referentie</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} referenties</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{count} van {min} referenties</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>De stem wordt herkend; 5 of meer gevarieerde referenties werken beter. Suggesties leren van elk antwoord: als je er een bevestigt, wordt die een referentie, en ‘Nee’ geeft aan dat het niet dit personage is.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Nog {count} referentie en de stem wordt herkend; 5 of meer gevarieerde werken beter. Tot die tijd worden de zinnen niet herkend en niet als die van dit personage geëxtraheerd.</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Nog {count} referenties en de stem wordt herkend; 5 of meer gevarieerde werken beter. Tot die tijd worden de zinnen niet herkend en niet als die van dit personage geëxtraheerd.</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Wijs dit personage minstens {min} stemfragmenten toe in ‘Toe te wijzen stemfragmenten’; 5 of meer gevarieerde referenties werken beter.</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>De stem wordt herkend; 10 of meer gevarieerde referenties werken beter. Suggesties leren van elk antwoord: als je er een bevestigt, wordt die een referentie, en ‘Nee’ geeft aan dat het niet dit personage is.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>Nog {count} referentie en de stem wordt herkend; 10 of meer gevarieerde werken beter. Tot die tijd worden de zinnen niet herkend en niet als die van dit personage geëxtraheerd.</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>Nog {count} referenties en de stem wordt herkend; 10 of meer gevarieerde werken beter. Tot die tijd worden de zinnen niet herkend en niet als die van dit personage geëxtraheerd.</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>Wijs dit personage minstens {min} stemfragmenten toe in ‘Toe te wijzen stemfragmenten’; 10 of meer gevarieerde referenties werken beter.</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>Een hele bron is van dit personage omdat jij dat hebt gezegd. Wijs minstens {min} referenties toe om de stem ook in de andere bronnen te herkennen.</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>Nog geen referenties of suggesties.</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · door jou bevestigd</value></data>
@@ -1171,23 +1168,19 @@ Jouw clips.</value></data>
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>Zeer gelijkend</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>Gelijkend</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>Al van {name}</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>Hoe stabiel de herkenning van {name} is</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>Je voortgang met {name}</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>Automatische strengheid · minimale gelijkenis {similarity} % · voorsprong {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>Handmatig ingestelde strengheid · minimale gelijkenis {similarity} % · voorsprong {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>Handmatig instellen</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>Terug naar automatisch</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>De balk toont hoe weinig je laatste antwoorden nog veranderen aan wat er wordt herkend, niet of de referenties kloppen; de strengheid past zich er vanzelf op aan.</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>De balk toont hoe weinig je laatste antwoorden nog veranderen aan wat er wordt herkend, niet of de referenties kloppen; de strengheid is handmatig ingesteld.</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>De balk vult zich met je antwoorden; als hij vol is, kun je stoppen. Meer bevestigen laat hem nooit dalen. De strengheid past zich vanzelf aan je antwoorden aan.</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>De balk vult zich met je antwoorden; als hij vol is, kun je stoppen. Meer bevestigen laat hem nooit dalen. De strengheid is handmatig ingesteld.</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>Er is nog {count} referentie nodig: de meter start zodra de stem wordt herkend.</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>Er zijn nog {count} referenties nodig: de meter start zodra de stem wordt herkend.</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>Aan het leren</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>Bijna klaar</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ Herkend · antwoorden {percent} % stabiel</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ Herkend · aan het leren</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>Van wat op {name} lijkt, beslist Clipper al {percent} %; {doubtful}.</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>Van wat op {name} lijkt, beslist Clipper al {percent} %.</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>De balk meet hoe weinig je laatste antwoorden nog veranderen: hij start na nog een paar antwoorden.</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>Stabiel</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} referentie</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} referenties</value></data>
@@ -1206,8 +1199,8 @@ Jouw clips.</value></data>
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} zinnen</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} bestand</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} bestanden</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} twijfelachtige zou ter beoordeling gaan</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} twijfelachtige zouden ter beoordeling gaan</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>Over nog {count} twijfelachtige beslis je in de Bibliotheek, niet hier.</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>Over nog {count} twijfelachtige beslis je in de Bibliotheek, niet hier.</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>Personage verwijderen</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>{name} verwijderen?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>De {count} referentie van dit personage wordt niet meer gebruikt en dat stemfragment gaat terug naar ‘Toe te wijzen stemfragmenten’. Er wordt geen audio verwijderd.</value></data>
@@ -1336,11 +1329,10 @@ Jouw clips.</value></data>
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>Ongeveer {time} voor {sources} op deze videokaart</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>Minder dan een minuut voor {sources} op deze videokaart</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>Voordat je begint</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Hoe beter Clipper elke stem kent, hoe meer clips vanzelf worden gepubliceerd. De leermeter in Stemmen laat zien wanneer een stem klaar is.</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Hoe beter Clipper elke stem kent, hoe meer clips vanzelf worden gepubliceerd. De voortgangsbalk in Stemmen laat zien wanneer een stem klaar is.</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>Er wordt nog geen personage herkend.</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>Je kunt tijdens de extractie stemmen blijven bevestigen: dat telt voor de bronnen die nog niet zijn geëxtraheerd.</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Leerproces {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>Aan het leren</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>Voortgang {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ Klaar</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● Nog aan het leren</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>Er is nog geen bron voorbereid.</value></data>
@@ -3487,4 +3479,29 @@ Jouw clips.</value></data>
   <data name="Voices.Named.State" xml:space="preserve"><value>● Zoeken waar de naam wordt genoemd</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>Bevestig {min} zinnen van dit personage en Clipper herkent de stem in het hele project.</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>Met 3 referenties wordt de stem van een personage herkend en gaat het zoeken naar de naam vanzelf uit.</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name} heeft nog {count} referentie nodig</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} heeft nog {count} referenties nodig</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>Vanaf {min} begint Clipper de stem te herkennen.</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>Ga door: {count} van {total} referenties</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>Zoek verschillende zinnen: rustig, schreeuwend, fluisterend, van veraf.</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>Ga door: Clipper leert nog</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>Je laatste antwoorden veranderen nog {changed} van elke 100 zinnen van dit personage. Het is genoeg bij {limit} of minder, of met {many} referenties.</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>Je kunt stoppen met {name}</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>Je laatste antwoorden veranderen nauwelijks nog wat er wordt herkend.</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>Met {count} referenties veranderen een paar extra nauwelijks nog wat er wordt herkend.</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>Er valt niets meer te beantwoorden voor dit personage.</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>Wil je het verder verfijnen, bevestig dan {count} zinnen van een ander personage: Clipper leert ze uit elkaar te houden.</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>Je kunt nu extraheren</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>Je {count} personage is klaar.</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>Je {count} personages zijn klaar.</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>Verder met {name}</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ Heeft er geen meer nodig</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ Ga hier verder</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{ready} van {count} personage klaar</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{ready} van {count} personages klaar</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>Je kunt nu extraheren.</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Je kunt al extraheren, maar {name} wordt nog niet herkend.</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Je kunt al extraheren, maar {count} personage wordt nog niet herkend.</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Je kunt al extraheren, maar {count} personages worden nog niet herkend.</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>Je kunt al extraheren; de andere worden met meer antwoorden nog beter.</value></data>
 </root>

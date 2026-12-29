@@ -214,7 +214,8 @@ sealed partial class Renderer
         // 51, shared: a character with two references, suggestions and its strictness.
         voices.Select(voices.Characters.First(e => e.Title == "Cara Dune"));
         await Settle(1200);
-        if (voices.Panel is not CharacterPanel { HasCount: true } cara) _problems.Add("51: Cara Dune's detail did not load");
+        // D314: nothing is counted until it is recognized; the box says how many references are missing.
+        if (voices.Panel is not CharacterPanel { HasReferences: true, HasStop: true, HasCount: false } cara) _problems.Add("51: Cara Dune's detail did not load");
         else
         {
             if (cara.References.Count != 2) _problems.Add($"51: Cara Dune shows {cara.References.Count} references");
@@ -922,6 +923,10 @@ sealed class VoiceFakes
             case "TranscribeAsync":
                 var (wav, language, seconds, progress, stop) = ((string)args[0]!, (string?)args[1], (double)args[2]!, (Action<double>)args[3]!, (CancellationToken)args[4]!);
                 return EngineTypes.Later(EngineTypes.Get("Domain.Transcript"), TranscribeAsync(wav, language, seconds, progress, stop));
+            // D312: the second pass over what was left without words finds nothing more.
+            case "TranscribeWindowsAsync":
+                return EngineTypes.Later(EngineTypes.Get("Domain.Transcript"), Task.FromResult(EngineTypes.New("Domain.Transcript", (string?)args[1] ?? "en", (double)args[2]!,
+                    EngineTypes.ListOf(EngineTypes.Get("Domain.TranscriptSegment"), []))));
             case "EmbedAsync":
                 var (file, spans) = ((string)args[0]!, (IReadOnlyList<(double Start, double End)>)args[1]!);
                 return Task.FromResult(Embed(file, spans));

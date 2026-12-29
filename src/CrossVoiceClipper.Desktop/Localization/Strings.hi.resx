@@ -1107,8 +1107,6 @@
   <data name="Voices.Entry.References.One" xml:space="preserve"><value>{count} संदर्भ</value></data>
   <data name="Voices.Entry.References.Other" xml:space="preserve"><value>{count} संदर्भ</value></data>
   <data name="Voices.Entry.Step" xml:space="preserve"><value>सख़्ती: {step}</value></data>
-  <data name="Voices.Entry.Missing.One" xml:space="preserve"><value>{count} बाकी</value></data>
-  <data name="Voices.Entry.Missing.Other" xml:space="preserve"><value>{count} बाकी</value></data>
   <data name="Voices.Entry.None" xml:space="preserve"><value>अभी कोई संदर्भ नहीं</value></data>
   <data name="Voices.Step.VeryLenient" xml:space="preserve"><value>बहुत ढीली</value></data>
   <data name="Voices.Step.Lenient" xml:space="preserve"><value>ढीली</value></data>
@@ -1116,7 +1114,6 @@
   <data name="Voices.Step.Strict" xml:space="preserve"><value>सख़्त</value></data>
   <data name="Voices.Step.VeryStrict" xml:space="preserve"><value>बहुत सख़्त</value></data>
   <data name="Voices.Step.Custom" xml:space="preserve"><value>कस्टम</value></data>
-  <data name="Voices.Step.Automatic" xml:space="preserve"><value>स्वचालित</value></data>
   <data name="Voices.State.Recognized" xml:space="preserve"><value>✓ पहचानी जाती है</value></data>
   <data name="Voices.State.NeedsMore" xml:space="preserve"><value>● और नमूने चाहिए</value></data>
   <data name="Voices.State.NoReferences" xml:space="preserve"><value>इसे नमूने सौंपें</value></data>
@@ -1159,10 +1156,10 @@
   <data name="Voices.Character.Recognized.One" xml:space="preserve"><value>✓ {count} संदर्भ</value></data>
   <data name="Voices.Character.Recognized.Other" xml:space="preserve"><value>✓ {count} संदर्भ</value></data>
   <data name="Voices.Character.Progress" xml:space="preserve"><value>{min} में से {count} संदर्भ</value></data>
-  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>इसकी आवाज़ पहचानी जाती है; 5 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं। सुझाव हर जवाब से सीखते हैं: किसी सुझाव की पुष्टि करने पर वह संदर्भ बन जाता है, और “नहीं” बताता है कि वह इस किरदार की आवाज़ नहीं है।</value></data>
-  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>{count} और संदर्भ मिलते ही इसकी आवाज़ पहचानी जाएगी; 5 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं। तब तक इसके वाक्य न तो इसके रूप में पहचाने जाते हैं, न इसके नाम से एक्सट्रैक्ट होते हैं।</value></data>
-  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>{count} और संदर्भ मिलते ही इसकी आवाज़ पहचानी जाएगी; 5 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं। तब तक इसके वाक्य न तो इसके रूप में पहचाने जाते हैं, न इसके नाम से एक्सट्रैक्ट होते हैं।</value></data>
-  <data name="Voices.Character.Text.None" xml:space="preserve"><value>“सौंपने के लिए नमूने” में इसे कम से कम {min} नमूने सौंपें; 5 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं।</value></data>
+  <data name="Voices.Character.Text.Recognized" xml:space="preserve"><value>इसकी आवाज़ पहचानी जाती है; 10 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं। सुझाव हर जवाब से सीखते हैं: किसी सुझाव की पुष्टि करने पर वह संदर्भ बन जाता है, और “नहीं” बताता है कि वह इस किरदार की आवाज़ नहीं है।</value></data>
+  <data name="Voices.Character.Text.NeedsMore.One" xml:space="preserve"><value>{count} और संदर्भ मिलते ही इसकी आवाज़ पहचानी जाएगी; 10 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं। तब तक इसके वाक्य न तो इसके रूप में पहचाने जाते हैं, न इसके नाम से एक्सट्रैक्ट होते हैं।</value></data>
+  <data name="Voices.Character.Text.NeedsMore.Other" xml:space="preserve"><value>{count} और संदर्भ मिलते ही इसकी आवाज़ पहचानी जाएगी; 10 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं। तब तक इसके वाक्य न तो इसके रूप में पहचाने जाते हैं, न इसके नाम से एक्सट्रैक्ट होते हैं।</value></data>
+  <data name="Voices.Character.Text.None" xml:space="preserve"><value>“सौंपने के लिए नमूने” में इसे कम से कम {min} नमूने सौंपें; 10 या ज़्यादा अलग-अलग संदर्भ बेहतर काम करते हैं।</value></data>
   <data name="Voices.Character.Text.Answered" xml:space="preserve"><value>एक पूरा स्रोत इसका है, क्योंकि आपने ऐसा बताया। बाकी स्रोतों में इसकी आवाज़ पहचानने के लिए इसे कम से कम {min} संदर्भ सौंपें।</value></data>
   <data name="Voices.Character.Empty" xml:space="preserve"><value>अभी कोई संदर्भ या सुझाव नहीं।</value></data>
   <data name="Voices.Confirmed" xml:space="preserve"><value>{meta} · आपने पुष्टि की</value></data>
@@ -1171,23 +1168,19 @@
   <data name="Voices.Suggestion.VerySimilar" xml:space="preserve"><value>बहुत मिलती-जुलती</value></data>
   <data name="Voices.Suggestion.Similar" xml:space="preserve"><value>मिलती-जुलती</value></data>
   <data name="Voices.Suggestion.Attributed" xml:space="preserve"><value>पहले से {name} की</value></data>
-  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name} की पहचान कितनी स्थिर है</value></data>
+  <data name="Voices.Meter.Title" xml:space="preserve"><value>{name} के साथ आपकी प्रगति</value></data>
   <data name="Voices.Meter.Auto" xml:space="preserve"><value>स्वचालित सख़्ती · न्यूनतम समानता {similarity} % · बढ़त {margin} %</value></data>
   <data name="Voices.Meter.Manual" xml:space="preserve"><value>हाथ से तय की गई सख़्ती · न्यूनतम समानता {similarity} % · बढ़त {margin} %</value></data>
   <data name="Voices.Meter.Fix" xml:space="preserve"><value>हाथ से तय करें</value></data>
   <data name="Voices.Meter.AutoBack" xml:space="preserve"><value>वापस स्वचालित पर</value></data>
-  <data name="Voices.Meter.Text" xml:space="preserve"><value>यह पट्टी दिखाती है कि आपके पिछले जवाब पहचान को अब कितना कम बदलते हैं, न कि संदर्भ सही हैं या नहीं; सख़्ती अपने-आप आपके जवाबों के हिसाब से ढल जाती है।</value></data>
-  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>यह पट्टी दिखाती है कि आपके पिछले जवाब पहचान को अब कितना कम बदलते हैं, न कि संदर्भ सही हैं या नहीं; सख़्ती हाथ से तय की गई है।</value></data>
+  <data name="Voices.Meter.Text" xml:space="preserve"><value>यह पट्टी आपके जवाबों से भरती है; भर जाने पर आप रुक सकते हैं। और पुष्टि करने से यह कभी कम नहीं होती। सख़्ती अपने-आप आपके जवाबों के हिसाब से ढल जाती है।</value></data>
+  <data name="Voices.Meter.TextManual" xml:space="preserve"><value>यह पट्टी आपके जवाबों से भरती है; भर जाने पर आप रुक सकते हैं। और पुष्टि करने से यह कभी कम नहीं होती। सख़्ती हाथ से तय की गई है।</value></data>
   <data name="Voices.Meter.Missing.One" xml:space="preserve"><value>इसे {count} और संदर्भ चाहिए: इसकी आवाज़ पहचानी जाने पर मीटर शुरू होता है।</value></data>
   <data name="Voices.Meter.Missing.Other" xml:space="preserve"><value>इसे {count} और संदर्भ चाहिए: इसकी आवाज़ पहचानी जाने पर मीटर शुरू होता है।</value></data>
   <data name="Voices.Meter.Learning" xml:space="preserve"><value>सीख रहा है</value></data>
   <data name="Voices.Meter.Almost" xml:space="preserve"><value>लगभग तैयार</value></data>
-  <data name="Voices.State.RecognizedLearned" xml:space="preserve"><value>✓ पहचानी जाती है · जवाब {percent} % स्थिर</value></data>
   <data name="Voices.State.RecognizedLearning" xml:space="preserve"><value>✓ पहचानी जाती है · सीख रहा है</value></data>
   <data name="Voices.Meter.Percent" xml:space="preserve"><value>{percent} %</value></data>
-  <data name="Voices.Meter.Decided" xml:space="preserve"><value>{name} जैसे लगने वाले वाक्यों में से {percent} % का फ़ैसला Clipper अब ख़ुद करता है; {doubtful}।</value></data>
-  <data name="Voices.Meter.DecidedShort" xml:space="preserve"><value>{name} जैसे लगने वाले वाक्यों में से {percent} % का फ़ैसला Clipper अब ख़ुद करता है।</value></data>
-  <data name="Voices.Meter.StillLearning" xml:space="preserve"><value>यह पट्टी मापती है कि आपके पिछले जवाब अब कितना कम बदलाव लाते हैं: यह कुछ और जवाबों के बाद शुरू होती है।</value></data>
   <data name="Voices.Meter.Learned" xml:space="preserve"><value>स्थिर</value></data>
   <data name="Voices.References.Line.One" xml:space="preserve"><value>{count} संदर्भ</value></data>
   <data name="Voices.References.Line.Other" xml:space="preserve"><value>{count} संदर्भ</value></data>
@@ -1206,8 +1199,8 @@
   <data name="Voices.Count.Phrases.Other" xml:space="preserve"><value>{count} वाक्य</value></data>
   <data name="Voices.Count.Files.One" xml:space="preserve"><value>{count} फ़ाइल</value></data>
   <data name="Voices.Count.Files.Other" xml:space="preserve"><value>{count} फ़ाइलें</value></data>
-  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} संदिग्ध वाक्य समीक्षा में जाएगा</value></data>
-  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} संदिग्ध वाक्य समीक्षा में जाएँगे</value></data>
+  <data name="Voices.Count.Doubtful.One" xml:space="preserve"><value>{count} और संदिग्ध वाक्य का फ़ैसला लाइब्रेरी में होता है, यहाँ नहीं।</value></data>
+  <data name="Voices.Count.Doubtful.Other" xml:space="preserve"><value>{count} और संदिग्ध वाक्यों का फ़ैसला लाइब्रेरी में होता है, यहाँ नहीं।</value></data>
   <data name="Voices.Remove.Caption" xml:space="preserve"><value>किरदार हटाएँ</value></data>
   <data name="Voices.Remove.Question" xml:space="preserve"><value>{name} को हटाएँ?</value></data>
   <data name="Voices.Remove.Text.One" xml:space="preserve"><value>इसका {count} संदर्भ अब इस्तेमाल नहीं होगा और वह नमूना “सौंपने के लिए नमूने” में लौट जाएगा। कोई ऑडियो नहीं मिटाया जाता।</value></data>
@@ -1336,11 +1329,10 @@
   <data name="Extraction.EstimateHours" xml:space="preserve"><value>इस ग्राफ़िक्स कार्ड पर {sources} के लिए लगभग {time}</value></data>
   <data name="Extraction.EstimateShort" xml:space="preserve"><value>इस ग्राफ़िक्स कार्ड पर {sources} के लिए एक मिनट से कम</value></data>
   <data name="Extraction.Before.Title" xml:space="preserve"><value>शुरू करने से पहले</value></data>
-  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper हर आवाज़ को जितना बेहतर जानता है, उतने ज़्यादा क्लिप अपने-आप प्रकाशित होते हैं। आवाज़ें टैब में सीखने का मीटर बताता है कि कोई आवाज़ कब तैयार है।</value></data>
+  <data name="Extraction.Before.Text" xml:space="preserve"><value>Clipper हर आवाज़ को जितना बेहतर जानता है, उतने ज़्यादा क्लिप अपने-आप प्रकाशित होते हैं। आवाज़ें टैब में प्रगति की पट्टी बताती है कि कोई आवाज़ कब तैयार है।</value></data>
   <data name="Extraction.Before.None" xml:space="preserve"><value>अभी कोई किरदार पहचाना नहीं गया है।</value></data>
   <data name="Extraction.Before.Note" xml:space="preserve"><value>एक्सट्रैक्शन के दौरान भी आप आवाज़ों की पुष्टि करते रह सकते हैं: यह उन स्रोतों के लिए गिना जाता है जो अभी एक्सट्रैक्ट नहीं हुए।</value></data>
-  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>सीखना {percent} %</value></data>
-  <data name="Extraction.Voice.StillLearning" xml:space="preserve"><value>सीख रहा है</value></data>
+  <data name="Extraction.Voice.Learning" xml:space="preserve"><value>प्रगति {percent} %</value></data>
   <data name="Extraction.Voice.Ready" xml:space="preserve"><value>✓ तैयार</value></data>
   <data name="Extraction.Voice.NotReady" xml:space="preserve"><value>● अभी सीख रहा है</value></data>
   <data name="Extraction.Blocked.NoPrepared.Title" xml:space="preserve"><value>अभी कोई स्रोत तैयार नहीं है।</value></data>
@@ -3487,4 +3479,29 @@
   <data name="Voices.Named.State" xml:space="preserve"><value>● जहाँ नाम लिया जाता है, वहाँ खोज जारी</value></data>
   <data name="Voices.Character.Text.NoneNamed" xml:space="preserve"><value>इसके {min} वाक्यों की पुष्टि करें और Clipper पूरे प्रोजेक्ट में इसकी आवाज़ पहचानेगा।</value></data>
   <data name="Tip.Voices.Named" xml:space="preserve"><value>3 संदर्भ होने पर किरदार की आवाज़ पहचानी जाती है, और उसके नाम की खोज अपने-आप बंद हो जाती है।</value></data>
+  <data name="Voices.Enough.Missing.One" xml:space="preserve"><value>{name} को {count} और संदर्भ चाहिए</value></data>
+  <data name="Voices.Enough.Missing.Other" xml:space="preserve"><value>{name} को {count} और संदर्भ चाहिए</value></data>
+  <data name="Voices.Enough.MissingText" xml:space="preserve"><value>{min} संदर्भ होने पर Clipper इसकी आवाज़ पहचानने लगता है।</value></data>
+  <data name="Voices.Enough.More" xml:space="preserve"><value>जारी रखें: {total} में से {count} संदर्भ</value></data>
+  <data name="Voices.Enough.MoreText" xml:space="preserve"><value>अलग-अलग वाक्य खोजें: शांत, चिल्लाते हुए, फुसफुसाते हुए, दूर से।</value></data>
+  <data name="Voices.Enough.Almost" xml:space="preserve"><value>जारी रखें: Clipper अभी सीख रहा है</value></data>
+  <data name="Voices.Enough.AlmostText" xml:space="preserve"><value>आपके पिछले जवाब अब भी इसके हर 100 में से {changed} वाक्य बदल रहे हैं। {limit} या उससे कम होने पर, या {many} संदर्भ होने पर इतना काफ़ी होगा।</value></data>
+  <data name="Voices.Enough.Done" xml:space="preserve"><value>{name} के लिए अब आप रुक सकते हैं</value></data>
+  <data name="Voices.Enough.SettledText" xml:space="preserve"><value>आपके पिछले जवाब अब पहचान को लगभग नहीं बदलते।</value></data>
+  <data name="Voices.Enough.ManyText" xml:space="preserve"><value>{count} संदर्भ होने पर कुछ और जोड़ने से पहचान लगभग नहीं बदलती।</value></data>
+  <data name="Voices.Enough.NothingText" xml:space="preserve"><value>इसका कोई वाक्य जवाब देने के लिए नहीं बचा।</value></data>
+  <data name="Voices.Enough.AloneText" xml:space="preserve"><value>और बारीकी चाहिए, तो किसी दूसरे किरदार के {count} वाक्यों की पुष्टि करें: Clipper उनमें फ़र्क़ करना सीखता है।</value></data>
+  <data name="Voices.Enough.All" xml:space="preserve"><value>अब आप एक्सट्रैक्ट कर सकते हैं</value></data>
+  <data name="Voices.Enough.AllText.One" xml:space="preserve"><value>आपका {count} किरदार तैयार है।</value></data>
+  <data name="Voices.Enough.AllText.Other" xml:space="preserve"><value>आपके {count} किरदार तैयार हैं।</value></data>
+  <data name="Voices.Enough.Next" xml:space="preserve"><value>{name} के साथ जारी रखें</value></data>
+  <data name="Voices.State.Enough" xml:space="preserve"><value>✓ और की ज़रूरत नहीं</value></data>
+  <data name="Voices.State.Next" xml:space="preserve"><value>→ यहाँ जारी रखें</value></data>
+  <data name="Voices.Ready.One" xml:space="preserve"><value>{count} में से {ready} किरदार तैयार</value></data>
+  <data name="Voices.Ready.Other" xml:space="preserve"><value>{count} में से {ready} किरदार तैयार</value></data>
+  <data name="Voices.Ready.All" xml:space="preserve"><value>अब आप एक्सट्रैक्ट कर सकते हैं।</value></data>
+  <data name="Voices.Ready.MissingName" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं, लेकिन {name} की आवाज़ अभी पहचानी नहीं जाती।</value></data>
+  <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं, लेकिन {count} किरदार अभी पहचाना नहीं जाता।</value></data>
+  <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं, लेकिन {count} किरदार अभी पहचाने नहीं जाते।</value></data>
+  <data name="Voices.Ready.Others" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं; बाक़ी किरदार और जवाबों से बेहतर होते जाएँगे।</value></data>
 </root>

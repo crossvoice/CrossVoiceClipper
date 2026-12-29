@@ -1,6 +1,6 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.84"
+version: "0.86"
 status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), images with a question (§48, D292–D295), the conversation's memory (§49, D297), files removed one by one and shown in groups (§10, §39, D299), and removed or excluded by the assistant (§50, D298), and a second pass over what was left without words (§53, D312)"
 date: "2026-11-18"
 ---
@@ -839,15 +839,16 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   «Fijarla a mano» stores own values on D88's scale (a custom minimum from 0.10 to 0.70); both null go
   back to automatic. Settings saved under the S2 scale move once to the step in the same place
   (`voice_scale` = 2). A count of what a strictness would recognize is computed without storing it.
-- **The meter (D91, D93, D94).** `VoiceDto.Learning`, the bar: recognition is also worked out without
+- **The meter (D91, D93, D94, D315).** `VoiceDto.Learning`, how settled it is: recognition is also worked out without
   the project's last 5 answers (`Recognition.Previous`, built only when a character is recognized), and
-  the bar is the share of the phrases recognition gives the character by itself now that it also gave it
+  it is the share of the phrases recognition gives the character by itself now that it also gave it
   then (1 minus the changed over those now; references, «con ruido» and answered sources never change and
-  are left out); null until the character was recognized before those answers («aprendiendo»). `VoiceDto.Security`, in the text: of
+  are left out, and a phrase it already had and I confirmed did not change either, D314); null until the character was recognized before those
+  answers («aprendiendo»). `VoiceDto.Security`, no longer shown (D314): of
   the phrases recognition decides by itself (no label, no answered file), those recognized as the
   character over those recognized or doubtful for it; 1 when none is left undecided. The Desktop shows
-  «Aprendizaje de la voz de X» with its percentage at the needle and three coloured zones (under 80 %,
-  under 95 %, the rest; only the ends are named), pinned at the foot of the character's page outside the list that scrolls, and in the
+  «Tu avance con X», the bar of §55 (`VoiceDto.Progress`), with its percentage at the needle, green at its end once it is full (only the ends are named),
+  pinned at the foot of the character's page outside the list that scrolls, with the
   character's state in the left panel, where the characters come first and «Por confirmar» below them (D250). In the page the suggestions
   come first and the references fold to one line until opened (D94).
 - **Listening margins (D94).** `PhraseDto.PlayStartMs`/`PlayEndMs`: 0.10 s before the phrase and 0.25 s
@@ -3733,3 +3734,22 @@ levelled up to 24 dB (§33), its noise was heard as loud as the voice of others.
   are not. With noise reduction off nothing is measured and clips publish as before: Clipper does not hold a clip back for a noise it was not asked to clean.
 - **Nothing is extracted again by itself.** `ExtractionRules.PipelineVersion` does not change: the clips already made change with «Volver a extraer».
 - **Tests:** `ExtractionTests` (which clips are measured and cleaned, a voice lost, noise reduction off); `--live-second-pass` runs it with the real models.
+
+## 55. When to stop confirming (D314, D315)
+
+Voces showed what is recognized and how settled it is, and left the conclusion to me. The Engine now draws it, so both clients say the same.
+
+- **The rule** (`VoiceRules.EnoughReferences`, 10; `EnoughSettled`, 0.90; `EnoughAnyway`, 40). `VoiceDto.Enough` is one of: `Missing`, not recognized yet; `More`, fewer than 10 references; `Almost`, 10 or more while the last answers still change more
+  than that; `Settled`, `Many` and `NothingLeft`, the three ways of having enough. The doubtful phrases do not count. It is worked out once for each set of answers, from the recognition already in memory.
+- **It stays** (D315). `Learning` compares only the last five answers, so it goes down whenever they teach something. A character that reached `Settled`, or `NothingLeft` with 10 references or more, is kept in the project's setting `voices_enough` (a list of ids, which goes with the voices to a copy) and is
+  no longer asked about `Learning`; it leaves the list with fewer than 10 references. The Engine writes it while it reads the page; if it cannot be written, the page is shown all the same. An earlier Clipper ignores the setting.
+- **The bar** (`VoiceDto.Progress`, and `ExtractionVoiceDto.Progress` for Extracción's list): references over 10 while `More`, from 0.91 to 0.99 by reference while `Almost`, 1 with enough, null while not recognized. No answer takes it down; taking one back does. With fewer than 10 references and nothing left to answer it is 1 too, and goes back if a new file brings something to answer.
+- **Nothing left to answer** (`HasSuggestions`) is whether the page would bring any suggestion, without ordering them: in nearly every project the first phrase looked at says so.
+- **All the characters** (`ProjectVoicesDto.Enough`): the rule's numbers for the texts, how many are ready, the next one (the fewest references among those not ready; one without any and not looked for by its name goes last), and, once none needs more, what all
+  of them recognize together. A character with only an answered source (`AnsweredOnly`) is ready.
+- **The box at the foot** has one title and one text for each state, with the figures under them, headed by whose they are (the character's, or everyone's once all are ready, D315); the numbers in the texts come from the Engine. Its button goes on to the next character, or to Extracción when none needs more. With a single character
+  ready it says that 8 phrases of another one (`Apart`) teach Clipper to tell them apart (D234).
+- **The list on the left** draws ten steps, one for each reference up to 10, blue while more are needed and green with enough. Its foot, with how many are ready and «Ir a Extracción», stays in sight outside what scrolls, and goes away when the list is above
+  the page instead of beside it (§43).
+- **Intro** confirms the sample or suggestion from anywhere in Voces, but on these buttons it is the button's.
+- **Tests:** `VoiceTests` (each state, the next one, a whole source, the corrected share, and that no answer withdraws the notice nor takes the bar down), `voices-enough.spec.ts`, and `UiRender --voices-enough` for the drawings of each state in any language.
