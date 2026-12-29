@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Plass",
   "Settings.Subtitle": "Innstillinger som er felles for alle prosjektene dine.",
   "Settings.Title": "Innstillinger",
+  "Settings.Tone.Text": "Klipp med samme figur låter likere i Biblioteket og ved eksport når de kommer fra ulike scener, den ene tynn og den andre rungende. Det fjerner ikke ekkoet i et rom. Originallyden endres ikke: når dette er slått av, låter klippene igjen slik de ble klippet ut.",
+  "Settings.Tone.Title": "Jevn ut klangen i klippene",
   "Settings.Voices.Custom": "Egendefinert",
   "Settings.Voices.Customize": "Tilpass",
   "Settings.Voices.Lenient": "Romslig",

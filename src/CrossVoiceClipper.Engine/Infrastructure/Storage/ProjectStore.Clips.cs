@@ -256,6 +256,37 @@ internal static partial class ProjectStore
                 "", "", Split(r.GetString(6)), default));
     });
 
+    // D316: the clips a character's usual tone is taken from: its phrases of a second or so and more, not the rejected ones.
+    const string ToneClips = "FROM clips WHERE voice_id = $voice AND kind = 'Speech' AND state <> 'Rejected' AND end_ms - start_ms >= 900";
+
+    /// <summary>How many times they were counted, which reads the whole table, so a test can tell that playing does not do it each time.</summary>
+    internal static int ToneClipCounts;
+
+    public static int CountToneClips(string projectFolder, Guid voiceId) => SqliteStore.Guard("clips count", () =>
+    {
+        Interlocked.Increment(ref ToneClipCounts);
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return 0;
+        using var command = connection.CreateCommand();
+        command.CommandText = $"SELECT COUNT(*) {ToneClips};";
+        command.Parameters.AddWithValue("$voice", voiceId.ToString("D"));
+        return Convert.ToInt32(command.ExecuteScalar(), CultureInfo.InvariantCulture);
+    });
+
+    /// <summary>The masters of at most <paramref name="limit"/> of them, by id, which mixes every file's.</summary>
+    public static IReadOnlyList<string> ReadToneClips(string projectFolder, Guid voiceId, int limit) => SqliteStore.Guard("clips read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        using var command = connection.CreateCommand();
+        command.CommandText = $"SELECT master_file {ToneClips} ORDER BY id LIMIT $limit;";
+        command.Parameters.AddWithValue("$voice", voiceId.ToString("D"));
+        command.Parameters.AddWithValue("$limit", limit);
+        using var reader = command.ExecuteReader();
+        var files = new List<string>();
+        while (reader.Read()) files.Add(reader.GetString(0));
+        return (IReadOnlyList<string>)files;
+    });
+
     /// <summary>D226: one file's clips.</summary>
     public static IReadOnlyList<ClipRecord> ReadItemClips(string projectFolder, Guid itemId) => SqliteStore.Guard("clips read", () =>
     {

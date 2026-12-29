@@ -1,6 +1,17 @@
 # Project state
 
-## Candidate `avance` · «Ya puedes parar» stays, and the bar only goes up (D315) · 2026-12-28 · not tried by hand yet
+## Candidate `tono` · «Igualar el tono de los clips» (D316) · 2026-12-28 · not tried by hand yet
+
+For Windows, in place of `avance`: the same, with a new switch in Ajustes → Procesado that brings the clips of a character closer in tone when they are heard and exported, composed lines piece by piece (Technical Architecture §56). It is off by default, and with it off nothing changes. In both clients and the 30
+languages. The masters and the format of the projects do not change.
+
+- **What I have to do:** turn it on. Nothing is extracted again; the next export of each folder writes its files again under the same names.
+- **Measured** on a series of 62 files (EXPERIMENT_LOG, 2026-12-28): it takes away 43 % and 44 % of the difference between two clips that is not the words. A room's echo stays.
+- **Live-executed on a copy of my project,** with the real FFmpeg: its 706 clips exported in seven formats, 11 to 16 s each, and exported again without writing any (the `.cvo` is always written whole). In 120 of 120 clips the Library plays the very samples of the exported WAV; 60 of 60 composed lines keep their length.
+- **Fixture-tested:** the Engine's 712 tests (705 pass, 7 are for the other system) and the 222 of the web client: in their complete run 221 passed, and one of Voces that looked for a state already gone was corrected and passes 15 times in a row. The ones that play or export were repeated after the last changes in the Engine; the drawings of Ajustes in Spanish, English and, in narrow windows, German.
+- **Not checked:** by ear in Clipper, beyond the samples I chose it with; the exported clips in Overlay; the new texts by a native reader of the 28 languages translated by a language model; Linux.
+
+## Candidate `avance` · «Ya puedes parar» stays, and the bar only goes up (D315) · replaced by `tono` · 2026-12-28 · not tried by hand yet
 
 For Windows, in place of `cuando-parar`: the same, and what I found confusing in it corrected (Technical Architecture §55). A character that has enough stays so whatever the next answers change; the bar says how far I am from enough and no answer takes
 it down; and the figures say whether they are the character's or everyone's. In both clients and the 30 languages. The format of the projects does not change, and neither does what is recognized or extracted.

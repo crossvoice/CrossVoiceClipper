@@ -3321,4 +3321,6 @@
   <data name="Voices.Ready.MissingName" xml:space="preserve"><value>แยกคลิปได้แล้ว แต่ยังจดจำ {name} ไม่ได้</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>แยกคลิปได้แล้ว แต่ยังจดจำตัวละครอีก {count} ตัวไม่ได้</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>แยกคลิปได้แล้ว ตัวละครที่เหลือจะยังดีขึ้นได้อีกเมื่อมีคำตอบเพิ่ม</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>ปรับโทนเสียงของคลิปให้ใกล้เคียงกัน</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>คลิปของตัวละครเดียวกันที่มาจากคนละฉาก บางฉากเสียงบาง บางฉากเสียงก้อง จะฟังคล้ายกันมากขึ้นในคลังและเมื่อส่งออก ตัวเลือกนี้ไม่ลบเสียงสะท้อนของห้อง เสียงต้นฉบับไม่เปลี่ยนแปลง: เมื่อปิด คลิปจะกลับไปมีเสียงเหมือนตอนที่ตัดมา</value></data>
 </root>

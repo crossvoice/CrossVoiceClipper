@@ -37,7 +37,10 @@ static class ExportTests
             {
                 if (i > 0 && i == GateAfterFiles && Gate is { } later) await later.Task.WaitAsync(cancellation);
                 cancellation.ThrowIfCancellationRequested();
-                var bytes = await File.ReadAllBytesAsync(jobs[i].Input, cancellation);
+                // D316: a clip evened out is read from the file written for it, which goes away as FFmpeg's encoder does it.
+                var input = jobs[i].Evened?.Invoke() ?? jobs[i].Input;
+                var bytes = await File.ReadAllBytesAsync(input, cancellation);
+                if (input != jobs[i].Input) File.Delete(input);
                 await File.WriteAllBytesAsync(jobs[i].Output, [.. Encoding.ASCII.GetBytes(spec.Format + ":"), .. bytes], cancellation);
                 Interlocked.Increment(ref Encoded);
                 done?.Invoke(i + 1);

@@ -2712,6 +2712,8 @@
   "Settings.Space.Title": "Ruang",
   "Settings.Subtitle": "Preferensi yang berlaku untuk semua proyek Anda.",
   "Settings.Title": "Pengaturan",
+  "Settings.Tone.Text": "Klip dari karakter yang sama terdengar lebih mirip satu sama lain di Pustaka dan saat diekspor ketika berasal dari adegan berbeda, yang satu tipis dan yang lain berat. Gema ruangan tidak dihilangkan. Audio asli tidak berubah: jika dimatikan, klip kembali terdengar seperti saat dipotong.",
+  "Settings.Tone.Title": "Samakan warna suara klip",
   "Settings.Voices.Custom": "Kustom",
   "Settings.Voices.Customize": "Sesuaikan",
   "Settings.Voices.Lenient": "Longgar",

@@ -3504,4 +3504,6 @@
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη, αλλά {count} χαρακτήρας δεν αναγνωρίζεται ακόμη.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη, αλλά {count} χαρακτήρες δεν αναγνωρίζονται ακόμη.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη· οι υπόλοιποι βελτιώνονται ακόμη με περισσότερες απαντήσεις.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Εξίσωση της χροιάς των κλιπ</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Τα κλιπ του ίδιου χαρακτήρα ακούγονται πιο όμοια στη Βιβλιοθήκη και κατά την εξαγωγή όταν προέρχονται από διαφορετικές σκηνές, άλλες πιο λεπτές και άλλες πιο μπάσες. Δεν αφαιρεί την ηχώ του χώρου. Ο αρχικός ήχος δεν αλλάζει: αν το απενεργοποιήσετε, τα κλιπ ακούγονται ξανά όπως κόπηκαν.</value></data>
 </root>

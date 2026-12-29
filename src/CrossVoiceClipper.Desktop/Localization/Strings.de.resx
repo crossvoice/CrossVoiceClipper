@@ -3504,4 +3504,6 @@ Deine Clips.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Du kannst schon extrahieren, aber {count} Figur wird noch nicht erkannt.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Du kannst schon extrahieren, aber {count} Figuren werden noch nicht erkannt.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Du kannst schon extrahieren; die übrigen werden mit weiteren Antworten noch besser.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Klang der Clips angleichen</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Clips derselben Figur klingen in der Bibliothek und beim Export ähnlicher, wenn sie aus verschiedenen Szenen stammen, die eine dünn, die andere dumpf. Den Hall eines Raums entfernt es nicht. Das Originalaudio ändert sich nicht: Ausgeschaltet klingen die Clips wieder so, wie sie geschnitten wurden.</value></data>
 </root>

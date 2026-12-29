@@ -2982,6 +2982,8 @@
   "Settings.Space.Title": "Spazio",
   "Settings.Subtitle": "Preferenze condivise da tutti i tuoi progetti.",
   "Settings.Title": "Impostazioni",
+  "Settings.Tone.Text": "Le clip dello stesso personaggio si somigliano di più, nella Libreria e quando vengono esportate, se arrivano da scene diverse, una sottile e un’altra cupa. Non toglie l’eco di una stanza. L’audio originale non cambia: disattivandolo, le clip tornano a suonare come sono state tagliate.",
+  "Settings.Tone.Title": "Uniforma il timbro delle clip",
   "Settings.Voices.Custom": "Personalizzata",
   "Settings.Voices.Customize": "Personalizza",
   "Settings.Voices.Lenient": "Permissiva",

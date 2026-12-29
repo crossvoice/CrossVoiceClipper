@@ -149,6 +149,7 @@ public sealed partial class ClipperEngine
             _app.Set(
                 (AppStore.KeyNoiseReduction, value.NoiseReduction ? "true" : "false"),
                 (AppStore.KeyLevelVolume, value.LevelVolume ? "true" : "false"),
+                (AppStore.KeyEvenTone, value.EvenTone ? "true" : "false"),
                 (AppStore.KeyVoiceMinSimilarity, Math.Round(value.VoiceMinSimilarity, 2).ToString("0.00", invariant)),
                 (AppStore.KeyVoiceMargin, Math.Round(value.VoiceMargin, 2).ToString("0.00", invariant)),
                 (AppStore.KeyClipMaxSeconds, value.ClipMaxSeconds.ToString(invariant)),
@@ -196,7 +197,8 @@ public sealed partial class ClipperEngine
             _app.Get(AppStore.KeyComposerNotice) == "true",
             int.TryParse(_app.Get(AppStore.KeyCompositionPerCategory), NumberStyles.Integer, invariant, out var perCategory)
                 ? Math.Max(ProcessingLimits.CompositionPerCategoryLow, perCategory) : ProcessingLimits.DefaultCompositionPerCategory,
-            _app.Get(AppStore.KeyLevelVolume) is { } level ? level == "true" : ProcessingLimits.DefaultLevelVolume);
+            _app.Get(AppStore.KeyLevelVolume) is { } level ? level == "true" : ProcessingLimits.DefaultLevelVolume,
+            EvenToneOn());
     }
 
     /// <summary>The template proposed for the next project: the last one used, while it still

@@ -3687,4 +3687,6 @@ Vaše klipy.</value></data>
   <data name="Voices.Ready.Missing.Few" xml:space="preserve"><value>Už můžete extrahovat, ale {count} postavy se zatím nerozpoznávají.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Už můžete extrahovat, ale {count} postav se zatím nerozpoznává.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Už můžete extrahovat; ostatní postavy se dalšími odpověďmi ještě zlepší.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Vyrovnat zabarvení klipů</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Klipy téže postavy znějí v Knihovně i při exportu podobněji, i když pocházejí z různých scén, z nichž jedna zní tence a druhá dunivě. Ozvěnu místnosti to neodstraní. Původní zvuk se nemění: po vypnutí znějí klipy opět tak, jak byly vystřiženy.</value></data>
 </root>

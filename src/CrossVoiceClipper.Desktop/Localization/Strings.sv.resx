@@ -3504,4 +3504,6 @@ Dina klipp.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Du kan extrahera nu, men {count} rollfigur känns inte igen än.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Du kan extrahera nu, men {count} rollfigurer känns inte igen än.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Du kan extrahera nu; de andra blir fortfarande bättre med fler svar.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Jämna ut klippens klang</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Klipp med samma karaktär låter mer lika i biblioteket och vid export när de kommer från olika scener, den ena tunn och den andra dov. Ekot i ett rum tas inte bort. Originalljudet ändras inte: när inställningen är av låter klippen åter som när de klipptes.</value></data>
 </root>

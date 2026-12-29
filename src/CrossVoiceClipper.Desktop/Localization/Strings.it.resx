@@ -3687,4 +3687,6 @@ Le tue clip.</value></data>
   <data name="Voices.Ready.Missing.Many" xml:space="preserve"><value>Puoi già estrarre, ma {count} personaggi non sono ancora riconosciuti.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Puoi già estrarre, ma {count} personaggi non sono ancora riconosciuti.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Puoi già estrarre; gli altri migliorano ancora con più risposte.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Uniforma il timbro delle clip</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Le clip dello stesso personaggio si somigliano di più, nella Libreria e quando vengono esportate, se arrivano da scene diverse, una sottile e un’altra cupa. Non toglie l’eco di una stanza. L’audio originale non cambia: disattivandolo, le clip tornano a suonare come sono state tagliate.</value></data>
 </root>

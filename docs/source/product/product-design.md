@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.50"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299, D314, D315"
+version: "0.51"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299, D314–D316"
 date: "2026-11-18"
 ---
 
@@ -288,6 +288,9 @@ Application-wide (shared by every project):
 - **Audio defaults (D14, D70, D251):** background noise reduction, on by default; and «Igualar el volumen de los clips», on by
   default: every clip is heard in the Library and exported at one loudness (−20 LUFS, at most 24 dB up, never past −1 dBFS), while
   its master stays as it was cut. The Library's detail says by how much a clip is raised or lowered.
+- **One tone for a character's clips (D316):** «Igualar el tono de los clips», off by default and one for every project: clips from
+  different scenes are heard and exported with their tone brought closer to the character's usual one, a composed line piece by piece.
+  It does not remove a room's echo, and the masters stay as they were cut.
 - **Voice threshold default (D15, D70):** the starting recognition threshold for new voices: a
   minimum similarity of 0.65 and a margin of 0.10, chosen on a five-step strictness scale or as
   two custom values.

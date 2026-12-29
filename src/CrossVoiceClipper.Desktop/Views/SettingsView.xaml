@@ -72,6 +72,17 @@
               <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding LevelVolume}" Content="{Binding LevelVolumeState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsLevelVolume"/>
             </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
+            <!-- D316: one tone for a character's clips, next to their volume and off by default. -->
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Tone}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
+                <TextBlock Text="{l:Loc Settings.Tone.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Text="{l:Loc Settings.Tone.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              </StackPanel>
+              <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding EvenTone}" Content="{Binding EvenToneState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsEvenTone"/>
+            </ui:ReflowRow>
+            <Border Style="{StaticResource Clipper.Divider}"/>
             <!-- N2 (161 A, D212): automatic composition, next to noise reduction and off by default. -->
             <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

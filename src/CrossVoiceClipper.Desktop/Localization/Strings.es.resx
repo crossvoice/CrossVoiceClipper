@@ -3509,4 +3509,6 @@ Tus clips.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Puedes extraer ya, pero a {count} personaje aún no se le reconoce.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Puedes extraer ya, pero a {count} personajes aún no se les reconoce.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Puedes extraer ya; los demás aún mejoran con más respuestas.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Igualar el tono de los clips</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Los clips de un mismo personaje suenan más parecidos entre sí cuando salen de escenas distintas, unas agudas y otras graves, en la Biblioteca y al exportarlos. No quita el eco de la sala. El audio original no cambia: al desactivarlo vuelven a sonar como se cortaron.</value></data>
 </root>

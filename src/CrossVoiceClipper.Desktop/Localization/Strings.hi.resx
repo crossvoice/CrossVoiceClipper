@@ -3504,4 +3504,6 @@
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं, लेकिन {count} किरदार अभी पहचाना नहीं जाता।</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं, लेकिन {count} किरदार अभी पहचाने नहीं जाते।</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं; बाक़ी किरदार और जवाबों से बेहतर होते जाएँगे।</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>क्लिप का टोन एक जैसा करें</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>एक ही किरदार के क्लिप, अलग-अलग दृश्यों से आने पर भी, जिनमें कोई पतला और कोई भारी सुनाई देता है, लाइब्रेरी में और एक्सपोर्ट करने पर आपस में ज़्यादा मिलते-जुलते सुनाई देते हैं। इससे कमरे की गूँज नहीं हटती। मूल ऑडियो नहीं बदलता: इसे बंद करने पर क्लिप फिर वैसे ही सुनाई देते हैं जैसे काटे गए थे।</value></data>
 </root>

@@ -20,6 +20,18 @@ Makes every clip sound equally loud, when you listen to it in the Library and wh
 
 After you change it, the next export writes the files again with the new volume and the same names. A `.cvo` you already imported into Overlay does not change until you export it and import it again.
 
+### Even out the tone of clips
+
+Makes the clips of one character sound more alike when you listen to them in the Library and when you export them. Each scene colours a voice its own way: thin and sharp in one, deep and boomy in another. Clipper measures each clip's tone and brings it, with an equalizer, closer to the character's usual tone. In a composed line it does so piece by piece. It is **Off** by default and applies to every project.
+
+- It does not remove the echo of a room, nor turn a whisper into a shout.
+- A very short clip is corrected less, because it says little about how its scene sounds.
+- The character needs at least five phrases of a second or more. Special sounds, such as a laugh, stay as they are.
+- Each clip's original audio does not change: with it off they sound again as they were cut.
+- With context, or while you change a clip in the editor, you hear the source's audio with its original tone.
+
+The first time you play or export a character, Clipper takes a moment to measure its tone. After you turn it on or off, the next export writes the files again under the same names.
+
 ### Automatic composition
 
 Composes new lines for each character and category when an extraction ends, from runs of words the character really said between pauses. They reach the Library as doubtful and are always marked as composed (see [The Compositor](The-Compositor)). It is **Off** by default, and each project can follow it or change it (see below). The first time you turn it on, Clipper explains what composed lines are before you go on.

@@ -221,6 +221,7 @@ public sealed partial class ClipperEngine
 
     public ExportPreviewDto PreviewExport(Guid projectId, ExportRequest request)
     {
+        ReadyTones(projectId);
         lock (_sync)
         {
             var project = Readable(Find(RequireRoot(), projectId));
@@ -244,7 +245,7 @@ public sealed partial class ClipperEngine
     enum PlannedAction { Add, Change, Same }
 
     sealed record PlannedFile(ClipRecord Clip, string Master, VoiceRecord Voice, CategoryDto Category, int Number, string File,
-        ExportFileRecord? Previous, PlannedAction Action, CatalogEntry Entry);
+        ExportFileRecord? Previous, PlannedAction Action, CatalogEntry Entry, string Encoding, Evening? Evening);
 
     sealed record ExportPlan(
         ExportProfileRow? Profile,
@@ -368,6 +369,8 @@ public sealed partial class ClipperEngine
         var language = _app.Get(AppStore.KeyLanguage) ?? Languages.English;
         var extension = profile?.Target == ExportTarget.Cvo ? "" : ExportFormats.Extension(spec.Format);
         var planned = new List<PlannedFile>();
+        // D316: each character's tone, when Ajustes evens it out. It joins the key of its clips' files, so switching it writes them again.
+        var tones = EvenToneOn() ? voices.ToDictionary(v => v.Id, v => StoredTone(folder, v.Id)) : [];
         foreach (var clip in exported)
         {
             var who = voices.First(v => v.Id == clip.VoiceId);
@@ -379,10 +382,13 @@ public sealed partial class ClipperEngine
             var file = ExportNames.FromTokens(voiceTokens[who.Id], categoryTokens[category.Id], number, clip.Kind == ClipKind.Speech ? clip.Text : null)
                 + (isComposed ? ExportNames.ComposedSuffix : "") + extension;
             var master = Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar));
+            var evening = clip.Kind == ClipKind.Speech && tones.GetValueOrDefault(who.Id) is { } tone
+                ? new Evening(tone, composedClip?.Pieces.Select(p => (p.StartMs, p.EndMs)).ToList()) : null;
+            var encoding = spec.Key + (evening is null ? "" : ":" + evening.Tone.Key);
             var action = PlannedAction.Add;
             if (previous is not null)
             {
-                var same = previous.File == file && previous.SourceSha256 == clip.Sha256 && previous.Encoding == spec.Key;
+                var same = previous.File == file && previous.SourceSha256 == clip.Sha256 && previous.Encoding == encoding;
                 if (same && profile?.Target != ExportTarget.Cvo) same = CachedSha(Path.Combine(destination, file)) == previous.FileSha256;
                 action = same ? PlannedAction.Same : PlannedAction.Change;
             }
@@ -395,7 +401,7 @@ public sealed partial class ClipperEngine
                 clip.StartMs / 1000.0, clip.EndMs / 1000.0, clip.DurationMs / 1000.0, clip.Reviewed ? "person" : "system", clip.Model, clip.CreatedUtc,
                 action == PlannedAction.Same ? previous!.FileSha256 : "", isComposed,
                 isComposed ? composedClip!.Pieces.Select(p => new CatalogPiece(p.Origin, p.StartMs / 1000.0, p.EndMs / 1000.0, p.Text)).ToList() : null);
-            planned.Add(new PlannedFile(clip, master, who, category, number, file, previous, action, entry));
+            planned.Add(new PlannedFile(clip, master, who, category, number, file, previous, action, entry, encoding, evening));
         }
 
         // Kept as they are: records of a character that still exists, outside this export, whose clip this export does not
@@ -503,6 +509,7 @@ public sealed partial class ClipperEngine
     /// <summary>Starts an export in the background and returns it running; its progress and end arrive as events.</summary>
     public ExportRunDto StartExport(Guid projectId, ExportRequest request)
     {
+        ReadyTones(projectId);
         lock (_sync)
         {
             var project = Readable(Find(RequireRoot(), projectId));
@@ -625,11 +632,12 @@ public sealed partial class ClipperEngine
     async Task<List<EncodeJob>> LevelledAsync(ExportPlan plan, List<EncodeJob> jobs, CancellationToken cancellation)
     {
         if (!plan.Spec.Level || jobs.Count == 0) return jobs;
+        // D316: a clip that is evened out is levelled where its audio is written.
         var gains = new double[jobs.Count];
         var options = new ParallelOptions { CancellationToken = cancellation, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) };
         try
         {
-            await Task.Run(() => Parallel.For(0, jobs.Count, options, i => gains[i] = _levels.GainOf(jobs[i].Input)), cancellation).ConfigureAwait(false);
+            await Task.Run(() => Parallel.For(0, jobs.Count, options, i => gains[i] = jobs[i].Evened is null ? _levels.GainOf(jobs[i].Input) : 0), cancellation).ConfigureAwait(false);
         }
         catch (AggregateException ex) when (ex.InnerExceptions.Count > 0)
         {
@@ -696,23 +704,21 @@ public sealed partial class ClipperEngine
             .Concat(writing.Where(f => f.Previous is not null).Select(f => Path.Combine(destination, f.Previous!.File)))
             .Concat(plan.Removed.Select(r => Path.Combine(destination, r.File))).Concat(catalogs).ToList();
         RequireFree(touched);
-        var jobs = writing.Select(f => new EncodeJob(f.Master, Path.Combine(destination, "." + f.File + ".clipper-tmp"))).ToList();
+        var jobs = writing.Select(f => ToneJob(f, Path.Combine(destination, "." + f.File + ".clipper-tmp"), plan.Spec.Level)).ToList();
         temporary.AddRange(jobs.Select(j => j.Output));
-        if (plan.Spec.IsMasterCopy)
+        // A master's own copy, unless its clip is evened out (D316).
+        var copied = plan.Spec.IsMasterCopy ? jobs.Where(j => j.Evened is null).ToList() : [];
+        var encoded = plan.Spec.IsMasterCopy ? jobs.Where(j => j.Evened is not null).ToList() : jobs;
+        if (encoded.Count > 0 && !_encoder.Ready) throw new ClipperException(ErrorCodes.ExportToolsMissing, "FFmpeg is not installed");
+        for (var i = 0; i < copied.Count; i++)
         {
-            for (var i = 0; i < jobs.Count; i++)
-            {
-                cancellation.ThrowIfCancellationRequested();
-                File.Copy(jobs[i].Input, jobs[i].Output, overwrite: true);
-                ExportProgress(run, i + 1);
-            }
+            cancellation.ThrowIfCancellationRequested();
+            File.Copy(copied[i].Input, copied[i].Output, overwrite: true);
+            ExportProgress(run, i + 1);
         }
-        else if (jobs.Count > 0)
-        {
-            if (!_encoder.Ready) throw new ClipperException(ErrorCodes.ExportToolsMissing, "FFmpeg is not installed");
-            await _encoder.EncodeAsync(await LevelledAsync(plan, jobs, cancellation).ConfigureAwait(false), plan.Spec, done => ExportProgress(run, done), cancellation)
-                .ConfigureAwait(false);
-        }
+        if (encoded.Count > 0)
+            await _encoder.EncodeAsync(await LevelledAsync(plan, encoded, cancellation).ConfigureAwait(false), plan.Spec, done => ExportProgress(run, copied.Count + done),
+                cancellation).ConfigureAwait(false);
         var hashes = jobs.ToDictionary(j => j.Output, j => FileSha(j.Output) ?? throw new ClipperException(ErrorCodes.ExportFailed, $"{j.Output} was not written"),
             StringComparer.OrdinalIgnoreCase);
         cancellation.ThrowIfCancellationRequested();
@@ -748,7 +754,7 @@ public sealed partial class ClipperEngine
                 bytes += new FileInfo(final).Length;
                 var entry = file.Entry with { Sha256 = sha };
                 entries.Add(entry);
-                records.Add(new ExportFileRecord(file.Clip.Id, file.Voice.Id, file.Category.Id, file.Number, file.File, file.Clip.Sha256, plan.Spec.Key, sha,
+                records.Add(new ExportFileRecord(file.Clip.Id, file.Voice.Id, file.Category.Id, file.Number, file.File, file.Clip.Sha256, file.Encoding, sha,
                     JsonSerializer.Serialize(entry, CatalogWriter.EntryJson)));
             }
             foreach (var other in plan.Others)
@@ -813,7 +819,7 @@ public sealed partial class ClipperEngine
         var work = Path.Combine(_exportWork, Guid.NewGuid().ToString("N"));
         temporary.Add(work);
         Directory.CreateDirectory(work);
-        var jobs = plan.Files.Select((f, i) => new EncodeJob(f.Master, Path.Combine(work, i.ToString(CultureInfo.InvariantCulture) + ".opus"))).ToList();
+        var jobs = plan.Files.Select((f, i) => ToneJob(f, Path.Combine(work, i.ToString(CultureInfo.InvariantCulture) + ".opus"), plan.Spec.Level)).ToList();
         if (!_encoder.Ready) throw new ClipperException(ErrorCodes.ExportToolsMissing, "FFmpeg is not installed");
         jobs = await LevelledAsync(plan, jobs, cancellation).ConfigureAwait(false);
         await _encoder.EncodeAsync(jobs, plan.Spec, done => ExportProgress(run, done), cancellation).ConfigureAwait(false);
@@ -847,7 +853,7 @@ public sealed partial class ClipperEngine
         }
         temporary.Remove(temp);
         if (aside is not null) RecycleExported(plan.Destination, [aside]);
-        var records = plan.Files.Select(f => new ExportFileRecord(f.Clip.Id, f.Voice.Id, f.Category.Id, f.Number, f.File, f.Clip.Sha256, plan.Spec.Key,
+        var records = plan.Files.Select(f => new ExportFileRecord(f.Clip.Id, f.Voice.Id, f.Category.Id, f.Number, f.File, f.Clip.Sha256, f.Encoding,
             FileSha(opus[f]) ?? "", "")).Concat(plan.Others).ToList();
         return (records, new FileInfo(final).Length);
     }

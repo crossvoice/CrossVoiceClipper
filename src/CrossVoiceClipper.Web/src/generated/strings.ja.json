@@ -2712,6 +2712,8 @@
   "Settings.Space.Title": "容量",
   "Settings.Subtitle": "すべてのプロジェクトに共通の設定です。",
   "Settings.Title": "設定",
+  "Settings.Tone.Text": "同じキャラクターのクリップは、細く聞こえるシーンやこもって聞こえるシーンなど別々のシーンから切り出したものでも、ライブラリでもエクスポート時も似た音色で聞こえます。部屋の反響は取り除きません。元の音声は変更されないため、オフにするとクリップは切り出したときの音に戻ります。",
+  "Settings.Tone.Title": "クリップの音色を揃える",
   "Settings.Voices.Custom": "カスタム",
   "Settings.Voices.Customize": "カスタマイズ",
   "Settings.Voices.Lenient": "緩い",

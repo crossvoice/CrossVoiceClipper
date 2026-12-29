@@ -54,7 +54,7 @@ El orden se aplica a lo que muestran los filtros y se queda al cambiarlos o al b
 
 Elige un clip en la tabla y el editor de la derecha lo muestra: su texto, su fuente y su momento, su duración, el modelo que lo clasificó, su forma de onda, su personaje y su categoría, y **CÓMO SE DECIDIÓ**, las comprobaciones que pasó o no.
 
-Si el proyecto iguala el volumen de los clips (consulta [Ajustes](Ajustes)), una etiqueta azul dice cuánto se sube o se baja el clip, por ejemplo «Volumen igualado · +21 dB». Lo oyes así, también con contexto, y así se exporta.
+Si el proyecto iguala el volumen de los clips (consulta [Ajustes](Ajustes)), una etiqueta azul dice cuánto se sube o se baja el clip, por ejemplo «Volumen igualado · +21 dB». Lo oyes así, también con contexto, y así se exporta. Si en Ajustes se iguala también el tono, el clip se oye y se exporta con el tono igualado; con contexto, con el de la fuente.
 
 Debajo de las comprobaciones, una frase muestra también las razones del propio modelo local, en inglés tal como las escribió: **Modelo: «…»**, por qué eligió la categoría, y **Comprobación: «…»**, lo que dijo su comprobación de esa categoría. Los clips que se clasificaron antes de que Clipper guardara estas razones dicen «Sin razón guardada: se clasificó antes de esta versión»; las reciben cuando los reclasificas o los vuelves a extraer. Si eliges otra categoría a mano, las razones dejan de mostrarse, porque explican la elección del modelo.
 

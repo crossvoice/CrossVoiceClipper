@@ -110,7 +110,7 @@ public sealed partial class ClipperEngine
             var largest = _projectsSeen.Where(p => p.ProblemCode is null).OrderByDescending(p => p.SizeBytes).Select(p => Quoted(p.Name)).Take(8).ToList();
             var common = new List<string>
             {
-                $"Settings for every project: noise reduction {OnOff(defaults.NoiseReduction)}; even volume {OnOff(defaults.LevelVolume)}; automatic composition {OnOff(defaults.Composition)}",
+                $"Settings for every project: noise reduction {OnOff(defaults.NoiseReduction)}; even volume {OnOff(defaults.LevelVolume)}; even tone {OnOff(defaults.EvenTone)}; automatic composition {OnOff(defaults.Composition)}",
                 model,
             };
             if (largest.Count > 1) common.Add("Projects by the disk they take, largest first: " + string.Join(", ", largest));
@@ -501,6 +501,7 @@ public sealed partial class ClipperEngine
                 [
                     Row(Tx("Assistant.Setting.Noise"), OnText(facts.Defaults.NoiseReduction)),
                     Row(Tx("Assistant.Setting.Level"), OnText(facts.Defaults.LevelVolume)),
+                    Row(Tx("Settings.Tone.Title"), OnText(facts.Defaults.EvenTone)),
                     Row(Tx("Assistant.Setting.Compose"), OnText(facts.Defaults.Composition)),
                     Row(Tx("Assistant.Setting.ClipLimit"), Plain(SecondsOf(facts.Defaults.ClipMaxSeconds))),
                 ], [GoTo(new AssistantPlaceDto(AssistantPages.Settings))]);

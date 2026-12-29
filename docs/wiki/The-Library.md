@@ -54,7 +54,7 @@ The order applies to what the filters show and stays when they change or when yo
 
 Choose a clip in the table and the editor on the right shows it: its text, its source and time, its length, the model that classified it, its waveform, its character and category, and **HOW IT WAS DECIDED**, the checks it passed or failed.
 
-If the project evens out the volume of clips (see [Settings](Settings)), a blue tag says how much the clip is raised or lowered, for example «Volume evened out · +21 dB». You hear it that way, with context too, and it is exported that way.
+If the project evens out the volume of clips (see [Settings](Settings)), a blue tag says how much the clip is raised or lowered, for example «Volume evened out · +21 dB». You hear it that way, with context too, and it is exported that way. If Settings also evens out the tone, the clip is heard and exported with its tone evened out; with context, with the source's.
 
 Under the checks, a phrase also shows the local model's own reasons, in English as it wrote them: **Model: «…»**, why it chose the category, and **Check: «…»**, what its check of that category said. Clips classified before Clipper kept these reasons say «No reason kept: it was classified before this version»; they get them when you reclassify them or extract them again. If you choose another category by hand, the reasons are no longer shown, since they explain the model's choice.
 

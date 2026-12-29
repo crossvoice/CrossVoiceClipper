@@ -2712,6 +2712,8 @@
   "Settings.Space.Title": "Dung lượng",
   "Settings.Subtitle": "Tùy chọn dùng chung cho mọi dự án của bạn.",
   "Settings.Title": "Cài đặt",
+  "Settings.Tone.Text": "Các clip của cùng một nhân vật nghe giống nhau hơn trong Thư viện và khi xuất, dù lấy từ những cảnh khác nhau, cảnh thì mỏng, cảnh thì ù. Tùy chọn này không loại bỏ tiếng vang của căn phòng. Âm thanh gốc không thay đổi: khi tắt, các clip sẽ nghe lại như lúc được cắt.",
+  "Settings.Tone.Title": "Cân bằng âm sắc các clip",
   "Settings.Voices.Custom": "Tùy chỉnh",
   "Settings.Voices.Customize": "Tùy chỉnh",
   "Settings.Voices.Lenient": "Thoáng",

@@ -1692,19 +1692,34 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>A piece of a clip's master as raw 48 kHz mono 16-bit samples, at most 30 s (like S4's source
-    /// audio, D89); empty past its end. D251: levelled when the project evens out its clips, so both clients hear it so.</summary>
+    /// audio, D89); empty past its end. D251: levelled when the project evens out its clips, so both clients hear it so; D316: with its
+    /// character's tone when Ajustes evens it out.</summary>
     public byte[] ReadClipAudio(Guid projectId, string clipId, long startMs, long lengthMs)
     {
         string path;
+        IReadOnlyList<(long StartMs, long EndMs)>? pieces;
         bool level;
+        (string Folder, Guid Voice)? toned = null;
+        lock (_sync)
+        {
+            if (EvenToneOn() && ProjectFolder(projectId) is var folder && ClipSource(folder, clipId).Speaker is { } voice) toned = (folder, voice);
+        }
+        // Before the clip is looked for, not after: measuring takes a while the first time, and the project may be renamed meanwhile.
+        var tone = toned is { } of ? ToneOf(of.Folder, of.Voice) : null;
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
-            path = MasterPath(folder, clipId);
+            (path, _, pieces) = ClipSource(folder, clipId);
             level = LevelFor(folder);
         }
         try
         {
+            if (tone is not null)
+            {
+                var whole = _evened.Read(path, new Evening(tone, pieces), level);
+                var at = Math.Min(Math.Max(0, startMs) * 48 * 2, whole.Length);
+                return whole.AsSpan((int)at, (int)Math.Min(Math.Clamp(lengthMs, 0, 30000) * 48 * 2, whole.Length - at)).ToArray();
+            }
             using var stream = File.OpenRead(path);
             var (dataStart, dataLength) = WavData(stream);
             var from = Math.Max(0, startMs) * 48 * 2;

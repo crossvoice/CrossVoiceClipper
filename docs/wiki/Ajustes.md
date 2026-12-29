@@ -20,6 +20,18 @@ Hace que todos los clips suenen igual de fuertes, al escucharlos en la Bibliotec
 
 Después de cambiarlo, la siguiente exportación vuelve a escribir los archivos con el nuevo volumen y los mismos nombres. Un `.cvo` que ya importaste en Overlay no cambia hasta que lo exportes y lo importes otra vez.
 
+### Igualar el tono de los clips
+
+Hace que los clips de un mismo personaje se parezcan más entre sí al escucharlos en la Biblioteca y al exportarlos. Cada escena colorea la voz a su manera: en una suena aguda y fina, en otra grave y retumbante. Clipper mide el tono de cada clip y lo acerca, con un ecualizador, al tono habitual del personaje. En una frase compuesta lo hace trozo a trozo. Viene **Desactivado** y vale para todos los proyectos.
+
+- No quita el eco de una habitación ni convierte un susurro en un grito.
+- Un clip muy corto se corrige menos, porque dice poco de cómo suena su escena.
+- Hace falta que el personaje tenga al menos cinco frases de un segundo o más. Los sonidos especiales, como una risa, se quedan como están.
+- El audio original de cada clip no cambia: al desactivarlo vuelven a sonar como se cortaron.
+- Con contexto, o mientras cambias un clip en el editor, oyes el audio de la fuente con su tono original.
+
+La primera vez que escuchas o exportas a un personaje, Clipper tarda un momento en medir su tono. Después de activarlo o desactivarlo, la siguiente exportación vuelve a escribir los archivos con los mismos nombres.
+
 ### Composición automática
 
 Compone frases nuevas para cada personaje y categoría al terminar una extracción, con tramos de palabras que el personaje dijo de verdad entre pausas. Llegan a la Biblioteca como dudosas y siempre van marcadas como compuestas (consulta [El Compositor](El-Compositor)). Viene **Desactivada**, y cada proyecto puede seguirla o cambiarla (más abajo). La primera vez que la activas, Clipper te explica qué son las frases compuestas antes de seguir.

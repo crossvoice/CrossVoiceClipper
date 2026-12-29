@@ -2982,6 +2982,8 @@
   "Settings.Space.Title": "Spațiu",
   "Settings.Subtitle": "Preferințe comune tuturor proiectelor tale.",
   "Settings.Title": "Setări",
+  "Settings.Tone.Text": "Clipurile aceluiași personaj sună mai asemănător, în Bibliotecă și la export, când provin din scene diferite, una subțire și alta înfundată. Nu elimină ecoul încăperii. Sunetul original nu se schimbă: dacă o dezactivezi, clipurile sună din nou ca atunci când au fost tăiate.",
+  "Settings.Tone.Title": "Egalizarea timbrului clipurilor",
   "Settings.Voices.Custom": "Personalizată",
   "Settings.Voices.Customize": "Personalizează",
   "Settings.Voices.Lenient": "Permisivă",

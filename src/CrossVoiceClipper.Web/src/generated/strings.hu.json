@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Tárhely",
   "Settings.Subtitle": "Az összes projekted közös beállításai.",
   "Settings.Title": "Beállítások",
+  "Settings.Tone.Text": "Ugyanannak a szereplőnek a klipjei jobban hasonlítanak egymásra a Könyvtárban és exportáláskor is, ha különböző jelenetekből valók, az egyik vékony, a másik dübörgő hangú. A helyiség visszhangját nem távolítja el. Az eredeti hanganyag nem változik: kikapcsolva a klipek újra úgy szólnak, ahogy kivágták őket.",
+  "Settings.Tone.Title": "Klipek hangszínének kiegyenlítése",
   "Settings.Voices.Custom": "Egyéni",
   "Settings.Voices.Customize": "Testreszabás",
   "Settings.Voices.Lenient": "Engedékeny",

@@ -3687,4 +3687,6 @@ Clipurile tale.</value></data>
   <data name="Voices.Ready.Missing.Few" xml:space="preserve"><value>Poți extrage deja, dar {count} personaje încă nu sunt recunoscute.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Poți extrage deja, dar {count} de personaje încă nu sunt recunoscute.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Poți extrage deja; celelalte se mai îmbunătățesc cu alte răspunsuri.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Egalizarea timbrului clipurilor</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Clipurile aceluiași personaj sună mai asemănător, în Bibliotecă și la export, când provin din scene diferite, una subțire și alta înfundată. Nu elimină ecoul încăperii. Sunetul original nu se schimbă: dacă o dezactivezi, clipurile sună din nou ca atunci când au fost tăiate.</value></data>
 </root>

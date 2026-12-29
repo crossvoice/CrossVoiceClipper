@@ -3117,6 +3117,8 @@
   "Settings.Space.Title": "Miejsce",
   "Settings.Subtitle": "Preferencje wspólne dla wszystkich Twoich projektów.",
   "Settings.Title": "Ustawienia",
+  "Settings.Tone.Text": "Klipy tej samej postaci brzmią bardziej podobnie, w Bibliotece i po eksporcie, gdy pochodzą z różnych scen: jedna brzmi cienko, inna dudni. Nie usuwa pogłosu pomieszczenia. Oryginalne audio się nie zmienia: po wyłączeniu klipy znów brzmią tak, jak zostały wycięte.",
+  "Settings.Tone.Title": "Wyrównywanie barwy klipów",
   "Settings.Voices.Custom": "Własny",
   "Settings.Voices.Customize": "Dostosuj",
   "Settings.Voices.Lenient": "Łagodny",

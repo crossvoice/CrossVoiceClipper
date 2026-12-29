@@ -110,7 +110,7 @@ The project (one database a project):
 - extraction_memo, sound_windows, export_numbers, schema_migrations: Clipper's internal notes.
 
 The app (app.…, one for every project):
-- app.settings(key, value): language of the interface ('es'|'en'), noise_reduction, level_volume, composition, clip_max_seconds, voice_min_similarity and voice_margin (the strictness), active_llm (an internal id: the name of the model in use is in the tool clipper), library_root, export_folder, last_template…
+- app.settings(key, value): language of the interface ('es'|'en'), noise_reduction, level_volume, even_tone, composition, clip_max_seconds, voice_min_similarity and voice_margin (the strictness), active_llm (an internal id: the name of the model in use is in the tool clipper), library_root, export_folder, last_template…
 - app.templates(id, name, built_in, based_on, created_utc, updated_utc, content): the templates; content is JSON, a list of categories, each {"id", "name", "kind" ('speech'|'sound'), "group", "soundGroups", "texts": {"en": {"definition", "examples", "exclude"}, "es": {…}} in Clipper's own ones, and {"*": {"definition", "examples", "exclude"}} in the ones they made}. One with an empty definition has none. A clip's category_id is one of these ids. For example: select json_extract(c.value, '$.id') as category_id, json_extract(c.value, '$.name') as category, json_extract(c.value, '$.kind') as kind from app.templates t, json_each(t.content) c where t.id = (select template_id from project_template).
 - app.export_profiles(id, name, built_in, target, format, bitrate, sample_rate, last_used_utc); app.imported_llms(id, name, file_name, size_bytes, added_utc); app.category_translations.
 

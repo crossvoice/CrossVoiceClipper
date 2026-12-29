@@ -3504,4 +3504,6 @@ Jouw clips.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Je kunt al extraheren, maar {count} personage wordt nog niet herkend.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Je kunt al extraheren, maar {count} personages worden nog niet herkend.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Je kunt al extraheren; de andere worden met meer antwoorden nog beter.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Klankkleur van clips gelijktrekken</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Clips van hetzelfde personage klinken in de Bibliotheek en bij het exporteren meer hetzelfde als ze uit verschillende scènes komen, de ene dun en de andere dof. De echo van een ruimte verdwijnt niet. De originele audio verandert niet: staat dit uit, dan klinken clips weer zoals ze zijn geknipt.</value></data>
 </root>

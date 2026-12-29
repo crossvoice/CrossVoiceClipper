@@ -2982,6 +2982,8 @@
   "Settings.Space.Title": "Espaço",
   "Settings.Subtitle": "Preferências compartilhadas por todos os seus projetos.",
   "Settings.Title": "Configurações",
+  "Settings.Tone.Text": "Os clipes do mesmo personagem soam mais parecidos entre si, na Biblioteca e ao exportar, quando vêm de cenas diferentes, uma aguda e outra abafada. Não remove o eco do ambiente. O áudio original não muda: ao desativar, os clipes voltam a soar como foram cortados.",
+  "Settings.Tone.Title": "Igualar o timbre dos clipes",
   "Settings.Voices.Custom": "Personalizado",
   "Settings.Voices.Customize": "Personalizar",
   "Settings.Voices.Lenient": "Tolerante",

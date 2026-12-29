@@ -83,6 +83,8 @@ Doubtful and rejected clips never go out. Published clips of a category you swit
 
 Clips are exported as you hear them in the Library. With **Even out the clips' volume** on, which is the default, they all sound equally loud, in a `.cvo` and in an audio folder. If you change it in [Settings](Settings) or in **Project settings**, the next export writes the files again under the same names.
 
+The same goes for **Even out the tone of clips**, which is off by default and is changed in [Settings](Settings): clips go out with the tone you hear.
+
 ## The export folder
 
 Every export goes to one export folder, inside it a folder per project, and inside that a folder per profile. By default it is `CrossVoice Clipper\Exports` inside your Documents folder (`Exportaciones` with Clipper in Spanish), created with the first export. You change it in [Settings](Settings) (or with **Change** under **Destination**); changing it doesn't move what was already exported. It can't be inside the library folder.

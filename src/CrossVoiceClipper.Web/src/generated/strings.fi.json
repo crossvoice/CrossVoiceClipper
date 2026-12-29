@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Levytila",
   "Settings.Subtitle": "Kaikille projekteillesi yhteiset asetukset.",
   "Settings.Title": "Asetukset",
+  "Settings.Tone.Text": "Saman hahmon leikkeet kuulostavat Kirjastossa ja vietäessä enemmän toisiltaan, kun ne ovat eri kohtauksista, joista yksi soi ohuena ja toinen kumeana. Huoneen kaikua se ei poista. Alkuperäinen ääni ei muutu: kun asetus on pois päältä, leikkeet kuulostavat taas siltä kuin ne leikattiin.",
+  "Settings.Tone.Title": "Tasaa leikkeiden sointi",
   "Settings.Voices.Custom": "Mukautettu",
   "Settings.Voices.Customize": "Mukauta",
   "Settings.Voices.Lenient": "Salliva",

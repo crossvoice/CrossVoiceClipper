@@ -2982,6 +2982,8 @@
   "Settings.Space.Title": "Místo",
   "Settings.Subtitle": "Předvolby společné pro všechny vaše projekty.",
   "Settings.Title": "Nastavení",
+  "Settings.Tone.Text": "Klipy téže postavy znějí v Knihovně i při exportu podobněji, i když pocházejí z různých scén, z nichž jedna zní tence a druhá dunivě. Ozvěnu místnosti to neodstraní. Původní zvuk se nemění: po vypnutí znějí klipy opět tak, jak byly vystřiženy.",
+  "Settings.Tone.Title": "Vyrovnat zabarvení klipů",
   "Settings.Voices.Custom": "Vlastní",
   "Settings.Voices.Customize": "Přizpůsobit",
   "Settings.Voices.Lenient": "Mírná",

@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Utrymme",
   "Settings.Subtitle": "Inställningar som alla dina projekt delar.",
   "Settings.Title": "Inställningar",
+  "Settings.Tone.Text": "Klipp med samma karaktär låter mer lika i biblioteket och vid export när de kommer från olika scener, den ena tunn och den andra dov. Ekot i ett rum tas inte bort. Originalljudet ändras inte: när inställningen är av låter klippen åter som när de klipptes.",
+  "Settings.Tone.Title": "Jämna ut klippens klang",
   "Settings.Voices.Custom": "Anpassad",
   "Settings.Voices.Customize": "Anpassa",
   "Settings.Voices.Lenient": "Tolerant",

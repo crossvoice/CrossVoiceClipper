@@ -3504,4 +3504,6 @@ Leikkeesi.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Voit jo poimia, mutta {count} hahmoa ei vielä tunnisteta.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Voit jo poimia, mutta {count} hahmoa ei vielä tunnisteta.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Voit jo poimia; muut paranevat vielä uusien vastausten myötä.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Tasaa leikkeiden sointi</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Saman hahmon leikkeet kuulostavat Kirjastossa ja vietäessä enemmän toisiltaan, kun ne ovat eri kohtauksista, joista yksi soi ohuena ja toinen kumeana. Huoneen kaikua se ei poista. Alkuperäinen ääni ei muutu: kun asetus on pois päältä, leikkeet kuulostavat taas siltä kuin ne leikattiin.</value></data>
 </root>

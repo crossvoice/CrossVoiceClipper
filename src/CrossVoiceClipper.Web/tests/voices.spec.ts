@@ -625,11 +625,13 @@ test('voices: what ▶ asked with no card left is not of the one that comes late
   try {
     let only: string | null = null;
     let answered = false;
+    let passing = 0;
     let holdVoices: Promise<void> | null = null;
     await page.route(/\/voices\?pool=/, async route => {
       if (holdVoices) await holdVoices;
       if (only === null) { await route.continue().catch(() => {}); return; }
-      const response = await route.fetch();
+      passing += 1;
+      const response = await route.fetch().finally(() => { passing -= 1; });
       const data = await response.json();
       data.pool = data.pool.filter((p: { id: string }) => p.id === only).map((p: object) => answered ? { ...p, label: 'Mixed' } : p);
       data.poolMore = 0;
@@ -670,6 +672,9 @@ test('voices: what ▶ asked with no card left is not of the one that comes late
     await page.waitForTimeout(600);
     answered = true;
     holdVoices = new Promise<void>(done => { open = done; });
+    // A list asked for just before would serve the answer's too, without being held.
+    await expect.poll(() => passing).toBe(0);
+    await page.waitForTimeout(100);
     await page.getByTestId('DeckConfirm').click();
     await expect(page.getByTestId('Deck')).toHaveAttribute('aria-busy', 'true');
     await play.click();

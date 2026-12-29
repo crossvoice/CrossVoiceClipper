@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Space",
   "Settings.Subtitle": "Preferences shared by all your projects.",
   "Settings.Title": "Settings",
+  "Settings.Tone.Text": "Clips of the same character sound more alike when they come from different scenes, one thin and another boomy, in the Library and when exported. It does not remove a room's echo. The original audio does not change: switched off, clips sound again as they were cut.",
+  "Settings.Tone.Title": "Even out the tone of clips",
   "Settings.Voices.Custom": "Custom",
   "Settings.Voices.Customize": "Customize",
   "Settings.Voices.Lenient": "Lenient",

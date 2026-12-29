@@ -83,6 +83,8 @@ Los dudosos y los rechazados nunca salen. Los clips publicados de una categoría
 
 Los clips se exportan como los oyes en la Biblioteca. Con **Igualar el volumen de los clips** activado, que es como viene, todos suenan igual de fuertes, en un `.cvo` y en una carpeta de audio. Si lo cambias en [Ajustes](Ajustes) o en **Ajustes del proyecto**, la siguiente exportación vuelve a escribir los archivos con sus mismos nombres.
 
+Lo mismo pasa con **Igualar el tono de los clips**, que viene desactivado y se cambia en [Ajustes](Ajustes): los clips salen con el tono con el que los oyes.
+
 ## La carpeta de exportación
 
 Todas las exportaciones van a una carpeta de exportación; dentro, una carpeta por proyecto y, dentro de ella, una por perfil. Por defecto es `CrossVoice Clipper\Exportaciones`, dentro de tu carpeta Documentos (con Clipper en inglés se llama `Exports`), y se crea con la primera exportación. Se cambia en [Ajustes](Ajustes) (o con **Cambiar**, en **Destino**); cambiarla no mueve lo ya exportado. No puede estar dentro de la carpeta de la biblioteca.

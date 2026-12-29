@@ -24,7 +24,12 @@ internal sealed record EncodeSpec(string Format, int? BitrateKbps, int SampleRat
 
 /// <summary>One file to encode: a clip's 48 kHz mono WAV master, where its encoded copy goes, and the gain in dB it is written with
 /// (D251; 0 leaves it as it is).</summary>
-internal sealed record EncodeJob(string Input, string Output, double GainDb = 0);
+internal sealed record EncodeJob(string Input, string Output, double GainDb = 0)
+{
+    /// <summary>D316: writes the clip evened out to its character's tone, and levelled, and says where; the encoder reads that file in place
+    /// of the master and deletes it. Null leaves the master as it is.</summary>
+    public Func<string>? Evened { get; init; }
+}
 
 /// <summary>The audio work of an export. The real one runs FFmpeg; tests use a fake.</summary>
 internal interface IExportEncoder
@@ -50,23 +55,59 @@ internal sealed class FfmpegExportEncoder(Func<string> ffmpeg) : IExportEncoder
         foreach (var batch in jobs.Chunk(BatchSize))
         {
             cancellation.ThrowIfCancellationRequested();
-            var arguments = new List<string> { "-nostdin", "-hide_banner", "-nostats", "-v", "error" };
-            foreach (var job in batch) arguments.AddRange(["-i", job.Input]);
-            for (var i = 0; i < batch.Length; i++)
+            var inputs = batch.Select(j => j.Input).ToArray();
+            try
             {
-                arguments.AddRange(["-map", $"{i.ToString(CultureInfo.InvariantCulture)}:a:0", "-map_metadata", "-1"]);
-                // D251: the clip's levelling gain, held below the peak ceiling when it was worked out.
-                if (batch[i].GainDb != 0) arguments.AddRange(["-af", "volume=" + batch[i].GainDb.ToString("0.00", CultureInfo.InvariantCulture) + "dB"]);
-                arguments.AddRange(Codec(spec));
-                arguments.AddRange(["-y", batch[i].Output]);
+                await EvenAsync(batch, inputs, cancellation).ConfigureAwait(false);
+                await EncodeBatchAsync(batch, inputs, spec, cancellation).ConfigureAwait(false);
             }
-            var (code, errors) = await RunAsync(FfmpegMediaTools.Start(ffmpeg(), arguments), cancellation).ConfigureAwait(false);
-            cancellation.ThrowIfCancellationRequested();
-            if (code != 0 || batch.Any(j => !File.Exists(j.Output) || new FileInfo(j.Output).Length == 0))
-                throw Failure(errors, $"FFmpeg exited with {code} encoding {batch.Length} clips as {spec.Key}");
+            finally
+            {
+                for (var i = 0; i < batch.Length; i++)
+                    if (inputs[i] != batch[i].Input) TryDelete(inputs[i]);
+            }
             finished += batch.Length;
             done?.Invoke(finished);
         }
+    }
+
+    /// <summary>D316: writes the batch's evened-out clips, several at a time, and leaves in <paramref name="inputs"/> what to read for each.</summary>
+    static async Task EvenAsync(EncodeJob[] batch, string[] inputs, CancellationToken cancellation)
+    {
+        if (batch.All(j => j.Evened is null)) return;
+        var options = new ParallelOptions { CancellationToken = cancellation, MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) };
+        try
+        {
+            await Task.Run(() => Parallel.For(0, batch.Length, options, i => inputs[i] = batch[i].Evened?.Invoke() ?? inputs[i]), cancellation).ConfigureAwait(false);
+        }
+        catch (AggregateException ex) when (ex.InnerExceptions.Count > 0)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(ex.InnerExceptions[0]).Throw();
+        }
+    }
+
+    static void TryDelete(string path)
+    {
+        try { File.Delete(path); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+    }
+
+    async Task EncodeBatchAsync(EncodeJob[] batch, string[] inputs, EncodeSpec spec, CancellationToken cancellation)
+    {
+        var arguments = new List<string> { "-nostdin", "-hide_banner", "-nostats", "-v", "error" };
+        foreach (var input in inputs) arguments.AddRange(["-i", input]);
+        for (var i = 0; i < batch.Length; i++)
+        {
+            arguments.AddRange(["-map", $"{i.ToString(CultureInfo.InvariantCulture)}:a:0", "-map_metadata", "-1"]);
+            // D251: the clip's levelling gain, held below the peak ceiling when it was worked out.
+            if (batch[i].GainDb != 0) arguments.AddRange(["-af", "volume=" + batch[i].GainDb.ToString("0.00", CultureInfo.InvariantCulture) + "dB"]);
+            arguments.AddRange(Codec(spec));
+            arguments.AddRange(["-y", batch[i].Output]);
+        }
+        var (code, errors) = await RunAsync(FfmpegMediaTools.Start(ffmpeg(), arguments), cancellation).ConfigureAwait(false);
+        cancellation.ThrowIfCancellationRequested();
+        if (code != 0 || batch.Any(j => !File.Exists(j.Output) || new FileInfo(j.Output).Length == 0))
+            throw Failure(errors, $"FFmpeg exited with {code} encoding {batch.Length} clips as {spec.Key}");
     }
 
     /// <summary>The codec options of each format, always mono like the clips (D121 point 15). Opus uses Overlay's

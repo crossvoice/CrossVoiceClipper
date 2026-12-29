@@ -10,6 +10,25 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-28 · How different the clips of one character sound, and what an equalizer mends
+
+**What:** the clips and composed lines of a series of 62 files, read only: 1,738 phrases of two characters and 288 composed lines. A clip's tone is its spectrum in 21 third-octave bands from 100 Hz to 10 kHz where it speaks; two clips are as far
+apart as their bands, in dB. [`research/clip-tone`](../../research/clip-tone/README.md) measures it.
+
+- **The scene does it:** two clips of the same scene are 5.5 dB apart, of different episodes 7.6, and one pair in ten 12.6 or more.
+- **Composed lines are worse:** 9.3 dB between a piece and the next, and only 3 of the 288 take every piece from one episode.
+- **What the correction leaves,** worked out on one half of each clip and measured on the other, so that it does not count what the words themselves change (clips of 2 s or more of different files, median):
+
+| | As cut | Each clip by itself (chosen) | With its scene's phrases | The two halves of one clip |
+| --- | --- | --- | --- | --- |
+| First character (449 clips) | 8.15 | **7.09** | 7.12 | 5.72 |
+| Second character (238 clips) | 8.70 | **7.19** | 7.48 | 5.28 |
+
+- **It takes away 43 % and 44 % of what is not the words** (the pairs are drawn at random: another draw gives 8.05 to 7.03 and 8.78 to 7.15). Short pieces gain as well: half a second corrects the rest of its clip from 7.20 to 6.44, and from 7.66 to 6.82, when it is trusted by half.
+- **How far to go:** from ±6 to ±20 dB a band the gain is 0.2 dB, and the noise behind rises 2 to 4 dB in one clip in ten whatever the limit. ±12 dB stays.
+- **The usual tone** taken from 200 clips is within 1.7 dB, in its worst band, of the one taken from all of them.
+- **Limits:** one series and two characters, in English; the distance is of spectra, not of what an ear tells apart; a room's echo is not in it, and an equalizer does not take it away.
+
 ## 2026-12-28 · The notice to stop came and went
 
 **What:** the answers of eleven projects given again one by one, on copies of their databases, to see how often the notice of D314 was withdrawn after it first appeared, and what each character had then. 19 characters.

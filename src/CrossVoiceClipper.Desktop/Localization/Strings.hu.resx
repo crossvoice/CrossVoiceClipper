@@ -3504,4 +3504,6 @@ Saját klipjeid.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Már kinyerheted a klipeket, de {count} karaktert a Clipper még nem ismer fel.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Már kinyerheted a klipeket, de {count} karaktert a Clipper még nem ismer fel.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Már kinyerheted a klipeket; a többi karakter további válaszokkal még javul.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Klipek hangszínének kiegyenlítése</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Ugyanannak a szereplőnek a klipjei jobban hasonlítanak egymásra a Könyvtárban és exportáláskor is, ha különböző jelenetekből valók, az egyik vékony, a másik dübörgő hangú. A helyiség visszhangját nem távolítja el. Az eredeti hanganyag nem változik: kikapcsolva a klipek újra úgy szólnak, ahogy kivágták őket.</value></data>
 </root>

@@ -3504,4 +3504,6 @@ Klipleriniz.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz, ancak {count} karakter henüz tanınmıyor.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz, ancak {count} karakter henüz tanınmıyor.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz; diğerleri daha fazla yanıtla hâlâ iyileşir.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Kliplerin tınısını eşitle</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Aynı karakterin klipleri, biri ince biri boğuk duyulan farklı sahnelerden geldiğinde, Kitaplık'ta ve dışa aktarıldığında birbirine daha çok benzer. Odanın yankısını gidermez. Orijinal ses değişmez: kapatıldığında klipler yeniden kesildikleri gibi duyulur.</value></data>
 </root>

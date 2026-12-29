@@ -4032,3 +4032,17 @@ last five answers left as it was, so it goes down each time an answer teaches so
 
 Alternatives considered: keeping the old bar and withdrawing the notice only under 80 %, which still goes down when I confirm; asking for 95 %, or for several answers in a row, which recognizes 3 points more at most; no bar at all, since the steps of the
 list already say it, which leaves the page without what I look at while answering.
+
+## D316 · 2026-12-28 · «Igualar el tono de los clips», a setting, off by default
+
+With every episode of a series extracted, the clips of one character sound like different recordings: flat, sharp, boomy, by the scene each comes from. On a soundboard that breaks the character, and a composed line changes tone from piece to piece. I heard clips of
+mine with and without the correction, one beside the other, and I want it.
+
+- **What it does.** An equalizer brings each clip's tone closer to its character's usual one; in a composed line, piece by piece. Heard in the Library and the Compositor, and exported so, WAV 48 kHz and `.cvo` included.
+- **A switch in Ajustes → Procesado,** under the volume's, **off by default**: it changes how every clip sounds, so I turn it on. It is one for every project; the volume's has a choice for each project, and this one has not until I miss it.
+- **The masters do not change** (D20), as with the volume (D251): off, every clip sounds as it was cut, and nothing has to be extracted again.
+- **The character's tone is kept** and taken again only when its clips have doubled, so extracting one more file does not write every export again.
+- **What it does not do:** take a room's echo away, or bring a whisper and a shout together. The setting and the guide say the first.
+
+Alternatives considered: matching each clip to its scene and not to itself, which measured no better and needs every phrase of the file; choosing in the Compositor pieces that already sound alike, which only helps the third of the pieces with
+another take; a radio effect over everything, which hides the differences by making every clip worse; doing it when a clip is cut, which would need extracting again to undo it.

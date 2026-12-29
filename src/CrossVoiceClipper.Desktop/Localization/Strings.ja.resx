@@ -3321,4 +3321,6 @@
   <data name="Voices.Ready.MissingName" xml:space="preserve"><value>もう抽出できますが、{name} はまだ認識されていません。</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>もう抽出できますが、{count} 人のキャラクターがまだ認識されていません。</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>もう抽出できます。残りのキャラクターは、回答を増やすとさらに良くなります。</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>クリップの音色を揃える</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>同じキャラクターのクリップは、細く聞こえるシーンやこもって聞こえるシーンなど別々のシーンから切り出したものでも、ライブラリでもエクスポート時も似た音色で聞こえます。部屋の反響は取り除きません。元の音声は変更されないため、オフにするとクリップは切り出したときの音に戻ります。</value></data>
 </root>

@@ -3321,4 +3321,6 @@
   <data name="Voices.Ready.MissingName" xml:space="preserve"><value>지금도 추출할 수 있지만 {name}의 음성은 아직 인식되지 않습니다.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>지금도 추출할 수 있지만 캐릭터 {count}명이 아직 인식되지 않습니다.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>지금도 추출할 수 있습니다. 나머지 캐릭터는 답변이 늘면 더 좋아집니다.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>클립 음색 균일화</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>같은 캐릭터의 클립은 가늘게 들리는 장면과 울리는 장면처럼 서로 다른 장면에서 나와도 라이브러리에서 들을 때와 내보낼 때 더 비슷하게 들립니다. 방의 울림은 제거하지 않습니다. 원본 오디오는 바뀌지 않으며, 끄면 클립이 잘라낸 그대로 다시 들립니다.</value></data>
 </root>

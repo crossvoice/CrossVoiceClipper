@@ -219,7 +219,7 @@ public sealed partial class ClipperEngine
         if (facts.Draft is { } draft) Add("", draft);
         if (facts.ProjectId is not null) ToldProject(facts, before, N, Time, Add);
         if (facts.Repeats is { } repeats) ToldRepeats(facts, repeats, N, Page, screen, Add);
-        Add(AssistantTopics.Settings, $"Settings of every project: noise reduction {OnOff(facts.Defaults.NoiseReduction)}; even volume {OnOff(facts.Defaults.LevelVolume)}; automatic composition {OnOff(facts.Defaults.Composition)}; longest clip {facts.Defaults.ClipMaxSeconds} s");
+        Add(AssistantTopics.Settings, $"Settings of every project: noise reduction {OnOff(facts.Defaults.NoiseReduction)}; even volume {OnOff(facts.Defaults.LevelVolume)}; even tone {OnOff(facts.Defaults.EvenTone)}; automatic composition {OnOff(facts.Defaults.Composition)}; longest clip {facts.Defaults.ClipMaxSeconds} s");
         var projects = facts.Seen.Where(p => p.ProblemCode is null).OrderByDescending(p => p.SizeBytes).ToList();
         if (projects.Count > 0)
             Add(AssistantTopics.Projects, $"Projects: {N(projects.Count)}, together {Size(projects.Sum(p => p.SizeBytes))} and {N(projects.Sum(p => p.ClipCount))} clips; largest on the disk first: " + string.Join("; ", projects.Take(12).Select(p => $"{Quoted(p.Name)} {Size(p.SizeBytes)}, {N(p.ClipCount)} clips, {N(p.PendingCount)} doubtful")));

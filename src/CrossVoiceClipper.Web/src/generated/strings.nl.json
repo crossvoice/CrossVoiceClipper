@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Ruimte",
   "Settings.Subtitle": "Voorkeuren die al je projecten delen.",
   "Settings.Title": "Instellingen",
+  "Settings.Tone.Text": "Clips van hetzelfde personage klinken in de Bibliotheek en bij het exporteren meer hetzelfde als ze uit verschillende scènes komen, de ene dun en de andere dof. De echo van een ruimte verdwijnt niet. De originele audio verandert niet: staat dit uit, dan klinken clips weer zoals ze zijn geknipt.",
+  "Settings.Tone.Title": "Klankkleur van clips gelijktrekken",
   "Settings.Voices.Custom": "Aangepast",
   "Settings.Voices.Customize": "Aanpassen",
   "Settings.Voices.Lenient": "Soepel",

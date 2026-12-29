@@ -461,6 +461,11 @@ public sealed partial class ClipperEngine
     internal static float[] ReadWavSamples(string path)
     {
         using var stream = File.OpenRead(path);
+        return ReadWavSamples(stream);
+    }
+
+    static float[] ReadWavSamples(FileStream stream)
+    {
         Span<byte> header = stackalloc byte[12];
         stream.ReadExactly(header);
         if (!header[..4].SequenceEqual("RIFF"u8) || !header[8..12].SequenceEqual("WAVE"u8)) throw new InvalidDataException("not a WAV file");
@@ -1445,11 +1450,15 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>▶ on a proposal: the whole montage as raw 48 kHz mono 16-bit samples, not cleaned and not stored; levelled as the
-    /// Library would play it (D251).</summary>
+    /// Library would play it (D251), and with the character's tone when Ajustes evens it out (D316).</summary>
     public async Task<byte[]> PreviewMontageAsync(Guid projectId, ComposerMontageRequest request, CancellationToken cancellation)
     {
         List<(string Flac, long StartMs, long EndMs)> audio;
         bool level;
+        string? toned;
+        lock (_sync) toned = EvenToneOn() ? ProjectFolder(projectId) : null;
+        // Before the montage, not after it: a project renamed meanwhile no longer has this folder.
+        var tone = toned is null ? null : ToneOf(toned, request.VoiceId);
         lock (_sync)
         {
             level = LevelFor(ProjectFolder(projectId));
@@ -1469,6 +1478,11 @@ public sealed partial class ClipperEngine
             try { await MontageAsync(audio, false, work, wav, cancellation, End).ConfigureAwait(false); }
             finally { End(); }
             var samples = ReadWavSamples(wav);
+            if (tone is not null)
+            {
+                var evened = Evened(samples, new Evening(tone, [.. audio.Select(p => (p.StartMs, p.EndMs))]), level);
+                return evened.Length <= Composition.MaxComposedMs * 96 ? evened : evened[..(int)(Composition.MaxComposedMs * 96)];
+            }
             if (level) ClipLevel.Apply(samples.AsSpan(), ClipLevel.GainDb(samples));
             var count = (int)Math.Min(samples.Length, Composition.MaxComposedMs * 48);
             var bytes = new byte[count * 2];

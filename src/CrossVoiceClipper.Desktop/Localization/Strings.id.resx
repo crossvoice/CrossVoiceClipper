@@ -3321,4 +3321,6 @@ Klip Anda.</value></data>
   <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Anda sudah bisa mengekstrak, tetapi {name} belum dikenali.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Anda sudah bisa mengekstrak, tetapi {count} karakter belum dikenali.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Anda sudah bisa mengekstrak; karakter lain masih membaik dengan lebih banyak jawaban.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Samakan warna suara klip</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Klip dari karakter yang sama terdengar lebih mirip satu sama lain di Pustaka dan saat diekspor ketika berasal dari adegan berbeda, yang satu tipis dan yang lain berat. Gema ruangan tidak dihilangkan. Audio asli tidak berubah: jika dimatikan, klip kembali terdengar seperti saat dipotong.</value></data>
 </root>

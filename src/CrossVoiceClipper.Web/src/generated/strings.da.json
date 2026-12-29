@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Plads",
   "Settings.Subtitle": "Præferencer, som alle dine projekter deler.",
   "Settings.Title": "Indstillinger",
+  "Settings.Tone.Text": "Klip med samme figur lyder mere ens i Biblioteket og ved eksport, når de kommer fra forskellige scener, den ene tynd og den anden rungende. Det fjerner ikke ekkoet i et rum. Den originale lyd ændres ikke: når det er slået fra, lyder klippene igen, som da de blev klippet.",
+  "Settings.Tone.Title": "Udjævn klippenes klang",
   "Settings.Voices.Custom": "Tilpasset",
   "Settings.Voices.Customize": "Tilpas",
   "Settings.Voices.Lenient": "Lempelig",

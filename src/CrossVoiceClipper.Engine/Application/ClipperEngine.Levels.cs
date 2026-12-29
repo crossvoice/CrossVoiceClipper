@@ -47,11 +47,19 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>The full path of a clip's master, a composed line's too.</summary>
-    static string MasterPath(string folder, string clipId)
+    static string MasterPath(string folder, string clipId) => ClipSource(folder, clipId).Path;
+
+    /// <summary>A clip's master and, when it is speech, whose it is; a composed line's pieces too (D316).</summary>
+    static (string Path, Guid? Speaker, IReadOnlyList<(long StartMs, long EndMs)>? Pieces) ClipSource(string folder, string clipId)
     {
-        var master = Composition.IsComposedId(clipId) ? ProjectStore.ReadComposedClip(folder, clipId)?.MasterFile : ProjectStore.ReadClip(folder, clipId)?.MasterFile;
-        if (master is null) throw new ClipperException(ErrorCodes.ClipNotFound, clipId, ClipperException.Arg("id", clipId));
-        return Path.Combine(folder, master.Replace('/', Path.DirectorySeparatorChar));
+        string Full(string master) => Path.Combine(folder, master.Replace('/', Path.DirectorySeparatorChar));
+        if (Composition.IsComposedId(clipId))
+        {
+            if (ProjectStore.ReadComposedClip(folder, clipId) is { } composed)
+                return (Full(composed.MasterFile), composed.VoiceId, [.. composed.Pieces.Select(p => (p.StartMs, p.EndMs))]);
+        }
+        else if (ProjectStore.ReadClip(folder, clipId) is { } clip) return (Full(clip.MasterFile), clip.Kind == ClipKind.Speech ? clip.VoiceId : null, null);
+        throw new ClipperException(ErrorCodes.ClipNotFound, clipId, ClipperException.Arg("id", clipId));
     }
 
     /// <summary>The levelling gain of each master, measured once while its file stays the same: a master is written once under its

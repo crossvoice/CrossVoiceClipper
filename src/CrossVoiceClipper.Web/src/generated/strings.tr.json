@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Alan",
   "Settings.Subtitle": "Tüm projelerinizin paylaştığı tercihler.",
   "Settings.Title": "Ayarlar",
+  "Settings.Tone.Text": "Aynı karakterin klipleri, biri ince biri boğuk duyulan farklı sahnelerden geldiğinde, Kitaplık'ta ve dışa aktarıldığında birbirine daha çok benzer. Odanın yankısını gidermez. Orijinal ses değişmez: kapatıldığında klipler yeniden kesildikleri gibi duyulur.",
+  "Settings.Tone.Title": "Kliplerin tınısını eşitle",
   "Settings.Voices.Custom": "Özel",
   "Settings.Voices.Customize": "Özelleştir",
   "Settings.Voices.Lenient": "Esnek",

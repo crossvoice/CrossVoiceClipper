@@ -33,7 +33,7 @@ const defaults: ProcessingSettingsDto = {
   noiseReduction: ProcessingLimits.DefaultNoiseReduction, voiceMinSimilarity: ProcessingLimits.DefaultMinSimilarity,
   voiceMargin: ProcessingLimits.DefaultMargin, clipMaxSeconds: ProcessingLimits.DefaultClipMaxSeconds,
   composition: ProcessingLimits.DefaultComposition, composerNoticeSeen: false, compositionPerCategory: ProcessingLimits.DefaultCompositionPerCategory,
-  levelVolume: ProcessingLimits.DefaultLevelVolume,
+  levelVolume: ProcessingLimits.DefaultLevelVolume, evenTone: ProcessingLimits.DefaultEvenTone,
 };
 
 /** The step whose two values match, or null for custom values (VoiceStrictness.Match). */
@@ -46,7 +46,7 @@ const keepSeen = (value: ProcessingSettingsDto, shown: ProcessingSettingsDto): P
   shown.composerNoticeSeen && !value.composerNoticeSeen ? { ...value, composerNoticeSeen: true } : value;
 
 const same = (a: ProcessingSettingsDto, b: ProcessingSettingsDto) =>
-  a.noiseReduction === b.noiseReduction && a.levelVolume === b.levelVolume && a.composition === b.composition && a.compositionPerCategory === b.compositionPerCategory && a.voiceMinSimilarity === b.voiceMinSimilarity && a.voiceMargin === b.voiceMargin && a.clipMaxSeconds === b.clipMaxSeconds;
+  a.noiseReduction === b.noiseReduction && a.levelVolume === b.levelVolume && a.evenTone === b.evenTone && a.composition === b.composition && a.compositionPerCategory === b.compositionPerCategory && a.voiceMinSimilarity === b.voiceMinSimilarity && a.voiceMargin === b.voiceMargin && a.clipMaxSeconds === b.clipMaxSeconds;
 
 export function Settings() {
   const language = useLanguage();
@@ -224,6 +224,17 @@ export function Settings() {
               <input type="checkbox" checked={processing.levelVolume} onChange={e => change({ ...current.current, levelVolume: e.target.checked })} data-testid="SettingsLevelVolume" />
               <span className="track" aria-hidden="true" />
               <span>{t(processing.levelVolume ? 'Settings.Level.On' : 'Settings.Level.Off')}</span>
+            </label>
+          </div>
+          <div className="divider" style={{ margin: 0 }} />
+          {/* D316: one tone for a character's clips, next to their volume and off by default. */}
+          <div className="setting-row">
+            <Icon name="tone" size={20} color="var(--accent)" />
+            <div><div className="strong">{t('Settings.Tone.Title')}</div><div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Tone.Text')}</div></div>
+            <label className="toggle-row">
+              <input type="checkbox" checked={processing.evenTone} onChange={e => change({ ...current.current, evenTone: e.target.checked })} data-testid="SettingsEvenTone" />
+              <span className="track" aria-hidden="true" />
+              <span>{t(processing.evenTone ? 'Settings.Level.On' : 'Settings.Level.Off')}</span>
             </label>
           </div>
           <div className="divider" style={{ margin: 0 }} />

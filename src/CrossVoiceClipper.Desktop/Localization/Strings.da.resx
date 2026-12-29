@@ -3504,4 +3504,6 @@ Dine klip.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Du kan godt trække ud nu, men {count} karakter genkendes ikke endnu.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Du kan godt trække ud nu, men {count} karakterer genkendes ikke endnu.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Du kan godt trække ud nu; de øvrige bliver stadig bedre med flere svar.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Udjævn klippenes klang</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Klip med samme figur lyder mere ens i Biblioteket og ved eksport, når de kommer fra forskellige scener, den ene tynd og den anden rungende. Det fjerner ikke ekkoet i et rum. Den originale lyd ændres ikke: når det er slået fra, lyder klippene igen, som da de blev klippet.</value></data>
 </root>

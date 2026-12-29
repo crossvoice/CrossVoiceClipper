@@ -2847,6 +2847,8 @@
   "Settings.Space.Title": "Speicherplatz",
   "Settings.Subtitle": "Einstellungen, die für alle deine Projekte gelten.",
   "Settings.Title": "Einstellungen",
+  "Settings.Tone.Text": "Clips derselben Figur klingen in der Bibliothek und beim Export ähnlicher, wenn sie aus verschiedenen Szenen stammen, die eine dünn, die andere dumpf. Den Hall eines Raums entfernt es nicht. Das Originalaudio ändert sich nicht: Ausgeschaltet klingen die Clips wieder so, wie sie geschnitten wurden.",
+  "Settings.Tone.Title": "Klang der Clips angleichen",
   "Settings.Voices.Custom": "Benutzerdefiniert",
   "Settings.Voices.Customize": "Anpassen",
   "Settings.Voices.Lenient": "Tolerant",

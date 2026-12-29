@@ -3321,4 +3321,6 @@ Clip của bạn.</value></data>
   <data name="Voices.Ready.MissingName" xml:space="preserve"><value>Bạn đã có thể trích xuất, nhưng {name} chưa được nhận diện.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Bạn đã có thể trích xuất, nhưng {count} nhân vật chưa được nhận diện.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Bạn đã có thể trích xuất; các nhân vật còn lại vẫn tốt hơn khi có thêm câu trả lời.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Cân bằng âm sắc các clip</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Các clip của cùng một nhân vật nghe giống nhau hơn trong Thư viện và khi xuất, dù lấy từ những cảnh khác nhau, cảnh thì mỏng, cảnh thì ù. Tùy chọn này không loại bỏ tiếng vang của căn phòng. Âm thanh gốc không thay đổi: khi tắt, các clip sẽ nghe lại như lúc được cắt.</value></data>
 </root>

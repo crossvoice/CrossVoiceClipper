@@ -144,6 +144,7 @@ EditingTests.Register(runner);
 ExportTests.Register(runner);
 // D251 (180 A): one loudness for the clips.
 LevelTests.Register(runner);
+ToneTests.Register(runner);
 // D254 (183 A, 184 A): a project's cover.
 CoverTests.Register(runner);
 // N2: the phrase composer.

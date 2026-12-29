@@ -3509,4 +3509,6 @@ Your clips.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>You can extract now, but {count} character is not recognized yet.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>You can extract now, but {count} characters are not recognized yet.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>You can extract now; the others still improve with more answers.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Even out the tone of clips</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Clips of the same character sound more alike when they come from different scenes, one thin and another boomy, in the Library and when exported. It does not remove a room's echo. The original audio does not change: switched off, clips sound again as they were cut.</value></data>
 </root>

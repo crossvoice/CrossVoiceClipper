@@ -3504,4 +3504,6 @@ Dine klipp.</value></data>
   <data name="Voices.Ready.Missing.One" xml:space="preserve"><value>Du kan trekke ut nå, men {count} karakter gjenkjennes ikke ennå.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Du kan trekke ut nå, men {count} karakterer gjenkjennes ikke ennå.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Du kan trekke ut nå; de andre blir fortsatt bedre med flere svar.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Jevn ut klangen i klippene</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Klipp med samme figur låter likere i Biblioteket og ved eksport når de kommer fra ulike scener, den ene tynn og den andre rungende. Det fjerner ikke ekkoet i et rom. Originallyden endres ikke: når dette er slått av, låter klippene igjen slik de ble klippet ut.</value></data>
 </root>

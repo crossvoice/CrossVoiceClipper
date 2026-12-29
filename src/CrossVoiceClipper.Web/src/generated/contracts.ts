@@ -1842,6 +1842,7 @@ export type PreparationState = "NotReady" | "WaitingForModels" | "Queued" | "Tra
 export const ProcessingLimits = {
   DefaultNoiseReduction: true,
   DefaultLevelVolume: true,
+  DefaultEvenTone: false,
   DefaultMinSimilarity: 0.35,
   DefaultMargin: 0.1,
   DefaultClipMaxSeconds: 10,
@@ -1865,6 +1866,7 @@ export interface ProcessingSettingsDto {
   composerNoticeSeen: boolean;
   compositionPerCategory: number;
   levelVolume: boolean;
+  evenTone: boolean;
 }
 
 export interface ProjectAudioRequest {

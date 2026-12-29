@@ -2982,6 +2982,8 @@
   "Settings.Space.Title": "Espace",
   "Settings.Subtitle": "Préférences communes à tous vos projets.",
   "Settings.Title": "Paramètres",
+  "Settings.Tone.Text": "Les extraits d’un même personnage se ressemblent davantage, dans la Bibliothèque et une fois exportés, quand ils viennent de scènes différentes, l’une aiguë et l’autre sourde. L’écho d’une pièce n’est pas supprimé. L’audio d’origine ne change pas : une fois l’option désactivée, les extraits sonnent de nouveau comme lors de leur découpage.",
+  "Settings.Tone.Title": "Harmoniser le timbre des extraits",
   "Settings.Voices.Custom": "Personnalisée",
   "Settings.Voices.Customize": "Personnaliser",
   "Settings.Voices.Lenient": "Souple",

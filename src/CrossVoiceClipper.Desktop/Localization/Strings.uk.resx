@@ -3870,4 +3870,6 @@
   <data name="Voices.Ready.Missing.Many" xml:space="preserve"><value>Видобувати вже можна, але {count} персонажів ще не розпізнаються.</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>Видобувати вже можна, але {count} персонажа ще не розпізнається.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Видобувати вже можна; інші персонажі ще покращаться з новими відповідями.</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>Вирівнювати тембр кліпів</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>Кліпи одного персонажа з різних сцен, де голос звучить то тонко, то гулко, стають більш схожими один на одного в Бібліотеці та під час експорту. Відлуння приміщення це не прибирає. Оригінальне аудіо не змінюється: якщо це вимкнути, кліпи знову звучатимуть так, як їх вирізали.</value></data>
 </root>

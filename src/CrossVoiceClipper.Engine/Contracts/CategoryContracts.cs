@@ -161,12 +161,15 @@ public sealed record ProcessingSettingsDto(bool NoiseReduction, double VoiceMinS
     // D219: the most lines the automatic pass composes per character and category; at least 3, no maximum.
     int CompositionPerCategory = ProcessingLimits.DefaultCompositionPerCategory,
     // D251: one loudness for the clips when they are played and exported, on by default.
-    bool LevelVolume = ProcessingLimits.DefaultLevelVolume);
+    bool LevelVolume = ProcessingLimits.DefaultLevelVolume,
+    // D316: one tone for a character's clips when they are played and exported, off by default.
+    bool EvenTone = ProcessingLimits.DefaultEvenTone);
 
 public static class ProcessingLimits
 {
     public const bool DefaultNoiseReduction = true;
     public const bool DefaultLevelVolume = true;
+    public const bool DefaultEvenTone = false;
     public const double DefaultMinSimilarity = 0.35;
     public const double DefaultMargin = 0.10;
     public const int DefaultClipMaxSeconds = 10;

@@ -2712,6 +2712,8 @@
   "Settings.Space.Title": "저장 공간",
   "Settings.Subtitle": "모든 프로젝트에 공통으로 적용되는 환경설정입니다.",
   "Settings.Title": "설정",
+  "Settings.Tone.Text": "같은 캐릭터의 클립은 가늘게 들리는 장면과 울리는 장면처럼 서로 다른 장면에서 나와도 라이브러리에서 들을 때와 내보낼 때 더 비슷하게 들립니다. 방의 울림은 제거하지 않습니다. 원본 오디오는 바뀌지 않으며, 끄면 클립이 잘라낸 그대로 다시 들립니다.",
+  "Settings.Tone.Title": "클립 음색 균일화",
   "Settings.Voices.Custom": "사용자 지정",
   "Settings.Voices.Customize": "직접 설정",
   "Settings.Voices.Lenient": "관대함",

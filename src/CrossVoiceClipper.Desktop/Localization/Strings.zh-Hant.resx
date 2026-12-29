@@ -3321,4 +3321,6 @@
   <data name="Voices.Ready.MissingName" xml:space="preserve"><value>現在就可以擷取，但還無法辨識 {name}。</value></data>
   <data name="Voices.Ready.Missing.Other" xml:space="preserve"><value>現在就可以擷取，但還有 {count} 個角色無法辨識。</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>現在就可以擷取；其餘角色有更多回答後還會更好。</value></data>
+  <data name="Settings.Tone.Title" xml:space="preserve"><value>統一片段音色</value></data>
+  <data name="Settings.Tone.Text" xml:space="preserve"><value>同一角色的片段即使來自不同場景，有的聲音單薄，有的聲音沉悶，在「資料庫」中播放及匯出時聽起來也會更加相近。它不會去除房間的回音。原始音訊不會改變：關閉後，片段會恢復為剪下時的原樣。</value></data>
 </root>

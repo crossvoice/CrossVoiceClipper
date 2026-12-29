@@ -2712,6 +2712,8 @@
   "Settings.Space.Title": "空間",
   "Settings.Subtitle": "所有專案共用的偏好設定。",
   "Settings.Title": "設定",
+  "Settings.Tone.Text": "同一角色的片段即使來自不同場景，有的聲音單薄，有的聲音沉悶，在「資料庫」中播放及匯出時聽起來也會更加相近。它不會去除房間的回音。原始音訊不會改變：關閉後，片段會恢復為剪下時的原樣。",
+  "Settings.Tone.Title": "統一片段音色",
   "Settings.Voices.Custom": "自訂",
   "Settings.Voices.Customize": "自訂",
   "Settings.Voices.Lenient": "寬鬆",
