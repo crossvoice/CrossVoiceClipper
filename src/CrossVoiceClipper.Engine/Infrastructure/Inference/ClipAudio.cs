@@ -57,6 +57,9 @@ internal interface IClipAudio
     /// <summary>MossFormer2_SE_48K over a 48 kHz WAV (D103).</summary>
     Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation);
 
+    /// <summary>How far the voice of each stretch of an audio file stands over what is behind it, in dB (D313), or null when it is too short to tell.</summary>
+    Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation);
+
     /// <summary>Loads the cleaning model ahead of a save or a cleaned listen, unless the process is busy with another request.</summary>
     Task ReadyCleaningAsync(CancellationToken cancellation);
 
@@ -113,6 +116,21 @@ internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host
         var request = new JsonObject { ["op"] = "denoise", ["input"] = inputWav, ["output"] = outputWav };
         await host.RequestAsync(request, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(3), cancellation).ConfigureAwait(false);
         if (!File.Exists(outputWav)) throw new ClipperException(ErrorCodes.ExtractionFailed, $"no cleaned audio at {outputWav}", ClipperException.Arg("reason", "denoise"));
+    }
+
+    public async Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation)
+    {
+        var request = new JsonObject
+        {
+            ["op"] = "noise", ["audio"] = flac,
+            ["spans"] = new JsonArray(spans.Select(s => (JsonNode)new JsonArray(s.StartMs / 1000.0, s.EndMs / 1000.0)).ToArray()),
+        };
+        var reply = await host.RequestAsync(request, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(2) + TimeSpan.FromSeconds(spans.Count * 0.5), cancellation)
+            .ConfigureAwait(false);
+        var over = reply["over"]?.AsArray().Select(v => (double?)v).ToList() ?? [];
+        if (over.Count == spans.Count) return over;
+        await host.DiscardAsync().ConfigureAwait(false);
+        throw new ClipperException(ErrorCodes.ExtractionFailed, $"{over.Count} noise levels for {spans.Count} clips", ClipperException.Arg("reason", "audio"));
     }
 
     public Task ReadyCleaningAsync(CancellationToken cancellation) =>

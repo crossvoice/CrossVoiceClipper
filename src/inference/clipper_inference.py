@@ -13,7 +13,7 @@ and progress lines for long requests. Slice S5 adds «sounds» (AST over a file 
 special-sound groups, speech, music and effects, D96) and «denoise» (MossFormer2_SE_48K on a 48 kHz
 clip, D99, D103; its model code is vendored in mossformer2_se/ under Apache-2.0). The Library's editor adds «warm»
 (a model loaded ahead of its first request) and hears a cleaned clip's context through «denoise», cleaned in windows
-when it is longer than a clip can be.
+when it is longer than a clip can be. The extraction adds «noise» (how far a clip's voice stands over what is behind it, D313).
 """
 
 import gc
@@ -426,6 +426,33 @@ def denoise(request):
     return {"samples": int(len(out))}
 
 
+NOISE_FRAME = 0.02
+
+
+def noise(request):
+    """D313: for each span of an audio file (seconds), how far the voice stands over what is behind it, in dB: the level of
+    its loud frames of 20 ms (the 90th percentile) over the level of its quiet ones (the 10th), which are the pauses of a clip
+    and its edges. None for a span too short to tell. No model: the Host decides what is noisy."""
+    import numpy as np
+    import soundfile
+
+    result = []
+    with soundfile.SoundFile(request["audio"]) as audio:
+        rate, size = audio.samplerate, int(audio.samplerate * NOISE_FRAME)
+        for start, end in request["spans"]:
+            first = min(max(int(start * rate), 0), audio.frames)
+            audio.seek(first)
+            piece = audio.read(max(int(end * rate) - first, 0), dtype="float32", always_2d=True).mean(axis=1)
+            count = len(piece) // size
+            if count < 5:
+                result.append(None)
+                continue
+            power = np.mean(np.square(piece[:count * size].reshape(count, size)), axis=1)
+            low, high = np.percentile(10 * np.log10(power + 1e-12), [10, 90])
+            result.append(round(float(high - low), 2))
+    return {"over": result}
+
+
 def warm(request):
     """The Library's editor shows a cleaned clip: its model is loaded now and run once on a second of test audio, so a save or a
     cleaned listen does not wait for it (the first pass after a load also sets up the card's kernels: about 2 s more, measured
@@ -450,7 +477,7 @@ def progress(request, fraction):
 
 
 OPERATIONS = {"verify": verify, "detect_language": detect_language, "transcribe": transcribe, "embed": embed,
-              "sounds": sounds, "denoise": denoise, "warm": warm, "ping": lambda _r: {"pid": os.getpid()}}
+              "sounds": sounds, "denoise": denoise, "noise": noise, "warm": warm, "ping": lambda _r: {"pid": os.getpid()}}
 
 
 def protocol_stream():

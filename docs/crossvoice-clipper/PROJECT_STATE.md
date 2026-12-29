@@ -1,6 +1,20 @@
 # Project state
 
-## Candidate `segunda-pasada` · what was left without words is listened to again (D312) · 2026-12-27 · not tried by hand yet
+## Candidate `ruido-medido` · a clip is cleaned for the noise it has (D313) · 2026-12-27 · not tried by hand yet
+
+For Windows, in place of `segunda-pasada`: the same, and each clip's own noise is measured, so hiss or a noisy room is cleaned as music and effects were (Technical Architecture §54). It also has the correction of the assistant's searches of 2026-12-25: a message written just before a
+search asks me something no longer ends that search. The format of the projects does not change.
+
+- **What I have to do:** the clips already made stay as they are until «Volver a extraer».
+- **Measured** on four files of my Mandalorian project (EXPERIMENT_LOG, 2026-12-27): of the lines heard with the voice under 15 dB over the noise, 12 % in the first pass and 19 % in the second, 2 % and 1 % are left.
+- **Live-executed on a copy of my project,** with one episode: 15 clips more are cleaned, and the 11 that would have been noisy are none. 6 of those 15 wait in doubt, since the voice is not recognized after cleaning.
+- **Fixture-tested:** 691 of the 698 checks of the Engine suite, and the other 7 are for the other system; and the web checks of Extraction, the Library and the assistant.
+- **Three of those 15** would have published with their noise and now wait only for that check: it is the price of the rule.
+- **Not checked:** by ear; the films where I heard the noise; other languages; Linux.
+
+## Candidate `segunda-pasada` · what was left without words is listened to again (D312) · replaced by `ruido-medido` · 2026-12-27
+
+Tried by hand on my films: it finds lines that were lost, and the clips had much more noise than usual, which D313 corrects.
 
 For Windows, in place of `paralelo`: the same, with a second pass of the transcription over the stretches without words (Technical Architecture §53). The format of the projects is the same, so 1.2.0 can open them afterwards.
 
@@ -8,7 +22,7 @@ For Windows, in place of `paralelo`: the same, with a second pass of the transcr
 - **Measured** in nine films with subtitles (EXPERIMENT_LOG, 2026-12-27): it recovers 37 % of the sentences the first pass lost, and three in four of the phrases it adds match the subtitles.
 - **Live-executed on a copy of my project,** with Gran Torino: 34 s more, 200 phrases added, the 1,769 it had unchanged, and 19 to 21 clips in doubt with lines that were lost.
 - **Fixture-tested:** 687 of the 694 checks of the Engine suite, and the other 7 are for the other system; and the 61 web checks of the pages it shows in.
-- **Not checked:** by hand; a whole project extracted again; sources in other languages; Linux.
+- **Not checked:** sources in other languages; Linux.
 
 ## Candidate `paralelo` · the extraction classifies four requests at the same time (D311) · replaced by `segunda-pasada` · 2026-12-25
 

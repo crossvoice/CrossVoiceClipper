@@ -59,7 +59,7 @@ See [The Compositor](The-Compositor) for what composed lines are and how to ask 
 
 ## Noise reduction
 
-When noise reduction is on, clips with music or noise behind them, and phrases you marked as noisy in Voices, are cleaned. After cleaning, the voice is checked again against its character. Special sounds (laughter, screams…) are never cleaned.
+When noise reduction is on, clips with music or noise behind them, hiss or a noisy room included, and phrases you marked as noisy in Voices, are cleaned. After cleaning, the voice is checked again against its character. Special sounds (laughter, screams…) are never cleaned.
 
 When it is off, those clips stay doubtful. Noise reduction is on by default; each project can change it in **Project settings**, and the default is in [Settings](Settings).
 

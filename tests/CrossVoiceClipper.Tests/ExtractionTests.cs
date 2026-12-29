@@ -120,6 +120,15 @@ static class ExtractionTests
         public readonly List<(long StartMs, long LengthMs)> RawCuts = [];
         /// <summary>How many times the cleaning was made ready ahead of a save or a cleaned listen.</summary>
         public int Readied;
+        /// <summary>How far a clip's voice stands over its noise, in dB, from its times (D313), and each stretch measured.</summary>
+        public Func<long, long, double?> OverNoise { get; set; } = (_, _) => 60;
+        public readonly List<(long StartMs, long EndMs)> Measured = [];
+
+        public Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation)
+        {
+            lock (Measured) Measured.AddRange(spans);
+            return Task.FromResult<IReadOnlyList<double?>>(spans.Select(s => OverNoise(s.StartMs, s.EndMs)).ToList());
+        }
 
         public static void WriteWav(string path, long lengthMs, double amplitude = 1000)
         {
@@ -601,6 +610,44 @@ static class ExtractionTests
             off.WaitDone();
             var noisy = off.Engine.GetClips(off.Project).Clips.Single();
             Assert.True(!noisy.Cleaned && noisy.State == ClipState.Pending && noisy.Reasons.Contains(ClipReasons.Background), "noise reduction off: pending with background");
+        });
+
+        t.Add("extraction: a clip whose own sound is noisy is cleaned though no music or effect was heard (D313)", () =>
+        {
+            Assert.True(ExtractionRules.Noisy(19.9) && !ExtractionRules.Noisy(20.0) && !ExtractionRules.Noisy(null), "under 20 dB; one too short to tell counts as clean");
+            // Music behind the first line, hiss behind the second and nothing behind the others.
+            using var s = new Setup(new FakeSounds((4, 8, "music", 0.6f), (40, 42, SoundGroups.Laughter, 0.6f)));
+            s.Audio.OverNoise = (start, end) => start < 12_000 && end > 10_000 ? 12 : 35;
+            s.Audio.CleanedVoice = VoiceTests.FakePreparer.Voice("Mando", 50);
+            s.MandoWithReferences("ep1", MandoLines());
+            s.Engine.StartExtraction(s.Project);
+            s.WaitDone();
+            var clips = s.Engine.GetClips(s.Project).Clips.Where(c => c.Kind == ClipKind.Speech).ToList();
+            var hiss = clips.Single(c => c.StartMs < 12_000 && c.EndMs > 10_000);
+            Assert.True(hiss.Cleaned && !hiss.Reasons.Contains(ClipReasons.Background), $"cleaned, not in doubt for it: {string.Join(",", hiss.Reasons)}");
+            Assert.True(clips.Single(c => c.StartMs < 7000 && c.EndMs > 5000).Cleaned, "music behind, as before");
+            Assert.True(clips.Where(c => c.StartMs > 14_000).All(c => !c.Cleaned) && clips.Any(c => c.StartMs > 14_000), "the others are left as they are");
+            Assert.Equal(2, s.Audio.Denoised, "only those two");
+            Assert.True(s.Audio.Measured.All(m => clips.Any(c => c.StartMs == m.StartMs && c.EndMs == m.EndMs)) && s.Audio.Measured.All(m => m.StartMs > 8000),
+                "a clip already to be cleaned and a special sound are not measured");
+
+            using var changed = new Setup();
+            changed.Audio.OverNoise = (_, _) => 12;
+            changed.Audio.CleanedVoice = VoiceTests.FakePreparer.Voice("Someone else", 7);
+            changed.MandoWithReferences("ep1", [new Line(5, 7, "Follow me now", "Mando")]);
+            changed.Engine.StartExtraction(changed.Project);
+            changed.WaitDone();
+            var lost = changed.Engine.GetClips(changed.Project).Clips.Single(c => c.CategoryId == "follow");
+            Assert.True(lost.Cleaned && lost.State == ClipState.Pending && lost.Reasons.Contains(ClipReasons.Background), "the voice changed after cleaning: it waits");
+
+            using var off = new Setup();
+            off.Audio.OverNoise = (_, _) => 12;
+            off.Engine.SetProjectAudio(off.Project, false);
+            off.MandoFile("ep1", [new Line(5, 7, "Follow me now", "Mando")]);
+            off.Engine.StartExtraction(off.Project);
+            off.WaitDone();
+            var raw = off.Engine.GetClips(off.Project).Clips.Single();
+            Assert.True(!raw.Cleaned && !raw.Reasons.Contains(ClipReasons.Background) && off.Audio.Measured.Count == 0, "noise reduction off: as before");
         });
 
         t.Add("extraction: a cleaned clip whose voice changed waits with background", () =>

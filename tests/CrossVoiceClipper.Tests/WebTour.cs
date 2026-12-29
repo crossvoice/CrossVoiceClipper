@@ -189,6 +189,8 @@ static class WebTour
         public Task ReadyCleaningAsync(CancellationToken cancellation) => Task.CompletedTask;
 
         // Nothing in the tour is noisy, so nothing is cleaned.
+        public Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation) =>
+            Task.FromResult<IReadOnlyList<double?>>([.. spans.Select(_ => (double?)60)]);
         public Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation) => throw new NotSupportedException();
         public Task TrimAsync(string inputWav, long startMs, long lengthMs, string outputWav, long fadeMs, CancellationToken cancellation) => throw new NotSupportedException();
 

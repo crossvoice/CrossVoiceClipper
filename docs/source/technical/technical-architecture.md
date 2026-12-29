@@ -1,6 +1,6 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.83"
+version: "0.84"
 status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), images with a question (§48, D292–D295), the conversation's memory (§49, D297), files removed one by one and shown in groups (§10, §39, D299), and removed or excluded by the assistant (§50, D298), and a second pass over what was left without words (§53, D312)"
 date: "2026-11-18"
 ---
@@ -1013,8 +1013,8 @@ What slice S5 builds (D96–D106). The numbers marked «measured» come from the
   `clips.check_reason`, why its check confirmed it or not (`ClipDto.ModelReason`, `CheckReason`; null for clips classified before, sounds
   and composed lines). Reclassification replaces them; an edit keeps them while the category stays. The Library shows them under «Cómo se
   decidió», in English as the model wrote them, and filters doubtful clips by one reason (`Reasons` contains it).
-- **Noise (D99, D103).** Background is the highest music and effects score of the windows a clip covers
-  (the prototype's thresholds: music 0.20, effects 0.30). With noise reduction on for the project, a clip
+- **Noise (D99, D103, D313).** Background is the highest music and effects score of the windows a clip covers
+  (the prototype's thresholds: music 0.20, effects 0.30), and, with noise reduction on, a voice less than 20 dB over the clip's own noise (§54). With noise reduction on for the project, a clip
   with background or from a phrase marked «con ruido» is cut with 0.5 s of context at 48 kHz, cleaned by the
   inference operation `denoise` (MossFormer2_SE_48K, vendored code, about 3 % of the audio's duration on the
   RTX 5090, measured), trimmed, and its voice checked again with a new fingerprint against its character
@@ -3718,3 +3718,18 @@ that audio. `SecondPass` (Domain) holds the rules, without any model; the number
   prepared with what the first pass heard and can get it later.
 - **Format.** The project's database stays at version 14, and 1.2.0 opens the project afterwards and ignores the setting. A duplicated project takes it with the sources.
 - **Tests:** `SecondPassTests`; `--live-second-pass` checks a file of a copied project with the real models.
+
+## 54. The noise of a clip, measured in its own sound (D313)
+
+The sound model (AST) names music and effects. Hiss, a noisy room or a steady hum it often does not, so such a clip was not cleaned; and since a quiet clip is
+levelled up to 24 dB (§33), its noise was heard as loud as the voice of others. The second pass (§53) made it show more, since what it recovers is quiet.
+
+- **The measure.** `noise`, an operation of the inference process without any model: for each span of an audio file, the level of its loud frames of 20 ms (the 90th
+  percentile) over the level of its quiet ones (the 10th), in dB. A clip carries 0.1 s before its first word and 0.25 s after its last, and its pauses, so the
+  quiet frames are what is behind the voice. A span with fewer than five frames gives nothing.
+- **The rule.** `ExtractionRules.VoiceOverNoise`, 20 dB: a speech clip under it has background, as one with music or effects, and goes the same way: cleaned, its voice
+  checked again, and in doubt with `background` if it is no longer recognized. A voice that never pauses can come out under it too, and is cleaned without needing it.
+- **What is measured.** With noise reduction on, the speech clips that were not going to be cleaned, all of a file in one request (0.2 to 0.4 s an episode). Special sounds
+  are not. With noise reduction off nothing is measured and clips publish as before: Clipper does not hold a clip back for a noise it was not asked to clean.
+- **Nothing is extracted again by itself.** `ExtractionRules.PipelineVersion` does not change: the clips already made change with «Volver a extraer».
+- **Tests:** `ExtractionTests` (which clips are measured and cleaned, a voice lost, noise reduction off); `--live-second-pass` runs it with the real models.

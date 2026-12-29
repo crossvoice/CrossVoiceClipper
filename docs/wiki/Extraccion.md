@@ -59,7 +59,7 @@ Consulta [El Compositor](El-Compositor) para saber qué son las frases compuesta
 
 ## Reducción de ruido
 
-Con la reducción de ruido activada, se limpian los clips con música o ruido detrás y las frases que marcaste «con ruido» en Voces. Después de limpiarlos, la voz se comprueba otra vez con su personaje. Los sonidos especiales (risas, gritos…) nunca se limpian.
+Con la reducción de ruido activada, se limpian los clips con música o ruido detrás, también los que tienen siseo o ruido de sala, y las frases que marcaste «con ruido» en Voces. Después de limpiarlos, la voz se comprueba otra vez con su personaje. Los sonidos especiales (risas, gritos…) nunca se limpian.
 
 Con ella desactivada, esos clips quedan como dudosos. La reducción de ruido está activada por defecto; cada proyecto puede cambiarla en **Ajustes del proyecto**, y el valor por defecto está en [Ajustes](Ajustes).
 

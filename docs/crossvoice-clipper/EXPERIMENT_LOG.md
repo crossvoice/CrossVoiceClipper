@@ -10,23 +10,32 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
-## 2026-12-25 · A message written just before a search asks ended that search
+## 2026-12-27 · Clips with hiss or a noisy room that were not cleaned
 
-**What:** `dfa1360`, the change of the entry below, failed one check on GitHub, the same one on Windows and on Linux: «memory: a message written while the search was still about to ask me…». Here the whole suite had passed once with it, and that
-check had not been repeated by itself. Repeated with the PC busy it fails 24 times of 49; on `6d33733`, none of 65.
+**What:** the clips extracted with the second pass (D312) had much more noise than usual. Clipper cleans a clip when the sound model gives 0.20 to music or 0.30 to effects; hiss or a noisy room often gets neither, and the quiet clip is then levelled up
+to 24 dB with its noise. Measured on the audio of my Mandalorian project (the film and three episodes, every voice), read without changing it, on the RTX 5090.
 
-- **The cause was there before; that change made it easy to meet.** A search that asks me something («¿De qué juego?») ends when my next message is about something else, but only if it had asked before I wrote. Clipper looked at that when it
-  began to answer the message, not when it came in: a search that asked in between was taken for one I had left. With the setting going back inside the lock, both now wait for the same lock and go on at the same moment.
-- **A second gap in the same place:** the question showed before the search was waiting for its reply, and a reply written then was a message like any other. Made 150 ms long in the code of `6d33733`, the check fails 6 times of 6.
-- **The change:** what a search had asked is noted as the message comes in; and the question is shown, waits for its reply and gives the setting back in one step. The second alone was not enough: 15 failures of 17.
-- **Four more faults of the same code, corrected with it:** when the setting could not be stored (a full disk), «Parar» failed and the search went on, which `dfa1360` had brought; a mode chosen in the instant the setting goes back was
-  written over; a search that goes on with my reply kept the next template from going in «Revisión automática»; and with two searches waiting for a reply, mine went to the older one.
-- **How it was checked:** with both, that check passes 68 times of 68 with the PC busy. Three new checks, for the first, third and fourth of those faults, fail on `dfa1360` and pass now; the second has none, since it needs a press within
-  about a millisecond. All the checks of searches and memory, repeated six at a time: 144 of 144. The whole suite: 670 passed, none failed, 7 for the other system.
-- **The web client:** 216 of 220. Four failed (two of the assistant's draft, two of Exportación), three of them before the page had loaded, with an extraction of the installed Clipper running since the web checks began. Repeated one at a time
-  in both languages, they pass.
-- **The check of Voces left open below has its cause:** «Confirmar y siguiente» waits for the list worked out after the answer, but when a list is already on its way it goes on without waiting, with the card that the list before
-  had next. The answer is saved all the same. Seen in the failed run's record and in the code (`useProjectVoices`, `refresh`); not corrected yet.
+- **How far the voice stands over the noise** (the 90th percentile of the level of its 20 ms frames over the 10th), line by line, without the margins of a clip:
+
+| | first pass (a sample of 856) | second pass (350) |
+| --- | --- | --- |
+| Lines the old rule left uncleaned | 294 | 101 |
+| of them, voice under 15 dB over the noise | 29 % | 64 % |
+| All lines as heard, under 15 dB | 12 % | 19 % |
+| The same, cleaning also under 20 dB | 2 % | 1 % |
+
+- **So it was there before,** and the second pass made it show: what it recovers is quiet, and its uncleaned lines have 13 dB of voice over noise where the others have 18.5.
+- **With the edges of a clip,** in three episodes: of 137 uncleaned clips, 45 % are under 20 dB; cleaned, they go from 15 to 52 dB, and no line lost its voice. The fingerprint before and after is as alike as in the clips that did not need it (0.87 and 0.91).
+- **Measuring** the 200 to 400 lines of an episode takes 0.2 to 0.4 s, without any model.
+- **Clipper itself, on a copy with one episode** (S01E08, with Qwen 3.5 4B): 72 clips with words, of which the old rule cleaned 55 and this one 70. The 15 new ones go from 13 to 51 dB of voice over noise, and the 11 clips that would have been under
+  15 dB are none. Of the 15, 5 are published and 6 wait because the voice is not recognized after cleaning, as in 17 of the 55 cleaned before. 78 s in all.
+- **Tests:** the whole suite of the Engine, with the disk busy: 686 passed, 7 for the other system and 2 failed waiting. «composer pass: off by default…» passes alone. «memory: a message written while the search was still about to ask me…» failed 6 of 8
+  times: it is the race in the assistant's searches that `dfa1360` has (2026-12-25, below), nothing to do with the clips.
+- **With that correction added to the candidate,** the check passes 30 times of 32, eight at a time. The two that fail are of its made-up model, which answers at once: the message is answered before the search has asked. With a model that takes
+  0.2 s, less than any real one, 32 of 32. The whole suite then: 691 passed, none failed, 7 for the other system. The web checks of Extraction, the Library and the assistant: 68 of
+  72, with the PC preparing a series at the same time; the four that failed, all of the assistant, ran out of time and pass when repeated.
+- **Limits:** measured, not listened to; one series, in English; the films where I heard it are no longer in a project, so it is not measured on them.
+
 ## 2026-12-27 · Listening again to what was left without words
 
 **What:** in Gran Torino, «Thank you, Padre.» gives no clip, not even in doubt. The voice detector of the transcription gives that moment 0.445 at most, under its threshold of 0.5, so Whisper never had the audio. Measured with the code of
@@ -80,6 +89,24 @@ Qwen4-35B-A3B (IQ2_M) and the code of D311 over `dfa1360`.
   context and fail the file. The count is now from above; against the model's own tokenizer, in eleven languages, it never falls short.
 - **Tests:** the whole suite of the Engine: 672 passed, none failed, 7 for the other system. The clients did not change.
 - **Limits:** one model, one card and one series, in English. Two at the same time (16,384 tokens) are measured in the model alone, not in an extraction.
+
+## 2026-12-25 · A message written just before a search asks ended that search
+
+**What:** `dfa1360`, the change of the entry below, failed one check on GitHub, the same one on Windows and on Linux: «memory: a message written while the search was still about to ask me…». Here the whole suite had passed once with it, and that
+check had not been repeated by itself. Repeated with the PC busy it fails 24 times of 49; on `6d33733`, none of 65.
+
+- **The cause was there before; that change made it easy to meet.** A search that asks me something («¿De qué juego?») ends when my next message is about something else, but only if it had asked before I wrote. Clipper looked at that when it
+  began to answer the message, not when it came in: a search that asked in between was taken for one I had left. With the setting going back inside the lock, both now wait for the same lock and go on at the same moment.
+- **A second gap in the same place:** the question showed before the search was waiting for its reply, and a reply written then was a message like any other. Made 150 ms long in the code of `6d33733`, the check fails 6 times of 6.
+- **The change:** what a search had asked is noted as the message comes in; and the question is shown, waits for its reply and gives the setting back in one step. The second alone was not enough: 15 failures of 17.
+- **Four more faults of the same code, corrected with it:** when the setting could not be stored (a full disk), «Parar» failed and the search went on, which `dfa1360` had brought; a mode chosen in the instant the setting goes back was
+  written over; a search that goes on with my reply kept the next template from going in «Revisión automática»; and with two searches waiting for a reply, mine went to the older one.
+- **How it was checked:** with both, that check passes 68 times of 68 with the PC busy. Three new checks, for the first, third and fourth of those faults, fail on `dfa1360` and pass now; the second has none, since it needs a press within
+  about a millisecond. All the checks of searches and memory, repeated six at a time: 144 of 144. The whole suite: 670 passed, none failed, 7 for the other system.
+- **The web client:** 216 of 220. Four failed (two of the assistant's draft, two of Exportación), three of them before the page had loaded, with an extraction of the installed Clipper running since the web checks began. Repeated one at a time
+  in both languages, they pass.
+- **The check of Voces left open below has its cause:** «Confirmar y siguiente» waits for the list worked out after the answer, but when a list is already on its way it goes on without waiting, with the card that the list before
+  had next. The answer is saved all the same. Seen in the failed run's record and in the code (`useProjectVoices`, `refresh`); not corrected yet.
 
 ## 2026-12-25 · A search that ends took away the permission given to the next one
 

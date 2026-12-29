@@ -633,6 +633,16 @@ public sealed partial class ClipperEngine
 
             // Limpiar ruido (D99, D103): cleaned with context, then its voice checked again.
             ExtractProgress(job, ExtractionStage.Cleaning, 0);
+            // D313: a clip the sound model found clean is measured, so hiss or a noisy room does not stay behind the voice. With noise
+            // reduction off nothing changes: what cannot be cleaned is not held back for it.
+            var quiet = noiseReduction ? Enumerable.Range(0, candidates.Count).Where(i => candidates[i] is { Kind: ClipKind.Speech, NeedsCleaning: false }).ToList() : [];
+            if (quiet.Count > 0)
+            {
+                var over = await _clipAudio.VoiceOverNoiseAsync(flac, quiet.Select(i => (candidates[i].StartMs, candidates[i].EndMs)).ToList(), stop.Token).ConfigureAwait(false);
+                for (var k = 0; k < quiet.Count; k++)
+                    if (ExtractionRules.Noisy(over[k]) && candidates[quiet[k]] is var c)
+                        candidates[quiet[k]] = c with { Facts = c.Facts with { Background = true }, NeedsCleaning = true };
+            }
             var toClean = candidates.Where(c => c.NeedsCleaning).ToList();
             var cleanedWavs = new List<(Candidate Candidate, string Wav)>();
             for (var i = 0; i < toClean.Count; i++)

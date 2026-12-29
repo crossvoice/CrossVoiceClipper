@@ -80,6 +80,9 @@ internal static class ExtractionRules
     /// <summary>The prototype's background thresholds on AST's music and effects scores.</summary>
     public const double MusicThreshold = 0.20;
     public const double EffectsThreshold = 0.30;
+    /// <summary>A clip whose voice stands less than this over what is behind it, in dB, has background too (D313, measured): the hiss,
+    /// the room or the steady hum that the sound model does not call music or an effect, and that levelling a quiet clip brings up.</summary>
+    public const double VoiceOverNoise = 20;
     /// <summary>A phrase that ends unfinished joins the next one when it starts within this.</summary>
     public const long BridgeGapMs = 1500;
     /// <summary>Units per request to the language model (measured on the fixtures).</summary>
@@ -285,6 +288,9 @@ internal static class ExtractionRules
 
     public static bool Noisy((double Music, double Effects) background) =>
         background.Music >= MusicThreshold - 1e-9 || background.Effects >= EffectsThreshold - 1e-9;
+
+    /// <summary>D313: the same, from the clip's own sound. A clip too short to tell counts as clean.</summary>
+    public static bool Noisy(double? voiceOverNoise) => voiceOverNoise < VoiceOverNoise;
 
     /// <summary>The special sounds of a file (D96): runs of windows whose best group reaches
     /// <see cref="SoundThreshold"/>, anchored on the run's strongest wordless window (confident words cover at

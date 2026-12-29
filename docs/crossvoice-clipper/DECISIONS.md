@@ -3988,3 +3988,16 @@ It closes what stayed open in S9: that version of the idea would have prepared e
 Alternatives considered: a lower threshold in the voice detector, which recovers 24 to 53 of the 160 sentences lost in Gran Torino, where listening
 to the gaps recovers 91 before the rules; each stretch transcribed by itself, without the speech around it, with less recovered and more made
 up; a button of its own for the second pass, one more thing to know about when «Volver a extraer» is already what I use when I miss clips.
+
+## D313 · 2026-12-27 · A clip is cleaned for the noise it has, not only for music or effects
+
+With the second pass (D312) my clips had much more noise than usual. Clipper cleaned a clip only when the sound model named music or an effect behind it. Hiss or a noisy room passed as clean, and then a quiet clip was brought up to the
+loudness of the others, noise and all.
+
+- **Each clip's own noise is measured,** and it is cleaned when the voice stands less than 20 dB over it, whichever pass its line comes from.
+- **After cleaning, the same check as always:** if the voice is no longer recognized as the character's, the clip waits in doubt.
+- **With noise reduction off nothing changes.**
+- **Nothing is extracted again because of the update.** The clips already made change with «Volver a extraer».
+
+Alternatives considered: cleaning only what the second pass adds, which leaves the same noise in the other lines, where it already was; cleaning every clip, simpler, but it processes voices that have nothing behind them; going back on the
+second pass, which would lose the lines again.
