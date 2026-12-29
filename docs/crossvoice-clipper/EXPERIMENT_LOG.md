@@ -10,6 +10,23 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-25 · A message written just before a search asks ended that search
+
+**What:** `dfa1360`, the change of the entry below, failed one check on GitHub, the same one on Windows and on Linux: «memory: a message written while the search was still about to ask me…». Here the whole suite had passed once with it, and that
+check had not been repeated by itself. Repeated with the PC busy it fails 24 times of 49; on `6d33733`, none of 65.
+
+- **The cause was there before; that change made it easy to meet.** A search that asks me something («¿De qué juego?») ends when my next message is about something else, but only if it had asked before I wrote. Clipper looked at that when it
+  began to answer the message, not when it came in: a search that asked in between was taken for one I had left. With the setting going back inside the lock, both now wait for the same lock and go on at the same moment.
+- **A second gap in the same place:** the question showed before the search was waiting for its reply, and a reply written then was a message like any other. Made 150 ms long in the code of `6d33733`, the check fails 6 times of 6.
+- **The change:** what a search had asked is noted as the message comes in; and the question is shown, waits for its reply and gives the setting back in one step. The second alone was not enough: 15 failures of 17.
+- **Four more faults of the same code, corrected with it:** when the setting could not be stored (a full disk), «Parar» failed and the search went on, which `dfa1360` had brought; a mode chosen in the instant the setting goes back was
+  written over; a search that goes on with my reply kept the next template from going in «Revisión automática»; and with two searches waiting for a reply, mine went to the older one.
+- **How it was checked:** with both, that check passes 68 times of 68 with the PC busy. Three new checks, for the first, third and fourth of those faults, fail on `dfa1360` and pass now; the second has none, since it needs a press within
+  about a millisecond. All the checks of searches and memory, repeated six at a time: 144 of 144. The whole suite: 670 passed, none failed, 7 for the other system.
+- **The web client:** 216 of 220. Four failed (two of the assistant's draft, two of Exportación), three of them before the page had loaded, with an extraction of the installed Clipper running since the web checks began. Repeated one at a time
+  in both languages, they pass.
+- **The check of Voces left open below has its cause:** «Confirmar y siguiente» waits for the list worked out after the answer, but when a list is already on its way it goes on without waiting, with the card that the list before
+  had next. The answer is saved all the same. Seen in the failed run's record and in the code (`useProjectVoices`, `refresh`); not corrected yet.
 ## 2026-12-27 · Listening again to what was left without words
 
 **What:** in Gran Torino, «Thank you, Padre.» gives no clip, not even in doubt. The voice detector of the transcription gives that moment 0.445 at most, under its threshold of 0.5, so Whisper never had the audio. Measured with the code of

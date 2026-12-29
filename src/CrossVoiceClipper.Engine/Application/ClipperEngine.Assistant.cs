@@ -445,6 +445,7 @@ public sealed partial class ClipperEngine
         var stop = CancellationTokenSource.CreateLinkedTokenSource(_assistantStop.Token);
         AssistantTalk talk;
         AssistantAsked turn;
+        WebWork? asked;
         lock (_assistantSync)
         {
             talk = TalkOf(id);
@@ -483,10 +484,11 @@ public sealed partial class ClipperEngine
             talk.Turns.Add(turn);
             if (talk.Turns.Count > AssistantTurns) talk.Turns.RemoveAt(0);
             talk.Answering = stop;
+            asked = AskingIn(talk);
         }
         Interlocked.Increment(ref _questions);
         if (turn.Images.Count > 0) _ = Task.Run(() => ShrinkEarlierImages(id, turn));
-        _ = Task.Run(() => AnswerAsync(talk, turn, request, stop));
+        _ = Task.Run(() => AnswerAsync(talk, turn, request, asked, stop));
         // M6.2: what wiki requests a conversation left behind, or a turn too old, go.
         PruneWebs();
         RaiseAssistant(id);
@@ -505,7 +507,12 @@ public sealed partial class ClipperEngine
         return GetAssistantConversation(id);
     }
 
-    async Task AnswerAsync(AssistantTalk talk, AssistantAsked turn, AssistantAskRequest request, CancellationTokenSource stop)
+    /// <summary>The search of this conversation that asked me something and waits for my message; of two, the one of the later message. Called inside _assistantSync.</summary>
+    WebWork? AskingIn(AssistantTalk talk) =>
+        _webs.Values.Where(w => w.Conversation == talk.Id && w is { Waiting: WebWork.Reply, Ended: false }).MaxBy(w => talk.Turns.IndexOf(w.Turn));
+
+    /// <summary><paramref name="asked"/> is the search that had asked me something when I wrote this: only then does a message about something else end it.</summary>
+    async Task AnswerAsync(AssistantTalk talk, AssistantAsked turn, AssistantAskRequest request, WebWork? asked, CancellationTokenSource stop)
     {
         var watch = System.Diagnostics.Stopwatch.StartNew();
         var token = stop.Token;
@@ -556,14 +563,12 @@ public sealed partial class ClipperEngine
                     here = [.. before.Where(t => t.State == AssistantTurnState.Done).TakeLast(AssistantEarlier).Reverse().TakeWhile(t => t.Project == turn.Project)];
                 }
             }
-            // The search of this conversation that asked me something and waits for my message.
             WebWork? Asking()
             {
-                lock (_assistantSync) return _webs.Values.FirstOrDefault(w => w.Conversation == talk.Id && w is { Waiting: WebWork.Reply, Ended: false });
+                lock (_assistantSync) return AskingIn(talk);
             }
             Remember();
-            // What it had asked when I wrote this: only then does a message about something else end it.
-            asking = Asking();
+            asking = asked;
             // «Exclúyelos» is about the files listed just before, in this project.
             var afterRepeats = last is { AboutRepeats: true } && last.Project == turn.Project;
             var facts = BuildFacts(turn.Project, request.Page, request.ClipId, turn.Asked, turn.Language, request.Browser);

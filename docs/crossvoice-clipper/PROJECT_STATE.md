@@ -32,7 +32,9 @@ afterwards, and Clipper keeps no copy.
 - **The CrossVoice website:** offers 1.2.0 since website27 (2026-12-24), in its 30 languages, with its changes and a new picture of the Library. From outside, the 61 changed files are the ones built and both downloads answer.
 - **Not checked:** the published setup installed over a real 1.1.0; the Linux package on the Kubuntu PC; a native reader of the 28 languages translated by a language model.
 - **Corrected after it, for the next version:** a trial version did not show the notice of its own final release (no published version is affected); and a search of the assistant that had just ended could
-  take away a «Revisión automática» chosen for the next template, which then asked (EXPERIMENT_LOG, 2026-12-25).
+  take away a «Revisión automática» chosen for the next template, which then asked; and a message about something else, written an instant before a search asked me something, ended that search
+  (EXPERIMENT_LOG, 2026-12-25).
+- **Known and not corrected:** in Voces, «Confirmar y siguiente» does not wait for the new list when another is already on its way, and the next card can be the one the list before had.
 
 ## Candidate `asistente.7` · the characters in one order on every phrase of a character's page (D308) · in 1.2.0 · 2026-12-24
 

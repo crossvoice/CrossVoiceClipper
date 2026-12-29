@@ -319,6 +319,59 @@ static partial class AssistantTests
             }
         });
 
+        t.Add("memory: a search that goes on with my reply does not keep «Revisión automática» from the next template", () =>
+        {
+            using var wiki = WikiTests.Wiki();
+            using var a = new Talk(extracted: false, wiki: wiki);
+            a.Engine.SetAssistantInternet(AssistantModes.Auto);
+            a.Model.Fills = Goes(m => m.Contains("Their next message: «Conduit", StringComparison.Ordinal));
+            a.Model.Tools = prompt => prompt.Messages.Count(m => (string?)m["role"] == "assistant") == 0 ? new AssistantToolAnswer(AskGame, [], true, 100, 5)
+                : new AssistantToolAnswer("", [new AssistantToolCall("s1", WebTools.Read, "{\"wiki\": \"fake\", \"title\": \"Conduit/Voice lines\"}")], true, 100, 5);
+            AskWeb(a, "hazme una plantilla con las voces del juego, de la wiki");
+            a.S.WaitUntil(() => Words(a.Engine.GetAssistantConversation(a.Id).Turns[^1]).Contains("¿De qué juego?", StringComparison.Ordinal), "its question");
+            Assert.Equal(AssistantModes.Ask, a.Engine.GetAssistant().Internet, "the setting is back as the question shows");
+            var hold = new TaskCompletionSource();
+            wiki.Gate = s => s.Query.GetValueOrDefault("titles") == "Conduit/Voice lines" ? hold.Task : null;
+            a.Engine.AskAssistant(a.Id, new AssistantAskRequest("Conduit", null, AssistantPages.Categories));
+            a.Wait();
+            var first = WaitWeb(a, w => w.Requests.Any(r => r.State == AssistantWebState.Going), "the page under way");
+            a.Engine.SetAssistantInternet(AssistantModes.Auto);
+            AskWeb(a, "hazme otra plantilla con las voces del juego, de la wiki");
+            Assert.True(WebIn(a) is { Auto: true, Asks: false } next && next.Id != first.Id, "the next one goes by itself");
+            a.S.WaitUntil(() => Words(a.Engine.GetAssistantConversation(a.Id).Turns[^1]).Contains("¿De qué juego?", StringComparison.Ordinal), "and asks too");
+            Assert.Equal(AssistantModes.Ask, a.Engine.GetAssistant().Internet, "and gives the setting back");
+            a.Engine.SetAssistantInternet(AssistantModes.Off);
+            hold.SetResult();
+        });
+
+        t.Add("memory: with two searches that asked me, my reply is for the one of the later message", () =>
+        {
+            using var wiki = WikiTests.Wiki();
+            using var a = new Talk(extracted: false, wiki: wiki);
+            a.Engine.SetAssistantInternet(AssistantModes.Ask);
+            a.Model.Fills = Goes(m => m.Contains("Their next message: «de Conduit", StringComparison.Ordinal));
+            var thinking = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            a.Model.ToolsGate = _ => thinking.Task;
+            a.Model.Tools = prompt => prompt.Messages.Any(m => (string?)m["role"] == "assistant") ? new AssistantToolAnswer("{\"answer\": \"En su página.\", \"pages\": []}", [], true, 100, 5)
+                : new AssistantToolAnswer(AskGame, [], true, 100, 5);
+            AskWeb(a, "hazme una plantilla con las voces del juego, de la wiki");
+            var first = WebIn(a)!.Id;
+            a.Engine.GoWeb(a.Id, first);
+            a.S.WaitUntil(() => a.Model.Tooled.Count == 1, "it thinks");
+            // Written before the first one asks, so that one stays waiting.
+            a.Engine.AskAssistant(a.Id, new AssistantAskRequest("hazme otra plantilla con los gritos del juego, de la wiki", null, AssistantPages.Categories));
+            thinking.SetResult();
+            a.Wait();
+            var second = WebIn(a)!.Id;
+            Assert.True(second != first, "a search of its own");
+            a.Engine.GoWeb(a.Id, second);
+            a.S.WaitUntil(() => a.Engine.GetAssistantConversation(a.Id).Turns.All(turn => Words(turn).Contains("¿De qué juego?", StringComparison.Ordinal)), "both asked");
+            a.Engine.AskAssistant(a.Id, new AssistantAskRequest("de Conduit", null, AssistantPages.Categories));
+            a.Wait();
+            a.S.WaitUntil(() => Words(a.Engine.GetAssistantConversation(a.Id).Turns[^1]).Contains("En su página", StringComparison.Ordinal), "one goes on");
+            Assert.Equal(second, a.Engine.GetAssistantConversation(a.Id).Turns[^1].Blocks.Select(b => b.Web).Single(w => w is not null)!.Id, "the later one");
+        });
+
         t.Add("memory: right after a search, a message that goes on with it searches, with a question of its own; one about anything else, or later, does not", () =>
         {
             using var wiki = WikiTests.Wiki();

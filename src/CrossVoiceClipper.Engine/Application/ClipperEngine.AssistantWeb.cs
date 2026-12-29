@@ -154,7 +154,8 @@ public sealed partial class ClipperEngine
     public AssistantDto SetAssistantInternet(string mode)
     {
         if (!InternetModesFor(AssistantAbilityNow()).Contains(mode)) throw new ClipperException(ErrorCodes.InvalidRequest, "assistant internet " + mode);
-        _app.Set((InternetKey, mode));
+        // Not between a search's look at the setting and its giving it back.
+        lock (_assistantSync) _app.Set((InternetKey, mode));
         // Switched off, nothing more goes: what was under way stops.
         if (mode == AssistantModes.Off)
         {
@@ -168,24 +169,24 @@ public sealed partial class ClipperEngine
 
     /// <summary>«Revisión automática» is for one template: once its searches end, with a draft or without one, the next one asks again. While one waits for my press, another template
     /// asks too (<see cref="WebAsync"/>). One that asked me which game it is has ended for this: it goes on with my reply all the same (D297), and nothing on the screen would say that it
-    /// still lasts.</summary>
-    void EndAutomatic(WebWork work)
-    {
-        bool gave;
-        lock (_assistantSync) gave = GiveBack(work);
-        // Every window shows the setting, not only this conversation's.
-        if (gave) RaiseAssistant(null);
-    }
-
-    /// <summary>The setting back to asking, once for each search, and in the same step that ends it: whoever sees it ended can give «Revisión automática» to the next template at once.
-    /// Called inside _assistantSync; true when the setting changed.</summary>
+    /// still lasts. The setting goes back once for each search, in the same step that ends it: whoever sees it ended can give «Revisión automática» to the next template at once.
+    /// Called inside _assistantSync; true when the setting changed, which every window shows and not only this conversation's. A setting that cannot be stored never keeps a search from
+    /// ending or stopping.</summary>
     bool GiveBack(WebWork work)
     {
         if (!work.Auto || work.GaveBack) return false;
-        work.GaveBack = true;
-        if (_app.Get(InternetKey) != AssistantModes.Auto) return false;
-        _app.Set((InternetKey, AssistantModes.Ask));
-        return true;
+        try
+        {
+            var auto = _app.Get(InternetKey) == AssistantModes.Auto;
+            if (auto) _app.Set((InternetKey, AssistantModes.Ask));
+            work.GaveBack = true;
+            return auto;
+        }
+        catch (ClipperException ex)
+        {
+            SafeLog(DiagnosticLevels.Warning, ex.Code, ex.Args, ex.Detail);
+            return false;
+        }
     }
 
     // ------------------------------------------------------------------ a message that goes to the wikis
@@ -210,8 +211,8 @@ public sealed partial class ClipperEngine
             return Task.CompletedTask;
         }
         bool auto;
-        // One template at a time in «Revisión automática»: while another waits for my press, this one asks.
-        lock (_assistantSync) auto = AssistantInternetNow(ability) == AssistantModes.Auto && !_webs.Values.Any(w => w.Auto && w is { Ended: false, Waiting: not WebWork.Reply });
+        // One template at a time in «Revisión automática»: while another has it, under way or waiting for my press, this one asks.
+        lock (_assistantSync) auto = AssistantInternetNow(ability) == AssistantModes.Auto && !_webs.Values.Any(w => w is { Auto: true, GaveBack: false, Ended: false });
         var work = new WebWork(Guid.NewGuid(), talk.Id, turn, auto, WebRequestsLimit(), _assistantStop.Token, purpose) { Unsent = unsent ?? [] };
         var named = purpose == WebPurposes.Clipper ? null : WikiAddresses.In(turn.Question, _wikis, anyWikiGg: AnyWikiGg);
         if (named is { Site: null } address && (WebSources.Never(address.Host) is not null || !AnyWiki))
@@ -363,10 +364,17 @@ public sealed partial class ClipperEngine
                             // 260 B: the series may be the one my project is called after, which the search was not told.
                             List<AssistantPiece> asks = [new(new AssistantBlockDto(Lines: RichLines.Of(question)))];
                             if (work.Purpose == WebPurposes.Series && ProjectUnwritten(work) is { } called) asks.Add(Say(Tx("Assistant.Web.Facts.Ask.Project", ("project", TextOf(called)))));
-                            Append(work, asks, "asked them which game or character they mean, to go on with the search", $"asked them: «{question}»");
-                            EndAutomatic(work);
-                            lock (_assistantSync) (work.Waiting, work.Looping, work.Thinking) = (WebWork.Reply, false, false);
+                            bool gave;
+                            // Shown and waiting in one step: a message written as soon as the question shows is its reply.
+                            lock (_assistantSync)
+                            {
+                                Put(work, asks, "asked them which game or character they mean, to go on with the search", $"asked them: «{question}»");
+                                (work.Waiting, work.Looping, work.Thinking) = (WebWork.Reply, false, false);
+                                gave = GiveBack(work);
+                            }
                             waits = true;
+                            if (gave) RaiseAssistant(null);
+                            RaiseAssistant(work.Conversation);
                             return;
                         }
                         break;
@@ -1329,14 +1337,17 @@ public sealed partial class ClipperEngine
     /// a later search (D297); empty when there was no search.</summary>
     void Append(WebWork work, List<AssistantPiece> pieces, string told, string? searched = null, bool beforeList = false)
     {
-        lock (_assistantSync)
-        {
-            var at = beforeList ? work.Turn.Blocks.FindIndex(b => b.Web == work.Id) : -1;
-            work.Turn.Blocks = at < 0 ? [.. work.Turn.Blocks, .. pieces] : [.. work.Turn.Blocks.Take(at), .. pieces, .. work.Turn.Blocks.Skip(at)];
-            if (told.Length > 0) work.Turn.Told = work.Turn.Told.Length > 0 ? work.Turn.Told + "; then " + told : told;
-            if ((searched ?? told).Length > 0) work.Turn.Searched = searched ?? told;
-        }
+        lock (_assistantSync) Put(work, pieces, told, searched, beforeList);
         RaiseAssistant(work.Conversation);
+    }
+
+    /// <summary><see cref="Append"/> without telling the windows. Called inside _assistantSync.</summary>
+    static void Put(WebWork work, List<AssistantPiece> pieces, string told, string? searched = null, bool beforeList = false)
+    {
+        var at = beforeList ? work.Turn.Blocks.FindIndex(b => b.Web == work.Id) : -1;
+        work.Turn.Blocks = at < 0 ? [.. work.Turn.Blocks, .. pieces] : [.. work.Turn.Blocks.Take(at), .. pieces, .. work.Turn.Blocks.Skip(at)];
+        if (told.Length > 0) work.Turn.Told = work.Turn.Told.Length > 0 ? work.Turn.Told + "; then " + told : told;
+        if ((searched ?? told).Length > 0) work.Turn.Searched = searched ?? told;
     }
 
     // ------------------------------------------------------------------ what I press

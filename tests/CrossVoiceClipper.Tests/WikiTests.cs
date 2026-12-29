@@ -9,6 +9,7 @@ using CrossVoiceClipper.Engine.Application;
 using CrossVoiceClipper.Engine.Contracts;
 using CrossVoiceClipper.Engine.Domain;
 using CrossVoiceClipper.Engine.Infrastructure.Inference;
+using CrossVoiceClipper.Engine.Infrastructure.Storage;
 using CrossVoiceClipper.Engine.Infrastructure.Web;
 using System.Text.Json.Nodes;
 
@@ -691,6 +692,26 @@ static partial class AssistantTests
             answer.Set();
             WaitWeb(a, w => w.Ended, "stopped");
             Assert.Equal(AssistantModes.Auto, a.Engine.GetAssistant().Internet, "the one given since stays");
+        });
+
+        t.Add("web: «Parar» stops the search also when «Revisión automática» cannot be put back", () =>
+        {
+            using var wiki = WikiTests.Wiki();
+            using var a = new Talk(extracted: false, wiki: wiki);
+            a.Engine.SetAssistantInternet(AssistantModes.Auto);
+            using var asked = new ManualResetEventSlim();
+            using var answer = new ManualResetEventSlim();
+            var script = WikiTests.Model("search fake Conduit voice lines");
+            a.Model.Tools = p => { asked.Set(); answer.Wait(TimeSpan.FromSeconds(10)); return script(p); };
+            AskWeb(a);
+            Assert.True(asked.Wait(TimeSpan.FromSeconds(10)), "the model is asked");
+            using (var store = SqliteStore.Open(Path.Combine(a.S.W.Data, AppStore.FileName)))
+                SqliteStore.Execute(store, "CREATE TRIGGER full BEFORE UPDATE ON settings WHEN NEW.key = 'assistant_internet' BEGIN SELECT RAISE(ABORT, 'full'); END;");
+            var sent = wiki.Taken().Count;
+            a.Engine.StopWeb(a.Id, WebIn(a)!.Id);
+            answer.Set();
+            WaitWeb(a, w => w.Ended, "stopped");
+            Assert.True(wiki.Taken().Count == sent && WebDraftIn(a) is null, "nothing more went");
         });
 
         t.Add("web: nothing of a project goes out: the model is told only my message, and the requests carry only its words", () =>
