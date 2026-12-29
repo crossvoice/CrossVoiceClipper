@@ -150,16 +150,17 @@ public sealed partial class ClipperEngine
         var modelsReady = _preparer.Ready;
         var paused = WorkPaused(folder);
         var repeats = RepeatsFor(projectId, folder, data, recognition);
-        var sources = data.Sources.Select(s => SourceDto(projectId, folder, s, Shown(data, s.Id).ToList(), progress, recognition, modelsReady, paused, repeats)).ToList();
+        var secondPass = SecondPassWaiting(folder);
+        var sources = data.Sources.Select(s => SourceDto(projectId, folder, s, Shown(data, s.Id).ToList(), progress, recognition, modelsReady, paused, repeats, secondPass)).ToList();
         var durations = sources.SelectMany(s => s.Items).Where(i => i.DurationMs is not null).Select(i => i.DurationMs!.Value).ToList();
         return new ProjectSourcesDto(projectId, sources, sources.Sum(s => s.AudioBytes), durations.Count == 0 ? null : durations.Sum(),
             _media.Ready && _links.Ready, _language.Ready, blocking?.Code, blocking?.Args ?? new Dictionary<string, string>(), repeats?.Summary);
     }
 
     SourceDto SourceDto(Guid projectId, string folder, SourceRecord source, IReadOnlyList<SourceItemRecord> items, IReadOnlyDictionary<Guid, int> progress,
-        Recognition recognition, bool modelsReady, bool paused, RepeatsView? repeats)
+        Recognition recognition, bool modelsReady, bool paused, RepeatsView? repeats, IReadOnlySet<Guid> secondPass)
     {
-        var itemDtos = items.Select(i => WithPreparation(projectId, ItemDto(folder, source, i, progress), source, i, recognition, modelsReady)
+        var itemDtos = items.Select(i => WithPreparation(projectId, ItemDto(folder, source, i, progress), source, i, recognition, modelsReady, secondPass)
             with
             {
                 Paused = PausedItem(projectId, i, paused),
@@ -192,11 +193,11 @@ public sealed partial class ClipperEngine
     }
 
     /// <summary>S4: a file's preparation and the voices heard in it (53 A).</summary>
-    SourceItemDto WithPreparation(Guid projectId, SourceItemDto dto, SourceRecord source, SourceItemRecord item, Recognition recognition, bool modelsReady)
+    SourceItemDto WithPreparation(Guid projectId, SourceItemDto dto, SourceRecord source, SourceItemRecord item, Recognition recognition, bool modelsReady, IReadOnlySet<Guid> secondPass)
     {
         // D235: an excluded file is not prepared; its row says it is excluded.
         if (item.Excluded) return dto;
-        var (state, percent, error) = PreparationOf(projectId, source, item, recognition.Preparation(item.Id), modelsReady);
+        var (state, percent, error) = PreparationOf(projectId, source, item, recognition.Preparation(item.Id), modelsReady, secondPass.Contains(item.Id));
         return dto with
         {
             Preparation = state, PreparationPercent = percent, PreparationErrorCode = error,

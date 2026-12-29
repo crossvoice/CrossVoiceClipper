@@ -423,9 +423,13 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var folder = ProjectFolder(projectId);
+            // As «Extraer»: the project's paused work goes on, or its files would wait for it.
+            ClearWorkPause(folder);
             if (request.VoiceId is { } voice)
             {
                 restart = ScopeReextraction(projectId, folder, voice);
+                var scoped = ReadReextractScopes(folder);
+                AskSecondPass(folder, scoped.ContainsKey);
                 ProjectStore.WriteSetting(folder, WorkedKey, "0");
             }
             else
@@ -433,6 +437,7 @@ public sealed partial class ClipperEngine
                 var (removed, dropped) = ProjectStore.ResetLibrary(folder, request.KeepReviewed);
                 foreach (var clip in removed) TryDelete(MasterPath(folder, clip));
                 DeleteHistory(folder, dropped);
+                AskSecondPass(folder, _ => true);
                 ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionStarted);
                 ProjectStore.WriteSetting(folder, ReclassifyKey, null);
                 ProjectStore.WriteSetting(folder, ReextractScopeKey, null);
@@ -464,6 +469,7 @@ public sealed partial class ClipperEngine
         if (restart) CancelExtraction();
         RaiseExtraction(projectId);
         RaiseClips(projectId);
+        KickPaused(projectId);
         KickExtraction();
         return GetClips(projectId);
     }

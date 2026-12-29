@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Technical Architecture"
-version: "0.82"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), images with a question (§48, D292–D295), the conversation's memory (§49, D297), files removed one by one and shown in groups (§10, §39, D299), and removed or excluded by the assistant (§50, D298)"
+version: "0.83"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61–D67, D69–D94, D96–D106, D108–D112, the S0, S1, S2, S3 and S4 designs, the S5 design as built, the S7 design as built, D114, D116–D121, the S8 design as built, s8.1's split-model import and model failures, s8.3's retry of every failed file, the S9 design as built (D127–D131), and the S10 design as built (D133–D138), D140–D141 (Windows and Linux), the L1 design as built and checked on Linux (§17), the L2 web client as built (§18, D147, D148), the L3.1 web parity for S2 (§19, D150–D154), the L3.2 web parity for sources (§20, D156–D158), the L3.3 web parity for voices (§21, D160, done D161), the L3.4 web parity for extraction (§22, D162, done D163), the L3.5 web parity for the Library (§23, D164, done D165), and the L3.6 web parity for exports (§24, D166) with Overlay's 10-minute limit (D167) and the 10 s close (D168), done D169, and the L3.7 web parity for Incidencias, reports and the version notice (§25, D170, done D171, both clients kept), and the S11.1 release readiness (§26, D172–D176), and the S11.2 Windows installer (§27, D178–D182, done D183), and the S11.3 Linux package (§28, D184–D187, done D188), and the S11.4 public repository, CI and signing (§29, D189–D195, done D196), and S11.4b «Informar en GitHub» (§30, D197–D199), and the N2 phrase composer (§31, D212–D220), and the moment's video in Voces (§11, D221), with D222, and M1's recommended Qwen4 with llama.cpp's fit (§8, D244–D247) and its extra memory (§8, D259), and M2's large projects (§32, D248, D249), and M3's one loudness for the clips (§33, D251), and M4's Library grid and project covers (§34, D254), and M5's project duplication (§35, D253), and M8's assistant (§36, D255, D256, D261, D262), and M7.1's guide and conversation (§37, D262, D265, D266), and M6.1's template from a pasted list (§38, D267), and M7.4's repeated sources (§39, D270, D271), and M6.2's wiki pages and searches for a template, the model with tools (§40, D272–D274), and M7.3's assistant that looks at my projects by itself, as a trial (§41, D268, D275–D277), and the Voces suggestions from what my answers know, with a voice I keep turning down offered as a possible new character (§11, D278, D279), and the Library's player: «Escuchar» from a click, a cleaned clip heard as it is saved and its cleaning ready before the save (§13, D280, D281), and the Library ordered by a header (§42, D282), and a template's search beyond Clipper's wikis, with the address of lines it cannot read (§40, D283), and Clipper in a vertical or narrow window (§43, D284, D285), and CrossVoice Overlay's 30 languages, Arabic right to left, with the assistant answering in them (§44–§47, D286–D291), images with a question (§48, D292–D295), the conversation's memory (§49, D297), files removed one by one and shown in groups (§10, §39, D299), and removed or excluded by the assistant (§50, D298), and a second pass over what was left without words (§53, D312)"
 date: "2026-11-18"
 ---
 
@@ -725,6 +725,8 @@ measurement in `research/s4-voices/` (report in `.local/evidence/s4-20261119/mea
   0.45 s, a sentence end followed by at least 0.04 s, or a run over 8.5 s; 0.12–10 s kept), takes a
   fingerprint per phrase of at least 0.4 s and, for phrases over 3.5 s, of their first and last 1.8 s
   to mark mixed voices (cosine under 0.50). Phrase times are stored in the copy's time.
+  - **Second pass (D312, §53).** What the transcription left without words is transcribed again without its VAD, and what passes the
+    rules joins the phrases before the fingerprints.
   - **Identity.** A preparation records the hash of the audio, the range, the language, the
     transcription and voice model fingerprints and the pipeline version. A file whose stored identity
     differs is prepared again; moving the library or renaming a file changes none of them. Changing a
@@ -3668,7 +3670,7 @@ it numbers the sentences and gives the ones that speak of a card, a button to pr
 
 Tests: `AssistantItselfTests`, `SourcePackage`, the web client's `assistant-itself.spec.ts` and `tools/ui-render --m9`. The measurement with the real model is in [its folder](../../../research/m9-clipper/README.md).
 
-## 52. Classifications at the same time (D310)
+## 52. Classifications at the same time (D311)
 
 Classifying is nearly all the time of an extraction: the model wrote one short answer after another while the card had power left. Now it writes several at once.
 
@@ -3688,3 +3690,32 @@ Classifying is nearly all the time of an extraction: the model wrote one short a
 - `models.llm_loaded` in the diagnostics says how many (`together`).
 - **Checks:** `LlmClassifierTests` (four at the same time give what one at a time gives, in its order, also with answers asked again; a failure and a pause; long requests alone, in English and in Russian), `ExtractionTests` (the longer calls and a pause), `AssistantTests` (the turn), `ModelTests` (the arguments and how many). Live:
   `--live-classify-models` with `together=N`, and `--live-extract-copy`, which extracts what a copied project has left, or goes on with its paused extraction.
+
+## 53. A second pass over what was left without words (D312)
+
+The transcription's voice detector (Silero, threshold 0.5) leaves out quiet lines, lines under music and lines far from the microphone, and Whisper never gets
+that audio. `SecondPass` (Domain) holds the rules, without any model; the numbers come from the measurement in EXPERIMENT_LOG, 2026-12-27.
+
+- **Windows.** A stretch without words of 1 s or more is looked at again. The audio goes in windows of 25 s at most, cut in the middle of those stretches (5 s at
+  least when there is another place to cut), so a window has the speech around most of what it looks for: more is recovered, and less is made up, than with each stretch by
+  itself. A line that a cut crosses is recovered nearly as often as the others (34 % against 37 %). A window with less than 0.5 s missing is not sent.
+- **`transcribe` with `windows`.** The same operation and settings, with those stretches in place of the voice detector. The model stays loaded from the first pass.
+  Where the first pass heard nothing and the file's language is not known, this one finds it by itself.
+- **What is kept.** Only words that do not overlap one of the first pass, split into phrases by the ordinary rules, with a mean word probability of 0.6 or more and
+  a window whose average log-probability is over −0.7. A phrase of one or two words cut from a sentence the first pass already has is left out. And AST's «speech»
+  has to reach 0.4 in a window that touches the phrase, which is what tells a line from the words made up over music, noise or silence.
+- **Where it runs.** In every preparation, after the transcription; the special sounds, already detected for the extraction, filter what it found before the
+  phrases are stored. «Transcribiendo» counts both passes, half each.
+- **Files prepared before.** `VoiceRules.PipelineVersion` does not change, so no update prepares or extracts anything again by itself. The project setting `second_pass`
+  keeps which preparations have the pass (`Done`: file and time of its preparation, so one made again by an earlier Clipper does not count) and which files wait
+  for it (`Asked`). «Volver a extraer», for a file, a character or the whole Library, asks it for the files that lack it. The preparation's worker takes them, the
+  extraction waits for them, and they show as queued or preparing meanwhile. An extraction that was under way when it was asked, or one an earlier Clipper made
+  meanwhile, does not count as done. A character's «Volver a extraer» gives it to every extracted file, but clips only to that character.
+- **Pausar, Cancelar and Extraer.** A pause stops it as any preparation. «Cancelar» stops it too, and the files stay prepared as they were; «Extraer» goes on with
+  them. «Volver a extraer» for the Library or a character starts a paused project's work again, as «Extraer» does.
+- **Only what is new.** For such a file (`PrepareJob.SecondPassOnly`) the stored phrases stand as the first pass: their ids, texts, fingerprints, styles, words and
+  special sounds are stored again as they were, and only the new phrases get a fingerprint. Voice groups and the order of the samples are worked out over all of them.
+- **Failures.** As any preparation, it is tried twice. After the second, a file prepared before stays as it was and its extraction goes on, and a new file is
+  prepared with what the first pass heard and can get it later.
+- **Format.** The project's database stays at version 14, and 1.2.0 opens the project afterwards and ignores the setting. A duplicated project takes it with the sources.
+- **Tests:** `SecondPassTests`; `--live-second-pass` checks a file of a copied project with the real models.

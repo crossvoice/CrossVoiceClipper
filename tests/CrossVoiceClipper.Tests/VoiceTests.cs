@@ -33,6 +33,14 @@ static partial class VoiceTests
         public readonly Dictionary<string, List<Line>> Scripts = [];
         public int Transcriptions;
         public int Embeddings;
+        /// <summary>D312: the lines of an id that only the second pass hears, how many times it ran, and how many times it still fails.</summary>
+        public readonly Dictionary<string, List<Line>> Missed = [];
+        public int SecondPasses;
+        public int FailSecondPass;
+        /// <summary>Holds the second pass until it is set, and the languages it was asked with.</summary>
+        public TaskCompletionSource? SecondGate { get; set; }
+        public readonly List<string?> SecondLanguages = [];
+        public int SpansEmbedded;
         public readonly List<string?> Languages = [];
         /// <summary>Failures to throw before succeeding, per id.</summary>
         public readonly Dictionary<string, int> Fail = [];
@@ -79,11 +87,36 @@ static partial class VoiceTests
             return new Transcript(language ?? "en", seconds, segments);
         }
 
+        /// <summary>Answers with everything there is in the windows, as Whisper does: the lines already heard and the missed ones.</summary>
+        public async Task<Transcript> TranscribeWindowsAsync(string wav, string? language, double seconds, IReadOnlyList<(double Start, double End)> windows,
+            Action<double> progress, CancellationToken cancellation)
+        {
+            Interlocked.Increment(ref SecondPasses);
+            lock (SecondLanguages) SecondLanguages.Add(language);
+            if (SecondGate is { } held) await held.Task.WaitAsync(cancellation);
+            if (Interlocked.Decrement(ref FailSecondPass) >= 0)
+                throw new ClipperException(ErrorCodes.PreparationFailed, "fake: the inference process exited", ClipperException.Arg("reason", "exited"));
+            var (id, offset) = Read(wav);
+            var segments = windows.Select(window =>
+            {
+                var words = (Scripts.GetValueOrDefault(id) ?? []).Concat(Missed.GetValueOrDefault(id) ?? []).OrderBy(l => l.Start).SelectMany(l =>
+                {
+                    var texts = l.Text.Split(' ');
+                    var step = (l.End - l.Start) / texts.Length;
+                    return texts.Select((w, i) => new TranscriptWord(l.Start - offset + i * step, l.Start - offset + (i + 1) * step - 0.01,
+                        " " + w + (i == texts.Length - 1 ? "." : ""), 0.9));
+                }).Where(w => w.Start >= window.Start && w.End <= window.End).ToList();
+                return new TranscriptSegment(window.Start, window.End, "", -0.2, words);
+            }).ToList();
+            return new Transcript(language ?? "es", seconds, segments);
+        }
+
         public Task<IReadOnlyList<float[]?>> EmbedAsync(string wav, IReadOnlyList<(double Start, double End)> spans, Action<double> progress, CancellationToken cancellation)
         {
             Interlocked.Increment(ref Embeddings);
+            Interlocked.Add(ref SpansEmbedded, spans.Count);
             var (id, offset) = Read(wav);
-            var lines = Scripts.GetValueOrDefault(id) ?? [];
+            var lines = (Scripts.GetValueOrDefault(id) ?? []).Concat(Missed.GetValueOrDefault(id) ?? []).ToList();
             IReadOnlyList<float[]?> vectors = spans.Select(span =>
             {
                 var middle = offset + (span.Start + span.End) / 2;

@@ -10,14 +10,42 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-27 · Listening again to what was left without words
+
+**What:** in Gran Torino, «Thank you, Padre.» gives no clip, not even in doubt. The voice detector of the transcription gives that moment 0.445 at most, under its threshold of 0.5, so Whisper never had the audio. Measured with the code of
+D312 over the candidate `paralelo` and the audio of my project of 57 films, on the RTX 5090.
+
+- **How much is lost:** in six films with subtitles, 2,267 of some 10,369 sentences are not in the transcript. In Gran Torino, about 160 before the credits.
+- **A lower threshold recovers less:** of those 160, 24 with 0.30 and 53 with 0.15; the stretches without words, transcribed without the detector, 91.
+- **With the speech around it, better:** each stretch alone gives 2,286 phrases in the six films, half of them in the subtitles, and 919 sentences recovered; in windows of 25 s cut inside the stretches, 2,312, 61 % and 955.
+- **The rules.** Phrases kept, how many match the subtitles, how many are where there is no subtitle, and the sentences recovered:
+
+| | kept | match | no subtitle | recovered |
+| --- | --- | --- | --- | --- |
+| Sure words (0.6 and −0.7) | 1,756 | 71 % | 8.7 % | 895 |
+| And speech heard (AST 0.4) | 1,595 | 76 % | 3.4 % | 858 |
+| And no scraps of one or two words (as built) | 1,174 | 77 % | 4.4 % | 840 |
+| The first pass, measured the same way | | 83 % | 0.9 % | |
+
+- **In three films not used to choose them** (The Dead Pool, Sudden Impact, Flags of Our Fathers): 465 phrases kept, 74 % match, 5.6 % without subtitle, 326 of 929 sentences recovered. Part of what does not match is lines the subtitles
+  shorten or leave out.
+- **Clipper itself, on a copy with Gran Torino:** «Volver a extraer» adds 200 phrases in 34 s, 184 of them before the credits; 182 are the ones the measurement gives. The 1,769 it had are the same, with their words, fingerprints and styles. Among the new ones,
+  «Get off my lawn.», «Oh, I am at peace.», «God, what the hell am I doing here?» and «Thank you, Brodery.», which is the one I missed, misheard. The extraction gives 21 clips with a line of the second pass, all in doubt, nearly
+  all for the voice: 263 clips where there were 229, in 303 s with everything. Again with the final code, and the tests running at the same time: the same 200 phrases, 19 of those clips, «Thank you, Brodery.» among them, and 256 in all;
+  57 s and 436 s.
+- **Found before using it,** in a review of the change: «Volver a extraer» for the Library of a paused project stayed waiting; a file asked for while it was being extracted ended without its new lines; «Cancelar» did not stop the second
+  passes; a new file where the second pass failed twice was not prepared at all; and a file where nothing had been heard was listened to again in a language guessed on silence. All corrected, each with its test.
+- **Tests:** the whole suite of the Engine on the final code: 687 passed, none failed, 7 for the other system. And the 61 web checks of the pages this shows in: extraction, sources, Library, voices, large projects and copies.
+- **Limits:** films in English, one card. The songs of the credits come in as phrases, as they did in the first pass. What is recovered is not always written right.
+
 ## 2026-12-25 · Four classifications at the same time: the extraction in 60 % of the time
 
 **What:** my project of 753 episodes had 311 done after ten hours. The language model took 95 % of that, one request after another (72 for each episode, 1.5 s each), and the card used 275 W of its 575. Measured on the RTX 5090 with
-Qwen4-35B-A3B (IQ2_M) and the code of D310 over `dfa1360`.
+Qwen4-35B-A3B (IQ2_M) and the code of D311 over `dfa1360`.
 
 - **The model alone,** with 120 lines of the series: 136 tokens a second with one request; 1.5 times as many with two, 2.0 with four and 2.4 with eight. The memory of the card is the same.
 - **Six episodes** of seasons 3 to 14, on a copy of the project, everything included: 436 s with four at the same time. One at a time they had taken 717 s in the night, and 798 s repeated on the copy (with 8,192 tokens of context and the PC
-  building at times). So 1.6 to 1.8 times as fast.
+  building at times). So 1.6 to 1.8 times as fast. Another run of the checks had the processor busy for some two of the first four minutes of the 436 s, so it can be a little less, not more.
 - **As many right.** The 180 labelled clips and 280 excerpts of the classification measurement:
 
 | | right, published | wrong, published | right, in doubt | wrong, in doubt | none | time |

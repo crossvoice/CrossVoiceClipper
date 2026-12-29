@@ -43,6 +43,8 @@ Once you have pressed **Extract**, sources you add later, or that finish their p
 
 Changes you make afterwards in Voices or in the categories don't extract a source again by themselves. To apply them to a source, use **Extract again** on its row: it replaces that source's doubtful clips and keeps the published ones. A source that fails shows **Retry**.
 
+**Extract again** also looks for lines that had been missed, in sources prepared with version 1.2.0 or earlier: before extracting, Clipper listens again to the stretches left without words. Your answers in Voices are kept. It is done once per source; the ones you add now already have it.
+
 ## Composed lines
 
 ![The Composed lines row after the files](images/155A-composition-en.png)

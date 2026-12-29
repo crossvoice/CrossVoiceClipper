@@ -53,6 +53,7 @@ public sealed partial class ClipperEngine
     /// identity (a new range or language) starts the count again (review 14).</summary>
     readonly Dictionary<Guid, (string Identity, int Count)> _prepareAttempts = [];
     string? _prepareIdentity;
+    bool _prepareSecondPass;
     /// <summary>The file prepared again after the audio engine failed during its first attempt, for the
     /// Voices tab's notice (sheet case 3), until that file is done.</summary>
     (Guid Project, Guid Item, string Name)? _prepareRestarted;
@@ -93,13 +94,15 @@ public sealed partial class ClipperEngine
     bool IsCurrent(SourceRecord source, SourceItemRecord item, PreparationRecord? preparation) =>
         preparation is not null && preparation.Identity == PreparationIdentity(source, item);
 
-    /// <summary>Where a file is in its preparation, for the Sources tab (53 A).</summary>
-    (PreparationState State, int? Percent, string? Error) PreparationOf(Guid projectId, SourceRecord source, SourceItemRecord item, PreparationRecord? preparation, bool modelsReady)
+    /// <summary>Where a file is in its preparation, for the Sources tab (53 A). One prepared that waits for its second pass
+    /// (<paramref name="asked"/>, D312) is in the queue again.</summary>
+    (PreparationState State, int? Percent, string? Error) PreparationOf(Guid projectId, SourceRecord source, SourceItemRecord item, PreparationRecord? preparation, bool modelsReady,
+        bool asked = false)
     {
         if (item.State != SourceItemState.Ready || item.AudioFile is null) return (PreparationState.NotReady, null, null);
         lock (_prepareSync)
             if (_prepareProject == projectId && _prepareItem == item.Id) return (_prepareStage, _preparePercent, null);
-        if (IsCurrent(source, item, preparation))
+        if (IsCurrent(source, item, preparation) && !(asked && modelsReady && preparation!.State == PreparationState.Prepared))
             return preparation!.State == PreparationState.Failed ? (PreparationState.Failed, null, preparation.ErrorCode) : (PreparationState.Prepared, null, null);
         if (!modelsReady) return (PreparationState.WaitingForModels, null, null);
         return (PreparationState.Queued, null, null);
@@ -107,7 +110,8 @@ public sealed partial class ClipperEngine
 
     // ------------------------------------------------------------------ the worker
 
-    sealed record PrepareJob(Guid ProjectId, Guid SourceId, Guid ItemId);
+    /// <summary>D312: <c>SecondPassOnly</c>, a file already prepared that only lacks the second pass.</summary>
+    sealed record PrepareJob(Guid ProjectId, Guid SourceId, Guid ItemId, bool SecondPassOnly = false);
 
     void KickPreparation()
     {
@@ -181,13 +185,15 @@ public sealed partial class ClipperEngine
             if (WorkPaused(folder)) return null;
             var data = ProjectStore.ReadSources(folder);
             var preparations = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId);
+            var asked = SecondPassWaiting(folder);
             var now = Environment.TickCount64;
             foreach (var source in data.Sources)
             foreach (var item in Visible(data, source.Id))
             {
                 if (item.State != SourceItemState.Ready || item.AudioFile is null) continue;
                 preparations.TryGetValue(item.Id, out var preparation);
-                if (IsCurrent(source, item, preparation)) continue;
+                var second = IsCurrent(source, item, preparation);
+                if (second && (preparation!.State != PreparationState.Prepared || !asked.Contains(item.Id))) continue;
                 long until;
                 lock (_prepareSync) until = _prepareRetryAfter.GetValueOrDefault(item.Id);
                 if (until > now)
@@ -195,7 +201,7 @@ public sealed partial class ClipperEngine
                     soonest = Math.Min(soonest ?? long.MaxValue, until - now);
                     continue;
                 }
-                return new PrepareJob(projectId, source.Id, item.Id);
+                return new PrepareJob(projectId, source.Id, item.Id, second);
             }
         }
         // A file waiting for its retry is looked at again when its wait ends, whatever woke this run.
@@ -215,6 +221,7 @@ public sealed partial class ClipperEngine
             _prepareProject = job.ProjectId;
             _prepareItem = job.ItemId;
             _prepareSource = job.SourceId;
+            _prepareSecondPass = job.SecondPassOnly;
             _prepareStage = PreparationState.Transcribing;
             _preparePercent = 0;
         }
@@ -222,6 +229,7 @@ public sealed partial class ClipperEngine
         var work = Path.Combine(_prepareFolder, job.ItemId.ToString("N"));
         string? identity = null;
         string? itemName = null;
+        StoredPreparation? stored = null;
         try
         {
             if (Directory.Exists(work)) Directory.Delete(work, recursive: true);
@@ -239,6 +247,12 @@ public sealed partial class ClipperEngine
                 identity = PreparationIdentity(source, item);
                 itemName = item.Name;
                 lock (_prepareSync) _prepareIdentity = identity;
+                if (job.SecondPassOnly)
+                {
+                    var before = ProjectStore.ReadPreparations(folder).FirstOrDefault(p => p.ItemId == item.Id);
+                    if (before is not { State: PreparationState.Prepared } || !IsCurrent(source, item, before)) throw new OperationCanceledException();
+                    stored = ReadStoredPreparation(folder, before, (PreparationRange(source).Start ?? 0) / 1000.0);
+                }
                 // A copy, so the project's file is never held open while the models run, and a rename
                 // of the project finds nothing open. It is made inside the Engine's lock, as S3's language
                 // detection does, so a rename never meets the file half read (review 5: a long VOD's copy
@@ -252,9 +266,36 @@ public sealed partial class ClipperEngine
             try { await _media.ExtractPieceAsync(flac, offset, Math.Max(seconds, 0.1), wav, stop.Token).ConfigureAwait(false); }
             catch (ClipperException ex) { throw new ClipperException(ErrorCodes.PreparationFailed, ex.Detail, ClipperException.Arg("reason", "audio"), ex); }
 
-            var transcript = await _preparer.TranscribeAsync(wav, PreparationLanguage(source, item), seconds,
-                p => PrepareProgress(job, PreparationState.Transcribing, p), stop.Token).ConfigureAwait(false);
-            var split = VoiceRules.Split(transcript);
+            var language = PreparationLanguage(source, item);
+            var transcript = stored is not null ? null : await _preparer.TranscribeAsync(wav, language, seconds,
+                p => PrepareProgress(job, PreparationState.Transcribing, p * 0.5), stop.Token).ConfigureAwait(false);
+            var unknown = language is null;
+            language = transcript?.Language ?? stored?.Language ?? language;
+            // D312: what was left without words is transcribed again without the voice detector. The words of every segment count as
+            // heard, also the ones too short to make a phrase.
+            var known = transcript?.Segments.SelectMany(s => s.Words).ToList() ?? stored!.Phrases.SelectMany(p => p.Phrase.Words!).ToList();
+            var windows = SecondPass.Windows(known, seconds);
+            IReadOnlyList<SplitPhrase> second = [];
+            var secondDone = true;
+            if (windows.Count > 0)
+                try
+                {
+                    // Where nothing was heard, the language of the first pass is a guess on silence.
+                    unknown &= known.Count == 0;
+                    var heard = await _preparer.TranscribeWindowsAsync(wav, unknown ? null : language, seconds, windows,
+                        p => PrepareProgress(job, PreparationState.Transcribing, stored is null ? 0.5 + p * 0.5 : p), stop.Token).ConfigureAwait(false);
+                    second = SecondPass.Phrases(heard, known);
+                    if (unknown && second.Count > 0) language = heard.Language ?? language;
+                }
+                catch (ClipperException ex) when (!job.SecondPassOnly && FailedBefore(job.ItemId, identity))
+                {
+                    // A new file that fails again is prepared with what was heard, and gets its second pass when it is extracted again.
+                    secondDone = false;
+                    SafeLog(DiagnosticLevels.Error, ex.Code, ex.Args, ex.ToString());
+                }
+            // The phrases whose voice is still to be looked at: all of them, or the second pass's.
+            var split = (transcript is null ? [] : VoiceRules.Split(transcript)).Concat(second).ToList();
+            var firstCount = split.Count - second.Count;
 
             PrepareProgress(job, PreparationState.AnalyzingVoices, 0);
             // One fingerprint per phrase long enough, plus its first and last 1.8 s when it is long, to
@@ -280,16 +321,30 @@ public sealed partial class ClipperEngine
             var vectors = await _preparer.EmbedAsync(wav, spans, p => PrepareProgress(job, PreparationState.AnalyzingVoices, p * 0.9), stop.Token).ConfigureAwait(false);
 
             // S5 (D96): AST's windows for the special sounds, found later by extraction.
-            SoundWindowsRecord? sounds = null;
-            if (_soundDetector is not null)
+            var sounds = stored?.Sounds;
+            if (sounds is null && _soundDetector is not null)
             {
                 PrepareProgress(job, PreparationState.DetectingSounds, 0);
                 var detected = await _soundDetector.DetectAsync(wav, seconds, p => PrepareProgress(job, PreparationState.DetectingSounds, p), stop.Token).ConfigureAwait(false);
                 sounds = new SoundWindowsRecord(job.ItemId, detected.WindowSeconds, detected.HopSeconds, (long)Math.Round(offset * 1000), detected.Columns, detected.Rows);
             }
 
-            var records = BuildPhrases(item, split, spanOf, vectors, offset, out var speechMs, out var share, out var words);
-            var preparation = new PreparationRecord(job.ItemId, identity, PreparationState.Prepared, null, null, transcript.Language ?? PreparationLanguage(source, item),
+            var prepared = split.Select((phrase, i) =>
+            {
+                if (!spanOf.TryGetValue(i, out var at)) return new PreparedPhrase(phrase, null, false);
+                var unstable = at.Head >= 0 && vectors[at.Head] is { } head && vectors[at.Tail] is { } tail && VoiceMath.Dot(head, tail) < VoiceRules.StableMinimum;
+                return new PreparedPhrase(phrase, vectors[at.Main], unstable);
+            }).ToList();
+            // D312: and of the second pass, only where the sound model hears speech.
+            if (sounds is not null)
+            {
+                var speech = sounds.Column("speech");
+                prepared = prepared.Where((p, i) => i < firstCount || SecondPass.Spoken(p.Phrase, sounds.WindowSeconds, sounds.HopSeconds, speech, sounds.Rows)).ToList();
+            }
+            var added = prepared.Count - firstCount;
+            prepared = [.. (stored?.Phrases ?? []).Concat(prepared).OrderBy(p => p.Phrase.Start)];
+            var records = BuildPhrases(item, prepared, offset, out var speechMs, out var share, out var words);
+            var preparation = new PreparationRecord(job.ItemId, identity, PreparationState.Prepared, null, null, language,
                 speechMs, share, _time.GetUtcNow());
             lock (_sync)
             {
@@ -299,7 +354,16 @@ public sealed partial class ClipperEngine
                 var currentSource = now.Sources.FirstOrDefault(s => s.Id == job.SourceId);
                 var currentItem = now.Items.FirstOrDefault(i => i.Id == job.ItemId);
                 if (currentSource is null || currentItem is null || PreparationIdentity(currentSource, currentItem) != identity) throw new OperationCanceledException();
+                if (job.SecondPassOnly)
+                {
+                    // The style of its phrases may have been worked out meanwhile (D234).
+                    var styles = (ProjectStore.ReadPhrases(folder, [job.ItemId]).GetValueOrDefault(job.ItemId) ?? []).Where(p => p.Style is not null).ToDictionary(p => p.Id, p => p.Style);
+                    records = records.Select(r => styles.TryGetValue(r.Id, out var style) ? r with { Style = style } : r).ToList();
+                    // An earlier Clipper may have extracted it without this: it was asked to be extracted with it.
+                    if (added > 0) ProjectStore.ClearExtraction(folder, job.ItemId);
+                }
                 ProjectStore.SavePreparation(folder, preparation, records, words, sounds);
+                if (secondDone) SecondPassDone(folder, preparation);
                 // Inside the lock, so extraction never reads recognition built on the previous preparation (review 17).
                 InvalidateRecognition();
             }
@@ -318,6 +382,7 @@ public sealed partial class ClipperEngine
             {
                 ["name"] = item.Name, ["phrases"] = records.Count.ToString(CultureInfo.InvariantCulture),
                 ["share"] = share.ToString("0.00", CultureInfo.InvariantCulture),
+                ["second"] = added.ToString(CultureInfo.InvariantCulture),
             });
         }
         catch (OperationCanceledException)
@@ -364,7 +429,9 @@ public sealed partial class ClipperEngine
                 }
                 try
                 {
-                    lock (_sync)
+                    // D312: a file that was already prepared stays as it was, and is extracted without its second pass.
+                    if (job.SecondPassOnly) lock (_sync) SecondPassGivenUp(ProjectFolder(job.ProjectId), job.ItemId);
+                    else lock (_sync)
                         ProjectStore.SavePreparationFailure(ProjectFolder(job.ProjectId), new PreparationRecord(job.ItemId, identity, PreparationState.Failed,
                             code == ErrorCodes.Unexpected ? ErrorCodes.PreparationFailed : code, args, null, 0, 0, _time.GetUtcNow()));
                 }
@@ -389,6 +456,7 @@ public sealed partial class ClipperEngine
                 _prepareItem = null;
                 _prepareSource = null;
                 _prepareIdentity = null;
+                _prepareSecondPass = false;
             }
             try { if (Directory.Exists(work)) Directory.Delete(work, recursive: true); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
@@ -397,25 +465,18 @@ public sealed partial class ClipperEngine
         }
     }
 
+    /// <summary>Whether this preparation of the file is its second try.</summary>
+    bool FailedBefore(Guid itemId, string? identity)
+    {
+        lock (_prepareSync) return _prepareAttempts.TryGetValue(itemId, out var before) && before.Identity == identity && before.Count > 0;
+    }
+
     /// <summary>The phrases of a prepared file: their ids, fingerprints, mixed-voice marks, voice groups
     /// and sample order. Times move from the prepared range to the whole audio copy.</summary>
-    static List<PhraseRecord> BuildPhrases(SourceItemRecord item, IReadOnlyList<SplitPhrase> split, IReadOnlyDictionary<int, (int Main, int Head, int Tail)> spanOf,
-        IReadOnlyList<float[]?> vectors, double offset, out long speechMs, out double share, out Dictionary<string, IReadOnlyList<PhraseWord>> words)
+    static List<PhraseRecord> BuildPhrases(SourceItemRecord item, IReadOnlyList<PreparedPhrase> phrases, double offset, out long speechMs, out double share,
+        out Dictionary<string, IReadOnlyList<PhraseWord>> words)
     {
         words = [];
-        var phrases = new List<(SplitPhrase Phrase, float[]? Vector, bool Unstable)>();
-        for (var i = 0; i < split.Count; i++)
-        {
-            float[]? vector = null;
-            var unstable = false;
-            if (spanOf.TryGetValue(i, out var spans))
-            {
-                vector = vectors[spans.Main];
-                if (spans.Head >= 0 && vectors[spans.Head] is { } head && vectors[spans.Tail] is { } tail)
-                    unstable = VoiceMath.Dot(head, tail) < VoiceRules.StableMinimum;
-            }
-            phrases.Add((split[i], vector, unstable));
-        }
         var withVector = phrases.Select((p, i) => (p, i)).Where(x => x.p.Vector is not null).ToList();
         var groups = VoiceGrouping.Group(withVector.Select(x => x.p.Vector!).ToList());
         var groupOf = new Dictionary<int, int>();
@@ -429,7 +490,7 @@ public sealed partial class ClipperEngine
         var seen = new HashSet<string>();
         for (var i = 0; i < phrases.Count; i++)
         {
-            var (phrase, vector, unstable) = phrases[i];
+            var (phrase, vector, unstable, style) = phrases[i];
             var startMs = (long)Math.Round((phrase.Start + offset) * 1000);
             var endMs = (long)Math.Round((phrase.End + offset) * 1000);
             var id = VoiceRules.PhraseId(item.AudioSha256 ?? item.Id.ToString("N"), startMs, endMs);
@@ -438,7 +499,7 @@ public sealed partial class ClipperEngine
             words[id] = (phrase.Words ?? []).Select(w => new PhraseWord((long)Math.Round((w.Start + offset) * 1000), (long)Math.Round((w.End + offset) * 1000),
                 w.Text, w.Probability)).ToList();
             records.Add(new PhraseRecord(id, item.Id, startMs, endMs, phrase.Text, phrase.Quality, vector, unstable,
-                groupOf.TryGetValue(i, out var group) ? group : null, rankOf.TryGetValue(i, out var rank) ? rank : null));
+                groupOf.TryGetValue(i, out var group) ? group : null, rankOf.TryGetValue(i, out var rank) ? rank : null, style));
         }
         speechMs = records.Sum(r => r.DurationMs);
         return records;

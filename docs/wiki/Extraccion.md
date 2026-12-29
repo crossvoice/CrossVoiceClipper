@@ -43,6 +43,8 @@ Una vez pulsado **Extraer**, las fuentes que añadas después, o que terminen de
 
 Los cambios que hagas después en Voces o en las categorías no vuelven a extraer una fuente por sí solos. Para aplicarlos a una fuente, usa **Volver a extraer** en su fila: sustituye sus clips dudosos y conserva los publicados. Una fuente que falla muestra **Reintentar**.
 
+**Volver a extraer** también busca frases que se habían escapado, en las fuentes preparadas con la versión 1.2.0 o una anterior: antes de extraer, Clipper escucha otra vez los tramos que se quedaron sin palabras. Tus respuestas en Voces se conservan. Se hace una sola vez por fuente; las que añadas ahora ya lo llevan.
+
 ## Frases compuestas
 
 ![La fila Frases compuestas después de los archivos](images/155A-composition-es.png)

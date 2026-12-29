@@ -189,6 +189,15 @@ public sealed partial class ClipperEngine
         _pausedPreparation = null;
     }
 
+    /// <summary>What a pause had stopped, or a file asked for its second pass (D312), goes on.</summary>
+    void KickPaused(Guid projectId)
+    {
+        RaiseSources(projectId);
+        KickAcquisition();
+        KickPreparation();
+        KickStyle();
+    }
+
     /// <summary>A file shown «En pausa» (178 B): the work is paused and the file still had to be copied or have its language detected,
     /// or its preparation was the one «Pausar» stopped.</summary>
     bool PausedItem(Guid projectId, SourceItemRecord item, bool paused) =>

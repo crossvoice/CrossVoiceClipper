@@ -3961,7 +3961,7 @@ The README had no picture, and a link to the repository was shared with GitHub's
 
 Alternatives considered: the clips cut out of an audio's wave (263 B), without the lines themselves; the icon, the name and one line (263 C),
 the easiest to read in a small card and the one that explains least.
-## D310 · 2026-12-25 · The model classifies several requests at the same time
+## D311 · 2026-12-25 · The model classifies several requests at the same time
 
 Extracting a series of 753 episodes was going to take about 24 hours, and 95 % of that was the language model classifying lines, one request after another, with the card at half its power.
 
@@ -3972,3 +3972,19 @@ Extracting a series of 753 episodes was going to take about 24 hours, and 95 % o
 
 Alternatives considered: more lines in each request, which saves 8 % at most, since nearly all the time goes in writing the answers, and mixes more lines in one reading; eight requests together, a little faster (2.4 times instead of 2) but with
 half the room for each; asking no reason for the lines without a category, which changes how the model decides and would need its own measurement.
+
+## D312 · 2026-12-27 · What was left without words is listened to again
+
+In my project of 57 films, lines I know are not in any clip, not even in doubt. The transcription's voice detector had left them out, so nobody heard them: in six films with subtitles, one sentence in five is not in the transcript.
+
+- **Every preparation listens again** to the stretches without words, without that detector, and keeps only what passes three rules: the model is sure of the words, the sound model hears someone speak there, and it is not a scrap of a
+  sentence already written.
+- **I accept some invented or misheard lines** in exchange: about three in four of the added ones match the subtitles, against five in six of the first pass.
+- **Nothing is prepared or extracted again because of the update.** A file prepared before gets the second pass with «Volver a extraer», and only what is new is worked out: its phrases, my answers and its published clips stay.
+- **The projects keep their format,** so 1.2.0 can open them afterwards.
+
+It closes what stayed open in S9: that version of the idea would have prepared every file of every project again.
+
+Alternatives considered: a lower threshold in the voice detector, which recovers 24 to 53 of the 160 sentences lost in Gran Torino, where listening
+to the gaps recovers 91 before the rules; each stretch transcribed by itself, without the speech around it, with less recovered and more made
+up; a button of its own for the second pass, one more thing to know about when «Volver a extraer» is already what I use when I miss clips.

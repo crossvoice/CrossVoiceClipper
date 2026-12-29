@@ -1,6 +1,16 @@
 # Project state
 
-## Candidate `paralelo` · the extraction classifies four requests at the same time (D310) · 2026-12-25 · not tried by hand yet
+## Candidate `segunda-pasada` · what was left without words is listened to again (D312) · 2026-12-27 · not tried by hand yet
+
+For Windows, in place of `paralelo`: the same, with a second pass of the transcription over the stretches without words (Technical Architecture §53). The format of the projects is the same, so 1.2.0 can open them afterwards.
+
+- **What I have to do:** a project prepared before stays as it is until «Volver a extraer», for a file, a character or the whole Library. The files added now have the second pass from the start.
+- **Measured** in nine films with subtitles (EXPERIMENT_LOG, 2026-12-27): it recovers 37 % of the sentences the first pass lost, and three in four of the phrases it adds match the subtitles.
+- **Live-executed on a copy of my project,** with Gran Torino: 34 s more, 200 phrases added, the 1,769 it had unchanged, and 19 to 21 clips in doubt with lines that were lost.
+- **Fixture-tested:** 687 of the 694 checks of the Engine suite, and the other 7 are for the other system; and the 61 web checks of the pages it shows in.
+- **Not checked:** by hand; a whole project extracted again; sources in other languages; Linux.
+
+## Candidate `paralelo` · the extraction classifies four requests at the same time (D311) · replaced by `segunda-pasada` · 2026-12-25
 
 For Windows, 1.2.0 with this change (Technical Architecture §52) and the two corrections made after it. The model, its instructions and the format of the projects are the same, so 1.2.0 can open them afterwards.
 

@@ -329,7 +329,7 @@ public sealed partial class ClipperEngine
     static bool KeepsSetting(string key, DuplicateParts parts) => key switch
     {
         ProjectStore.KeyNoiseReduction or LevelKey or CompositionKey => parts.Settings,
-        WorkPausedKey or RateKey => parts.Sources,
+        WorkPausedKey or RateKey or SecondPassKey => parts.Sources,
         _ when key.StartsWith(RemovedFilesPrefix, StringComparison.Ordinal) => parts.Sources,
         _ when key.StartsWith("export_", StringComparison.Ordinal) => false,
         _ when key.StartsWith(WordKindsPrefix, StringComparison.Ordinal) => parts.Voices,

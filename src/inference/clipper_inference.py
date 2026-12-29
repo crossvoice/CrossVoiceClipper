@@ -289,14 +289,26 @@ def detect_language(request):
 def transcribe(request):
     """S4 preparation: the words of a file and their times, with the prototype's settings
     (batched large-v3-turbo with its VAD, beam 5, no conditioning on earlier text). The Host
-    splits the words into phrases. Progress lines carry the request's id while it runs."""
+    splits the words into phrases. Progress lines carry the request's id while it runs.
+
+    D312: with «windows» (seconds), only those stretches are transcribed, without the voice detector: the Host asks for the ones
+    left without words, and keeps of the answer only what passes its rules."""
     audio = read_wav(request["wav"])
     duration = max(len(audio) / SAMPLE_RATE, 0.001)
     from faster_whisper import BatchedInferencePipeline
 
     runner = BatchedInferencePipeline(model=whisper_model())
+    windows = request.get("windows")
+    if windows is None:
+        only = {"vad_filter": True}
+    else:
+        spans = [{"start": max(0.0, float(start)), "end": min(duration, float(end))} for start, end in windows]
+        spans = [span for span in spans if span["end"] > span["start"]]
+        if not spans:
+            return {"language": request.get("language"), "duration": round(duration, 3), "segments": []}
+        only = {"vad_filter": False, "clip_timestamps": spans}
     segments, info = runner.transcribe(audio, language=request.get("language"), task="transcribe", batch_size=8, beam_size=5,
-                                       word_timestamps=True, vad_filter=True, condition_on_previous_text=False)
+                                       word_timestamps=True, condition_on_previous_text=False, **only)
     result, last = [], 0.0
     for segment in segments:
         words = [{"start": round(float(w.start), 3), "end": round(float(w.end), 3), "word": w.word,

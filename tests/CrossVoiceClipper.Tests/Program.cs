@@ -116,6 +116,8 @@ if (args.Length >= 5 && args[0] == "--live-orders") return await LiveOrders.RunA
 if (args.Length >= 5 && args[0] == "--live-transcribe") return await LiveLook.TranscribeAsync(args[1], args[2], args[3], args[4..]);
 // «--live-extract-copy store data evidence project [context=N] [resume=N]» extracts what a copied project has left, timed, with its clips to compare.
 if (args.Length >= 5 && args[0] == "--live-extract-copy") return await LiveExtractCopy.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
+// Live check of D312 on a copy: a file prepared before the second pass is extracted again; store, data copy, evidence folder, project, file.
+if (args.Length >= 6 && args[0] == "--live-second-pass") return await LiveSecondPass.RunAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();
@@ -136,6 +138,8 @@ VoiceStyleTests.Register(runner);
 // N2 (163 A): «Vídeo del momento».
 MomentTests.Register(runner);
 ExtractionTests.Register(runner);
+// D312: the second pass over what was left without words.
+SecondPassTests.Register(runner);
 EditingTests.Register(runner);
 ExportTests.Register(runner);
 // D251 (180 A): one loudness for the clips.

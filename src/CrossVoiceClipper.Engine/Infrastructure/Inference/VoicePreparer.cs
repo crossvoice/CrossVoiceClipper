@@ -12,6 +12,10 @@ internal interface IVoicePreparer
     bool Ready { get; }
     /// <summary>The words of a 16 kHz mono WAV and their times, in seconds from its start.</summary>
     Task<Transcript> TranscribeAsync(string wav, string? language, double seconds, Action<double> progress, CancellationToken cancellation);
+    /// <summary>D312: the words of the stretches given, transcribed without the voice detector (<see cref="SecondPass"/>). A preparer
+    /// that has no second pass finds none.</summary>
+    Task<Transcript> TranscribeWindowsAsync(string wav, string? language, double seconds, IReadOnlyList<(double Start, double End)> windows,
+        Action<double> progress, CancellationToken cancellation) => Task.FromResult(new Transcript(language, seconds, []));
     /// <summary>One L2-normalised fingerprint per span of the WAV (seconds), or null for a span too short.</summary>
     Task<IReadOnlyList<float[]?>> EmbedAsync(string wav, IReadOnlyList<(double Start, double End)> spans, Action<double> progress, CancellationToken cancellation);
 }
@@ -22,9 +26,19 @@ internal sealed class InferenceVoicePreparer(Func<bool> ready, InferenceHost hos
 {
     public bool Ready => ready();
 
-    public async Task<Transcript> TranscribeAsync(string wav, string? language, double seconds, Action<double> progress, CancellationToken cancellation)
+    public Task<Transcript> TranscribeAsync(string wav, string? language, double seconds, Action<double> progress, CancellationToken cancellation) =>
+        TranscribeAsync(new JsonObject { ["op"] = "transcribe", ["wav"] = wav, ["language"] = language }, seconds, progress, cancellation);
+
+    public Task<Transcript> TranscribeWindowsAsync(string wav, string? language, double seconds, IReadOnlyList<(double Start, double End)> windows,
+        Action<double> progress, CancellationToken cancellation) =>
+        TranscribeAsync(new JsonObject
+        {
+            ["op"] = "transcribe", ["wav"] = wav, ["language"] = language,
+            ["windows"] = new JsonArray([.. windows.Select(w => (JsonNode)new JsonArray(Math.Round(w.Start, 3), Math.Round(w.End, 3)))]),
+        }, seconds, progress, cancellation);
+
+    async Task<Transcript> TranscribeAsync(JsonObject request, double seconds, Action<double> progress, CancellationToken cancellation)
     {
-        var request = new JsonObject { ["op"] = "transcribe", ["wav"] = wav, ["language"] = language };
         var timeout = TimeSpan.FromMinutes(5) + TimeSpan.FromSeconds(seconds * 1.5);
         var reply = await host.RequestAsync(request, ErrorCodes.PreparationFailed, timeout, cancellation, progress).ConfigureAwait(false);
         var segments = new List<TranscriptSegment>();

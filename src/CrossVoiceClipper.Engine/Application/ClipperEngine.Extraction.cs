@@ -362,6 +362,7 @@ public sealed partial class ClipperEngine
             var data = ProjectStore.ReadSources(folder);
             var preparations = ProjectStore.ReadPreparations(folder).ToDictionary(p => p.ItemId);
             var extractions = ProjectStore.ReadExtractions(folder).ToDictionary(e => e.ItemId);
+            var secondPass = ReadSecondPass(folder).Asked;
             var now = Environment.TickCount64;
             foreach (var source in data.Sources)
             foreach (var item in Visible(data, source.Id))
@@ -369,6 +370,8 @@ public sealed partial class ClipperEngine
                 if (item.State != SourceItemState.Ready || item.AudioFile is null) continue;
                 if (!preparations.TryGetValue(item.Id, out var preparation) || preparation.State != PreparationState.Prepared || !IsCurrent(source, item, preparation)) continue;
                 if (extractions.TryGetValue(item.Id, out var extraction) && extraction.Identity == ExtractionIdentity(source, item)) continue;
+                // D312: its second pass goes first.
+                if (secondPass.Contains(item.Id)) continue;
                 long until;
                 lock (_extractSync) until = _extractRetryAfter.GetValueOrDefault(item.Id);
                 if (until > now)
@@ -691,6 +694,8 @@ public sealed partial class ClipperEngine
                 var currentItem = data.Items.FirstOrDefault(i => i.Id == job.ItemId);
                 if (currentSource is null || currentItem is null || ExtractionIdentity(currentSource, currentItem) != identity) throw new OperationCanceledException();
                 if (ReadRun(folder) == ExtractionRun.Stopped) throw new OperationCanceledException();
+                // D312: it is extracted again with the lines of its second pass.
+                if (PreparedAgain(folder, preparation)) throw new OperationCanceledException();
                 // D226: a character added to (or a whole extraction asked for) this file meanwhile: it starts again.
                 var scopes = ReadReextractScopes(folder);
                 var scopeNow = scopes.TryGetValue(item.Id, out var s) && s.Identity == identity ? s.Voices.ToHashSet() : null;
@@ -1321,8 +1326,9 @@ public sealed partial class ClipperEngine
             lock (_extractSync) (runningItem, runningStage, runningPercent) = (_extractProject == projectId ? _extractItem : null, _extractStage, _extractPercent);
             var startedUtc = ProjectStore.ReadSetting(folder, "extraction_started_utc") is { } text
                 && DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var utc) ? utc : (DateTimeOffset?)null;
+            var secondPass = SecondPassWaiting(folder);
             var items = new List<ExtractionItemDto>();
-            int published = 0, pending = 0, prepared = 0, extracted = 0;
+            int published = 0, pending = 0, prepared = 0, usable = 0, extracted = 0;
             long remainingSpeech = 0;
             // M2 (178 B): the banner's sources work: the files the project uses, and whether any is still to be copied or prepared.
             int files = 0;
@@ -1331,9 +1337,9 @@ public sealed partial class ClipperEngine
             foreach (var item in Visible(data, source.Id))
             {
                 files++;
-                if (sourcesBusy || item.State == SourceItemState.Failed || r.Current.Contains(item.Id)) continue;
+                if (sourcesBusy || item.State == SourceItemState.Failed || r.Current.Contains(item.Id) && !secondPass.Contains(item.Id)) continue;
                 sourcesBusy = item.State != SourceItemState.Ready
-                    || PreparationOf(projectId, source, item, r.Preparation(item.Id), true).State is not (PreparationState.Failed or PreparationState.Prepared);
+                    || PreparationOf(projectId, source, item, r.Preparation(item.Id), true, secondPass.Contains(item.Id)).State is not (PreparationState.Failed or PreparationState.Prepared);
             }
             foreach (var source in data.Sources)
             foreach (var item in Visible(data, source.Id))
@@ -1345,17 +1351,18 @@ public sealed partial class ClipperEngine
                 ExtractionStage stage;
                 int? percent = null;
                 if (runningItem == item.Id) { stage = runningStage; percent = runningPercent; }
-                else if (!current)
+                else if (!current || !done && secondPass.Contains(item.Id))
                 {
                     stage = ExtractionStage.Preparing;
                     // 61 A: the Preparar line fills with the preparation's own progress.
-                    var (state, preparing, _) = PreparationOf(projectId, source, item, r.Preparation(item.Id), true);
+                    var (state, preparing, _) = PreparationOf(projectId, source, item, r.Preparation(item.Id), true, secondPass.Contains(item.Id));
                     // Null while it waits for its turn: 61 A says it is queued for preparation.
                     percent = state is PreparationState.Transcribing or PreparationState.AnalyzingVoices or PreparationState.DetectingSounds ? preparing ?? 0 : null;
                 }
                 else if (done) stage = extraction!.Stage;
                 else stage = ExtractionStage.Queued;
-                if (current) prepared++;
+                if (current) usable++;
+                if (current && !secondPass.Contains(item.Id)) prepared++;
                 if (done && extraction!.Stage == ExtractionStage.Done) extracted++;
                 // The clips as they are now, from the clips table (review 13).
                 var (itemPublished, itemPending) = counts.GetValueOrDefault(item.Id);
@@ -1381,7 +1388,7 @@ public sealed partial class ClipperEngine
             if (gpu is not null && !GpuRequirement.IsUsable(gpu.Status)) blocked = "noGpu";
             // The audio models and FFmpeg, and the active language model when the real one classifies.
             else if (!_clipAudio.Ready || _classifier is LlmClipClassifier && ListLlms().FirstOrDefault(l => l.Active)?.State != PackageState.Ready) blocked = "noModels";
-            else if (prepared == 0) blocked = "noPrepared";
+            else if (usable == 0) blocked = "noPrepared";
             else if (!voices.Any(v => v.Recognized)) blocked = "noVoices";
             // The active language model did not load (s8.1), until another model, a load that works, «Extraer» or
             // «Reanudar».
@@ -1417,6 +1424,7 @@ public sealed partial class ClipperEngine
             ProjectStore.WriteSetting(folder, WorkedKey, "0");
             Log(DiagnosticLevels.Info, EventCodes.ExtractionStarted, ClipperException.Arg("project", projectId.ToString("D")));
         }
+        KickPaused(projectId);
         // The GPU does one thing at a time: while a Compositor request runs, the extraction waits paused and the request resumes it.
         if (HeldByComposer(projectId) || HeldByDraft(projectId)) return PauseExtraction(projectId);
         RaiseExtraction(projectId);
@@ -1468,6 +1476,8 @@ public sealed partial class ClipperEngine
             ProjectStore.WriteSetting(folder, ExtractionKey, null);
             Log(DiagnosticLevels.Info, EventCodes.ExtractionCancelled, ClipperException.Arg("project", projectId.ToString("D")));
         }
+        CancelSecondPass(projectId);
+        RaiseSources(projectId);
         StopExtractionJob(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
@@ -1532,6 +1542,7 @@ public sealed partial class ClipperEngine
             if (ProjectStore.ReadSources(folder).Items.All(i => i.Id != itemId))
                 throw new ClipperException(ErrorCodes.SourceNotFound, itemId.ToString("D"), ClipperException.Arg("id", itemId.ToString("D")));
             ProjectStore.ClearExtraction(folder, itemId);
+            AskSecondPass(folder, id => id == itemId);
             // D226: the whole file, not only a character's part.
             var scopes = ReadReextractScopes(folder);
             if (scopes.Remove(itemId)) WriteReextractScopes(folder, scopes);
@@ -1544,6 +1555,8 @@ public sealed partial class ClipperEngine
             }
         }
         RaiseExtraction(projectId);
+        RaiseSources(projectId);
+        KickPreparation();
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);
     }

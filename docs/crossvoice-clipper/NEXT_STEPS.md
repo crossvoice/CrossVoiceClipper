@@ -10,7 +10,7 @@ All product decisions for the first version are taken and the plan is settled
 | Item | Slice |
 | --- | --- |
 | Measure the audio models and the language model together on an 8 GB card, and test the graphics card choice on a PC with two compatible cards (S4 built both, measured on an RTX 5090 only); a known limit of the first version (D202) | after the first version |
-| Voices much quieter than the others can be lost by transcription (S4 measurement). S5 measured FFmpeg's `dynaudnorm` before transcription: it recovers voices 12–20 dB quieter but, with a 20 dB gap, loses words of the normal voice ([report](reports/S5-MEASUREMENT-20261119.md) §6); a second transcription pass only over spans with no words could keep both, not measured. Not done in S9: it changes the preparation, so every file of every project would be prepared again; it needs its own measurement first and a decision | after S9 |
+| The second pass (D312) is measured in English only; a source in another language, and how many of the added phrases in it are made up, are not. A line it recovers can still be misheard («Thank you, Brodery.» for «Thank you, Padre.») | after 1.2.0 |
 | Qualify the minimum GPU (D62) on an NVIDIA RTX 3070; a card below the floor is now warned (D174), with Turing assumed to work and Pascal refused, both inferred from the libraries, not run; a known limit of the first version (D202) | after the first version |
 | AMD support, once CTranslate2 with ROCm on Windows matures and covers recent Radeon cards (D64) | after the first version |
 | AMD on Linux: ROCm with PyTorch and CTranslate2 with HIP, likely before AMD on Windows ([audit](reports/LINUX-WEB-GUI-AUDIT-20261207.md) §1), when an AMD card at the floor is available | after the first version |
