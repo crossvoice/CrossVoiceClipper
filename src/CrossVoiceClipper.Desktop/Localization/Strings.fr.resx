@@ -2047,12 +2047,12 @@ Vos extraits.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Aucune phrase n’a pu être composée pour {voice} dans {category} ; nouvel essai quand il y aura de nouveaux mots</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Une phrase composée est passée dans la Bibliothèque</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Composition automatique</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Compose des phrases pour chaque personnage et chaque catégorie à la fin de l’extraction ; elles arrivent dans la Bibliothèque comme douteuses. Chaque projet peut le modifier.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>À la fin de l’extraction, relie des phrases que chaque personnage dit dans une même scène pour en faire de nouvelles, destinées à ses catégories ; elles arrivent dans la Bibliothèque comme douteuses. Chaque projet peut le modifier.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Activée</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Désactivée</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Composition</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Composition automatique</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Compose des phrases pour chaque personnage et chaque catégorie à la fin de l’extraction ; elles arrivent dans la Bibliothèque comme douteuses.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>À la fin de l’extraction, relie des phrases que chaque personnage dit dans une même scène pour en faire de nouvelles, destinées à ses catégories ; elles arrivent dans la Bibliothèque comme douteuses.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Comme dans Paramètres ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>activée</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>désactivée</value></data>
@@ -2200,7 +2200,6 @@ Vos extraits.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Déjà proposée, rejetée ou retirée</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Trop longue</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Presque identique à une autre</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Ne correspond pas à sa catégorie</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Inutile : assez de phrases cette fois</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Bords</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Faites glisser les bords bleus ; quand vous relâchez, la phrase est remontée. « Avec contexte » permet d’allonger le morceau jusqu’à 0,5 s de chaque côté.</value></data>
@@ -3689,4 +3688,20 @@ Vos extraits.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Vous pouvez déjà extraire ; les autres s’améliorent encore avec plus de réponses.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Harmoniser le timbre des extraits</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Les extraits d’un même personnage se ressemblent davantage, dans la Bibliothèque et une fois exportés, quand ils viennent de scènes différentes, l’une aiguë et l’autre sourde. L’écho d’une pièce n’est pas supprimé. L’audio d’origine ne change pas : une fois l’option désactivée, les extraits sonnent de nouveau comme lors de leur découpage.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>reliée par une pause</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>reliée à l’intérieur de « {word} »</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Se lit comme une seule phrase</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Correspond à cette catégorie</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Ne correspond à aucune catégorie</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Trop de bruit derrière la voix</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Le raccord s’entendrait</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>À la réécoute, elle ne dit pas cela</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Supprimer l’écho de la pièce dans les extraits</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Les extraits découpés à partir de maintenant ont un son plus sec, comme enregistrés de près, et ceux de lieux différents se ressemblent donc davantage. Ceux que vous avez déjà ne changent pas. La première fois, un modèle de 118 MB est téléchargé.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Son modèle n’est pas encore sur ce PC. En attendant, les extraits sont découpés avec leur écho. Le téléchargement se trouve dans Modèles.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Écho de la pièce</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Supprime l’écho de la pièce dans les extraits</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Seulement ce qui peut être monté : {whole} phrases entières, {runs} segments, {joined} reliées</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>reliées d’abord</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Ajoutée à l’inventaire du Compositeur</value></data>
 </root>

@@ -135,6 +135,17 @@ public sealed partial class ClipperEngine
 
     public ProcessingSettingsDto SetProcessingSettings(ProcessingSettingsDto value)
     {
+        var echoWasOn = RemoveEchoOn();
+        var stored = StoreProcessingSettings(value);
+        if (value.RemoveEcho && !echoWasOn) FetchEchoModel();
+        if (!value.RemoveEcho && echoWasOn) LeaveEchoModel();
+        // The Models page lists the option's model only while it is on.
+        if (value.RemoveEcho != echoWasOn) RaiseModelsChanged();
+        return stored;
+    }
+
+    ProcessingSettingsDto StoreProcessingSettings(ProcessingSettingsDto value)
+    {
         lock (_sync)
         {
             static void Range(bool ok, string what)
@@ -150,6 +161,7 @@ public sealed partial class ClipperEngine
                 (AppStore.KeyNoiseReduction, value.NoiseReduction ? "true" : "false"),
                 (AppStore.KeyLevelVolume, value.LevelVolume ? "true" : "false"),
                 (AppStore.KeyEvenTone, value.EvenTone ? "true" : "false"),
+                (AppStore.KeyRemoveEcho, value.RemoveEcho ? "true" : "false"),
                 (AppStore.KeyVoiceMinSimilarity, Math.Round(value.VoiceMinSimilarity, 2).ToString("0.00", invariant)),
                 (AppStore.KeyVoiceMargin, Math.Round(value.VoiceMargin, 2).ToString("0.00", invariant)),
                 (AppStore.KeyClipMaxSeconds, value.ClipMaxSeconds.ToString(invariant)),
@@ -198,7 +210,7 @@ public sealed partial class ClipperEngine
             int.TryParse(_app.Get(AppStore.KeyCompositionPerCategory), NumberStyles.Integer, invariant, out var perCategory)
                 ? Math.Max(ProcessingLimits.CompositionPerCategoryLow, perCategory) : ProcessingLimits.DefaultCompositionPerCategory,
             _app.Get(AppStore.KeyLevelVolume) is { } level ? level == "true" : ProcessingLimits.DefaultLevelVolume,
-            EvenToneOn());
+            EvenToneOn(), RemoveEchoOn());
     }
 
     /// <summary>The template proposed for the next project: the last one used, while it still

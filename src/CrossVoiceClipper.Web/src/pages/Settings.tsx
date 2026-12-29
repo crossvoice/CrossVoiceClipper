@@ -15,6 +15,8 @@ import {
 import { FolderBrowser } from '../files/FolderBrowser';
 import { errorHelp, errorTitle, plural, setLanguage, t, tf, useLanguage, type Language } from '../i18n';
 import { Icon } from '../icons';
+import { useModels } from '../models/state';
+import { echoMissing } from '../models/view';
 import { useConnection, useHostEvents } from '../live';
 import { ChangeLibraryDialog } from './ChangeLibraryDialog';
 import { LicensesDialog } from '../licenses/LicensesDialog';
@@ -33,7 +35,7 @@ const defaults: ProcessingSettingsDto = {
   noiseReduction: ProcessingLimits.DefaultNoiseReduction, voiceMinSimilarity: ProcessingLimits.DefaultMinSimilarity,
   voiceMargin: ProcessingLimits.DefaultMargin, clipMaxSeconds: ProcessingLimits.DefaultClipMaxSeconds,
   composition: ProcessingLimits.DefaultComposition, composerNoticeSeen: false, compositionPerCategory: ProcessingLimits.DefaultCompositionPerCategory,
-  levelVolume: ProcessingLimits.DefaultLevelVolume, evenTone: ProcessingLimits.DefaultEvenTone,
+  levelVolume: ProcessingLimits.DefaultLevelVolume, evenTone: ProcessingLimits.DefaultEvenTone, removeEcho: ProcessingLimits.DefaultRemoveEcho,
 };
 
 /** The step whose two values match, or null for custom values (VoiceStrictness.Match). */
@@ -46,12 +48,13 @@ const keepSeen = (value: ProcessingSettingsDto, shown: ProcessingSettingsDto): P
   shown.composerNoticeSeen && !value.composerNoticeSeen ? { ...value, composerNoticeSeen: true } : value;
 
 const same = (a: ProcessingSettingsDto, b: ProcessingSettingsDto) =>
-  a.noiseReduction === b.noiseReduction && a.levelVolume === b.levelVolume && a.evenTone === b.evenTone && a.composition === b.composition && a.compositionPerCategory === b.compositionPerCategory && a.voiceMinSimilarity === b.voiceMinSimilarity && a.voiceMargin === b.voiceMargin && a.clipMaxSeconds === b.clipMaxSeconds;
+  a.noiseReduction === b.noiseReduction && a.levelVolume === b.levelVolume && a.evenTone === b.evenTone && a.removeEcho === b.removeEcho && a.composition === b.composition && a.compositionPerCategory === b.compositionPerCategory && a.voiceMinSimilarity === b.voiceMinSimilarity && a.voiceMargin === b.voiceMargin && a.clipMaxSeconds === b.clipMaxSeconds;
 
 export function Settings() {
   const language = useLanguage();
   const shell = useShell();
   const { generation } = useConnection();
+  const echoWaits = echoMissing(useModels().dto);
   const [library, setLibrary] = useState<LibraryDto | null>(null);
   const [processing, setProcessingState] = useState<ProcessingSettingsDto>(defaults);
   const [customize, setCustomize] = useState(false);
@@ -235,6 +238,21 @@ export function Settings() {
               <input type="checkbox" checked={processing.evenTone} onChange={e => change({ ...current.current, evenTone: e.target.checked })} data-testid="SettingsEvenTone" />
               <span className="track" aria-hidden="true" />
               <span>{t(processing.evenTone ? 'Settings.Level.On' : 'Settings.Level.Off')}</span>
+            </label>
+          </div>
+          <div className="divider" style={{ margin: 0 }} />
+          {/* D318: the room's echo, next to the tone and off by default; a note while its model is not on the PC. */}
+          <div className="setting-row">
+            <Icon name="echo" size={20} color="var(--accent)" />
+            <div>
+              <div className="strong">{t('Settings.Echo.Title')}</div>
+              <div className="small secondary" style={{ marginTop: 3 }}>{t('Settings.Echo.Text')}</div>
+              {echoWaits && <div className="small" style={{ marginTop: 3, color: 'var(--warning)' }} data-testid="SettingsEchoWaiting">{t('Settings.Echo.Waiting')}</div>}
+            </div>
+            <label className="toggle-row">
+              <input type="checkbox" checked={processing.removeEcho} onChange={e => change({ ...current.current, removeEcho: e.target.checked })} data-testid="SettingsRemoveEcho" />
+              <span className="track" aria-hidden="true" />
+              <span>{t(processing.removeEcho ? 'Settings.Level.On' : 'Settings.Level.Off')}</span>
             </label>
           </div>
           <div className="divider" style={{ margin: 0 }} />

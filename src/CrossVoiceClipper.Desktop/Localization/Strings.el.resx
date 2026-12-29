@@ -1988,12 +1988,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Δεν ήταν δυνατή η σύνθεση φράσεων για τον χαρακτήρα {voice} στην κατηγορία {category}· θα γίνει νέα προσπάθεια όταν υπάρξουν νέες λέξεις</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Μια συντεθειμένη φράση πέρασε στη Βιβλιοθήκη</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Αυτόματη σύνθεση</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Συνθέτει φράσεις για κάθε χαρακτήρα και κατηγορία όταν τελειώνει η εξόρυξη· φτάνουν στη Βιβλιοθήκη ως αμφίβολες. Κάθε έργο μπορεί να το αλλάξει.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Όταν τελειώνει η εξόρυξη, ενώνει προτάσεις που λέει κάθε χαρακτήρας στην ίδια σκηνή σε νέες φράσεις για τις κατηγορίες του· φτάνουν στη Βιβλιοθήκη ως αμφίβολες. Κάθε έργο μπορεί να το αλλάξει.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Ενεργή</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Ανενεργή</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Σύνθεση</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Αυτόματη σύνθεση</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Συνθέτει φράσεις για κάθε χαρακτήρα και κατηγορία όταν τελειώνει η εξόρυξη· φτάνουν στη Βιβλιοθήκη ως αμφίβολες.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Όταν τελειώνει η εξόρυξη, ενώνει προτάσεις που λέει κάθε χαρακτήρας στην ίδια σκηνή σε νέες φράσεις για τις κατηγορίες του· φτάνουν στη Βιβλιοθήκη ως αμφίβολες.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Όπως στις Ρυθμίσεις ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>ενεργή</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>ανενεργή</value></data>
@@ -2137,7 +2137,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Έχει ήδη προταθεί, απορριφθεί ή αφαιρεθεί</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Πολύ μεγάλη</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Σχεδόν ίδια με άλλη</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Δεν ταιριάζει στην κατηγορία της</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Δεν χρειάστηκε: υπήρχαν ήδη αρκετές φράσεις</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Άκρα</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Σύρετε τα μπλε άκρα· όταν τα αφήσετε, η φράση μοντάρεται ξανά. Το «Με πλαίσιο» επιτρέπει στο κομμάτι να μεγαλώσει έως 0,5 δευτ. προς κάθε πλευρά.</value></data>
@@ -3506,4 +3505,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Μπορείτε ήδη να κάνετε εξόρυξη· οι υπόλοιποι βελτιώνονται ακόμη με περισσότερες απαντήσεις.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Εξίσωση της χροιάς των κλιπ</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Τα κλιπ του ίδιου χαρακτήρα ακούγονται πιο όμοια στη Βιβλιοθήκη και κατά την εξαγωγή όταν προέρχονται από διαφορετικές σκηνές, άλλες πιο λεπτές και άλλες πιο μπάσες. Δεν αφαιρεί την ηχώ του χώρου. Ο αρχικός ήχος δεν αλλάζει: αν το απενεργοποιήσετε, τα κλιπ ακούγονται ξανά όπως κόπηκαν.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>ενωμένη με παύση</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>ενωμένη μέσα στο «{word}»</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Διαβάζεται σαν μία φράση</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Ταιριάζει σε αυτή την κατηγορία</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Δεν ταιριάζει σε καμία κατηγορία</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Πολύς θόρυβος πίσω από τη φωνή</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Η ένωση θα ακουγόταν</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Όταν ακούγεται ξανά, δεν λέει αυτό</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Αφαίρεση της ηχούς του χώρου από τα κλιπ</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Τα κλιπ που κόβονται από εδώ και πέρα ακούγονται πιο στεγνά, σαν ηχογραφημένα από κοντά, οπότε μοιάζουν περισσότερο όσα είναι από διαφορετικά μέρη. Αυτά που έχετε ήδη δεν αλλάζουν. Την πρώτη φορά γίνεται λήψη ενός μοντέλου 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Το μοντέλο της δεν είναι ακόμη σε αυτό το PC. Μέχρι τότε τα κλιπ κόβονται με την ηχώ τους. Η λήψη είναι στα Μοντέλα.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Ηχώ του χώρου</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Αφαιρεί την ηχώ του χώρου από τα κλιπ</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Μόνο ό,τι μπορεί να μονταριστεί: {whole} ολόκληρες φράσεις, {runs} τμήματα, {joined} ενωμένες</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>πρώτα οι ενωμένες</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Προστέθηκε στο ρεπερτόριο του Συνθέτη</value></data>
 </root>

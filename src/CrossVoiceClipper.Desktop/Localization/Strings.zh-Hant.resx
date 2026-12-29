@@ -1929,12 +1929,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>無法為 {voice} 在 {category} 中組出語句；有新詞語時會再試一次</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>一個組出的語句已加入資料庫</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>自動組句</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>擷取結束時，為每個角色和類別組出語句；這些語句會以存疑狀態進入資料庫。每個專案都可以變更此設定。</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>擷取結束時，將每個角色在同一場景中說的句子接成適合其類別的新語句；這些語句會以存疑狀態進入資料庫。每個專案都可以變更此設定。</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>開啟</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>關閉</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>組句</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>自動組句</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>擷取結束時，為每個角色和類別組出語句；這些語句會以存疑狀態進入資料庫。</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>擷取結束時，將每個角色在同一場景中說的句子接成適合其類別的新語句；這些語句會以存疑狀態進入資料庫。</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>依照設定（{state}）</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>開啟</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>關閉</value></data>
@@ -2074,7 +2074,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>已提議過、已拒絕或已移除</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>太長</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>和另一句幾乎相同</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>不符合其類別</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>不需要：這次語句已足夠</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>邊界</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>拖曳藍色邊界；放開後，語句會重新拼接。「含上下文」可讓該段向兩側各延長最多 0.5 秒。</value></data>
@@ -3323,4 +3322,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>現在就可以擷取；其餘角色有更多回答後還會更好。</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>統一片段音色</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>同一角色的片段即使來自不同場景，有的聲音單薄，有的聲音沉悶，在「資料庫」中播放及匯出時聽起來也會更加相近。它不會去除房間的回音。原始音訊不會改變：關閉後，片段會恢復為剪下時的原樣。</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>以停頓銜接</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>在「{word}」內銜接</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>讀起來像一句話</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>符合此類別</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>不符合任何類別</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>語音背後的雜音太大</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>會聽出銜接處</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>重新聆聽時，說的不是這句</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>去除片段中的房間回音</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>從現在起剪下的片段聽起來殘響更少，像近距離錄製的一樣，因此來自不同地點的片段會更加相近。已有的片段不會改變。首次使用時會下載一個 118 MB 的模型。</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>它的模型尚未下載到這部電腦。在此之前，剪下的片段會保留回音。可在「模型」中查看下載。</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>房間回音</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>去除片段中的房間回音</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>只顯示可拼接的內容：{whole} 個完整語句、{runs} 個段落、{joined} 個銜接句</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>銜接句優先</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>已加入組句器的詞彙清單</value></data>
 </root>

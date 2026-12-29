@@ -385,6 +385,9 @@ export class ClipDraft {
    * one was cleaned). */
   get hearsCleaned() { return this.clip.cleaned || this.joined?.cleaned === true; }
 
+  /** D318: with the option on, a clip somebody speaks in is saved without the room's echo, cleaned or not. */
+  get hearsNoEcho() { return this.clip.kind === 'Speech' && this.host.library()?.removesEcho === true; }
+
   /** What «Escuchar» plays, from where the playhead is drawn (where a click put it, or the trim's start; my rule of 2026-12-22): the
    * master while nothing changed and no context shows, from the playhead; otherwise the audio copy from the playhead to the end of the
    * clip (or of what is shown when the playhead is past it). */

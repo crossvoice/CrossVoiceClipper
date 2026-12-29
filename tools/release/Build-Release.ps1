@@ -110,7 +110,7 @@ try {
             foreach ($file in @('LICENSE', 'NOTICE', 'src\CrossVoiceClipper.Desktop\THIRD-PARTY-NOTICES.txt', 'tools\icon\crossvoice-clipper.png')) {
                 Copy-Item -LiteralPath (Join-Path $root $file) -Destination $linux
             }
-            foreach ($required in @('install.sh', 'uninstall.sh', 'README.txt', 'VERSION', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'crossvoice-clipper.png', 'host\CrossVoiceClipper.Host', 'host\libe_sqlite3.so', 'host\inference\clipper_inference.py', 'host\inference\mossformer2_se\LICENSE', 'host\web\index.html', 'host\source\clipper-source.zip')) {
+            foreach ($required in @('install.sh', 'uninstall.sh', 'README.txt', 'VERSION', 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'crossvoice-clipper.png', 'host\CrossVoiceClipper.Host', 'host\libe_sqlite3.so', 'host\inference\clipper_inference.py', 'host\inference\scene_joins.py', 'host\inference\bs_roformer\LICENSE', 'host\inference\mossformer2_se\LICENSE', 'host\web\index.html', 'host\source\clipper-source.zip')) {
                 if (-not (Test-Path -LiteralPath (Join-Path $linux $required))) { throw "missing from the Linux package: $required" }
             }
             $mtime = & git -C $root log -1 --format=%ct
@@ -142,7 +142,7 @@ try {
     # I1: every language's catalog beside the program (the «es», «de»… satellite folders).
     $satellites = Get-ChildItem -LiteralPath (Join-Path $root 'src\CrossVoiceClipper.Desktop\Localization') -Filter 'Strings.*.resx' |
         ForEach-Object { ($_.BaseName -replace '^Strings\.', '') + '\CrossVoiceClipper.Desktop.resources.dll' }
-    foreach ($required in @($satellites) + @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'source\clipper-source.zip', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll')) {
+    foreach ($required in @($satellites) + @('CrossVoiceClipper.Desktop.exe', 'CrossVoiceClipper.Host.exe', 'e_sqlite3.dll', 'THIRD-PARTY-NOTICES.txt', 'LICENSE', 'NOTICE', 'inference\clipper_inference.py', 'inference\scene_joins.py', 'inference\bs_roformer\LICENSE', 'inference\mossformer2_se\LICENSE', 'web\index.html', 'source\clipper-source.zip', 'vcruntime\msvcp140.dll', 'vcruntime\vcomp140.dll')) {
         if (-not (Test-Path -LiteralPath (Join-Path $AppDir $required))) { throw "missing from the program: $required" }
     }
 

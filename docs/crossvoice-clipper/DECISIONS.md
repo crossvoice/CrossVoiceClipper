@@ -4046,3 +4046,54 @@ mine with and without the correction, one beside the other, and I want it.
 
 Alternatives considered: matching each clip to its scene and not to itself, which measured no better and needs every phrase of the file; choosing in the Compositor pieces that already sound alike, which only helps the third of the pieces with
 another take; a radio effect over everything, which hides the differences by making every clip worse; doing it when a clip is cut, which would need extracting again to undo it.
+
+## D317 · 2026-12-28 · Composed lines are joined inside one scene
+
+The lines Clipper composed at the end of an extraction were made of loose pieces from any episode, and they sound like a construction: «I simply respect (pause) the way (pause) you do it.» I listened to the same lines with the takes that match best, with pauses that follow what is said, with the pitch brought closer and with
+one room for all, and none flows. What gives a line away is the change from one sample to the next, and almost every join crossed episodes. Joined inside one scene, ten of eleven sound right.
+
+- **What it does.** The automatic composition only joins two parts a character said in one scene, where the two sound alike. Two joins: two whole sentences with the character's own pause between them, and two sentences that share a word, changed from one to the other inside it.
+- **The model reads, it no longer writes.** Clipper looks for the possible lines and compares their sound; the language model keeps the ones that make sense and gives them a category; one it finds none for takes the category its own phrase already has. Before it wrote with loose pieces, and nothing of how they sound entered in it.
+- **What is left out:** a part said over loud noise, a join that would be heard, and a line that, listened to again, no longer says its words.
+- **The lines I already have stay.** «Volver a componer» replaces the pending ones, as before; it can be asked for while the pass composes or is paused too, and in pause it goes on by itself (2026-12-29).
+- **The Compositor does not change:** a line I type, or ask for, needs words that may not be in one scene, so it is still made of loose pieces.
+- **What it costs:** lines are shorter, of two parts, and a joke that needs five fragments is only for the Compositor. A project made of single-line audio files has no scenes, and gets no automatic lines.
+
+Alternatives considered: whole phrases of different scenes, which still change room and mood at the join; bringing pitch and room closer, which sounds worse; only the join with a pause, which leaves out half of the lines, and the ones where I cannot find the join.
+
+## D318 · 2026-12-28 · «Quitar el eco de la sala en los clips», a setting, off by default
+
+D316 brings the tone of the clips closer and leaves the room. A local model takes the room out without spoiling the voice. On the clips I heard the difference is small, and it is one more thing that makes two clips alike.
+
+- **A switch in Ajustes → Procesado, off by default,** one for every project.
+- **Its model is downloaded only when I turn it on** (118 MB): who does not use it does not carry it.
+- **It works when a clip is cut,** before the noise reduction: it applies from then on, and the clips I have do not change.
+- **On without its model yet,** clips are cut with their echo and Ajustes says so; an extraction does not wait for it.
+
+Alternatives considered: doing it when a clip is played or exported, as D316 does, which would need the model and the card for each one; including it in the audio package, 118 MB for everyone for something off by default.
+
+## D319 · 2026-12-29 · The lines joined inside a scene are part of the Compositor's inventory
+
+D317 leaves hundreds of joined lines unmade that read well and sound well, only because no category of the project takes them. The Compositor has no categories, and its inventory was only made of the runs between two pauses.
+
+- **They are added to the inventory that is there,** in «Frases», as rows like the others, with ▶ and +. A small mark under the line says how it is joined, and they can be put first. No new screen.
+- **Which ones:** the ones the Library has already, and every other that reads well and passes the same checks of noise, join and words. A line I rejected or removed is not offered.
+- **In a line I type** one is a single piece with its own sound, never cut nor joined again; it has no other takes nor edges to drag. Alone, it goes to the Library as it is.
+- **What it costs:** the automatic composition takes longer and the project takes more room, since each line is made and listened to beforehand. They are only there with automatic composition on.
+- **«Volver a componer» makes them again** too, except the ones a line of mine in the Library uses. A project already finished makes the ones it lacks when it is opened, without reading its lines again.
+- **«Proponer» does not use them:** the model still writes with loose pieces.
+
+Alternatives considered: making each line when ▶ is pressed, which takes no room but offers lines that turn out not to work; a separate tab for them, one more place to look in for the same thing.
+
+## D320 · 2026-12-29 · Joined lines of up to four parts, and with a word said alone
+
+Listening to the lines of `escena.2`, all of them had two parts, always of sentences, and the joins themselves are the best so far. The same joins can go on to a third part, and a character also says words alone («Absolutely.», «Understand?») that fit before or after a sentence of the same scene.
+
+- **From two to four parts.** A sentence entered by one join is left by the next, inside a word or with a pause. Everything of D317 applies to the whole line: one scene, and every part like all the others in tone, pitch, loudness and background, also the ones that do not touch.
+- **A word said alone** can go before, after or between sentences. Not one left hanging («I...»).
+- **Read twice.** With more joins there are more places to break: the language model's score lets through one broken line in four among those of three parts. They need 8 instead of 7, and a second reading, line by line and sentence by sentence, that has to be sure.
+- **Their own place in the queue,** so they take none from the lines of two parts: up to 600 more for the model to read of each character, and 200 with a word said alone.
+- **One order of the same words.** «Understand? His car is parked out front. He'll know what it's about.» works in three orders; the one that reads best is made.
+- **Everything goes to the inventory,** and to the Library what a category takes, as in D319. A project with no voice category active had no joined lines at all; now it has them, in the inventory alone.
+
+Alternatives considered: five parts, which on two characters gave four different lines, one of them in six orders; lines of loose words alone, of which a whole series has two possible ones, both over noise; a middle part that is only the word both share, which tells nothing new.

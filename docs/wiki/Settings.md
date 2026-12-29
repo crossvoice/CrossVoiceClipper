@@ -24,7 +24,7 @@ After you change it, the next export writes the files again with the new volume 
 
 Makes the clips of one character sound more alike when you listen to them in the Library and when you export them. Each scene colours a voice its own way: thin and sharp in one, deep and boomy in another. Clipper measures each clip's tone and brings it, with an equalizer, closer to the character's usual tone. In a composed line it does so piece by piece. It is **Off** by default and applies to every project.
 
-- It does not remove the echo of a room, nor turn a whisper into a shout.
+- It does not remove the echo of a room (the setting below is for that), nor turn a whisper into a shout.
 - A very short clip is corrected less, because it says little about how its scene sounds.
 - The character needs at least five phrases of a second or more. Special sounds, such as a laugh, stay as they are.
 - Each clip's original audio does not change: with it off they sound again as they were cut.
@@ -32,13 +32,21 @@ Makes the clips of one character sound more alike when you listen to them in the
 
 The first time you play or export a character, Clipper takes a moment to measure its tone. After you turn it on or off, the next export writes the files again under the same names.
 
+### Remove the room's echo from clips
+
+Clips cut from now on sound drier, as if recorded up close, so those from different places sound more alike. It is **Off** by default and applies to every project.
+
+- The first time you turn it on, Clipper downloads its model (118 MB). Until it is on your PC, clips are cut with their echo; the download is in **Models**.
+- It works when a clip is cut: when extracting, when you move a clip's edges and in the lines composed from then on. The clips you already have do not change. To make the automatic ones again without echo, use **Extract the whole Library again** (see [The Library](The-Library)); **Extract again** on a single source makes its doubtful clips again and keeps the published ones.
+- The difference is usually small. The more the room rings, the clearer it is.
+
 ### Automatic composition
 
-Composes new lines for each character and category when an extraction ends, from runs of words the character really said between pauses. They reach the Library as doubtful and are always marked as composed (see [The Compositor](The-Compositor)). It is **Off** by default, and each project can follow it or change it (see below). The first time you turn it on, Clipper explains what composed lines are before you go on.
+Composes new lines for each character and category when an extraction ends, by joining parts the character said in one same scene that sound alike. They reach the Library as doubtful and are always marked as composed (see [The Compositor](The-Compositor)). It is **Off** by default, and each project can follow it or change it (see below). The first time you turn it on, Clipper explains what composed lines are before you go on.
 
 ### Lines per category
 
-The most composed lines for each character and category, while the model keeps finding new ones. At least 3; 100 by default. It is available only with automatic composition on, and it also sets how many lines a request in the Compositor proposes.
+The most composed lines for each character and category. At least 3; 100 by default. It is available only with automatic composition on, and it also sets how many lines a request in the Compositor proposes.
 
 ### Strictness when recognizing a voice
 

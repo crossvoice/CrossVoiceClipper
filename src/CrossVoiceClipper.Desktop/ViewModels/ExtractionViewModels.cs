@@ -375,8 +375,8 @@ public sealed record ComposerConsoleLine(string Text, string Outcome, int? Score
     public string OutcomeText => Loc.Text("Composer.Outcome." + Outcome);
     public Brush OutcomeBrush => VoiceText.BrushOf(Outcome switch
     {
-        ComposeOutcomes.Used => "Clipper.Active",
-        ComposeOutcomes.NotFit or ComposeOutcomes.LowScore => "Clipper.Warning",
+        ComposeOutcomes.Used or ComposeOutcomes.Inventory => "Clipper.Active",
+        ComposeOutcomes.LowScore or ComposeOutcomes.Noisy or ComposeOutcomes.Join or ComposeOutcomes.Heard => "Clipper.Warning",
         ComposeOutcomes.Idea => "Clipper.Secondary",
         _ => "Clipper.Muted",
     });
@@ -786,8 +786,9 @@ public sealed class ExtractionViewModel : ObservableObject
         Raise(nameof(ComposerConsoleTrimmed));
     }
 
-    /// <summary>D217: «Volver a componer» while the pass is not running, once it has lines of its own pending or is done.</summary>
-    public bool ShowRecompose => !FilesPending && Composition is { Stage: CompositionStage.Waiting or CompositionStage.Done } c && (c.PendingPass > 0 || c.Stage == CompositionStage.Done);
+    /// <summary>D217: «Volver a componer» once every file is done and the pass has lines of its own pending or is done; also while it composes or is
+    /// paused, or the lines of an earlier Clipper could only be replaced after composing beside them.</summary>
+    public bool ShowRecompose => !FilesPending && Composition is { Enabled: true } c && (c.PendingPass > 0 || c.Stage == CompositionStage.Done);
 
     /// <summary>Asks first, for every character or one («De quién»); the dialog runs the call and shows its failure in place.</summary>
     async Task RecomposeAsync()

@@ -1988,12 +1988,12 @@ Saját klipjeid.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>{voice}: nem sikerült mondatot komponálni a(z) {category} kategóriában; újra megpróbálja, ha lesznek új szavak</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Egy komponált mondat a Könyvtárba került</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automatikus komponálás</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>A kinyerés végén minden karakterhez és kategóriához mondatokat komponál; ezek kétesként kerülnek a Könyvtárba. Projektenként módosítható.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>A kinyerés végén az egyes karakterek ugyanabban a jelenetben elhangzó mondatait új mondatokká fűzi össze a kategóriáikhoz; ezek kétesként kerülnek a Könyvtárba. Projektenként módosítható.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Bekapcsolva</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Kikapcsolva</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Komponálás</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automatikus komponálás</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>A kinyerés végén minden karakterhez és kategóriához mondatokat komponál; ezek kétesként kerülnek a Könyvtárba.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>A kinyerés végén az egyes karakterek ugyanabban a jelenetben elhangzó mondatait új mondatokká fűzi össze a kategóriáikhoz; ezek kétesként kerülnek a Könyvtárba.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>A Beállítások szerint ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>bekapcsolva</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>kikapcsolva</value></data>
@@ -2137,7 +2137,6 @@ Saját klipjeid.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Már javasolt, elutasított vagy eltávolított</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Túl hosszú</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Majdnem ugyanaz, mint egy másik</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Nem illik a kategóriájába</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Nem kellett: ezúttal volt elég mondat</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Szélek</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Húzd a kék széleket; amikor elengeded, a mondat újra összevágódik. A „Kontextussal” mindkét irányban legfeljebb 0,5 s-mal engedi megnyúlni a darabot.</value></data>
@@ -3506,4 +3505,20 @@ Saját klipjeid.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Már kinyerheted a klipeket; a többi karakter további válaszokkal még javul.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Klipek hangszínének kiegyenlítése</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Ugyanannak a szereplőnek a klipjei jobban hasonlítanak egymásra a Könyvtárban és exportáláskor is, ha különböző jelenetekből valók, az egyik vékony, a másik dübörgő hangú. A helyiség visszhangját nem távolítja el. Az eredeti hanganyag nem változik: kikapcsolva a klipek újra úgy szólnak, ahogy kivágták őket.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>szünettel összefűzve</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>összefűzve ezen belül: „{word}”</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Egyetlen mondatként olvasható</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Illik ebbe a kategóriába</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Egyik kategóriába sem illik</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Túl sok zaj van a hang mögött</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Hallatszana az illesztés</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Újra meghallgatva nem ezt mondja</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>A helyiség visszhangjának eltávolítása a klipekből</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>A mostantól kivágott klipek szárazabban szólnak, mintha közelről vették volna fel őket, így a különböző helyekről származók jobban hasonlítanak egymásra. A már meglévők nem változnak. Első alkalommal letölt egy 118 MB-os modellt.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Az ehhez szükséges modell még nincs ezen a gépen. Addig a klipek visszhanggal együtt készülnek. A letöltés a Modellek oldalon látható.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>A helyiség visszhangja</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Eltávolítja a helyiség visszhangját a klipekből</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Csak ami összevágható: {whole} teljes mondat, {runs} szakasz, {joined} összefűzött</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>összefűzöttek elöl</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Bekerült a Komponáló szókészletébe</value></data>
 </root>

@@ -71,13 +71,8 @@ public sealed partial class ClipperEngine
             try
             {
                 DeleteHistory(folder, dropped);
-                // As when it is rejected: the character and category of a composed line are composed again, without it.
-                var tried = ReadTried(folder);
-                if (composed.Count(c => c.VoiceId is { } v && c.CategoryId is { } k && tried.Remove(CellKey(v, k))) > 0)
-                {
-                    ProjectStore.WriteSetting(folder, CompositionTriedKey, JsonSerializer.Serialize(tried));
-                    again = true;
-                }
+                // As when it is rejected: the scenes of a composed line's character are looked at again, without it.
+                foreach (var voice in composed.Select(c => c.VoiceId).OfType<Guid>().Distinct()) again |= ReopenPass(folder, voice);
             }
             catch (Exception ex) when (ex is ClipperException or IOException or UnauthorizedAccessException or JsonException)
             {

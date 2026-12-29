@@ -44,6 +44,7 @@ sealed partial class Renderer
             Attach(new MainWindow { DataContext = _shell });
             var id = (await Client.CreateProjectAsync("Patrulla Galáctica", "game-communication")).Id;
             await CheckBelowAsync((await Client.CreateProjectAsync("Estación Boreal", "game-communication")).Id);
+            await CheckSceneLinesAsync((await Client.CreateProjectAsync("Taller", "game-communication")).Id);
             await CheckOrderAsync(id);
         }
         finally
@@ -146,6 +147,48 @@ sealed partial class Renderer
             if (request.Method != HttpMethod.Post || !path.Contains("/clips/") || !(path.EndsWith("/save") || path.EndsWith("/reject"))) return await base.SendAsync(request, cancellation);
             return new HttpResponseMessage(HttpStatusCode.OK) { Content = JsonContent.Create(await Answer.Task.WaitAsync(cancellation), options: HostClient.Json) };
         }
+    }
+
+    /// <summary>D317: the detail of a line joined inside one scene, with a pause and inside a word: its second part says how it is joined, and
+    /// neither has other takes nor edges to move.</summary>
+    async Task CheckSceneLinesAsync(Guid id)
+    {
+        var project = await ProjectTabAsync(id, p => p.IsLibraryTab = true);
+        var library = project.Library;
+        library.AudioSource = (_, _, length, _) => Task.FromResult(new byte[Math.Max(0, length) * 96]);
+        library.CopyAudio = (_, _, length, _) => Task.FromResult(new byte[Math.Max(0, length) * 96]);
+        var (voice, item) = (Guid.NewGuid(), Guid.NewGuid());
+        ComposedPieceDto Piece(long start, long end, string text, string context, string? join) => new(item, "S01E01", "Temporada 1", start, end, text, context, false, 0,
+            [new ComposedTakeDto(item, "S01E01", start, end, context)], text.ToLowerInvariant(), join);
+        ClipDto Line(string clip, string text, params ComposedPieceDto[] pieces) => new(clip, Guid.Empty, "", "", ClipKind.Speech, 0, 3200, text, null, voice, "Kael", false,
+            "yes", "Sí", null, ClipState.Pending, [], "Qwen", true, 3200, DateTimeOffset.UnixEpoch) { Composed = true, Pieces = pieces };
+        List<ClipDto> clips =
+        [
+            Line("scene-pause", "Apaga el motor. Nadie sale de aquí.", Piece(61_000, 62_300, "Apaga el motor.", "Apaga el motor.", null),
+                Piece(74_000, 75_500, "Nadie sale de aquí.", "Nadie sale de aquí.", "pause")),
+            Line("scene-word", "Quiero la nave lista antes de comer.", Piece(80_000, 81_100, "Quiero la", "Quiero la llave.", null),
+                Piece(92_000, 94_000, "nave lista antes de comer.", "Dejad la nave lista antes de comer.", "word")),
+        ];
+        library.Apply(new ClipLibraryDto(id, 2, 0, 2, clips, [new ClipOptionDto(voice.ToString("D"), "Kael", 2)], [new ClipOptionDto("yes", "Sí", 2)], Revision: 100, Composed: 2,
+            CategoryChoices: [new ClipCategoryChoiceDto("yes", "Sí", "speech")]));
+        foreach (var language in new[] { Languages.Spanish, Languages.English })
+        {
+            Loc.Instance.SetLanguage(language);
+            foreach (var row in library.Rows.ToList())
+            {
+                library.Selected = row;
+                await Settle(400);
+                var pieces = library.Detail!.Pieces;
+                var join = row.Id == "scene-pause" ? Loc.Text("Clips.Composed.JoinPause") : Loc.Format("Clips.Composed.JoinWord", ("word", "nave"));
+                if (pieces.Count != 2 || pieces[1].TakeText != join || pieces.Any(p => p.HasEdges || p.HasTakes))
+                    _problems.Add($"D317 ({language}): {row.Id}: {string.Join(" | ", pieces.Select(p => p.TakeText))}");
+                Shot($"D317-{row.Id}-{language}");
+            }
+        }
+        Loc.Instance.SetLanguage(Languages.Spanish);
+        project.IsSummaryTab = true;
+        _shell.ShowProjects();
+        await Settle(300);
     }
 
     async Task CheckOrderAsync(Guid id)

@@ -2106,12 +2106,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Не удалось скомпоновать фразы для персонажа {voice} в категории {category}; новая попытка — когда появятся новые слова</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Составная фраза отправлена в Библиотеку</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Автоматическая компоновка</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Компонует фразы для каждого персонажа и категории по окончании извлечения; они попадают в Библиотеку как сомнительные. В каждом проекте это можно изменить.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>По окончании извлечения соединяет предложения, которые персонаж произносит в одной сцене, в новые фразы для его категорий; они попадают в Библиотеку как сомнительные. В каждом проекте это можно изменить.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Включено</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Выключено</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Компоновка</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Автоматическая компоновка</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Компонует фразы для каждого персонажа и категории по окончании извлечения; они попадают в Библиотеку как сомнительные.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>По окончании извлечения соединяет предложения, которые персонаж произносит в одной сцене, в новые фразы для его категорий; они попадают в Библиотеку как сомнительные.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Как в настройках ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>включено</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>выключено</value></data>
@@ -2263,7 +2263,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Уже предложена, отклонена или удалена</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Слишком длинная</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Почти как другая</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Не подходит для своей категории</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Не понадобилась: фраз уже хватило</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Края</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Перетаскивайте синие края; когда вы их отпустите, фраза смонтируется заново. «С контекстом» позволяет удлинить фрагмент до 0,5 с в каждую сторону.</value></data>
@@ -3872,4 +3871,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Извлекать уже можно; остальные персонажи ещё улучшатся с новыми ответами.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Выравнивать тембр клипов</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Клипы одного персонажа из разных сцен, где голос звучит то тонко, то гулко, становятся больше похожи друг на друга в Библиотеке и при экспорте. Эхо помещения это не убирает. Исходное аудио не меняется: если отключить, клипы снова будут звучать так, как были вырезаны.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>соединено паузой</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>соединено внутри «{word}»</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Читается как одна фраза</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Подходит к этой категории</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Не подходит ни к одной категории</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Слишком много шума за голосом</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Стык был бы слышен</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>При повторном прослушивании звучит не это</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Убирать эхо помещения из клипов</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Клипы, вырезанные с этого момента, звучат суше, словно записаны вблизи, поэтому клипы из разных мест больше похожи друг на друга. Уже имеющиеся не меняются. В первый раз загружается модель размером 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Модели для этого пока нет на этом компьютере. До тех пор клипы вырезаются вместе с эхом. Загрузка видна в разделе «Модели».</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Эхо помещения</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Убирает эхо помещения из клипов</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Только то, что можно смонтировать: целых фраз — {whole}, участков — {runs}, соединённых — {joined}</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>сначала соединённые</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Добавлено в запас слов Компоновщика</value></data>
 </root>

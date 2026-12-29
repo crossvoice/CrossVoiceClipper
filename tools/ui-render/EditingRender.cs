@@ -74,7 +74,7 @@ sealed partial class Renderer
             lock (asked) asked.Add(start);
             return Task.FromResult(new byte[length * PcmPlayer.Rate / 1000 * 2]);
         };
-        library.CleanAudio = (_, start, length, _) =>
+        library.CleanAudio = (_, start, length, _, _) =>
         {
             lock (asked) cleaned.Add((start, length));
             return Task.FromResult(new byte[length * PcmPlayer.Rate / 1000 * 2]);

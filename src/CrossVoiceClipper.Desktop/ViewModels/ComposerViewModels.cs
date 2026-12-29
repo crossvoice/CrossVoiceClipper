@@ -82,9 +82,10 @@ public sealed class PieceRow : ObservableObject
     readonly IPieceOwner _owner;
     int _take;
 
-    public PieceRow(IPieceOwner owner, int index, ComposedPieceDto piece)
+    public PieceRow(IPieceOwner owner, int index, ComposedPieceDto piece, bool scene = false)
     {
         _owner = owner;
+        IsScene = scene;
         Index = index;
         Piece = piece;
         _take = Math.Clamp(piece.Take, 0, Math.Max(0, piece.Takes.Count - 1));
@@ -319,10 +320,23 @@ public sealed class PieceRow : ObservableObject
 
     public IPieceOwner Owner => _owner;
     public ComposedPieceDto Piece { get; }
+
+    /// <summary>D317: a part of a line joined inside one scene, which is one piece of audio: no other takes, and its edges are not moved.</summary>
+    public bool IsScene { get; }
+    public bool HasEdges => !IsScene;
+
+    /// <summary>«unida con una pausa», «unida dentro de «money»»: how the part joins the one before; nothing for the first one.</summary>
+    public string JoinText => Piece.Join is { } join ? JoinLabel(join, Piece.Text.Trim().Split(' ')[0].TrimEnd('.', ',', ';', ':', '!', '?', '…')) : "";
+
+    public static string JoinLabel(string kind, string? word) =>
+        kind == SceneJoinKinds.Pause ? Loc.Text("Clips.Composed.JoinPause") : Loc.Format("Clips.Composed.JoinWord", ("word", word ?? ""));
+
+    /// <summary>Whether a piece is one of a line joined inside a scene, alone or among others (D319).</summary>
+    public static bool InScene(IReadOnlyList<ComposedPieceDto> pieces, int at) => pieces[at].Join is not null || at + 1 < pieces.Count && pieces[at + 1].Join is not null;
     /// <summary>The piece's takes, cleanest first (as the Host orders them).</summary>
     public IReadOnlyList<TakeRow> Takes { get; }
     public ICommand ToggleReplacementsCommand { get; }
-    public bool CanReplace => _owner.ShowsReplacements;
+    public bool CanReplace => _owner.ShowsReplacements && !IsScene;
 
     /// <summary>«Recambios» open under the row.</summary>
     public bool ShowReplacements
@@ -332,7 +346,7 @@ public sealed class PieceRow : ObservableObject
     }
 
     public bool HasNoReplacements => _replacements && Piece.Takes.Count <= 1;
-    public bool HasClean => Current is not null;
+    public bool HasClean => !IsScene && Current is not null;
     public string CleanText => Loc.Format("Clips.Composed.Clean", ("clean", Current?.Clean ?? 0));
     public int Index { get; }
     public int Number => Index + 1;
@@ -351,7 +365,7 @@ public sealed class PieceRow : ObservableObject
         : Loc.Format("Clips.Composed.PieceSource", ("item", Current?.ItemName ?? Piece.ItemName), ("time", SourceText.Clock(Current?.StartMs ?? Piece.StartMs)),
             ("context", Current?.Context ?? Piece.Context));
     public bool HasTakes => Piece.Takes.Count > 1;
-    public string TakeText => HasTakes ? Loc.Format("Clips.Composed.Take", ("take", _take + 1), ("takes", Piece.Takes.Count)) : Loc.Text("Clips.Composed.OneTake");
+    public string TakeText => IsScene ? JoinText : HasTakes ? Loc.Format("Clips.Composed.Take", ("take", _take + 1), ("takes", Piece.Takes.Count)) : Loc.Text("Clips.Composed.OneTake");
     public ICommand PreviousTakeCommand { get; }
     public ICommand NextTakeCommand { get; }
     public ICommand PlayCommand { get; }
@@ -431,7 +445,8 @@ public sealed class InventoryWord(InventoryWordDto dto, Action<string>? insert =
     public void Relocalize() => Raise(nameof(Tooltip));
 }
 
-/// <summary>D233 (169 A): a run of the inventory's «Frases» tab: its words as said and how long it lasts, ▶ and + (into the line).</summary>
+/// <summary>D233 (169 A): a run of the inventory's «Frases» tab: its words as said and how long it lasts, ▶ and + (into the line). D319: a line joined
+/// inside a scene is one more, and says how it is joined.</summary>
 public sealed class InventoryRun : ObservableObject
 {
     readonly ComposerViewModel _owner;
@@ -447,7 +462,12 @@ public sealed class InventoryRun : ObservableObject
 
     public InventoryRunDto Dto { get; }
     public string Plain { get; }
-    public long DurationMs => Dto.EndMs - Dto.StartMs;
+    public long DurationMs => Dto.Join?.DurationMs ?? Dto.EndMs - Dto.StartMs;
+    public bool IsJoined => Dto.Join is not null;
+    /// <summary>«unida dentro de «the» · unida con una pausa»: each of its joins in order, and one said once (D320).</summary>
+    public string JoinText => Dto.Join is { } join ? string.Join(" · ", join.Places.Select(p => PieceRow.JoinLabel(p.Kind, p.Word)).Distinct()) : "";
+    /// <summary>The run as the Host takes it back: one stretch, or the pieces of a joined line.</summary>
+    public IReadOnlyList<ComposedPieceRef> Refs => Dto.Join?.Pieces ?? [new ComposedPieceRef(Dto.ItemId, Dto.StartMs, Dto.EndMs, Dto.Key)];
     public string Text => Loc.Format("Voices.Quote", ("text", Dto.Text));
     public string Duration => "· " + VoiceText.Seconds(DurationMs);
     public string Key => "run:" + Dto.Key;
@@ -727,7 +747,7 @@ public sealed class ComposerEditor : ObservableObject, IPieceOwner
     void ShowPieces(IReadOnlyList<ComposedPieceDto> pieces)
     {
         Pieces.Clear();
-        for (var i = 0; i < pieces.Count; i++) Pieces.Add(new PieceRow(this, i, pieces[i]));
+        for (var i = 0; i < pieces.Count; i++) Pieces.Add(new PieceRow(this, i, pieces[i], PieceRow.InScene(pieces, i)));
     }
 
     async Task MontageAsync()
@@ -1279,8 +1299,10 @@ public sealed class ComposerViewModel : ObservableObject
 
     public string InventoryTitle => _character is { } c ? Loc.Format("Composer.Inventory.Title", ("voice", c.Name)) : "";
     /// <summary>D233 (169 A): «Solo lo que se puede montar: 882 frases enteras, 2.707 tramos».</summary>
-    public string InventorySummary => _inventory is { } i
-        ? Loc.Format("Composer.Inventory.Usable", ("whole", i.Whole.ToString("N0", Loc.Instance.Culture)), ("runs", i.Runs.ToString("N0", Loc.Instance.Culture)))
+    public string InventorySummary => _inventory is { Joined: > 0 } j
+        ? Loc.Format("Composer.Inventory.UsableJoined", ("whole", j.Whole.ToString("N0", Loc.Instance.Culture)), ("runs", j.Runs.ToString("N0", Loc.Instance.Culture)),
+            ("joined", j.Joined.ToString("N0", Loc.Instance.Culture)))
+        : _inventory is { } i ? Loc.Format("Composer.Inventory.Usable", ("whole", i.Whole.ToString("N0", Loc.Instance.Culture)), ("runs", i.Runs.ToString("N0", Loc.Instance.Culture)))
         : "";
 
     // ------------------------------------------------------------------ D233 (169 A): «Frases» and «Palabras»
@@ -1311,7 +1333,7 @@ public sealed class ComposerViewModel : ObservableObject
         foreach (var name in new[] { nameof(IsPhrasesTab), nameof(IsWordsTab), nameof(SearchHint), nameof(NoMatch) }) Raise(name);
     }
 
-    public string PhrasesTabText => Loc.Format("Composer.Inventory.PhrasesTab", ("count", (_inventory?.Runs ?? 0).ToString("N0", Loc.Instance.Culture)));
+    public string PhrasesTabText => Loc.Format("Composer.Inventory.PhrasesTab", ("count", ((_inventory?.Runs ?? 0) + (_inventory?.Joined ?? 0)).ToString("N0", Loc.Instance.Culture)));
     public string WordsTabText => Loc.Format("Composer.Inventory.WordsTab", ("count", CuttableCount.ToString("N0", Loc.Instance.Culture)));
     public string SearchHint => Loc.Text(_wordsTab ? "Composer.Inventory.SearchWords" : "Composer.Inventory.SearchPhrases");
     int CuttableCount => _inventory?.Words.Count(w => w.Cuttable) ?? 0;
@@ -1332,12 +1354,15 @@ public sealed class ComposerViewModel : ObservableObject
     public bool SortShortest { get => _sort == "shortest"; set { if (value) SetSort("shortest"); } }
     public bool SortLongest { get => _sort == "longest"; set { if (value) SetSort("longest"); } }
     public bool SortAlphabetical { get => _sort == "az"; set { if (value) SetSort("az"); } }
+    /// <summary>D319: offered while the inventory has lines joined inside a scene.</summary>
+    public bool SortJoined { get => _sort == "joined"; set { if (value) SetSort("joined"); } }
+    public bool HasJoined => _inventory is { Joined: > 0 };
 
     void SetSort(string sort)
     {
         if (_sort == sort) return;
         _sort = sort;
-        foreach (var name in new[] { nameof(SortShortest), nameof(SortLongest), nameof(SortAlphabetical) }) Raise(name);
+        foreach (var name in new[] { nameof(SortShortest), nameof(SortLongest), nameof(SortAlphabetical), nameof(SortJoined) }) Raise(name);
         FilterPhrases();
     }
 
@@ -1392,7 +1417,7 @@ public sealed class ComposerViewModel : ObservableObject
         _runs = (inventory.Phrases ?? []).Select(p => new InventoryRun(this, p)).ToList();
         FilterWords();
         FilterPhrases();
-        foreach (var name in new[] { nameof(InventoryTitle), nameof(InventorySummary), nameof(PhrasesTabText), nameof(WordsTabText), nameof(ShowFluentText) }) Raise(name);
+        foreach (var name in new[] { nameof(InventoryTitle), nameof(InventorySummary), nameof(PhrasesTabText), nameof(WordsTabText), nameof(ShowFluentText), nameof(HasJoined) }) Raise(name);
     }
 
     void FilterWords()
@@ -1473,6 +1498,7 @@ public sealed class ComposerViewModel : ObservableObject
         _phrases = (_sort switch
         {
             "longest" => rows.OrderByDescending(r => r.DurationMs).ThenBy(r => r.Dto.Key, StringComparer.Ordinal),
+            "joined" => rows.OrderBy(r => r.IsJoined ? 0 : 1),
             "az" => rows.OrderBy(r => r.Plain, StringComparer.Create(Loc.Instance.Culture, true)),
             _ => rows,
         }).ToList();
@@ -1496,7 +1522,7 @@ public sealed class ComposerViewModel : ObservableObject
 
     /// <summary>D233: ▶ of a run of the inventory.</summary>
     public Task PlayRunAsync(InventoryRun run) => _character is not { } character ? Task.CompletedTask
-        : PlayAsync(run.Key, new ComposerMontageRequest(character.VoiceId, [new ComposedPieceRef(run.Dto.ItemId, run.Dto.StartMs, run.Dto.EndMs, run.Dto.Key)],
+        : PlayAsync(run.Key, new ComposerMontageRequest(character.VoiceId, run.Refs,
             ComposedOrigin.Typed, null), ex => { if (ex is not null) ShowError(ex); });
 
     /// <summary>D233: ▶ of a run offered for a missing word.</summary>

@@ -109,8 +109,9 @@ When you save a trim or split of a clip whose background noise was cleaned, the 
 A composed line carries the **Composed** mark in the table and arrives doubtful, with the reason «Composed: listen to it before publishing it». Its editor shows:
 
 - **Composed line · N pieces**, and whether it was proposed by the model, asked for in the Compositor or written there.
-- Each piece with its source, its time and the phrase it was cut from. The arrows (**Previous take** / **Next take**) change the take, cleanest first, and ▶ plays the piece alone.
-- **Edges** on a piece, to drag its edges on its waveform, as in the Compositor: inwards freely, outwards at most 0.5 s in **With context**. The line is montaged again when you let go.
+- Each piece with its source, its time and the phrase it was cut from. In the ones that come from the Compositor, the arrows (**Previous take** / **Next take**) change the take, cleanest first. ▶ plays the piece alone.
+- In a line of automatic composition, each piece after the first says how it was joined: with a pause, or inside a word. All come from the same scene, so they have no other takes and no edges to drag.
+- **Edges** on a piece of the others, to drag its edges on its waveform, as in the Compositor: inwards freely, outwards at most 0.5 s in **With context**. The line is montaged again when you let go.
 - A reminder that the character never said the whole line, and that it is exported with `composed` in the catalog and `_compuesta` in the name.
 - **Category**: a line sent from the Compositor has none («Composed: choose its category when publishing it»); choose one before **Approve and next**.
 - **Adjust in the Compositor** opens it in the Compositor's editor.

@@ -1988,12 +1988,12 @@ Dina klipp.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Inga fraser kunde komponeras för {voice} i {category}; nytt försök när det finns nya ord</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>En komponerad fras hamnade i biblioteket</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automatisk komposition</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Komponerar fraser för varje rollfigur och kategori när extraheringen är klar; de hamnar i biblioteket som osäkra. Varje projekt kan ändra det.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>När extraheringen är klar fogas meningar som varje rollfigur säger i samma scen ihop till nya fraser för dess kategorier; de hamnar i biblioteket som osäkra. Varje projekt kan ändra det.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>På</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Av</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Komposition</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automatisk komposition</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Komponerar fraser för varje rollfigur och kategori när extraheringen är klar; de hamnar i biblioteket som osäkra.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>När extraheringen är klar fogas meningar som varje rollfigur säger i samma scen ihop till nya fraser för dess kategorier; de hamnar i biblioteket som osäkra.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Som i Inställningar ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>på</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>av</value></data>
@@ -2137,7 +2137,6 @@ Dina klipp.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Redan föreslagen, avvisad eller borttagen</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>För lång</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Nästan likadan som en annan</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Passar inte i sin kategori</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Behövdes inte: det fanns redan tillräckligt med fraser</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Kanter</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Dra i de blå kanterna; när du släpper sätts frasen ihop igen. ”Med sammanhang” låter biten växa upp till 0,5 s åt varje håll.</value></data>
@@ -3506,4 +3505,20 @@ Dina klipp.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Du kan extrahera nu; de andra blir fortfarande bättre med fler svar.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Jämna ut klippens klang</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Klipp med samma karaktär låter mer lika i biblioteket och vid export när de kommer från olika scener, den ena tunn och den andra dov. Ekot i ett rum tas inte bort. Originalljudet ändras inte: när inställningen är av låter klippen åter som när de klipptes.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>hopfogad med en paus</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>hopfogad inuti ”{word}”</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Läses som en enda mening</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Passar i den här kategorin</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Passar inte i någon kategori</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>För mycket brus bakom rösten</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Skarven skulle höras</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Vid omlyssning säger den inte detta</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Ta bort rummets eko från klippen</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Klipp som klipps från och med nu låter torrare, som inspelade på nära håll, så att klipp från olika platser låter mer lika. De du redan har ändras inte. Första gången hämtas en modell på 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Dess modell finns inte på den här datorn ännu. Tills dess klipps klippen med sitt eko. Hämtningen finns under Modeller.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Rummets eko</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Tar bort rummets eko från klippen</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Bara det som kan sättas ihop: {whole} hela fraser, {runs} sekvenser, {joined} hopfogade</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>hopfogade först</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Tillagd i Kompositörens ordförråd</value></data>
 </root>

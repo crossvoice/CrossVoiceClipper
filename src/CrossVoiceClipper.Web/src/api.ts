@@ -289,9 +289,10 @@ export const api = {
   waveform: (id: string, itemId: string, bins: number) => get<WaveformDto>(`projects/${id}/sources/items/${itemId}/waveform?bins=${bins}`),
   sourceAudio: (id: string, itemId: string, start: number, length: number, signal?: AbortSignal) =>
     bytesOf('GET', `projects/${id}/sources/items/${itemId}/audio?start=${Math.round(start)}&length=${Math.round(length)}`, undefined, signal),
-  // A piece of the copy cleaned as a save cleans a clip, in one piece up to two minutes (Technical Architecture §13).
-  cleanAudio: (id: string, itemId: string, start: number, length: number, signal?: AbortSignal) =>
-    bytesOf('GET', `projects/${id}/sources/items/${itemId}/audio?start=${Math.round(start)}&length=${Math.round(length)}&clean=true`, undefined, signal),
+  // A piece of the copy cleaned as a save cleans a clip, or, not <clean>, only without the room's echo (D318), in one piece up to two minutes
+  // (Technical Architecture §13).
+  cleanAudio: (id: string, itemId: string, start: number, length: number, clean: boolean, signal?: AbortSignal) =>
+    bytesOf('GET', `projects/${id}/sources/items/${itemId}/audio?start=${Math.round(start)}&length=${Math.round(length)}&${clean ? 'clean' : 'echo'}=true`, undefined, signal),
   checkLink: (url: string, signal?: AbortSignal) => call<LinkCheckDto>('POST', 'links/check', { url }, signal),
   // M2 (176 D, 177 A): a folder counted before it is added, and why it would be refused.
   checkSourceFolder: (id: string, path: string) => post<SourceFolderCheckDto>(`projects/${id}/sources/folder-check`, { path }),

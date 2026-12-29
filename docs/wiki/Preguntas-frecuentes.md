@@ -33,7 +33,7 @@ Cuando quieras informar de un problema, «Informar en GitHub» copia el diagnós
 
 ## ¿Las frases compuestas van marcadas y se hacen en mi equipo?
 
-Sí a las dos cosas. Una frase compuesta se monta solo con tramos de palabras que el personaje dijo de verdad entre pausas, y siempre va marcada: **Compuesta** en la Biblioteca, `composed` en el catálogo y `_compuesta` en el nombre del archivo. Llega como dudosa y nunca se publica sola. La propone el modelo de lenguaje local en tu equipo; no se envía nada a ningún sitio. No presentes las frases compuestas como cosas que la persona dijo. Consulta [El Compositor](El-Compositor).
+Sí a las dos cosas. Una frase compuesta se monta solo con trozos de lo que el personaje dijo de verdad, y siempre va marcada: **Compuesta** en la Biblioteca, `composed` en el catálogo y `_compuesta` en el nombre del archivo. Llega como dudosa y nunca se publica sola. La propone el modelo de lenguaje local en tu equipo; no se envía nada a ningún sitio. No presentes las frases compuestas como cosas que la persona dijo. Consulta [El Compositor](El-Compositor).
 
 ## ¿En qué idiomas está la interfaz?
 

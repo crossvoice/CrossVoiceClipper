@@ -83,6 +83,19 @@
               <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding EvenTone}" Content="{Binding EvenToneState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsEvenTone"/>
             </ui:ReflowRow>
             <Border Style="{StaticResource Clipper.Divider}"/>
+            <!-- D318: the room's echo, next to the tone and off by default; a note while its model is not on the PC. -->
+            <ui:ReflowRow Style="{StaticResource SettingRow}">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ui:Icon Data="{x:Static ui:Icons.Echo}" Foreground="{DynamicResource Clipper.Accent}" Size="20" HorizontalAlignment="Left"/>
+              <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,24,0">
+                <TextBlock Text="{l:Loc Settings.Echo.Title}" Style="{StaticResource Clipper.Strong}"/>
+                <TextBlock Text="{l:Loc Settings.Echo.Text}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="{l:Loc Settings.Echo.Waiting}" Style="{StaticResource Clipper.SmallSecondary}" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource Clipper.Warning}"
+                           Visibility="{Binding Models.EchoMissing, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="SettingsEchoWaiting"/>
+              </StackPanel>
+              <CheckBox Grid.Column="2" Style="{StaticResource Clipper.Toggle}" IsChecked="{Binding RemoveEcho}" Content="{Binding RemoveEchoState}" VerticalAlignment="Center" AutomationProperties.AutomationId="SettingsRemoveEcho"/>
+            </ui:ReflowRow>
+            <Border Style="{StaticResource Clipper.Divider}"/>
             <!-- N2 (161 A, D212): automatic composition, next to noise reduction and off by default. -->
             <ui:ReflowRow Style="{StaticResource SettingRow}">
               <Grid.ColumnDefinitions><ColumnDefinition Width="42"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>

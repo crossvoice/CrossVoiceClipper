@@ -256,6 +256,17 @@ internal static partial class ProjectStore
                 "", "", Split(r.GetString(6)), default));
     });
 
+    /// <summary>D317: where a character's phrases that have a sure category are: the ones published, and the ones that wait for something else.</summary>
+    public static IReadOnlyList<(Guid ItemId, long StartMs, long EndMs, string CategoryId)> ReadCategorized(string projectFolder, Guid voiceId) => SqliteStore.Guard("clips read", () =>
+    {
+        using var connection = SqliteStore.Open(DatabasePath(projectFolder), create: false);
+        if (SqliteStore.CurrentVersion(connection) < ClipsVersion) return (IReadOnlyList<(Guid, long, long, string)>)[];
+        return Query(connection, "SELECT item_id, start_ms, end_ms, category_id, reasons, voice_id FROM clips WHERE kind = 'Speech' AND state <> 'Rejected' AND category_id IS NOT NULL AND voice_id IS NOT NULL;",
+                r => (Item: Guid.Parse(r.GetString(0)), Start: r.GetInt64(1), End: r.GetInt64(2), Category: r.GetString(3), Reasons: Split(r.GetString(4)), Voice: Guid.Parse(r.GetString(5))))
+            .Where(c => c.Voice == voiceId && !c.Reasons.Contains(ClipReasons.Category) && !c.Reasons.Contains(ClipReasons.Uncategorized))
+            .Select(c => (c.Item, c.Start, c.End, c.Category)).ToList();
+    });
+
     // D316: the clips a character's usual tone is taken from: its phrases of a second or so and more, not the rejected ones.
     const string ToneClips = "FROM clips WHERE voice_id = $voice AND kind = 'Speech' AND state <> 'Rejected' AND end_ms - start_ms >= 900";
 

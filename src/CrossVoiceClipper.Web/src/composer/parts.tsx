@@ -12,7 +12,7 @@ import { Icon } from '../icons';
 import { ClipWave } from '../library/ClipWave';
 import { peaksOf } from '../library/model';
 import { voiceError } from '../voices/text';
-import { cleanText, dragged, edgeTime, edgeWindow, MinPieceMs, pieceSource, removedTake, takeOf, takeSource, takeText, type Edge, type EdgePanelState, type Edges } from './text';
+import { cleanText, dragged, edgeTime, edgeWindow, joinText, MinPieceMs, pieceSource, removedTake, takeOf, takeSource, takeText, type Edge, type EdgePanelState, type Edges } from './text';
 
 export function ComposedMark({ testId }: { testId?: string }) {
   return <span className="composed-mark" data-testid={testId}><Icon name="grid" size={11} />{t('Clips.Composed.Mark')}</span>;
@@ -29,9 +29,11 @@ export type EdgeControls = {
   playedMs?: () => number;
 };
 
-export function PieceRow({ index, piece, take, playing, busy, onTake, onPlay, replacements, edges }: {
+export function PieceRow({ index, piece, take, playing, busy, onTake, onPlay, replacements, edges, scene }: {
   index: number; piece: ComposedPieceDto; take: number; playing: boolean; busy?: boolean; onTake: (take: number) => void; onPlay: () => void;
   replacements?: Replacements; edges?: EdgeControls;
+  /** D317: a part of a line joined inside one scene: how it joins the one before, instead of its takes. */
+  scene?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [ownPanel, setOwnPanel] = useState<EdgePanelState>({ open: false, context: false });
@@ -54,8 +56,10 @@ export function PieceRow({ index, piece, take, playing, busy, onTake, onPlay, re
           <button type="button" className="take-arrow" onClick={() => onTake(take - 1)} disabled={busy || take <= 0} title={t('Clips.Composed.PreviousTake')}
             aria-label={t('Clips.Composed.PreviousTake')} data-testid="PiecePreviousTake"><Icon name="chevronLeft" size={13} /></button>
         )}
-        <span className="small secondary" data-testid="PieceTake">{takeText(piece, take)}</span>
-        {piece.takes.length !== 0 && !removed && <span className="small muted" data-testid="PieceClean">· {cleanText(takeOf(piece, take))}</span>}
+        {scene
+          ? piece.join && <span className="small secondary" data-testid="PieceJoin" data-join={piece.join}>{joinText(piece)}</span>
+          : <span className="small secondary" data-testid="PieceTake">{takeText(piece, take)}</span>}
+        {!scene && piece.takes.length !== 0 && !removed && <span className="small muted" data-testid="PieceClean">· {cleanText(takeOf(piece, take))}</span>}
         {many && (
           <button type="button" className="take-arrow" onClick={() => onTake(take + 1)} disabled={busy || take >= piece.takes.length - 1} title={t('Clips.Composed.NextTake')}
             aria-label={t('Clips.Composed.NextTake')} data-testid="PieceNextTake"><Icon name="chevronRight" size={13} /></button>

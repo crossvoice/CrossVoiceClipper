@@ -99,7 +99,7 @@ public sealed partial class ClipperEngine
             reason => SafeLog(DiagnosticLevels.Info, EventCodes.ClassificationRetried,
                 _extractItem is { } item ? ClipperException.Arg("item", item.ToString("D")) : null, reason), _llmTurn);
         _classifyChunk = Math.Max(1, extraction.ClassifyChunk);
-        _clipAudio = extraction.Audio ?? new InferenceClipAudio(() => _store.FfmpegExe, _inference, AudioEngineReady);
+        _clipAudio = extraction.Audio ?? new InferenceClipAudio(() => _store.FfmpegExe, _inference, AudioEngineReady, EchoModelReady);
         _extractFolder = extraction.WorkFolder ?? Path.Combine(options.DataDirectory, "work", "extract");
         _extractRetry = extraction.RetryDelay;
         try { if (Directory.Exists(_extractFolder)) Directory.Delete(_extractFolder, recursive: true); }
@@ -643,20 +643,17 @@ public sealed partial class ClipperEngine
                     if (ExtractionRules.Noisy(over[k]) && candidates[quiet[k]] is var c)
                         candidates[quiet[k]] = c with { Facts = c.Facts with { Background = true }, NeedsCleaning = true };
             }
-            var toClean = candidates.Where(c => c.NeedsCleaning).ToList();
+            // D318: the room's echo goes from every clip somebody speaks in, noisy or not.
+            var echo = EchoNow();
+            var toClean = candidates.Where(c => c.NeedsCleaning || echo && c.Kind == ClipKind.Speech).ToList();
             var cleanedWavs = new List<(Candidate Candidate, string Wav)>();
             for (var i = 0; i < toClean.Count; i++)
             {
                 var c = toClean[i];
-                var lead = Math.Min(ExtractionRules.CleanContextMs, c.StartMs);
-                var piece = Path.Combine(work, $"{c.Id}.raw.wav");
-                var clean = Path.Combine(work, $"{c.Id}.clean.wav");
                 var master = Path.Combine(work, $"{c.Id}.wav");
-                await _clipAudio.CutRawAsync(flac, c.StartMs - lead, c.EndMs - c.StartMs + lead + ExtractionRules.CleanContextMs, piece, stop.Token).ConfigureAwait(false);
-                await _clipAudio.DenoiseAsync(piece, clean, stop.Token).ConfigureAwait(false);
-                await _clipAudio.TrimAsync(clean, lead, c.EndMs - c.StartMs, master, ExtractionRules.FadeMs, stop.Token).ConfigureAwait(false);
+                await CutMasterAsync(flac, c.StartMs, c.EndMs, c.NeedsCleaning, echo && c.Kind == ClipKind.Speech, work, master, stop.Token).ConfigureAwait(false);
                 c.CleanMaster = master;
-                cleanedWavs.Add((c, master));
+                if (c.NeedsCleaning) cleanedWavs.Add((c, master));
                 ExtractProgress(job, ExtractionStage.Cleaning, (i + 1) / (double)toClean.Count * 0.8);
             }
             if (cleanedWavs.Count > 0)
@@ -1657,7 +1654,7 @@ public sealed partial class ClipperEngine
                 every.Count(c => c.State == ClipState.Pending), list, voiceOptions, categoryOptions, every.Count(c => c.State == ClipState.Rejected),
                 dueClips.Count, running is { } r && r.ProjectId == projectId ? new ReclassifyProgressDto(r.Done, r.Total) : null,
                 characterChoices, categoryChoices, activeModel, dueModels, dueCategories, ReadProcessing().ClipMaxSeconds * 1000L,
-                composedClips.Count(c => c.State != ClipState.Rejected), revision, Order: LibraryOrderOf(folder));
+                composedClips.Count(c => c.State != ClipState.Rejected), revision, Order: LibraryOrderOf(folder), RemovesEcho: EchoNow());
         }
     }
 

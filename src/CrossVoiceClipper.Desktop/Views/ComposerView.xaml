@@ -405,6 +405,9 @@
               <RadioButton Style="{StaticResource SortOption}" GroupName="InventorySort" IsChecked="{Binding SortLongest}" Content="{l:Loc Composer.Inventory.Sort.Longest}"/>
               <TextBlock Text=" · " Style="{StaticResource Clipper.SecondaryText}" FontSize="13"/>
               <RadioButton Style="{StaticResource SortOption}" GroupName="InventorySort" IsChecked="{Binding SortAlphabetical}" Content="{l:Loc Composer.Inventory.Sort.Alphabetical}"/>
+              <TextBlock Text=" · " Style="{StaticResource Clipper.SecondaryText}" FontSize="13" Visibility="{Binding HasJoined, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+              <RadioButton Style="{StaticResource SortOption}" GroupName="InventorySort" IsChecked="{Binding SortJoined}" Content="{l:Loc Composer.Inventory.Sort.Joined}"
+                           Visibility="{Binding HasJoined, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ComposerInventorySortJoined"/>
             </WrapPanel>
             <TextBlock Text="{l:Loc Composer.Inventory.NoMatch}" Style="{StaticResource Clipper.SmallMuted}" FontSize="13" Margin="0,4,0,0"
                        Visibility="{Binding NoMatch, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="ComposerInventoryNoMatch"/>
@@ -424,9 +427,13 @@
                 <Border BorderBrush="{DynamicResource Clipper.Border}" Background="{DynamicResource Clipper.Surface}" BorderThickness="1" CornerRadius="8" Padding="12,6,8,6" Margin="0,0,0,6">
                   <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                    <TextBlock VerticalAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="14" ToolTip="{Binding Dto.Text}">
-                      <Run Text="{Binding Text, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding Duration, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12"/>
-                    </TextBlock>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock TextTrimming="CharacterEllipsis" FontSize="14" ToolTip="{Binding Dto.Text}">
+                        <Run Text="{Binding Text, Mode=OneWay}"/><Run Text=" "/><Run Text="{Binding Duration, Mode=OneWay}" Foreground="{DynamicResource Clipper.Muted}" FontSize="12"/>
+                      </TextBlock>
+                      <TextBlock Text="{Binding JoinText}" Foreground="{DynamicResource Clipper.Violet}" FontSize="12" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"
+                                 Visibility="{Binding IsJoined, Converter={x:Static ui:Converters.TrueToVisible}}"/>
+                    </StackPanel>
                     <Button Grid.Column="1" Style="{StaticResource ComposedPlay}" Command="{Binding PlayCommand}" Margin="8,0,6,0"/>
                     <Button Grid.Column="2" Style="{StaticResource InsertButton}" Command="{Binding InsertCommand}"/>
                   </Grid>

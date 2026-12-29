@@ -1,6 +1,57 @@
 # Project state
 
-## Candidate `tono` · «Igualar el tono de los clips» (D316) · 2026-12-28 · not tried by hand yet
+## Candidate `escena.3` · joined lines of up to four parts, and with a word said alone (D320) · 2026-12-29 · not tried by hand yet
+
+For Windows, in place of `escena.2`: the same, and the lines joined inside a scene can have three or four parts, and a word the character said alone, with the same rules for the whole line (Technical Architecture §31). The mark under each says every join it has. In both clients, with the texts there were. The format of the projects does not change.
+
+- **What I have to do:** nothing in a project that already finished: with automatic composition on, it makes the new ones when it is opened, and keeps all it has.
+- **Live-executed on a copy of my project** as `escena.2` left it (62 files, two characters, EXPERIMENT_LOG, 2026-12-29): 165 lines more, 25 of them in the Library, over the 605 there were. 19 minutes with the tests running beside it, and 71 MB.
+- **Corrected:** a project with no voice category active had no joined lines; it has them now, in the inventory. «Mr.» and the like no longer end a sentence.
+- **What does not change:** «Proponer» and «Usar» still use loose pieces. A line made only of loose words is not composed.
+- **Fixture-tested:** the Engine's 744 tests with the final code (737 pass, 7 are for the other system). In an earlier run beside the pass above two failed: an example in the guide written as a button's name, corrected, and one that ran out of its time with the disk at its limit, which now has the time the others have. The web checks of the Compositor, Extracción and the Library, and the Desktop's
+  inventory, drawn with a line of three parts.
+- **Not checked:** by ear, the lines of four parts, and the new ones of this copy one by one; another series or language; Linux.
+- **The guide's screenshot** of the inventory shows it as it was until it is taken again with the next release.
+
+## Candidate `escena.2` · the lines joined inside a scene, in the Compositor's inventory (D319) · replaced by `escena.3` · 2026-12-29
+
+For Windows, in place of `escena.1`: the same, and «Frases», in the Compositor's inventory, also has the lines joined inside a scene: the Library's, and the ones that read and sound well but no category takes. Each has ▶, + and a small mark that says how it is joined; they can be put first. In both clients and the 30 languages. The format of the projects does not change.
+
+- **What I have to do:** nothing in a project that already finished: with automatic composition on, it makes them when it is opened. In one paused with every file done, «Reanudar» or «Volver a componer». It takes minutes and the graphics card, and they appear as they are made.
+- **Live-executed on a copy of my project** (62 files, two characters, EXPERIMENT_LOG, 2026-12-29), with «Volver a componer»: 605 joined lines in the inventories, 76 of them in the Library too, over the 10,926 runs there were. Some 21 minutes and 207 MB.
+- **In a line I type,** a joined one is one piece with its own sound, alone or with others; it has no other takes nor edges.
+- **What does not change:** «Proponer» still writes with loose pieces, and so does «Usar» on a missing word. A project of single-line files has no joined lines, nor does one without automatic composition.
+- **Fixture-tested:** the Engine's 738 tests (731 pass, 7 are for the other system). One of them failed in the complete run, over a video file still in use, and passes alone, three times. The web checks of the Compositor, Extracción and the Library: in the run of all at once the first of each missed its launch address, valid for a minute, with the computer
+  at its limit; the three pass alone. The Desktop's inventory, drawn with and without joined lines.
+- **By ear,** in my own project: they sound very good, above all the joins, and better than the loose pieces ever did. All of them have two parts, always of sentences, which `escena.3` goes on from.
+- **Not checked:** the three new texts by a native reader of the 28 languages translated by a language model; Linux.
+- **The guide's screenshot** of the inventory shows it as it was until it is taken again with the next release.
+
+## Candidate `escena.1` · «Volver a componer» also while composing or paused · replaced by `escena.2` · 2026-12-29
+
+For Windows, in place of `escena`: the same, with one correction in both clients. The projects' format does not change.
+
+- **What I found trying `escena`:** opening a project with lines of an earlier Clipper starts composing beside them. Paused or while it composes, «Volver a componer» was not in the row, and after a cancel the row is not in sight, so the old lines could only be replaced once the whole pass had ended.
+- **Now** the link is there whenever every file is done and there are lines to replace (Technical Architecture §31). Asked for in pause, composing goes on by itself.
+- **Fixture-tested:** the Engine's 736 tests (729 pass, 7 are for the other system); the web checks of the Compositor and of Extracción, of which one stopped before its browser opened the first page, with everything running at once,
+  and passes alone; the drawing of the row at each stage in the Desktop.
+- **Not checked:** what `escena` lists.
+
+## Candidate `escena` · composed lines joined inside one scene (D317), and the room's echo as an option (D318) · replaced by `escena.1` · 2026-12-29
+
+For Windows, in place of `tono`: the same, and the automatic pass no longer makes lines of loose pieces from any episode: it joins two parts a character said in one scene that sound alike, with a pause or inside a word both have (Technical Architecture §31). And a new switch in Ajustes → Procesado,
+off by default, that takes the room's echo out of the clips cut from then on (§57). In both clients and the 30 languages. The format of the projects does not change.
+
+- **What I have to do:** nothing for the lines. A project with automatic composition on makes its new ones when it is opened, for some minutes and with the graphics card; the composed lines it has stay. The echo's switch downloads its model (118 MB) the first time.
+- **Live-executed on a copy of my project** (62 files, two characters, EXPERIMENT_LOG, 2026-12-28): 84 new lines, 50 with a pause and 34 inside a word, and the 288 it had are as they were. Of 2,000 possible lines, some 780 make sense; 667 of those fit none of the project's categories, and 32 were left out by their noise, their join, their words or for nearly repeating another.
+- **The echo, on one episode of that copy:** its extraction takes 9 and 21 s more, on some 50, in two runs; the 16 clips compared keep their length and their voice, the 30 sounds are identical, and a clip saved with other edges comes out as it should.
+- **Two errors corrected,** both older than this candidate. Classifying with several requests at a time could stop with an error when the last answers came together (in `tono` too). And in Exportación a preview still on its way could put back the character chosen before.
+- **Fixture-tested:** the Engine's 735 tests (728 pass, 7 are for the other system); the web client's 222, 219 in their complete run and the other three, corrected, in their files; the drawings of the Desktop for the Library, the Compositor, Voces, Ajustes and the narrow windows.
+- **What does not change:** a line typed or asked for in the Compositor is still made of loose pieces. A project of single-line files gets no automatic lines.
+- **Not checked:** the 84 lines by ear, beyond the samples I chose the way with; the new texts by a native reader of the 28 languages translated by a language model; Linux.
+- **The guide's screenshots** of the Library and Ajustes show them as they were until they are taken again with the next release.
+
+## Candidate `tono` · «Igualar el tono de los clips» (D316) · replaced by `escena` · 2026-12-28 · not tried by hand yet
 
 For Windows, in place of `avance`: the same, with a new switch in Ajustes → Procesado that brings the clips of a character closer in tone when they are heard and exported, composed lines piece by piece (Technical Architecture §56). It is off by default, and with it off nothing changes. In both clients and the 30
 languages. The masters and the format of the projects do not change.

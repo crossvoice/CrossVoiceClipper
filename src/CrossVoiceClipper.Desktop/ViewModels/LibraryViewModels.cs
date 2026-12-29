@@ -400,7 +400,7 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
         // The pieces' lists are new on every refresh: compare by value, so focus and an open row survive «clips.changed».
         if (Pieces.Count == pieces.Count && Pieces.Select(p => p.Piece).Zip(pieces).All(x => SamePiece(x.First, x.Second))) return;
         Pieces.Clear();
-        for (var i = 0; i < pieces.Count; i++) Pieces.Add(new PieceRow(this, i, pieces[i]));
+        for (var i = 0; i < pieces.Count; i++) Pieces.Add(new PieceRow(this, i, pieces[i], PieceRow.InScene(pieces, i)));
     }
 
     /// <summary>The pieces with «Bordes» open, by their index in the line, each with whether it shows «Con contexto».</summary>
@@ -947,6 +947,9 @@ public sealed class ClipDetail : ObservableObject, IPieceOwner
     /// joined one was cleaned).</summary>
     public bool HearsCleaned => Dto.Cleaned || _joined?.Cleaned == true;
 
+    /// <summary>D318: with the option on, a clip somebody speaks in is saved without the room's echo, cleaned or not.</summary>
+    public bool HearsNoEcho => Dto.Kind == ClipKind.Speech && _owner.Data?.RemovesEcho == true;
+
     /// <summary>«Escuchar» starts where the playhead is drawn: where a click put it, or the trim's start (my rule of 2026-12-22).</summary>
     void Play()
     {
@@ -1158,7 +1161,7 @@ public sealed partial class LibraryViewModel : ObservableObject
         _project = project;
         AudioSource = (clip, start, length, stop) => shell.Client.ClipAudioAsync(project.Item.Id, clip, start, length, stop);
         CopyAudio = (item, start, length, stop) => shell.Client.AudioAsync(project.Item.Id, item, start, length, stop);
-        CleanAudio = (item, start, length, stop) => shell.Client.CleanAudioAsync(project.Item.Id, item, start, length, stop);
+        CleanAudio = (item, start, length, clean, stop) => shell.Client.CleanAudioAsync(project.Item.Id, item, start, length, clean, stop);
         ReadyCleaning = () => shell.Client.ReadyCleaningAsync(project.Item.Id);
         LevelSource = (clip, stop) => shell.Client.ClipLevelAsync(project.Item.Id, clip, stop);
         ComposedSource = request => shell.Client.ComposedAudioAsync(project.Item.Id, request);
@@ -1223,7 +1226,7 @@ public sealed partial class LibraryViewModel : ObservableObject
     public Func<Guid, long, long, CancellationToken, Task<byte[]>> CopyAudio { get; set; }
 
     /// <summary>A cleaned clip's context and draft: the copy cleaned as its save cleans it, in one piece (§13).</summary>
-    public Func<Guid, long, long, CancellationToken, Task<byte[]>> CleanAudio { get; set; }
+    public Func<Guid, long, long, bool, CancellationToken, Task<byte[]>> CleanAudio { get; set; }
 
     /// <summary>A cleaned clip is shown: its cleaning is made ready, so its save does not wait for it to start (§13).</summary>
     public Func<Task> ReadyCleaning { get; set; }
@@ -1937,7 +1940,7 @@ public sealed partial class LibraryViewModel : ObservableObject
     }
 
     /// <summary>The editor plays the audio copy: the draft, or from the playhead with context (D112 point 2); a cleaned clip's cleaned as its
-    /// save cleans it, asked once for the whole stretch, so no seam between two cleanings is heard.</summary>
+    /// save cleans it (and without the room's echo when it loses it), asked once for the whole stretch, so no seam between two cleanings is heard.</summary>
     public void PlaySource(ClipDetail detail, long from, long to)
     {
         Stop();
@@ -1945,10 +1948,11 @@ public sealed partial class LibraryViewModel : ObservableObject
         // D251: with the clip's own gain, so it sounds as loud with its context as alone.
         var gain = detail.PlayGainDb;
         SetPlaying(detail.EditorKey);
-        if (detail.HearsCleaned)
+        var clean = detail.HearsCleaned;
+        if (clean || detail.HearsNoEcho)
         {
             Task<byte[]>? whole = null;
-            _player.Play(async (start, length, stop) => Levelled(ComposedAudio.Slice(await (whole ??= CleanAudio(item, from, to - from, stop)), start - from, length), gain), from, to);
+            _player.Play(async (start, length, stop) => Levelled(ComposedAudio.Slice(await (whole ??= CleanAudio(item, from, to - from, clean, stop)), start - from, length), gain), from, to);
             return;
         }
         _player.Play(async (start, length, stop) => Levelled(await CopyAudio(item, start, length, stop), gain), from, to);

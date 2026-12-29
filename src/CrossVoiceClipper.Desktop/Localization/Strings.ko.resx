@@ -1929,12 +1929,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>{voice}의 {category} 문장을 합성하지 못했습니다. 새 단어가 생기면 다시 시도합니다</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>조합한 문장이 라이브러리에 추가됨</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>자동 조합</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>추출이 끝나면 캐릭터와 카테고리별로 문장을 합성합니다. 합성 문장은 확인 필요 상태로 라이브러리에 들어갑니다. 프로젝트마다 변경할 수 있습니다.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>추출이 끝나면 캐릭터마다 같은 장면에서 말한 문장들을 이어 카테고리에 맞는 새 문장을 만듭니다. 만든 문장은 확인 필요 상태로 라이브러리에 들어갑니다. 프로젝트마다 변경할 수 있습니다.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>켜짐</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>꺼짐</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>조합</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>자동 조합</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>추출이 끝나면 캐릭터와 카테고리별로 문장을 합성합니다. 합성 문장은 확인 필요 상태로 라이브러리에 들어갑니다.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>추출이 끝나면 캐릭터마다 같은 장면에서 말한 문장들을 이어 카테고리에 맞는 새 문장을 만듭니다. 만든 문장은 확인 필요 상태로 라이브러리에 들어갑니다.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>설정과 동일({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>켜짐</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>꺼짐</value></data>
@@ -2074,7 +2074,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>이미 제안, 거부 또는 제거됨</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>너무 김</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>다른 문장과 거의 같음</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>카테고리에 맞지 않음</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>필요 없음: 이번에는 문장이 충분함</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>경계</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>파란색 경계를 끌어 조정하세요. 놓으면 문장이 다시 조립됩니다. “앞뒤 포함”을 사용하면 조각을 양쪽으로 최대 0.5초까지 늘릴 수 있습니다.</value></data>
@@ -3323,4 +3322,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>지금도 추출할 수 있습니다. 나머지 캐릭터는 답변이 늘면 더 좋아집니다.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>클립 음색 균일화</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>같은 캐릭터의 클립은 가늘게 들리는 장면과 울리는 장면처럼 서로 다른 장면에서 나와도 라이브러리에서 들을 때와 내보낼 때 더 비슷하게 들립니다. 방의 울림은 제거하지 않습니다. 원본 오디오는 바뀌지 않으며, 끄면 클립이 잘라낸 그대로 다시 들립니다.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>쉼을 두고 연결</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>“{word}” 안에서 연결</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>한 문장으로 읽힘</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>이 카테고리에 맞음</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>맞는 카테고리가 없음</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>음성 뒤의 노이즈가 너무 많음</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>이은 부분이 들릴 수 있음</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>다시 들어 보니 이 말이 아님</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>클립에서 방의 울림 제거</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>이제부터 잘라내는 클립은 가까이에서 녹음한 것처럼 울림이 적게 들려서, 서로 다른 장소의 클립이 더 비슷해집니다. 이미 있는 클립은 바뀌지 않습니다. 처음에는 118 MB 모델을 다운로드합니다.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>이 모델이 아직 이 PC에 없습니다. 준비될 때까지 클립은 울림이 있는 그대로 잘립니다. 다운로드는 모델에서 확인할 수 있습니다.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>방의 울림</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>클립에서 방의 울림을 제거합니다</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>조립할 수 있는 것만: 전체 문장 {whole}개, 구간 {runs}개, 연결한 문장 {joined}개</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>연결한 문장 먼저</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>컴포지터 목록에 추가됨</value></data>
 </root>

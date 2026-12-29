@@ -10,7 +10,7 @@ using CrossVoiceClipper.Engine.Contracts;
 
 namespace CrossVoiceClipper.Desktop.ViewModels;
 
-public enum ModelRowKind { Engine, Tools, Transcription, Voices, Sounds, Denoise, Llm }
+public enum ModelRowKind { Engine, Tools, Transcription, Voices, Sounds, Denoise, Echo, Llm }
 
 /// <summary>What a download row or a model tile says about its state (screens 22 B and 21 A).</summary>
 public enum ModelRowState { Missing, Waiting, Downloading, Offline, Paused, Installing, Checking, Installed, Verified, Ready, Failed }
@@ -64,6 +64,7 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Voices => Icons.Voice,
         ModelRowKind.Sounds => Icons.Spark,
         ModelRowKind.Denoise => Icons.Denoise,
+        ModelRowKind.Echo => Icons.Echo,
         _ => Icons.Chip,
     };
 
@@ -75,6 +76,7 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Voices => Loc.Text("Models.Voices.Name"),
         ModelRowKind.Sounds => Loc.Text("Models.Sounds.Name"),
         ModelRowKind.Denoise => Loc.Text("Models.Denoise.Name"),
+        ModelRowKind.Echo => Loc.Text("Models.Echo.Name"),
         _ => Llm is { Source: LlmSource.Imported }
             ? Loc.Format("Models.Llm.ImportedName", ("name", Llm.Name))
             // M1 (D244): only the recommended model says so; the optional one (the 4B) is its name.
@@ -100,6 +102,7 @@ public sealed class ModelRow : ObservableObject
         ModelRowKind.Voices => Loc.Text("Models.Voices.Text"),
         ModelRowKind.Sounds => Loc.Text("Models.Sounds.Text"),
         ModelRowKind.Denoise => Loc.Text("Models.Denoise.Text"),
+        ModelRowKind.Echo => Loc.Text("Models.Echo.Text"),
         // S9 (sheet 93 case 6): an imported model's figure measured at its last load, not the estimate from its files.
         _ => Llm?.GpuMemoryBytes is long memory
             ? Loc.Format(Llm.GpuMemoryMeasured ? "Models.Llm.RowTextMeasured" : "Models.Llm.RowText", ("memory", Display.Bytes(memory)))
@@ -376,6 +379,7 @@ public sealed class WebRequestsStep(ModelsState owner, int requests) : Observabl
 public sealed class ModelsState : ObservableObject
 {
     internal const string LlamaPackage = "engine.llama";
+    const string EchoPackage = "audio.echo";
     static readonly (string Id, ModelRowKind Kind)[] AudioRows =
     [
         ("audio.transcription", ModelRowKind.Transcription),
@@ -383,6 +387,8 @@ public sealed class ModelsState : ObservableObject
         ("audio.sounds", ModelRowKind.Sounds),
         // S5: MossFormer2_SE_48K (D103).
         ("audio.denoise", ModelRowKind.Denoise),
+        // D318: only while its option is on.
+        (EchoPackage, ModelRowKind.Echo),
     ];
 
     readonly ShellViewModel _shell;
@@ -445,6 +451,8 @@ public sealed class ModelsState : ObservableObject
     public ModelsDto? Dto => _dto;
     public bool Loaded => _dto is not null;
     public bool Ready => _dto?.Ready == true;
+    /// <summary>D318: the option that takes out the room's echo is on, and its model is not on the PC yet.</summary>
+    public bool EchoMissing => _dto?.Packages.Any(p => p.Id == EchoPackage && p.State != PackageState.Ready) == true;
     public bool Running => _dto?.Provisioning.Running == true;
     /// <summary>The connection dropped and the Host retries by itself (23 A, case 2).</summary>
     public bool Offline => Running && _dto!.Provisioning.RetryAtUtc is not null;

@@ -677,9 +677,12 @@ public sealed partial class ClipperEngine
     /// <paramref name="startMs"/>, decoded exactly by FFmpeg as 48 kHz mono 16-bit samples (empty at the
     /// end of the file). The S3 preview and the S4 samples play these, so what is heard is what the
     /// times say; no audio file is written (D87 point 12). With <paramref name="clean"/>, the piece is cleaned as a save cleans a
-    /// clip (§13): the Library's editor hears a cleaned clip's context and draft as the clip will be saved.</summary>
-    public async Task<byte[]> GetAudioAsync(Guid projectId, Guid itemId, long startMs, long lengthMs, CancellationToken cancellation, bool clean = false)
+    /// clip (§13), and with <paramref name="echo"/> it loses the room's echo while the option is on: the Library's editor hears a clip's
+    /// context and draft as the clip will be saved.</summary>
+    public async Task<byte[]> GetAudioAsync(Guid projectId, Guid itemId, long startMs, long lengthMs, CancellationToken cancellation, bool clean = false, bool echo = false)
     {
+        // D318: a cleaned clip is saved without its echo too while the option is on; one that is not cleaned asks for it.
+        echo = (clean || echo) && EchoNow();
         if (startMs < 0 || lengthMs <= 0) throw new ClipperException(ErrorCodes.InvalidRequest, $"piece {startMs} + {lengthMs} ms");
         string flac;
         long length;
@@ -691,17 +694,17 @@ public sealed partial class ClipperEngine
             if (item.AudioFile is null || item.DurationMs is null) throw new ClipperException(ErrorCodes.SourceNotFound, $"{itemId:D} is not copied yet");
             if (!_media.Ready) throw new ClipperException(ErrorCodes.SourceToolsMissing, "FFmpeg is not installed");
             flac = AudioPath(folder, item.AudioFile);
-            length = Math.Min(Math.Min(lengthMs, clean ? CleanPieceMaxMs : AudioPieceMaxMs), item.DurationMs.Value - startMs);
+            length = Math.Min(Math.Min(lengthMs, clean || echo ? CleanPieceMaxMs : AudioPieceMaxMs), item.DurationMs.Value - startMs);
             if (length <= 0) return [];
             // The same audio work a save needs (models.not_ready otherwise, as a save says).
-            if (clean && !_clipAudio.Ready) throw new ClipperException(ErrorCodes.ModelsNotReady, "the audio work is not ready");
+            if ((clean || echo) && !_clipAudio.Ready) throw new ClipperException(ErrorCodes.ModelsNotReady, "the audio work is not ready");
             // Counted inside the lock, so a removal, rename, delete or library move, which waits for the
             // running pieces inside it, never meets a piece starting after its wait (review 3).
             lock (_decodeSync) _decodes++;
         }
         try
         {
-            return clean ? await CleanedPieceAsync(flac, startMs, length, cancellation).ConfigureAwait(false)
+            return clean || echo ? await CleanedPieceAsync(flac, startMs, length, clean, echo, cancellation).ConfigureAwait(false)
                 : await _media.DecodeAsync(flac, startMs, length, cancellation).ConfigureAwait(false);
         }
         finally
@@ -719,9 +722,15 @@ public sealed partial class ClipperEngine
 
     /// <summary>Waits, inside the Engine's lock, for the pieces FFmpeg is decoding: FFmpeg holds the copy
     /// open while it reads (well under a second), and a moved or recycled copy would fail. After 3 s
-    /// it goes on and the move reports what is in use, as before.</summary>
+    /// it goes on and the move reports what is in use, as before. The automatic pass measures a whole file at a time (D317):
+    /// its step is stopped, and done again after.</summary>
     void WaitForDecodes()
     {
+        CancellationTokenSource? composing;
+        lock (_extractSync) composing = _composeJob;
+        // Its own thread: what follows the step must not go on inside this lock.
+        try { _ = composing?.CancelAsync(); }
+        catch (ObjectDisposedException) { }
         var until = Environment.TickCount64 + 3000;
         lock (_decodeSync)
             while (_decodes > 0 && Environment.TickCount64 < until)
@@ -1493,7 +1502,7 @@ public sealed partial class ClipperEngine
     /// <summary>The audio models are ready for language detection: the engine installed and checked
     /// and the transcription model in place.</summary>
     bool AudioEngineReady() =>
-        PackageOrder().Where(p => p.Group != ModelGroups.Tools).All(PackageReady) && EngineChecked();
+        RequiredPackages().Where(p => p.Group != ModelGroups.Tools).All(PackageReady) && EngineChecked();
 
     async Task StopSourcesAsync()
     {

@@ -6,7 +6,7 @@ CrossVoice Clipper convierte audio o vídeo en una biblioteca de clips de voz co
 
 - Encuentra **frases habladas** y **sonidos especiales**: risas, gritos, llantos y gimoteos, suspiros y esfuerzos.
 - Publica por sí solo los clips de los que está seguro; los dudosos te esperan en la Biblioteca, donde puedes escucharlos, recortarlos, dividirlos, unirlos y corregirlos.
-- Compone frases nuevas con tramos de palabras que cada personaje dijo de verdad entre pausas, siempre marcadas como compuestas, en el Compositor o solo al terminar una extracción.
+- Compone frases nuevas con trozos de lo que cada personaje dijo de verdad, siempre marcadas como compuestas, en el Compositor o solo al terminar una extracción.
 - Te explica cómo se usa, responde preguntas sobre tus proyectos y sobre las series y juegos de los que salen, y hace lo que le pides, con tu permiso, en un panel que se abre en cualquier página. Consulta [El asistente](El-asistente).
 - Hace que todos los clips suenen igual de fuertes, sin cambiar su audio original.
 - Exporta un Profile de [CrossVoice Overlay](https://over9th.com/crossvoice/) (`.cvo`), o archivos de audio (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) con un catálogo JSON y CSV para cualquier otro uso.

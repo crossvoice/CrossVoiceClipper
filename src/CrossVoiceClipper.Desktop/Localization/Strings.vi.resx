@@ -1929,12 +1929,12 @@ Clip của bạn.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Không thể ghép câu nào cho {voice} trong {category}; sẽ thử lại khi có từ mới</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Một câu ghép đã được đưa vào Thư viện</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Ghép câu tự động</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Ghép câu cho từng nhân vật và danh mục khi trích xuất kết thúc; các câu này vào Thư viện ở dạng nghi vấn. Mỗi dự án có thể thay đổi tùy chọn này.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Khi trích xuất kết thúc, nối các câu mà mỗi nhân vật nói trong cùng một cảnh thành câu mới cho các danh mục của nhân vật đó; các câu này vào Thư viện ở dạng nghi vấn. Mỗi dự án có thể thay đổi tùy chọn này.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Bật</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Tắt</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Ghép câu</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Ghép câu tự động</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Ghép câu cho từng nhân vật và danh mục khi trích xuất kết thúc; các câu này vào Thư viện ở dạng nghi vấn.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Khi trích xuất kết thúc, nối các câu mà mỗi nhân vật nói trong cùng một cảnh thành câu mới cho các danh mục của nhân vật đó; các câu này vào Thư viện ở dạng nghi vấn.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Theo Cài đặt ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>bật</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>tắt</value></data>
@@ -2074,7 +2074,6 @@ Clip của bạn.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Đã đề xuất, bị từ chối hoặc bị gỡ</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Quá dài</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Gần giống một câu khác</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Không hợp với danh mục của nó</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Không cần: lần này đã đủ câu</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Biên</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Hãy kéo các biên màu xanh; khi thả ra, câu sẽ được dựng lại. “Kèm ngữ cảnh” cho phép mảnh kéo dài thêm tối đa 0,5 giây mỗi bên.</value></data>
@@ -3323,4 +3322,20 @@ Clip của bạn.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Bạn đã có thể trích xuất; các nhân vật còn lại vẫn tốt hơn khi có thêm câu trả lời.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Cân bằng âm sắc các clip</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Các clip của cùng một nhân vật nghe giống nhau hơn trong Thư viện và khi xuất, dù lấy từ những cảnh khác nhau, cảnh thì mỏng, cảnh thì ù. Tùy chọn này không loại bỏ tiếng vang của căn phòng. Âm thanh gốc không thay đổi: khi tắt, các clip sẽ nghe lại như lúc được cắt.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>nối bằng một khoảng lặng</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>nối bên trong “{word}”</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Đọc liền mạch như một câu</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Hợp với danh mục này</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Không hợp với danh mục nào</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Quá nhiều tiếng ồn phía sau giọng nói</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Sẽ nghe thấy chỗ nối</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Khi nghe lại, câu không nói như thế này</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Loại bỏ tiếng vang của căn phòng khỏi clip</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Các clip được cắt từ bây giờ nghe khô hơn, như được thu ở gần, nên clip từ những nơi khác nhau nghe giống nhau hơn. Các clip bạn đã có không thay đổi. Lần đầu tiên sẽ tải xuống một mô hình 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Mô hình của tùy chọn này chưa có trên PC này. Cho đến lúc đó, clip vẫn được cắt kèm tiếng vang. Xem quá trình tải xuống ở Mô hình.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Tiếng vang của căn phòng</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Loại bỏ tiếng vang của căn phòng khỏi clip</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Chỉ những gì dựng được: {whole} câu nguyên vẹn, {runs} đoạn, {joined} câu nối</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>câu nối trước</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Đã thêm vào vốn từ của Trình ghép câu</value></data>
 </root>

@@ -20,6 +20,7 @@ Python, llama-server, los modelos y las herramientas de audio se descargan en el
 | Reconocer quién habla | ECAPA-TDNN, con SpeechBrain y PyTorch |
 | Oír risas, gritos, música y otros sonidos | AST, con Transformers y PyTorch |
 | Quitar el ruido y la música de fondo | MossFormer2_SE_48K, con PyTorch |
+| Quitar el eco de la sala, si lo activas | dereverb_room, un BS-RoFormer, con PyTorch |
 | Clasificar, traducir, componer frases y hablar contigo | Qwen4-35B-A3B o Qwen 3.5 4B, o el modelo que importes, con llama.cpp |
 | Leer los vídeos y escribir los clips | FFmpeg |
 | Descargar los enlaces de YouTube y Twitch | yt-dlp, con Deno |
@@ -32,7 +33,8 @@ Todos funcionan en tu equipo, y los modelos en tu tarjeta gráfica. La versión 
 2. Whisper escribe lo que se dice, con el momento de cada palabra. Después vuelve a escuchar los tramos que se quedaron sin palabras, donde suele haber frases en voz baja o con música encima, y Clipper se queda solo con lo que parece dicho de verdad.
 3. El modelo de voces convierte cada frase en una huella. Con las muestras que tú asignas en [Voces](Voces), Clipper decide de quién es cada una y cuáles son dudosas. A un personaje que aún no se reconoce lo busca cerca de las frases que dicen su nombre.
 4. El modelo de lenguaje lee las frases y las pone en las categorías de tu plantilla. Una segunda pregunta comprueba cada una; si no lo confirma, el clip queda en dudosos. Cuando tu tarjeta gráfica tiene sitio, responde hasta cuatro de estas preguntas a la vez.
-5. Clipper busca el silencio que rodea cada frase, corta ahí, quita el ruido si hace falta y guarda el clip en la [Biblioteca](La-Biblioteca).
+5. Clipper busca el silencio que rodea cada frase, corta ahí, quita el eco si lo activaste y el ruido si hace falta, y guarda el clip en la [Biblioteca](La-Biblioteca).
+6. Con la composición automática activada, Clipper compara cómo suenan las frases que un personaje dijo en una misma escena, el modelo de lenguaje elige las uniones que tienen sentido, y Whisper vuelve a escuchar cada frase montada para comprobar que dice su texto (consulta [El Compositor](El-Compositor)).
 
 ## Dónde guarda las cosas
 

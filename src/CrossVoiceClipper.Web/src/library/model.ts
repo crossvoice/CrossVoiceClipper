@@ -562,7 +562,7 @@ export class LibraryModel {
   }
 
   /** «Escuchar» in the editor, from the playhead: the master as it is, or the audio copy for a draft or with context (D112 point 2); a
-   * cleaned clip's copy cleaned as its save cleans it, asked once for the whole stretch, so no seam between two cleanings is heard. */
+   * cleaned clip's copy cleaned as its save cleans it (and without the room's echo when it loses it), asked once for the whole stretch, so no seam between two cleanings is heard. */
   playEditor() {
     const draft = this.draft;
     if (!draft) return;
@@ -581,10 +581,11 @@ export class LibraryModel {
     // D251: with the clip's own gain, so it sounds as loud with its context as alone.
     const gain = this.levelOf(draft.id) ?? 0;
     this.setPlaying(draft.editorKey);
-    if (draft.hearsCleaned) {
+    const clean = draft.hearsCleaned;
+    if (clean || draft.hearsNoEcho) {
       let whole: Promise<ArrayBuffer> | null = null;
       this.player.play(async (start, length, signal) => {
-        whole ??= api.cleanAudio(this.projectId, item, from, to - from, signal);
+        whole ??= api.cleanAudio(this.projectId, item, from, to - from, clean, signal);
         const offset = Math.round((start - from) * 48) * 2;
         return levelled((await whole).slice(offset, offset + Math.round(length * 48) * 2), gain);
       }, from, to);

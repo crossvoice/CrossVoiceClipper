@@ -1988,12 +1988,12 @@ Dine klip.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Der kunne ikke komponeres sætninger til {voice} i {category}; det prøves igen, når der er nye ord</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>En komponeret sætning kom i Biblioteket</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automatisk komposition</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Komponerer sætninger til hver karakter og kategori, når udtrækningen er færdig; de kommer i Biblioteket som usikre. Hvert projekt kan ændre det.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Når udtrækningen er færdig, sættes sætninger, som hver karakter siger i samme scene, sammen til nye sætninger til dens kategorier; de kommer i Biblioteket som usikre. Hvert projekt kan ændre det.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Slået til</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Slået fra</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Komposition</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automatisk komposition</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Komponerer sætninger til hver karakter og kategori, når udtrækningen er færdig; de kommer i Biblioteket som usikre.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Når udtrækningen er færdig, sættes sætninger, som hver karakter siger i samme scene, sammen til nye sætninger til dens kategorier; de kommer i Biblioteket som usikre.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Som i Indstillinger ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>slået til</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>slået fra</value></data>
@@ -2137,7 +2137,6 @@ Dine klip.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Allerede foreslået, afvist eller fjernet</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>For lang</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Næsten magen til en anden</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Passer ikke til sin kategori</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Ikke nødvendig: nok sætninger denne gang</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Kanter</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Træk i de blå kanter; når du slipper, monteres sætningen igen. “Med kontekst” lader stykket vokse op til 0,5 s i hver retning.</value></data>
@@ -3506,4 +3505,20 @@ Dine klip.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Du kan godt trække ud nu; de øvrige bliver stadig bedre med flere svar.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Udjævn klippenes klang</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Klip med samme figur lyder mere ens i Biblioteket og ved eksport, når de kommer fra forskellige scener, den ene tynd og den anden rungende. Det fjerner ikke ekkoet i et rum. Den originale lyd ændres ikke: når det er slået fra, lyder klippene igen, som da de blev klippet.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>sat sammen med en pause</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>sat sammen inde i “{word}”</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Læses som én sætning</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Passer til denne kategori</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Passer ikke til nogen kategori</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>For meget støj bag stemmen</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Sammenføjningen ville kunne høres</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Når den høres igen, siger den ikke dette</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Fjern rummets ekko fra klippene</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Klip, der klippes fra nu af, lyder mere tørre, som optaget tæt på, så klip fra forskellige steder lyder mere ens. Dem, du allerede har, ændres ikke. Første gang hentes en model på 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Dens model er ikke på denne pc endnu. Indtil da klippes klippene med deres ekko. Du finder downloaden under Modeller.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Rummets ekko</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Fjerner rummets ekko fra klippene</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Kun det, der kan monteres: {whole} hele sætninger, {runs} stræk, {joined} sammensatte</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>sammensatte først</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Føjet til Kompositorens ordforråd</value></data>
 </root>

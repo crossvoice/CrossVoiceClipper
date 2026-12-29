@@ -6,7 +6,7 @@ import { errorHelp, errorTitle, number, plural, t, tf } from '../i18n';
 import type { IconName } from '../icons';
 import type { ActionError, ModelsSnapshot } from './state';
 
-export type RowKind = 'Engine' | 'Tools' | 'Transcription' | 'Voices' | 'Sounds' | 'Denoise' | 'Llm';
+export type RowKind = 'Engine' | 'Tools' | 'Transcription' | 'Voices' | 'Sounds' | 'Denoise' | 'Echo' | 'Llm';
 
 /** What a download row or a model tile says about its state (screens 22 B and 21 A). */
 export type RowState = 'Missing' | 'Waiting' | 'Downloading' | 'Offline' | 'Paused' | 'Installing' | 'Checking' | 'Installed' | 'Verified' | 'Ready' | 'Failed';
@@ -169,15 +169,23 @@ function extraMemory(dto: ModelsDto, chosen: number): ExtraMemoryView {
 }
 
 const LlamaPackage = 'engine.llama';
+const EchoPackage = 'audio.echo';
 const AudioRows: readonly (readonly [string, RowKind])[] = [
   ['audio.transcription', 'Transcription'],
   ['audio.voices', 'Voices'],
   ['audio.sounds', 'Sounds'],
   // S5: MossFormer2_SE_48K (D103).
   ['audio.denoise', 'Denoise'],
+  // D318: only while its option is on.
+  [EchoPackage, 'Echo'],
 ];
 
 // ------------------------------------------------------------------ the rows
+
+/** D318: the option that takes out the room's echo is on, and its model is not on the PC yet. */
+export function echoMissing(dto: ModelsDto | null): boolean {
+  return !!dto && dto.packages.some(p => p.id === EchoPackage && p.state !== 'Ready');
+}
 
 /** The connection dropped and the Host retries by itself (23 A, case 2). */
 export function isOffline(dto: ModelsDto | null): boolean {
@@ -296,6 +304,7 @@ function rowIcon(kind: RowKind): IconName {
     case 'Voices': return 'voice';
     case 'Sounds': return 'spark';
     case 'Denoise': return 'denoise';
+    case 'Echo': return 'echo';
     default: return 'chip';
   }
 }
@@ -308,6 +317,7 @@ function rowTitle(r: Row): string {
     case 'Voices': return t('Models.Voices.Name');
     case 'Sounds': return t('Models.Sounds.Name');
     case 'Denoise': return t('Models.Denoise.Name');
+    case 'Echo': return t('Models.Echo.Name');
     // M1 (D244): only the recommended model says so; the optional one (the 4B) is its name.
     default: return r.llm?.source === 'Imported' ? tf('Models.Llm.ImportedName', { name: r.llm.name })
       : r.llm?.recommended ? tf('Models.Llm.RowName', { name: r.llm.name }) : r.llm?.name ?? '';
@@ -322,6 +332,7 @@ function rowDescription(r: Row): string {
     case 'Voices': return t('Models.Voices.Text');
     case 'Sounds': return t('Models.Sounds.Text');
     case 'Denoise': return t('Models.Denoise.Text');
+    case 'Echo': return t('Models.Echo.Text');
     default: {
       // S9 (sheet 93 case 6): an imported model's figure measured at its last load, not the estimate from its files.
       const memory = r.llm?.gpuMemoryBytes;

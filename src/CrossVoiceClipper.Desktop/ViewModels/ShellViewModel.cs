@@ -707,6 +707,8 @@ public sealed class ShellViewModel : ObservableObject
                 if (Page is ProjectViewModel extractable) extractable.Extraction.RefreshSoon();
                 // N2: and whether the Compositor can ask the local model.
                 if (Page is ProjectViewModel composing) composing.Composer.RefreshSoon();
+                // D318: and whether what the Library's editor plays loses the room's echo, once its model is there.
+                if (Page is ProjectViewModel { IsLibraryTab: true } listening) listening.Library.RefreshSoon();
                 break;
             case HostEventKinds.SourcesChanged:
                 if (Page is ProjectViewModel changed && item.Data.GetValueOrDefault("project") == changed.Item.Id.ToString("D"))

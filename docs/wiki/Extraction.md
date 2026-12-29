@@ -49,11 +49,11 @@ Changes you make afterwards in Voices or in the categories don't extract a sourc
 
 ![The Composed lines row after the files](images/155A-composition-en.png)
 
-When automatic composition is on (see [Settings](Settings)), a **Composed lines** row comes after the files. Once the files are extracted, Clipper composes new lines for each character and active category from runs of words they really said between pauses, and sends them to the Library as doubtful. The row says **After the files** or **Queued** until then, and **Done** at the end.
+When automatic composition is on (see [Settings](Settings)), a **Composed lines** row comes after the files. Once the files are extracted, Clipper composes new lines for each character and active category by joining parts they said in one same scene that sound alike, and sends them to the Library as doubtful. The row says **After the files** or **Queued** until then, and **Done** at the end.
 
 - **Composition by character**, under it, shows each character's words, cuttable runs and lines composed so far.
 - **Compose again** removes the doubtful lines of automatic composition, for every character or one, and composes new ones.
-- **Show the model** shows what the local model wrote and why each line was used or left out.
+- **Show the model** shows the lines the local model read, with their score, and why each line was used or left out.
 
 See [The Compositor](The-Compositor) for what composed lines are and how to ask for them yourself. While you ask for lines in the Compositor, or [the assistant](The-assistant) writes a template's draft, the extraction waits paused and continues by itself afterwards.
 

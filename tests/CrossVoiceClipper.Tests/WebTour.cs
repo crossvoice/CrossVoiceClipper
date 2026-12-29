@@ -194,6 +194,15 @@ static class WebTour
         public Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation) => throw new NotSupportedException();
         public Task TrimAsync(string inputWav, long startMs, long lengthMs, string outputWav, long fadeMs, CancellationToken cancellation) => throw new NotSupportedException();
 
+        // The echo's model is not there, and lines are only composed when asked for in the Compositor.
+        public bool EchoReady => false;
+        public Task RemoveEchoAsync(string inputWav, long startMs, long lengthMs, string outputWav, CancellationToken cancellation) => throw new NotSupportedException();
+        public Task<(IReadOnlyList<SceneWordFit?> Words, IReadOnlyList<ScenePhraseFit?> Phrases)> SceneFitAsync(string flac, SceneFitRequest request, CancellationToken cancellation) =>
+            throw new NotSupportedException();
+        public Task<SceneJoinResult> SceneJoinAsync(string flac, SceneLine line, long pauseMs, bool clean, bool echo, string outputWav, CancellationToken cancellation) =>
+            throw new NotSupportedException();
+        public Task<IReadOnlyList<string>> HeardAsync(IReadOnlyList<string> wavs, string? language, CancellationToken cancellation) => throw new NotSupportedException();
+
         public Task<IReadOnlyList<float[]?>> FingerprintsAsync(IReadOnlyList<string> wavs, CancellationToken cancellation) =>
             Task.FromResult<IReadOnlyList<float[]?>>([.. wavs.Select(_ => (float[]?)null)]);
     }

@@ -6,7 +6,7 @@ CrossVoice Clipper turns audio or video into a library of short voice clips, sor
 
 - Finds **speech phrases** and **special sounds**: laughter, screams, crying and whimpering, sighs and effort.
 - Publishes the clips it is sure about on its own; doubtful ones wait for you in the Library, where you can listen, trim, split, join and fix them.
-- Composes new lines from runs of words each character really said between pauses, always marked as composed, in the Compositor or on its own after an extraction.
+- Composes new lines from parts of what each character really said, always marked as composed, in the Compositor or on its own after an extraction.
 - Explains how it is used, answers questions about your projects and the series and games they come from, and does what you ask, with your permission, in a panel that opens on any page. See [The assistant](The-assistant).
 - Makes every clip sound equally loud, without changing its original audio.
 - Exports a [CrossVoice Overlay](https://over9th.com/crossvoice/) Profile (`.cvo`), or audio files (WAV, FLAC, Opus, MP3, OGG Vorbis, AAC) with a JSON and CSV catalog for any other use.

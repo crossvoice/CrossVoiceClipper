@@ -1991,12 +1991,12 @@ Your clips.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>No lines could be composed for {voice} in {category}; tried again when there are new words</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>A composed line went to the Library</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automatic composition</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Composes lines for each character and category when extraction ends; they reach the Library as doubtful. Each project can change it.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>When extraction ends, joins sentences each character says in one same scene into new lines for its categories; they reach the Library as doubtful. Each project can change it.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>On</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Off</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Composition</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automatic composition</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Composes lines for each character and category when extraction ends; they reach the Library as doubtful.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>When extraction ends, joins sentences each character says in one same scene into new lines for its categories; they reach the Library as doubtful.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>As in Settings ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>on</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>off</value></data>
@@ -2140,7 +2140,6 @@ Your clips.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Already proposed, rejected or removed</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Too long</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Nearly the same as another</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Does not fit its category</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Not needed: enough lines this time</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Edges</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Drag the blue edges; when you let go, the line is montaged again. «With context» lets the piece grow up to 0.5 s each way.</value></data>
@@ -3511,4 +3510,20 @@ Your clips.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>You can extract now; the others still improve with more answers.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Even out the tone of clips</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Clips of the same character sound more alike when they come from different scenes, one thin and another boomy, in the Library and when exported. It does not remove a room's echo. The original audio does not change: switched off, clips sound again as they were cut.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>joined with a pause</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>joined inside «{word}»</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Reads as one line</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Fits this category</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Fits none of the categories</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Too much noise behind the voice</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>The join would be heard</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Listened to again, it does not say this</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Remove the room's echo from clips</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Clips cut from now on sound drier, as if recorded up close, so those from different places sound more alike. The ones you already have do not change. The first time, it downloads a 118 MB model.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Its model is not on this PC yet. Until it is, clips are cut with their echo. The download is in Models.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Room echo</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Takes the room's echo out of the clips</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Only what can be montaged: {whole} whole lines, {runs} runs, {joined} joined</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>joined first</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Added to the Compositor's inventory</value></data>
 </root>

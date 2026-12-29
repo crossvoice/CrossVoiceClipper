@@ -1988,12 +1988,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>{category} में {voice} के लिए कोई वाक्य कंपोज़ नहीं हो सका; नए शब्द आने पर फिर से कोशिश की जाएगी</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>एक कंपोज़ किया गया वाक्य लाइब्रेरी में गया</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>स्वचालित कंपोज़िशन</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>एक्सट्रैक्शन पूरा होने पर हर किरदार और श्रेणी के लिए वाक्य कंपोज़ करता है; वे लाइब्रेरी में संदिग्ध के रूप में पहुँचते हैं। हर प्रोजेक्ट इसे बदल सकता है।</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>एक्सट्रैक्शन पूरा होने पर, हर किरदार के एक ही दृश्य में बोले गए वाक्यों को जोड़कर उसकी श्रेणियों के लिए नए वाक्य बनाता है; वे लाइब्रेरी में संदिग्ध के रूप में पहुँचते हैं। हर प्रोजेक्ट इसे बदल सकता है।</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>चालू</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>बंद</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>कंपोज़िशन</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>स्वचालित कंपोज़िशन</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>एक्सट्रैक्शन पूरा होने पर हर किरदार और श्रेणी के लिए वाक्य कंपोज़ करता है; वे लाइब्रेरी में संदिग्ध के रूप में पहुँचते हैं।</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>एक्सट्रैक्शन पूरा होने पर, हर किरदार के एक ही दृश्य में बोले गए वाक्यों को जोड़कर उसकी श्रेणियों के लिए नए वाक्य बनाता है; वे लाइब्रेरी में संदिग्ध के रूप में पहुँचते हैं।</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>सेटिंग्स के अनुसार ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>चालू</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>बंद</value></data>
@@ -2137,7 +2137,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>पहले ही प्रस्तावित, अस्वीकृत या हटाया गया</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>बहुत लंबा</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>किसी दूसरे से लगभग एक जैसा</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>अपनी श्रेणी में फ़िट नहीं होता</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>ज़रूरत नहीं: इस बार पर्याप्त वाक्य थे</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>किनारे</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>नीले किनारों को खींचें; छोड़ने पर वाक्य फिर से मोंटाज होता है। “प्रसंग सहित” टुकड़े को हर तरफ़ 0.5 से॰ तक बढ़ने देता है।</value></data>
@@ -3506,4 +3505,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>आप अभी एक्सट्रैक्ट कर सकते हैं; बाक़ी किरदार और जवाबों से बेहतर होते जाएँगे।</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>क्लिप का टोन एक जैसा करें</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>एक ही किरदार के क्लिप, अलग-अलग दृश्यों से आने पर भी, जिनमें कोई पतला और कोई भारी सुनाई देता है, लाइब्रेरी में और एक्सपोर्ट करने पर आपस में ज़्यादा मिलते-जुलते सुनाई देते हैं। इससे कमरे की गूँज नहीं हटती। मूल ऑडियो नहीं बदलता: इसे बंद करने पर क्लिप फिर वैसे ही सुनाई देते हैं जैसे काटे गए थे।</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>विराम के साथ जोड़ा गया</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>“{word}” के भीतर जोड़ा गया</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>एक ही वाक्य जैसा लगता है</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>इस श्रेणी के लिए सही है</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>किसी भी श्रेणी के लिए सही नहीं</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>आवाज़ के पीछे बहुत ज़्यादा शोर</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>जोड़ सुनाई देता</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>दोबारा सुनने पर यह ऐसा नहीं कहता</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>क्लिप से कमरे की गूँज हटाएँ</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>अब से काटे जाने वाले क्लिप ज़्यादा सूखे सुनाई देते हैं, जैसे पास से रिकॉर्ड किए गए हों, इसलिए अलग-अलग जगहों के क्लिप आपस में ज़्यादा मिलते-जुलते लगते हैं। आपके मौजूदा क्लिप नहीं बदलते। पहली बार में 118 MB का एक मॉडल डाउनलोड होता है।</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>इसका मॉडल अभी इस PC पर नहीं है। तब तक क्लिप अपनी गूँज के साथ ही काटे जाते हैं। डाउनलोड मॉडल पेज पर है।</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>कमरे की गूँज</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>क्लिप से कमरे की गूँज हटाता है</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>केवल जो मोंटाज हो सकता है: {whole} पूरे वाक्य, {runs} हिस्से, {joined} जोड़े गए</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>पहले जोड़े गए</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>कंपोज़िटर की इन्वेंटरी में जोड़ा गया</value></data>
 </root>

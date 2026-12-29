@@ -316,8 +316,10 @@ static class PlatformTests
         {
             var all = ModelCatalog.LoadEmbeddedAll();
             var windows = all.ForOs("windows");
-            Assert.Equal(string.Join(",", WindowsFingerprintsAtS10.Keys), string.Join(",", windows.Packages.Select(p => p.Id)), "Windows' packages, in S10's order");
-            foreach (var package in windows.Packages)
+            var needed10 = windows.Packages.Where(p => !p.Optional).ToList();
+            Assert.Equal(string.Join(",", WindowsFingerprintsAtS10.Keys), string.Join(",", needed10.Select(p => p.Id)), "Windows' packages, in S10's order");
+            Assert.Equal("audio.echo", string.Join(",", windows.Packages.Skip(needed10.Count).Select(p => p.Id)), "and after them the ones only an option uses (D318)");
+            foreach (var package in needed10)
                 Assert.Equal(WindowsFingerprintsAtS10[package.Id], package.Fingerprint, package.Id + " keeps S10's fingerprint");
             var linux = all.ForOs("linux");
             Assert.Equal(string.Join(",", windows.Packages.Select(p => p.Id)), string.Join(",", linux.Packages.Select(p => p.Id)), "Linux has the same packages");

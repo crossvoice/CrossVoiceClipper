@@ -215,7 +215,7 @@ static class LiveSave
             var python = OperatingSystem.IsWindows() ? Path.Combine(store, "engine", "python", "python.exe") : Path.Combine(store, "engine", "python", "bin", "python3");
             var ffmpeg = Directory.GetFiles(Path.Combine(store, "tools"), OperatingSystem.IsWindows() ? "ffmpeg.exe" : "ffmpeg", SearchOption.AllDirectories).First();
             var host = new InferenceHost(() => new InferencePaths(python, LiveExtraction.RepositoryScript(), store, Path.Combine(evidence, "inference.log")));
-            var audio = new InferenceClipAudio(() => ffmpeg, host, () => true);
+            var audio = new InferenceClipAudio(() => ffmpeg, host, () => true, () => false);
             var work = Path.Combine(evidence, "work");
             Directory.CreateDirectory(work);
             try

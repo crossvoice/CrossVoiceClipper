@@ -1929,12 +1929,12 @@ Klip Anda.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Tidak ada frasa yang dapat disusun untuk {voice} di {category}; akan dicoba lagi saat ada kata baru</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Sebuah frasa yang disusun masuk ke Pustaka</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Penyusunan otomatis</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Menyusun frasa untuk setiap karakter dan kategori saat ekstraksi selesai; frasa masuk ke Pustaka sebagai meragukan. Setiap proyek dapat mengubahnya.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Saat ekstraksi selesai, menyambung kalimat yang diucapkan setiap karakter dalam adegan yang sama menjadi frasa baru untuk kategorinya; frasa masuk ke Pustaka sebagai meragukan. Setiap proyek dapat mengubahnya.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Aktif</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Nonaktif</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Penyusunan</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Penyusunan otomatis</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Menyusun frasa untuk setiap karakter dan kategori saat ekstraksi selesai; frasa masuk ke Pustaka sebagai meragukan.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Saat ekstraksi selesai, menyambung kalimat yang diucapkan setiap karakter dalam adegan yang sama menjadi frasa baru untuk kategorinya; frasa masuk ke Pustaka sebagai meragukan.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Sesuai Pengaturan ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>aktif</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>nonaktif</value></data>
@@ -2074,7 +2074,6 @@ Klip Anda.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Sudah diusulkan, ditolak, atau dihapus</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Terlalu panjang</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Hampir sama dengan yang lain</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Tidak cocok dengan kategorinya</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Tidak perlu: frasa sudah cukup kali ini</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Tepi</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Seret tepi biru; saat dilepas, frasa dirangkai ulang. “Dengan konteks” memungkinkan potongan memanjang hingga 0,5 s ke setiap sisi.</value></data>
@@ -3323,4 +3322,20 @@ Klip Anda.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Anda sudah bisa mengekstrak; karakter lain masih membaik dengan lebih banyak jawaban.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Samakan warna suara klip</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Klip dari karakter yang sama terdengar lebih mirip satu sama lain di Pustaka dan saat diekspor ketika berasal dari adegan berbeda, yang satu tipis dan yang lain berat. Gema ruangan tidak dihilangkan. Audio asli tidak berubah: jika dimatikan, klip kembali terdengar seperti saat dipotong.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>disambung dengan jeda</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>disambung di dalam “{word}”</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Terbaca sebagai satu kalimat</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Cocok dengan kategori ini</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Tidak cocok dengan kategori mana pun</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Terlalu banyak derau di balik suara</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Sambungannya akan terdengar</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Saat didengar ulang, bunyinya tidak begini</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Hilangkan gema ruangan dari klip</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Klip yang dipotong mulai sekarang terdengar lebih kering, seperti direkam dari dekat, sehingga klip dari tempat berbeda terdengar lebih mirip. Klip yang sudah ada tidak berubah. Saat pertama kali, model berukuran 118 MB diunduh.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Modelnya belum ada di PC ini. Sampai tersedia, klip dipotong dengan gemanya. Unduhannya ada di Model.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Gema ruangan</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Menghilangkan gema ruangan dari klip</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Hanya yang dapat dirangkai: {whole} frasa utuh, {runs} segmen, {joined} sambungan</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>sambungan dulu</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Ditambahkan ke inventaris Penyusun</value></data>
 </root>

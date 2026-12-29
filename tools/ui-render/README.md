@@ -51,6 +51,15 @@ the answers reach the project.
 tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\voces-named-20261224\desktop --voices-named
 ```
 
+`--voices-enough` draws when to stop confirming (D314 and D315, sheets 264 A, 264 C and 265), with the same fakes and answers given through the
+Engine: a character not recognized yet, one with few references, one still learning, one that needs no more, a single character, and all
+of them ready, at 1600 × 900, in a small window and in a vertical one. Any language, with `--languages`. It checks the box's title, text
+and button, each character's steps and state, and the foot of the list.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\voces-enough-20261228\desktop --voices-enough
+```
+
 Slice S5 adds `--s5`: the Extraction tab (61 A: before «Extraer», no character recognized, no
 compatible graphics card, running, paused with a failed source, finished), the cancel question, the
 Library (62 A: empty, a speech clip and a special sound chosen, the pending, «Sin categoría» and

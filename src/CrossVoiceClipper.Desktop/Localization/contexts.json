@@ -328,10 +328,12 @@
   "ProjectsView.xaml"
  ],
  "Projects.Count.One": [
+  "ClipperEngine.AssistantMore.cs",
   "Projects.tsx",
   "ProjectsViewModel.cs"
  ],
  "Projects.Count.Other": [
+  "ClipperEngine.AssistantMore.cs",
   "Projects.tsx",
   "ProjectsViewModel.cs"
  ],
@@ -1121,7 +1123,9 @@
   "DeleteProjectDialog.tsx",
   "DeleteProjectDialog.xaml.cs",
   "ExportProfileDialog.xaml.cs",
-  "ExportProfiles.tsx"
+  "ExportProfiles.tsx",
+  "LibraryViewModels.cs",
+  "model.ts"
  ],
  "Delete.Consequence": [
   "DeleteProjectDialog.tsx",
@@ -1147,7 +1151,9 @@
  ],
  "Delete.Checking": [
   "DeleteProjectDialog.tsx",
-  "DeleteProjectDialog.xaml.cs"
+  "DeleteProjectDialog.xaml.cs",
+  "Library.tsx",
+  "LibraryViewModels.cs"
  ],
  "Delete.Permanent.TooLarge": [
   "DeleteProjectDialog.tsx",
@@ -3895,14 +3901,6 @@
   "Voices.tsx",
   "VoicesViewModels.cs"
  ],
- "Voices.Entry.Missing.One": [
-  "Voices.tsx",
-  "VoicesViewModels.cs"
- ],
- "Voices.Entry.Missing.Other": [
-  "Voices.tsx",
-  "VoicesViewModels.cs"
- ],
  "Voices.Entry.None": [
   "Voices.tsx",
   "VoicesViewModels.cs"
@@ -3930,10 +3928,6 @@
  "Voices.Step.Custom": [
   "VoicesViewModels.cs",
   "text.ts"
- ],
- "Voices.Step.Automatic": [
-  "Voices.tsx",
-  "VoicesViewModels.cs"
  ],
  "Voices.State.Recognized": [
   "Voices.tsx",
@@ -4068,6 +4062,7 @@
   "VoicesViewModels.cs"
  ],
  "Voices.Play": [
+  "Cards.tsx",
   "Composer.tsx",
   "ComposerViewModels.cs",
   "Library.tsx",
@@ -4077,28 +4072,29 @@
   "parts.tsx"
  ],
  "Voices.Stop": [
-  "AssistantViewModels.cs",
+  "AssistantCardsViewModels.cs",
+  "Cards.tsx",
   "Composer.tsx",
   "ComposerViewModels.cs",
   "Library.tsx",
   "LibraryViewModels.cs",
   "Voices.tsx",
-  "VoicesViewModels.cs",
-  "parts.tsx"
+  "VoicesViewModels.cs"
  ],
  "Voices.PlayFailed": [
+  "Cards.tsx",
   "Voices.tsx",
   "VoicesViewModels.cs"
  ],
  "Voices.Quote": [
   "Assistant.tsx",
+  "AssistantCardsViewModels.cs",
   "AssistantLooksViewModels.cs",
-  "AssistantViewModels.cs",
   "AssistantWebViewModels.cs",
+  "Cards.tsx",
   "Composer.tsx",
   "ComposerViewModels.cs",
-  "LibraryViewModels.cs",
-  "Looks.tsx"
+  "LibraryViewModels.cs"
  ],
  "Voices.Meta": [
   "MomentViewModels.cs",
@@ -4222,10 +4218,6 @@
   "DuplicateProjectDialog.xaml.cs",
   "VoicesViewModels.cs"
  ],
- "Voices.State.RecognizedLearned": [
-  "Voices.tsx",
-  "VoicesViewModels.cs"
- ],
  "Voices.State.RecognizedLearning": [
   "Voices.tsx",
   "VoicesViewModels.cs"
@@ -4233,18 +4225,6 @@
  "Voices.Meter.Percent": [
   "DuplicateProjectDialog.tsx",
   "DuplicateProjectDialog.xaml.cs",
-  "Voices.tsx",
-  "VoicesViewModels.cs"
- ],
- "Voices.Meter.Decided": [
-  "Voices.tsx",
-  "VoicesViewModels.cs"
- ],
- "Voices.Meter.DecidedShort": [
-  "Voices.tsx",
-  "VoicesViewModels.cs"
- ],
- "Voices.Meter.StillLearning": [
   "Voices.tsx",
   "VoicesViewModels.cs"
  ],
@@ -4319,12 +4299,14 @@
  "Voices.Count.Files.One": [
   "DuplicateProjectDialog.tsx",
   "DuplicateProjectDialog.xaml.cs",
+  "NameSearchViewModel.cs",
   "Voices.tsx",
   "VoicesViewModels.cs"
  ],
  "Voices.Count.Files.Other": [
   "DuplicateProjectDialog.tsx",
   "DuplicateProjectDialog.xaml.cs",
+  "NameSearchViewModel.cs",
   "Voices.tsx",
   "VoicesViewModels.cs"
  ],
@@ -4818,10 +4800,6 @@
   "Extraction.tsx",
   "ExtractionViewModels.cs"
  ],
- "Extraction.Voice.StillLearning": [
-  "Extraction.tsx",
-  "ExtractionViewModels.cs"
- ],
  "Extraction.Voice.Ready": [
   "Extraction.tsx",
   "ExtractionViewModels.cs"
@@ -5077,7 +5055,9 @@
  "Clips.Filter.All": [
   "Library.tsx",
   "LibraryView.xaml",
-  "LibraryViewModels.cs"
+  "LibraryViewModels.cs",
+  "Voices.tsx",
+  "VoicesViewModels.cs"
  ],
  "Clips.Filter.Published": [
   "Library.tsx",
@@ -5089,7 +5069,9 @@
  ],
  "Clips.Filter.AllCharacters": [
   "Library.tsx",
-  "LibraryViewModels.cs"
+  "LibraryViewModels.cs",
+  "Voices.tsx",
+  "VoicesViewModels.cs"
  ],
  "Clips.Filter.AllCategories": [
   "Library.tsx",
@@ -5364,7 +5346,10 @@
  ],
  "Clips.Empty.Show": [
   "Library.tsx",
-  "LibraryView.xaml"
+  "LibraryView.xaml",
+  "Voices.tsx",
+  "VoicesView.xaml",
+  "VoicesViewModels.cs"
  ],
  "Clips.NoMatches": [
   "Library.tsx",
@@ -6216,7 +6201,9 @@
  ],
  "Export.Edit.Save": [
   "ExportProfileDialog.xaml.cs",
-  "ExportProfiles.tsx"
+  "ExportProfiles.tsx",
+  "Voices.tsx",
+  "VoicesView.xaml"
  ],
  "Export.Edit.Delete": [
   "ExportProfileDialog.xaml",
@@ -7698,10 +7685,6 @@
   "ComposerViewModels.cs",
   "ExtractionViewModels.cs"
  ],
- "Composer.Outcome.notFit": [
-  "ComposerViewModels.cs",
-  "ExtractionViewModels.cs"
- ],
  "Composer.Outcome.notNeeded": [
   "ComposerViewModels.cs",
   "ExtractionViewModels.cs"
@@ -8499,10 +8482,12 @@
   "DuplicateProjectDialog.xaml.cs"
  ],
  "Duplicate.CopyName": [
+  "ClipperEngine.AssistantMore.cs",
   "DuplicateProjectDialog.tsx",
   "DuplicateProjectDialog.xaml.cs"
  ],
  "Duplicate.CopyNameNumbered": [
+  "ClipperEngine.AssistantMore.cs",
   "DuplicateProjectDialog.tsx",
   "DuplicateProjectDialog.xaml.cs"
  ],
@@ -8984,12 +8969,13 @@
   "AssistantViewModels.cs"
  ],
  "Assistant.Card.OtherProject": [
+  "AssistantCardsViewModels.cs",
   "AssistantViewModels.cs",
   "ClipperEngine.AssistantDraft.cs"
  ],
  "Assistant.Card.Clips.Play": [
-  "Assistant.tsx",
-  "AssistantViewModels.cs"
+  "AssistantCardsViewModels.cs",
+  "Cards.tsx"
  ],
  "Assistant.Card.Banner": [
   "Assistant.tsx",
@@ -9060,7 +9046,8 @@
  ],
  "Assistant.See.Project": [
   "ClipperEngine.AssistantActions.cs",
-  "ClipperEngine.AssistantCards.cs"
+  "ClipperEngine.AssistantCards.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Value": [
   "ClipperEngine.AssistantFacts.cs"
@@ -9118,40 +9105,50 @@
   "ClipperEngine.AssistantActions.cs"
  ],
  "Assistant.Unit.Files.One": [
+  "AssistantLooksViewModels.cs",
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFacts.cs",
   "ClipperEngine.AssistantFiles.cs",
-  "ClipperEngine.Repeats.cs"
+  "ClipperEngine.Repeats.cs",
+  "Looks.tsx"
  ],
  "Assistant.Unit.Files.Other": [
+  "AssistantLooksViewModels.cs",
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFacts.cs",
   "ClipperEngine.AssistantFiles.cs",
-  "ClipperEngine.Repeats.cs"
+  "ClipperEngine.Repeats.cs",
+  "Looks.tsx"
  ],
  "Assistant.Unit.Sources.One": [
   "ClipperEngine.AssistantActions.cs",
-  "ClipperEngine.AssistantFacts.cs"
+  "ClipperEngine.AssistantFacts.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Unit.Sources.Other": [
   "ClipperEngine.AssistantActions.cs",
-  "ClipperEngine.AssistantFacts.cs"
+  "ClipperEngine.AssistantFacts.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Unit.Voices.One": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Unit.Voices.Other": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Unit.Clips.One": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFacts.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Unit.Clips.Other": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFacts.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Unit.PublishedClips.One": [
   "ClipperEngine.AssistantActions.cs",
@@ -9338,7 +9335,8 @@
   "Assistant.tsx",
   "AssistantView.xaml",
   "AssistantViewModels.cs",
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantLook.cs"
  ],
  "Assistant.Can.Undo": [
   "ClipperEngine.AssistantActions.cs"
@@ -9353,85 +9351,112 @@
   "ClipperEngine.AssistantCards.cs"
  ],
  "Assistant.Button.On": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Off": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Change": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Pause": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Resume": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Extract": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Cancel": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Retry": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Reclassify": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Approve": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Reject": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Recover": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Save": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Add": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.AddSource": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Rename": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Export": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Create": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Use": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Free": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.DeleteProject": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.DeleteSource": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.DeleteVoice": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.DeleteTemplate": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.DeleteCategory": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.DeleteModel": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Redo": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Do.CategoryOn.Title": [
   "ClipperEngine.AssistantActions.cs"
@@ -9655,7 +9680,8 @@
   "ClipperEngine.AssistantActions.cs"
  ],
  "Assistant.Do.Clips.Listen": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Do.Clips.Partly": [
   "ClipperEngine.AssistantActions.cs"
@@ -9894,6 +9920,8 @@
   "ClipperEngine.AssistantActions.cs"
  ],
  "Assistant.Do.SourceDelete.Holds": [
+  "AssistantCardsViewModels.cs",
+  "Cards.tsx",
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFiles.cs"
  ],
@@ -10142,38 +10170,45 @@
  "Assistant.Refuse.NotRejected": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NotPaused": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NothingRunning": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NothingLeft": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NothingLeft.Failed": [],
  "Assistant.Refuse.NothingFailed": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NothingDue": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NothingExtracted": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NothingToExport": [
   "ClipperEngine.AssistantActions.cs"
@@ -10184,27 +10219,32 @@
  "Assistant.Refuse.PausedFirst": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.OtherTab": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NoTemplate": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.CategoryIsOff": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NoClipOpen": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NoClips": [
   "ClipperEngine.AssistantActions.cs"
@@ -10216,27 +10256,31 @@
   "ClipperEngine.AssistantActions.cs"
  ],
  "Assistant.Refuse.TooManyClips": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.NotExtracted": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.SourceNotFailed": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.ModelNotLoaded": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.ModelNotHere": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Refuse.ComposeOff": [
   "ClipperEngine.AssistantActions.cs"
@@ -10597,7 +10641,8 @@
   "ClipperEngine.Repeats.cs"
  ],
  "Assistant.Button.Exclude": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Do.ExcludeRepeats.Title.One": [
   "ClipperEngine.AssistantFiles.cs",
@@ -10627,7 +10672,8 @@
  "Assistant.Refuse.NoRepeats": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Files.Starts": [
   "ClipperEngine.AssistantFiles.cs"
@@ -10672,21 +10718,33 @@
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Do.FilesRemove.Same": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Do.FilesRemove.Inside": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Do.FilesRemove.Excluded": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Do.FilesRemove.Leaves": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Do.FilesRemove.None": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Do.FilesRemove.Unknown": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Do.FilesRemove.Done.One": [
@@ -10711,10 +10769,12 @@
   "ClipperEngine.AssistantFiles.cs"
  ],
  "Assistant.Button.Remove": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Button.Include": [
-  "ClipperEngine.AssistantActions.cs"
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
  ],
  "Assistant.Refuse.Files.Starts": [
   "ClipperEngine.AssistantFiles.cs"
@@ -10740,7 +10800,8 @@
  "Assistant.Refuse.NotCompared": [
   "ClipperEngine.AssistantActions.cs",
   "ClipperEngine.AssistantDraft.cs",
-  "ClipperEngine.AssistantFiles.cs"
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
  ],
  "Assistant.Repeats.NotCompared.One": [
   "ClipperEngine.Repeats.cs"
@@ -10820,21 +10881,25 @@
  "Error.assistant.not_ready.nothing.Help": [],
  "Assistant.Internet.Title": [
   "Assistant.tsx",
-  "AssistantView.xaml"
+  "AssistantView.xaml",
+  "ClipperEngine.AssistantLook.cs"
  ],
  "Assistant.Internet.off": [
   "Assistant.tsx",
-  "AssistantViewModels.cs"
+  "AssistantViewModels.cs",
+  "ClipperEngine.AssistantLook.cs"
  ],
  "Assistant.Internet.off.Text": [],
  "Assistant.Internet.ask": [
   "Assistant.tsx",
-  "AssistantViewModels.cs"
+  "AssistantViewModels.cs",
+  "ClipperEngine.AssistantLook.cs"
  ],
  "Assistant.Internet.ask.Text": [],
  "Assistant.Internet.auto": [
   "Assistant.tsx",
-  "AssistantViewModels.cs"
+  "AssistantViewModels.cs",
+  "ClipperEngine.AssistantLook.cs"
  ],
  "Assistant.Internet.auto.Text": [],
  "Assistant.Internet.Chip": [
@@ -10848,12 +10913,8 @@
  "Assistant.Web.Off": [
   "ClipperEngine.AssistantWeb.cs"
  ],
- "Assistant.Web.Search.Ask": [
-  "ClipperEngine.AssistantWeb.cs"
- ],
- "Assistant.Web.Search.Auto": [
-  "ClipperEngine.AssistantWeb.cs"
- ],
+ "Assistant.Web.Search.Ask": [],
+ "Assistant.Web.Search.Auto": [],
  "Assistant.Web.Nothing": [
   "ClipperEngine.AssistantWeb.cs"
  ],
@@ -10933,10 +10994,6 @@
   "Web.tsx"
  ],
  "Assistant.Web.Auto.Done": [
-  "AssistantWebViewModels.cs",
-  "Web.tsx"
- ],
- "Assistant.Web.Auto.Count": [
   "AssistantWebViewModels.cs",
   "Web.tsx"
  ],
@@ -11037,7 +11094,9 @@
  ],
  "Assistant.Looks.Count": [
   "AssistantLooksViewModels.cs",
-  "Looks.tsx"
+  "AssistantWebViewModels.cs",
+  "Looks.tsx",
+  "Web.tsx"
  ],
  "Assistant.Looks.Rules": [
   "AssistantLooksViewModels.cs",
@@ -11088,28 +11147,36 @@
   "Looks.tsx"
  ],
  "Assistant.Looks.Rows.One": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Rows.Other": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Phrases.One": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Phrases.Other": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Matches.One": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Matches.Other": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Sections.One": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Sections.Other": [
-  "AssistantLooksViewModels.cs"
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
  ],
  "Assistant.Looks.Compare.Text": [
   "AssistantLooksViewModels.cs",
@@ -11276,10 +11343,6 @@
   "AssistantWebViewModels.cs",
   "Web.tsx"
  ],
- "Assistant.Web.Auto.Count.NoLimit": [
-  "AssistantWebViewModels.cs",
-  "Web.tsx"
- ],
  "Assistant.Web.Widen.Ask": [
   "AssistantWebViewModels.cs",
   "Web.tsx"
@@ -11313,14 +11376,19 @@
   "Web.tsx"
  ],
  "Assistant.Web.Button.More": [
+  "AssistantLooksViewModels.cs",
   "AssistantWebViewModels.cs",
+  "Looks.tsx",
   "Web.tsx"
  ],
  "Assistant.Web.Button.More.NoLimit": [
+  "AssistantLooksViewModels.cs",
   "AssistantWebViewModels.cs",
+  "Looks.tsx",
   "Web.tsx"
  ],
  "Assistant.Web.Button.Browser": [
+  "AssistantCardsViewModels.cs",
   "AssistantWebViewModels.cs",
   "Web.tsx"
  ],
@@ -11541,5 +11609,881 @@
  "Sources.Remove.Lost": [
   "Sources.tsx",
   "SourcesViewModels.cs"
+ ],
+ "Assistant.Button.Duplicate": [
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
+ ],
+ "Assistant.Button.DeleteProfile": [
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
+ ],
+ "Assistant.Button.Move": [
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
+ ],
+ "Assistant.Button.Compose": [
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
+ ],
+ "Assistant.Button.ToLibrary": [
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
+ ],
+ "Assistant.Button.ToLibrary.Marked.One": [],
+ "Assistant.Button.ToLibrary.Marked.Other": [],
+ "Assistant.Button.DeleteClips": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Assistant.Button.DeleteClips.Marked.One": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Assistant.Button.DeleteClips.Marked.Other": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Assistant.Unit.Projects.One": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Unit.Projects.Other": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Say.NothingReady": [
+  "ClipperEngine.AssistantImages.cs",
+  "ClipperEngine.AssistantLook.cs",
+  "ClipperEngine.AssistantTalk.cs",
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Do.CategoryAdd.Written": [
+  "ClipperEngine.AssistantActions.cs"
+ ],
+ "Assistant.Do.Define.Title": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Define.New": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Define.Template": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Define.Clips": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Define.Done": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Words.Definition": [
+  "AssistantView.xaml",
+  "Cards.tsx"
+ ],
+ "Assistant.Words.Examples": [
+  "AssistantView.xaml",
+  "Cards.tsx"
+ ],
+ "Assistant.Words.Exclude": [
+  "AssistantView.xaml",
+  "Cards.tsx"
+ ],
+ "Assistant.Words.Now": [
+  "AssistantView.xaml",
+  "Cards.tsx"
+ ],
+ "Assistant.Words.Empty": [
+  "AssistantView.xaml",
+  "Cards.tsx"
+ ],
+ "Assistant.Do.ProjectCopy.Title": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProjectCopy.Holds": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProjectCopy.HoldsClips": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProjectCopy.Size": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProjectCopy.Same": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProjectCopy.Done": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Profile.Folder": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Profile.Lossless": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Profile.Overlay": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProfileCreate.Title": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProfileCreate.Done": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProfileChange.Title": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProfileChange.Done": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProfileDelete.Title": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProfileDelete.Detail": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProfileDelete.Done": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.Move": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.Use": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.Moves": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.How": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.HowHere": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.Stay": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.Moved": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.Used": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Compose.Title": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Compose.Detail": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Compose.Done": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Compose.None": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Compose.NoMore": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.Title.One": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.Title.Other": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.Low": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.Listen": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.Where": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.Done.One": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.Done.Other": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Card.Phrases.More": [
+  "Assistant.tsx",
+  "AssistantView.xaml"
+ ],
+ "Assistant.Card.Phrases.Pieces.One": [
+  "AssistantCardsViewModels.cs",
+  "Cards.tsx"
+ ],
+ "Assistant.Card.Phrases.Pieces.Other": [
+  "AssistantCardsViewModels.cs",
+  "Cards.tsx"
+ ],
+ "Assistant.Progress.Starting": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Progress.Bytes": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Progress.Composing": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.Title.One": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.Title.Other": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.NotRejected.One": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.NotRejected.Other": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.RejectFirst": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.Exported.One": [
+  "ClipperEngine.AssistantMore.cs",
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Assistant.Do.ClipsDelete.Exported.Other": [
+  "ClipperEngine.AssistantMore.cs",
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Assistant.Do.ClipsDelete.Recycled": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.Recycled.Linux": [],
+ "Assistant.Do.ClipsDelete.Forever": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.Forever.Linux": [],
+ "Assistant.Do.ClipsDelete.NotBack": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.Done.One": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ClipsDelete.Done.Other": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Clips.Delete.Bar": [
+  "Library.tsx",
+  "LibraryViewModels.cs"
+ ],
+ "Clips.Delete.All.One": [
+  "Library.tsx",
+  "LibraryViewModels.cs"
+ ],
+ "Clips.Delete.All.Other": [
+  "Library.tsx",
+  "LibraryViewModels.cs"
+ ],
+ "Clips.Edit.Delete": [
+  "Library.tsx",
+  "LibraryView.xaml",
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Edit.Delete.Tip": [
+  "Library.tsx",
+  "LibraryView.xaml"
+ ],
+ "Clips.Delete.Question.One": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Delete.Question.Other": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Delete.Recycled": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Delete.Recycled.Linux": [],
+ "Clips.Delete.Forever": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Delete.Forever.Linux": [],
+ "Clips.Delete.NoUndo.One": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Delete.NoUndo.Other": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Delete.Checking": [
+  "Library.tsx",
+  "LibraryViewModels.cs"
+ ],
+ "Clips.Notice.Deleted.One": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Clips.Notice.Deleted.Other": [
+  "LibraryViewModels.cs",
+  "model.ts"
+ ],
+ "Error.clip.delete_blocked.Title": [],
+ "Error.clip.delete_blocked.Help": [],
+ "Event.clip.deleted": [],
+ "Assistant.Do.FilesRemove.Samples.One": [
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantFiles.cs"
+ ],
+ "Assistant.Do.FilesRemove.Samples.Other": [
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantFiles.cs"
+ ],
+ "Sources.Remove.Samples.One": [
+  "RemoveItemsDialog.tsx",
+  "Sources.tsx",
+  "SourcesViewModels.cs"
+ ],
+ "Sources.Remove.Samples.Other": [
+  "RemoveItemsDialog.tsx",
+  "Sources.tsx",
+  "SourcesViewModels.cs"
+ ],
+ "Assistant.Refuse.Already.Library": [],
+ "Assistant.Refuse.Already.Profile": [],
+ "Assistant.Refuse.Composing": [
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantDraft.cs",
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Refuse.NoProject": [
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantDraft.cs",
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Refuse.NoWords": [
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantDraft.cs",
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Refuse.NotWritten": [
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantDraft.cs",
+  "ClipperEngine.AssistantFiles.cs",
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Refuse.TooManyClips.Whose": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Refuse.Which.Folder": [
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantDraft.cs",
+  "ClipperEngine.AssistantFiles.cs"
+ ],
+ "Assistant.Looks.Count.NoLimit.One": [
+  "AssistantLooksViewModels.cs",
+  "AssistantWebViewModels.cs",
+  "Looks.tsx",
+  "Web.tsx"
+ ],
+ "Assistant.Looks.Count.NoLimit.Other": [
+  "AssistantLooksViewModels.cs",
+  "AssistantWebViewModels.cs",
+  "Looks.tsx",
+  "Web.tsx"
+ ],
+ "Assistant.Looks.More.Ask": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.More.Text": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.More.Text.NoLimit": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Button.Enough": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Web.More.Text.Facts": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.More.Text.Facts.NoLimit": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.Button.Enough.Facts": [],
+ "Assistant.Looks.Title.Clipper": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Kind.clipper": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Kind.code": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Kind.file": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Clipper.Text": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Lines.One": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Looks.Lines.Other": [
+  "AssistantLooksViewModels.cs",
+  "Looks.tsx"
+ ],
+ "Assistant.Code.From": [
+  "AssistantCardsViewModels.cs",
+  "Cards.tsx"
+ ],
+ "Assistant.Code.Open": [
+  "AssistantCardsViewModels.cs",
+  "Cards.tsx"
+ ],
+ "Assistant.Web.Facts.Off": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.Search.Ask": [],
+ "Assistant.Web.Facts.Search.Auto": [],
+ "Assistant.Web.Facts.Unread": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.Other": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.Missing": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.Nothing": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.Dropped.One": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.Dropped.Other": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.SameActor": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Facts.Skipped": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.Auto.Rules.Facts": [],
+ "Assistant.Web.Row.Write.Text.Facts": [],
+ "Assistant.Web.Widen.Ask.Facts": [],
+ "Assistant.Web.Widen.Out.Facts": [],
+ "Assistant.Web.Button.Keep.Facts": [],
+ "Assistant.Web.Source.github": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Title": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Done": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Ask": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Out": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Rules": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Button": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Button.Skip": [
+  "AssistantWebViewModels.cs",
+  "Web.tsx"
+ ],
+ "Assistant.Web.GitHub.Search.Ask": [],
+ "Assistant.Web.GitHub.Search.Auto": [],
+ "Assistant.Web.GitHub.Refused": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.GitHub.Missing": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.GitHub.NotThere": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Web.GitHub.Nothing": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Row.Called": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.Copies": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.Leaves": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.Takes": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.Target": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.Format": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.From": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.To": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.Moves": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.There": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Row.Checked": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Button.JustChange": [
+  "ClipperEngine.AssistantActions.cs",
+  "LibraryViewModels.cs"
+ ],
+ "Assistant.Do.ProjectCopy.NoClips": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.ProjectCopy.NoExports": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Profile.Lossy": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.Free": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.CanWrite": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Library.NoClash": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.FilesRemove.Stays": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantFiles.cs"
+ ],
+ "Assistant.Do.FilesRemove.ComposedAtMost": [
+  "AssistantCardsViewModels.cs",
+  "ClipperEngine.AssistantActions.cs",
+  "ClipperEngine.AssistantFiles.cs"
+ ],
+ "Assistant.Web.Facts.Ask.Project": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Do.Phrases.ListenOne": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.LowOne": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Web.Facts.Unsent": [
+  "ClipperEngine.AssistantWeb.cs"
+ ],
+ "Assistant.Say.NotSearched": [
+  "ClipperEngine.AssistantOrders.cs"
+ ],
+ "Clips.Reextract.WipeDeleted": [
+  "ReextractLibraryDialog.tsx",
+  "ReextractLibraryDialog.xaml.cs"
+ ],
+ "Assistant.Progress.Stopped": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Assistant.Do.Phrases.WhereOne": [
+  "ClipperEngine.AssistantMore.cs"
+ ],
+ "Voices.Named.Title": [
+  "Voices.tsx",
+  "VoicesView.xaml"
+ ],
+ "Voices.Named.Text": [
+  "NameSearchViewModel.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.Times.One": [
+  "NameSearchViewModel.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.Times.Other": [
+  "NameSearchViewModel.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.Nobody": [
+  "NameSearchViewModel.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.OffRecognized": [
+  "NameSearchViewModel.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.OffByHand": [
+  "NameSearchViewModel.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.LookedFor": [
+  "Voices.tsx",
+  "VoicesView.xaml"
+ ],
+ "Voices.Named.Change": [
+  "Voices.tsx",
+  "VoicesView.xaml"
+ ],
+ "Voices.Named.Add": [
+  "Voices.tsx",
+  "VoicesView.xaml"
+ ],
+ "Voices.Named.Remove": [
+  "NameSearchViewModel.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.Hint": [
+  "Voices.tsx",
+  "VoicesView.xaml"
+ ],
+ "Voices.Named.ShowSamples": [
+  "Voices.tsx",
+  "VoicesView.xaml",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Named.RepeatsFiles.One": [
+  "MomentViewModels.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.RepeatsFiles.Other": [
+  "MomentViewModels.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.RepeatsMoments.One": [
+  "MomentViewModels.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.RepeatsMoments.Other": [
+  "MomentViewModels.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.Near": [
+  "MomentViewModels.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.Here": [
+  "Voices.tsx",
+  "VoicesView.xaml"
+ ],
+ "Voices.Named.Said": [
+  "MomentViewModels.cs",
+  "Voices.tsx"
+ ],
+ "Voices.Named.State": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Character.Text.NoneNamed": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Tip.Voices.Named": [
+  "App.tsx",
+  "ShellViewModel.cs"
+ ],
+ "Voices.Enough.Missing.One": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.Missing.Other": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.MissingText": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.More": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.MoreText": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.Almost": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.AlmostText": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.Done": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.SettledText": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.ManyText": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.NothingText": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.AloneText": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.All": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.AllText.One": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.AllText.Other": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Enough.Next": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.State.Enough": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.State.Next": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Ready.One": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Ready.Other": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Ready.All": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Ready.MissingName": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Ready.Missing.One": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Ready.Missing.Other": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Voices.Ready.Others": [
+  "Voices.tsx",
+  "VoicesViewModels.cs"
+ ],
+ "Settings.Tone.Title": [
+  "ClipperEngine.AssistantFacts.cs",
+  "Settings.tsx",
+  "SettingsView.xaml"
+ ],
+ "Settings.Tone.Text": [
+  "Settings.tsx",
+  "SettingsView.xaml"
+ ],
+ "Clips.Composed.JoinPause": [
+  "ComposerViewModels.cs",
+  "text.ts"
+ ],
+ "Clips.Composed.JoinWord": [
+  "ComposerViewModels.cs",
+  "text.ts"
+ ],
+ "Composer.Outcome.reads": [
+  "ComposerViewModels.cs",
+  "ExtractionViewModels.cs"
+ ],
+ "Composer.Outcome.fits": [
+  "ComposerViewModels.cs",
+  "ExtractionViewModels.cs"
+ ],
+ "Composer.Outcome.noCategory": [
+  "ComposerViewModels.cs",
+  "ExtractionViewModels.cs"
+ ],
+ "Composer.Outcome.noisy": [
+  "ComposerViewModels.cs",
+  "ExtractionViewModels.cs"
+ ],
+ "Composer.Outcome.join": [
+  "ComposerViewModels.cs",
+  "ExtractionViewModels.cs"
+ ],
+ "Composer.Outcome.heard": [
+  "ComposerViewModels.cs",
+  "ExtractionViewModels.cs"
+ ],
+ "Settings.Echo.Title": [
+  "ClipperEngine.AssistantFacts.cs",
+  "Settings.tsx",
+  "SettingsView.xaml"
+ ],
+ "Settings.Echo.Text": [
+  "Settings.tsx",
+  "SettingsView.xaml"
+ ],
+ "Settings.Echo.Waiting": [
+  "Settings.tsx",
+  "SettingsView.xaml"
+ ],
+ "Models.Echo.Name": [
+  "ModelsViewModels.cs",
+  "view.ts"
+ ],
+ "Models.Echo.Text": [
+  "ModelsViewModels.cs",
+  "view.ts"
+ ],
+ "Composer.Inventory.UsableJoined": [
+  "ComposerViewModels.cs"
+ ],
+ "Composer.Inventory.Sort.Joined": [],
+ "Composer.Outcome.inventory": [
+  "ComposerViewModels.cs",
+  "ExtractionViewModels.cs"
  ]
 }

@@ -92,6 +92,8 @@ internal static class ExtractionRules
     public const int ClassifyChunk = 20;
     /// <summary>Context around a clip cleaned of noise, at each side.</summary>
     public const long CleanContextMs = 500;
+    /// <summary>D318: what the echo model hears on each side of what it is asked for: with less, it does not know the room yet.</summary>
+    public const long EchoContextMs = 4000;
     /// <summary>A master fades in and out over this.</summary>
     public const long FadeMs = 10;
     /// <summary>Special sounds that may publish by themselves (D102).</summary>

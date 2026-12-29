@@ -1929,12 +1929,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>ประกอบประโยคสำหรับ {voice} ใน {category} ไม่ได้ จะลองอีกครั้งเมื่อมีคำใหม่</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>ประโยคที่ประกอบแล้วถูกส่งเข้าคลัง</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>การประกอบประโยคอัตโนมัติ</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>ประกอบประโยคสำหรับแต่ละตัวละครและหมวดหมู่เมื่อการแยกคลิปเสร็จสิ้น ประโยคเหล่านี้จะเข้าคลังเป็นคลิปไม่แน่ใจ แต่ละโปรเจกต์เปลี่ยนการตั้งค่านี้ได้</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>เมื่อการแยกคลิปเสร็จสิ้น จะต่อประโยคที่แต่ละตัวละครพูดในฉากเดียวกันให้เป็นประโยคใหม่สำหรับหมวดหมู่ของตัวละครนั้น ประโยคเหล่านี้จะเข้าคลังเป็นคลิปไม่แน่ใจ แต่ละโปรเจกต์เปลี่ยนการตั้งค่านี้ได้</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>เปิด</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>ปิด</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>การประกอบประโยค</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>การประกอบประโยคอัตโนมัติ</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>ประกอบประโยคสำหรับแต่ละตัวละครและหมวดหมู่เมื่อการแยกคลิปเสร็จสิ้น ประโยคเหล่านี้จะเข้าคลังเป็นคลิปไม่แน่ใจ</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>เมื่อการแยกคลิปเสร็จสิ้น จะต่อประโยคที่แต่ละตัวละครพูดในฉากเดียวกันให้เป็นประโยคใหม่สำหรับหมวดหมู่ของตัวละครนั้น ประโยคเหล่านี้จะเข้าคลังเป็นคลิปไม่แน่ใจ</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>ตามการตั้งค่า ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>เปิด</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>ปิด</value></data>
@@ -2074,7 +2074,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>เคยเสนอ ปฏิเสธ หรือนำออกแล้ว</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>ยาวเกินไป</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>เกือบเหมือนประโยคอื่น</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>ไม่เข้ากับหมวดหมู่</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>ไม่จำเป็น: รอบนี้มีประโยคพอแล้ว</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>ขอบ</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>ลากขอบสีน้ำเงิน เมื่อปล่อย ประโยคจะถูกตัดต่อใหม่ ส่วน “พร้อมบริบท” จะให้ชิ้นยาวขึ้นได้สูงสุด 0.5 วินาทีในแต่ละด้าน</value></data>
@@ -3323,4 +3322,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>แยกคลิปได้แล้ว ตัวละครที่เหลือจะยังดีขึ้นได้อีกเมื่อมีคำตอบเพิ่ม</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>ปรับโทนเสียงของคลิปให้ใกล้เคียงกัน</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>คลิปของตัวละครเดียวกันที่มาจากคนละฉาก บางฉากเสียงบาง บางฉากเสียงก้อง จะฟังคล้ายกันมากขึ้นในคลังและเมื่อส่งออก ตัวเลือกนี้ไม่ลบเสียงสะท้อนของห้อง เสียงต้นฉบับไม่เปลี่ยนแปลง: เมื่อปิด คลิปจะกลับไปมีเสียงเหมือนตอนที่ตัดมา</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>ต่อด้วยช่วงหยุด</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>ต่อกันภายใน “{word}”</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>อ่านแล้วเป็นประโยคเดียว</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>เข้ากับหมวดหมู่นี้</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>ไม่เข้ากับหมวดหมู่ใดเลย</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>มีเสียงรบกวนด้านหลังเสียงพูดมากเกินไป</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>จะได้ยินรอยต่อ</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>เมื่อฟังซ้ำแล้วไม่ได้พูดแบบนี้</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>ลบเสียงสะท้อนของห้องออกจากคลิป</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>คลิปที่ตัดตั้งแต่นี้ไปจะฟังแห้งขึ้น เหมือนอัดเสียงในระยะใกล้ คลิปจากสถานที่ต่างกันจึงฟังคล้ายกันมากขึ้น คลิปที่มีอยู่แล้วไม่เปลี่ยนแปลง ครั้งแรกจะดาวน์โหลดโมเดลขนาด 118 MB</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>โมเดลของตัวเลือกนี้ยังไม่อยู่ในพีซีเครื่องนี้ ระหว่างนี้คลิปจะถูกตัดโดยยังมีเสียงสะท้อน ดูการดาวน์โหลดได้ที่โมเดล</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>เสียงสะท้อนของห้อง</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>ลบเสียงสะท้อนของห้องออกจากคลิป</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>เฉพาะที่ตัดต่อได้: ประโยคเต็ม {whole} ประโยค, {runs} ช่วง และประโยคที่ต่อกัน {joined} ประโยค</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>ที่ต่อกันก่อน</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>เพิ่มลงในบัญชีคำของตัวประกอบประโยคแล้ว</value></data>
 </root>

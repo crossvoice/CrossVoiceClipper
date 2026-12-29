@@ -1,7 +1,7 @@
 ---
 title: "CrossVoice Clipper — Product Design"
-version: "0.51"
-status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299, D314–D316"
+version: "0.52"
+status: "Settled on 2026-11-18 (D54); updated with D57, D58, D61, D62, D64, D69–D74, D82, D83, D85, D86, D90–D94, D98, D99, D101, D102, D104, D106, D108–D114, D133–D136, D140, D143–D145, D197, D199, D212, D213, D244, D246, D249, D251, D253, D254, D259, D262, D265, D266, D267, D270, D271, D272, D273, D274, D276, D277, D280, D281, D282, D283, D286, D287, D292–D299, D314–D318"
 date: "2026-11-18"
 ---
 
@@ -151,10 +151,9 @@ project:
   days, with the names and paths replaced and the tools' texts left out. «Copiar y abrir GitHub» puts
   it on the clipboard and opens a new issue in Clipper's repository, where the user pastes it and
   writes what happened. Issues are public, and Clipper itself sends nothing.
-- **Phrase composer (slice N2 after the first version, D212, D213):** after a project's files are extracted, Clipper can compose new lines for each character and
-  active category, up to 100 each while new ones come, made only of runs of words the character said between real pauses, and leave them pending in the
-  Library; it is a setting, off by default, that each project can change. The «Compositor» tab asks the local model for lines on any
-  request, or takes a typed line, and sends them to the Library pending and without a category. Composed lines are always marked
+- **Phrase composer (slice N2 after the first version, D212, D213, D317, D320):** after a project's files are extracted, Clipper can compose new lines for each character and
+  active category, up to 100 each, and leave them pending in the Library. Each joins two to four parts the character said in one same scene that sound alike, a word said alone among them, with a pause between them or inside a word both have; it is a setting, off by default, that each project can change. The «Compositor» tab asks the local model for lines on any
+  request, or takes a typed line, made of runs of words said between real pauses in any source and, when typed, of the lines joined inside a scene, which are in the character's inventory too (D319), and sends them to the Library pending and without a category. Composed lines are always marked
   («Compuesta» in the Library, `composed` in the catalog, `_compuesta` in the file name); they are new sentences made of real audio, so
   a notice, shown once when the setting is turned on, says what they are and not to present them as real. Video from a composition is
   slice N3.
@@ -291,6 +290,8 @@ Application-wide (shared by every project):
 - **One tone for a character's clips (D316):** «Igualar el tono de los clips», off by default and one for every project: clips from
   different scenes are heard and exported with their tone brought closer to the character's usual one, a composed line piece by piece.
   It does not remove a room's echo, and the masters stay as they were cut.
+- **The room's echo (D318):** «Quitar el eco de la sala en los clips», off by default and one for every project: with it on, a clip is cut without the echo of its room.
+  It holds for what is cut from then on, and its model (118 MB) is downloaded when it is turned on.
 - **Voice threshold default (D15, D70):** the starting recognition threshold for new voices: a
   minimum similarity of 0.65 and a margin of 0.10, chosen on a five-step strictness scale or as
   two custom values.

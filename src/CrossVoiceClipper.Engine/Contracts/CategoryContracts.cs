@@ -163,13 +163,16 @@ public sealed record ProcessingSettingsDto(bool NoiseReduction, double VoiceMinS
     // D251: one loudness for the clips when they are played and exported, on by default.
     bool LevelVolume = ProcessingLimits.DefaultLevelVolume,
     // D316: one tone for a character's clips when they are played and exported, off by default.
-    bool EvenTone = ProcessingLimits.DefaultEvenTone);
+    bool EvenTone = ProcessingLimits.DefaultEvenTone,
+    // D318: the room's echo taken out of the clips as they are cut, off by default.
+    bool RemoveEcho = ProcessingLimits.DefaultRemoveEcho);
 
 public static class ProcessingLimits
 {
     public const bool DefaultNoiseReduction = true;
     public const bool DefaultLevelVolume = true;
     public const bool DefaultEvenTone = false;
+    public const bool DefaultRemoveEcho = false;
     public const double DefaultMinSimilarity = 0.35;
     public const double DefaultMargin = 0.10;
     public const int DefaultClipMaxSeconds = 10;

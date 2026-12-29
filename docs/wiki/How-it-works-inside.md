@@ -20,6 +20,7 @@ Python, llama-server, the models and the audio tools are downloaded at the [firs
 | Recognizing who speaks | ECAPA-TDNN, with SpeechBrain and PyTorch |
 | Hearing laughs, screams, music and other sounds | AST, with Transformers and PyTorch |
 | Removing background noise and music | MossFormer2_SE_48K, with PyTorch |
+| Removing the room's echo, if you turn it on | dereverb_room, a BS-RoFormer, with PyTorch |
 | Classifying, translating, composing lines and talking to you | Qwen4-35B-A3B or Qwen 3.5 4B, or the model you import, with llama.cpp |
 | Reading the videos and writing the clips | FFmpeg |
 | Downloading YouTube and Twitch links | yt-dlp, with Deno |
@@ -32,7 +33,8 @@ They all run on your PC, and the models on your graphics card. The version and l
 2. Whisper writes what is said, with the moment of each word. Then it listens again to the stretches left without words, where there are often quiet lines or lines under music, and Clipper keeps only what seems to have really been said.
 3. The voices model turns each phrase into a voice print. With the samples you assign in [Voices](Voices), Clipper decides whose each one is and which are doubtful. It looks for a character it doesn't recognize yet near the phrases that say the name.
 4. The language model reads the phrases and puts them in your template's categories. A second question checks each one; if it is not confirmed, the clip stays doubtful. When your graphics card has room, it answers up to four of these questions at the same time.
-5. Clipper looks for the silence around each phrase, cuts there, removes the noise when needed and keeps the clip in the [Library](The-Library).
+5. Clipper looks for the silence around each phrase, cuts there, removes the echo if you turned that on and the noise when needed, and keeps the clip in the [Library](The-Library).
+6. With automatic composition on, Clipper compares how the sentences a character said in one same scene sound, the language model chooses the joins that make sense, and Whisper listens again to each line made to check that it says its text (see [The Compositor](The-Compositor)).
 
 ## Where it keeps things
 

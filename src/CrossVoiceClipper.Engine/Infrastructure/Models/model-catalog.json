@@ -1009,6 +1009,20 @@
     }
    ],
    "downloadBytes": 221552019
+  },
+  {
+   "id": "audio.echo",
+   "group": "audio",
+   "optional": true,
+   "files": [
+    {
+     "url": "https://huggingface.co/anvuew/dereverb_room/resolve/0b85f5b80b7f779b2dfe80f33a1b35b38af9376d/dereverb_room_anvuew_sdr_13.7432.ckpt",
+     "path": "audio/echo/dereverb_room_anvuew_sdr_13.7432.ckpt",
+     "size": 118128452,
+     "sha256": "2edec521f09e26341c1923dc82c8c52dbc86478b42b9999f679535743c970cb3"
+    }
+   ],
+   "downloadBytes": 118128452
   }
  ],
  "llms": [

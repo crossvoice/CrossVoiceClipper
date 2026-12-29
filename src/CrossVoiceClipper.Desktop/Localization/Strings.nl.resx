@@ -1988,12 +1988,12 @@ Jouw clips.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Er konden geen zinnen worden samengesteld voor {voice} in {category}; dit wordt opnieuw geprobeerd zodra er nieuwe woorden zijn</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Een samengestelde zin is naar de Bibliotheek gegaan</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automatisch samenstellen</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Stelt na de extractie zinnen samen voor elk personage en elke categorie; ze komen als twijfelachtig in de Bibliotheek. Elk project kan dit aanpassen.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Voegt na de extractie zinnen die elk personage in dezelfde scène zegt samen tot nieuwe zinnen voor zijn categorieën; ze komen als twijfelachtig in de Bibliotheek. Elk project kan dit aanpassen.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Aan</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Uit</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Samenstellen</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automatisch samenstellen</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Stelt na de extractie zinnen samen voor elk personage en elke categorie; ze komen als twijfelachtig in de Bibliotheek.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Voegt na de extractie zinnen die elk personage in dezelfde scène zegt samen tot nieuwe zinnen voor zijn categorieën; ze komen als twijfelachtig in de Bibliotheek.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Zoals in Instellingen ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>aan</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>uit</value></data>
@@ -2137,7 +2137,6 @@ Jouw clips.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Al voorgesteld, afgewezen of weggehaald</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Te lang</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Bijna gelijk aan een andere</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Past niet bij zijn categorie</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Niet nodig: deze keer genoeg zinnen</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Randen</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Sleep de blauwe randen; als je loslaat, wordt de zin opnieuw gemonteerd. ‘Met context’ laat het stuk aan elke kant tot 0,5 s groeien.</value></data>
@@ -3506,4 +3505,20 @@ Jouw clips.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Je kunt al extraheren; de andere worden met meer antwoorden nog beter.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Klankkleur van clips gelijktrekken</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Clips van hetzelfde personage klinken in de Bibliotheek en bij het exporteren meer hetzelfde als ze uit verschillende scènes komen, de ene dun en de andere dof. De echo van een ruimte verdwijnt niet. De originele audio verandert niet: staat dit uit, dan klinken clips weer zoals ze zijn geknipt.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>samengevoegd met een pauze</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>samengevoegd binnen ‘{word}’</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Leest als één zin</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Past in deze categorie</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Past in geen enkele categorie</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Te veel ruis achter de stem</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>De overgang zou te horen zijn</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Bij het terugluisteren zegt het dit niet</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Echo van de ruimte uit clips verwijderen</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Clips die vanaf nu worden geknipt klinken droger, alsof ze van dichtbij zijn opgenomen, zodat clips van verschillende plekken meer op elkaar lijken. De clips die je al hebt veranderen niet. De eerste keer wordt een model van 118 MB gedownload.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Het model hiervoor staat nog niet op deze pc. Tot die tijd worden clips met hun echo geknipt. De download staat bij Modellen.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Echo van de ruimte</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Verwijdert de echo van de ruimte uit de clips</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Alleen wat gemonteerd kan worden: {whole} hele zinnen, {runs} reeksen, {joined} samengevoegde</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>samengevoegde eerst</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Toegevoegd aan de inventaris van de Componist</value></data>
 </root>

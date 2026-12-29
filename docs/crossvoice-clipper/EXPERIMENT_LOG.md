@@ -10,6 +10,100 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-29 · Joined lines of three, four and five parts, and with a word said alone
+
+**What:** the joins of the entries below chained, on copies of the same series and two characters, with Qwen4-35B-A3B (IQ2_M) and an RTX 5090, with the echo out and the noise reduction on. First how many there are and how many hold; then the whole pass with D320.
+
+- **What can be chained** (all the parts alike, a line in every order it has):
+
+| | 3 parts | 4 parts | 5 parts | With a word said alone, in 2 parts | Loose words alone |
+| --- | --- | --- | --- | --- | --- |
+| First character | 2,883 | 382 | 46 | 82 | 2 |
+| Second | 945 | 163 | 19 | 59 | 0 |
+
+- **The first reading is not enough.** Of the lines of three parts it scores 8 or more I read 113: 84 are good, 74 %. A second question, yes or no, over the whole line and over each of its sentences, keeping the least sure answer, separates them better than asking for reasons or asking whether they were said in a row. From 0.92 on it keeps 69 of the 84 good ones and 8 of the 29 broken. The limit is
+  chosen on those same 113 lines.
+- **What passes both readings,** of up to 150 read of each length: 60 of 300 with three parts, 29 of 269 with four and 6 of 43 with five; and 24 of 122, 4 of 51 and 7 of 17 of the ones with a word said alone.
+- **What holds when it is made,** of up to 12 of each: 13 of 24 with three parts, 14 of 24 with four and 2 of 6 with five; and 13 of 19, 3 of 4 and 7 of 7 with a word said alone. What fails is almost always a join.
+- **Why four and not five:** the nine good lines of five parts are four different ones: the same words give six of them, in other orders. With four there are new ones: «But what good is it to enjoy a meal? I want to live in my own bed.»
+- **Lines of loose words alone:** two in the whole series, «Business. Here.» and the other way round, both over noise.
+- **The joins do not change:** 86 lines of two parts come out identical to the ones made before. In 70 of three parts no jump between two samples is larger than in the pairs they are made of, and in 15 the two joins of a sentence left nothing of it between them, which is now a reason to leave them out.
+- **By ear,** 31 lines of three parts sound very good to me.
+- **The whole pass on a clean copy** of the project as `escena.2` left it, opened with D320: 1,359 lines more to read, and 165 made and kept, 84 of the first character and 81 of the second. 109 have three parts and 15 have four; almost all of the 41 of two have a word said alone. 25 go to the Library, which has 101, and 140 to the inventory alone. Left out when made: 72, 50 by
+  a join, 15 by noise and 7 because they no longer say their words.
+- **Read by hand,** some nine in ten of the 165 make sense: «It is impeccable. Because he does what I say. I can trust him.» Among the others, «Well, half this crap I ran it locked down tight.»
+- **Cost:** 19 minutes with the whole test suite running beside it, and 71 MB. The Compositor's data still comes in 45 ms and an inventory in 36; a joined line plays in 0.05 s and with a loose piece beside it in 0.15.
+- **Limits:** one series, in English; none of these 165 heard one by one, nor any of four parts.
+
+## 2026-12-29 · How many joined lines the Compositor's inventory gains
+
+**What:** the pass of the entry below with D319, on a new copy of the same series and two characters, with «Volver a componer», Qwen4-35B-A3B (IQ2_M) and an RTX 5090, with the echo out and the noise reduction on.
+
+- **Of the 1,000 possible lines of each character,** 374 and 408 read well. A category takes 57 and 46; the others were left unmade until now.
+- **Made and kept:** 76 in the Library and 529 (247 and 282) in the inventory alone. Left out when made: 177: 91 by their join, 52 by their noise and 34 because they no longer say their words.
+- **What they are:** 264 inside a word and 265 with a pause, of 4.1 s on average. A sample of 14 reads well: «Red phosphorus is found in the striker strips, you understand?»
+- **Cost:** 21 and a half minutes in all, one and a half measuring the files, 8 reading the lines and giving them a category, and 12 making them. Each takes about a second to make and to listen to again, and 0.4 MB.
+- **In use:** the Compositor's data comes in 45 ms and an inventory in 30. A joined line starts to play in half a second, and one with another run beside it in 0.15 s, with every word covered.
+- **Limits:** one series, in English; these lines are not listened to by ear yet.
+
+## 2026-12-28 · The automatic pass inside a scene, and the room's echo, in Clipper's code
+
+**What:** the two joins below built into the Engine (D317), and the echo model (D318), on a copy of the same series and two characters, with Qwen4-35B-A3B (IQ2_M) on the RTX 5090.
+
+- **There is more to choose from than expected:** each character fills the limit of 1,000 possible lines, 500 of each kind.
+- **What reads well:** at 7 or more, 387 of the first character's and 412 of the second's, read in 256 and 187 s. With a pause those lines make sense. Inside a word some at 7 are broken («I know what Ebola is not the problem, Jesse.»), so those need 8: 164 and 160 stay, with 210 and 231 of a pause.
+- **The pause between two sentences** of each character, by its own median: 460 and 480 ms.
+- **The echo network,** reduced to what its weights run, against the full one on 5, 11 and 31 s: the difference is 61 to 65 dB below the voice. 47 s of sound take 1.06 s.
+- **The echo by ear:** the difference with and without is small on these clips. It stays as an option, off by default.
+- **The whole pass, on that copy,** in three parts. A first, cut short, left 20 lines made. In the other two, of the 1,981 lines left, 763 are good enough. The classifier finds a category for 64 of them (28 and 36); a line that finds none now takes the one its own phrase already has, which gives 32 more (13 and 19). 667 fit no category of the project. Of the 96, 13 are left out by their noise, 13 by their join, 3 because
+  they no longer say their words and 3 because they nearly repeat another. 64 are made, which with the first 20 are 84:
+  50 with a pause and 34 inside a word, 40 and 44 by character. It takes some 15 minutes with the card for it alone, 7 of them reading.
+- **It is fewer than I expected** (some 170): there are lines to spare, and what they lack is a category. Other categories in the project use the lines already read.
+- **The echo when extracting one episode again,** twice: 55 s against 46, and 71 against 50. In 16 clips the voice loses 0.3 dB and the last 100 ms 0.5 dB in the median, up to 6.6 dB in the ones with a tail; the 30 sounds are identical.
+- **Limits:** the score is the language model's, and I read a sample of it; one series, in English.
+
+## 2026-12-28 · Joining two phrases inside a word both have
+
+**What:** a way to join without a silence, outside Clipper, on the same series and two characters. Two phrases of one scene, under 60 s apart, that share a word are cut inside it, at the pair of 10 ms steps where the two sound most alike (24 bands of the spectrum over 70 ms, and the pitch), and blended over 12 ms. Read only, on this PC.
+
+- **There are joins to choose from:** 744 in 1,481 phrases of three words or more; 327 of the best make different lines that start a sentence, and about 70 of those make sense read by hand.
+- **The words stay:** of 30 lines made I kept 17, and all 17 are transcribed again word for word. The others left the sense out, lost a word at the join or brought one from the voice before.
+- **Noise rules some out:** 7 of the 37 chosen lose more than 2 dB when cleaned, the limit of the entry below.
+- **Cost:** about 2 s for all the joins of the two characters, on the processor.
+- **By ear,** without a mark I can hardly tell where the 17 are joined.
+- **Limits:** one series, in English; the lines were picked by hand, not by the language model.
+
+## 2026-12-28 · Why a composed line does not flow
+
+**What:** the 288 composed lines of a series of 62 files (572 joins, two characters) and other ways to join pieces, outside Clipper, each way on ten to twenty lines, by ear. Read only, on this PC.
+
+- **Almost every join crosses episodes:** 559 of the 572. Three are within 45 s of the same scene, and no line comes whole from one.
+- **The piece before already sounds finished** in 362 of the 572: it ended a sentence where it was said.
+- **How much changes between two whole phrases of one character,** by where they come from (median; at most 350 pairs of each):
+
+| | Tone, dB | Pitch, semitones | Loudness, dB | Background, dB |
+| --- | --- | --- | --- | --- |
+| Said one after the other | 4.7 | 2.3 | 2.6 | 2.6 |
+| Same scene, under 45 s apart | 6.0 | 3.8 | 3.2 | 3.1 |
+| Same episode, over 3 min apart | 7.9 | 3.8 | 5.2 | 6.7 |
+| Different episodes | 7.6 | 4.8 | 6.0 | 7.6 |
+
+- **What did not mend it by ear:** the takes that match best (they would change 100 of the 288 lines, and the pitch jump falls from 4.9 to 3.4 semitones), pauses as long as what is said asks for, and joining only whole phrases of different scenes. Bringing the pitch closer and putting every piece in one room sounded worse.
+- **Joining inside one scene:** of 723 pairs of whole phrases under 45 s apart, 108 match in tone, pitch, loudness and background. Of 14 made, 3 ran into another word at the join and were left out; of the other 11, 8 are transcribed again with their words and in 3 a few words change.
+- **By ear, ten of the 11 sound right.** The other sounds robotic: it is said over a loud train, and the cleaning takes 4.1 and 2.6 dB off its two parts, against 0.5 or less in the rest. More than 2 dB go in 32 of 400 phrases drawn at random and in 7 of the 108 pairs, so a line can leave them out.
+- **Limits:** one series, in English; the pitch is approximate; the 14 pairs were picked by hand from the 108.
+
+## 2026-12-28 · Whether a local model takes a room's echo away
+
+**What:** `anvuew/dereverb_room` (BS-RoFormer, 118 MB, GPL-3.0), outside Clipper, over 666 clips of two characters of the same series and 62 of its composed lines. Read only, on this PC.
+
+- **It takes a known echo away in part:** with an echo of 0.4, 0.8 and 1.5 s added to 24 clips that had almost none, the likeness to the clip without it goes from 4.8 to 9.6 dB, from 3.1 to 7.6 and from 1.8 to 5.8.
+- **There is little of it in this series:** what sounds after the words falls 0.6 dB in the median clip, and 3 dB or more in 8 of the 666.
+- **It needs the scene around the phrase:** over composed pieces already cut and cleaned, it took part of the voice away in some. Over the scene, with 4 s on each side and before the cleaning, 1 of 62 lines loses more than 10 dB where it speaks.
+- **The words stay almost the same:** transcribed again, the words that differ from the stored text go from 7.1 % to 7.8 % in the 90 clips it changes most, stay at 5.5 % in 90 others, and go from 20.3 % to 21.5 % in the composed lines. The voice is recognised as before (0.472 and 0.470).
+- **Cost:** 35 s of the graphics card for 36 minutes of clips, and 1.5 GB of its memory.
+- **Limits:** one series, in English; how it sounds is still to be judged by ear; the GPL-3.0 licence of the model has not been looked at for Clipper.
+
 ## 2026-12-28 · How different the clips of one character sound, and what an equalizer mends
 
 **What:** the clips and composed lines of a series of 62 files, read only: 1,738 phrases of two characters and 288 composed lines. A clip's tone is its spectrum in 21 third-octave bands from 100 Hz to 10 kHz where it speaks; two clips are as far

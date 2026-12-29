@@ -721,7 +721,8 @@ static partial class AssistantTests
             Assert.True(card.Steps[0].Details[0] is { Key: "Assistant.Do.Extract.Time", Count: 1 }, "one file and its time");
             a.Engine.RunAssistantCard(a.Id, card.Id, new AssistantRunRequest());
             a.S.WaitUntil(() => a.Now(card.Id).Steps[0] is { State: AssistantStepState.Running, CanStop: true, Progress: not null }, "it runs");
-            Assert.True(a.Now(card.Id).Steps[0].Progress!.Values!.TryGetValue("file", out var file) && file.Text == "ep1.mkv", "which file");
+            // The step runs a moment before the queue takes the file.
+            a.S.WaitUntil(() => a.Now(card.Id).Steps[0].Progress?.Values?.GetValueOrDefault("file")?.Text == "ep1.mkv", "which file");
             a.Engine.StopAssistantStep(a.Id, card.Steps[0].Id);
             a.S.WaitUntil(() => a.Now(card.Id).Steps[0].Progress?.Key == "Assistant.Progress.Paused", "stopped, as «Pausar»");
             Assert.True(a.Engine.GetExtraction(a.Project).Run == ExtractionRun.Paused, "nothing is lost");

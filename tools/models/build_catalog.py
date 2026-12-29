@@ -159,6 +159,9 @@ def main():
         package = {"id": entry["id"], "group": entry["group"]}
         if entry.get("os"):
             package["os"] = entry["os"]
+        # D318: a package installed only when the option that uses it is turned on.
+        if entry.get("optional"):
+            package["optional"] = True
         package |= {"files": files, "downloadBytes": sum(f["size"] for f in files)}
         if lock:
             package["lock"] = lock

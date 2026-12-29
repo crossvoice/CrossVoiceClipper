@@ -27,6 +27,15 @@ internal interface IPhraseComposer
     Task<IReadOnlyList<(int Score, string Reason)>> ReviewAsync(string character, string request, IReadOnlyList<string> lines, CancellationToken cancellation) =>
         Task.FromResult<IReadOnlyList<(int, string)>>(lines.Select(_ => (10, "")).ToList());
 
+    /// <summary>D317: how natural each line joined from two sentences of a scene reads, 0 to 10, and why. A fake gives every line full marks.</summary>
+    Task<IReadOnlyList<(int Score, string Reason)>> JudgeAsync(string character, IReadOnlyList<string> lines, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<(int, string)>>(lines.Select(_ => (10, "")).ToList());
+
+    /// <summary>D320: how sure the model is, 0 to 1, that a line and each of its sentences could be said as they are; null without an answer. A fake is sure
+    /// of every line.</summary>
+    Task<IReadOnlyList<double?>> WholeAsync(IReadOnlyList<string> lines, CancellationToken cancellation) =>
+        Task.FromResult<IReadOnlyList<double?>>(lines.Select(_ => (double?)1).ToList());
+
     /// <summary>D242: each word's kind (<see cref="WordKinds"/>) as it is used in its line. A fake calls every word «other».</summary>
     Task<IReadOnlyList<string>> TagWordsAsync(IReadOnlyList<(string Word, string Line)> words, CancellationToken cancellation) =>
         Task.FromResult<IReadOnlyList<string>>(words.Select(_ => WordKinds.Other).ToList());
@@ -131,8 +140,8 @@ internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Ur
     }
 
     /// <summary>M8: the request's turn in front of the model: the Compositor's as a person's, the automatic pass's as the queue's.</summary>
-    async Task<IDisposable?> TurnAsync(CancellationToken cancellation) =>
-        turn is null ? null : await turn.EnterAsync(person?.Invoke() ?? LlmTurn.Queue, cancellation).ConfigureAwait(false);
+    async Task<IDisposable?> TurnAsync(CancellationToken cancellation, bool together = false) =>
+        turn is null ? null : await turn.EnterAsync(person?.Invoke() ?? LlmTurn.Queue, cancellation, together).ConfigureAwait(false);
 
     /// <summary>One chat request with a grammar; the answer's text.</summary>
     async Task<string> AskAsync(string system, string user, string grammar, double temperature, int maxTokens, CancellationToken cancellation) =>
@@ -141,19 +150,22 @@ internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Ur
     /// <summary>One chat request with a grammar; the answer's text and why it ended («stop», «length»).</summary>
     async Task<(string Content, string? Finish)> AskRawAsync(string system, string user, string grammar, double temperature, int maxTokens, CancellationToken cancellation)
     {
-        using var mine = await TurnAsync(cancellation).ConfigureAwait(false);
-        var (address, key) = await server(cancellation).ConfigureAwait(false);
-        var body = new JsonObject
+        var reply = await SendAsync(system, user, new JsonObject
         {
-            ["messages"] = new JsonArray(
-                new JsonObject { ["role"] = "system", ["content"] = system },
-                new JsonObject { ["role"] = "user", ["content"] = user }),
-            ["temperature"] = temperature,
-            ["seed"] = Random.Shared.Next(),
-            ["max_tokens"] = maxTokens,
-            ["grammar"] = grammar,
-            ["chat_template_kwargs"] = new JsonObject { ["enable_thinking"] = false },
-        };
+            ["temperature"] = temperature, ["seed"] = Random.Shared.Next(), ["max_tokens"] = maxTokens, ["grammar"] = grammar,
+        }, false, cancellation).ConfigureAwait(false);
+        return ((string?)reply?["choices"]?[0]?["message"]?["content"] ?? "", (string?)reply?["choices"]?[0]?["finish_reason"]);
+    }
+
+    /// <summary>One chat request, thinking off, and the server's reply; with <paramref name="together"/> it can go beside others of its kind.</summary>
+    async Task<JsonNode?> SendAsync(string system, string user, JsonObject body, bool together, CancellationToken cancellation)
+    {
+        using var mine = await TurnAsync(cancellation, together).ConfigureAwait(false);
+        var (address, key) = await server(cancellation).ConfigureAwait(false);
+        body["messages"] = new JsonArray(
+            new JsonObject { ["role"] = "system", ["content"] = system },
+            new JsonObject { ["role"] = "user", ["content"] = user });
+        body["chat_template_kwargs"] = new JsonObject { ["enable_thinking"] = false };
         using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(address, "v1/chat/completions"))
         {
             Content = new StringContent(body.ToJsonString(), Encoding.UTF8, "application/json"),
@@ -167,8 +179,7 @@ internal sealed partial class LlmPhraseComposer(Func<CancellationToken, Task<(Ur
             var text = await response.Content.ReadAsStringAsync(limit.Token).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
                 throw new ClipperException(ErrorCodes.ComposerFailed, $"llama-server answered {(int)response.StatusCode}: {text}", ClipperException.Arg("reason", "llm"));
-            var reply = JsonNode.Parse(text);
-            return ((string?)reply?["choices"]?[0]?["message"]?["content"] ?? "", (string?)reply?["choices"]?[0]?["finish_reason"]);
+            return JsonNode.Parse(text);
         }
         catch (OperationCanceledException) when (!cancellation.IsCancellationRequested)
         {

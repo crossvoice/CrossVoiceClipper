@@ -14,6 +14,9 @@ special-sound groups, speech, music and effects, D96) and «denoise» (MossForme
 clip, D99, D103; its model code is vendored in mossformer2_se/ under Apache-2.0). The Library's editor adds «warm»
 (a model loaded ahead of its first request) and hears a cleaned clip's context through «denoise», cleaned in windows
 when it is longer than a clip can be. The extraction adds «noise» (how far a clip's voice stands over what is behind it, D313).
+The composer adds «scene_fit» and «scene_join» (parts of one scene joined into a line, D317, D320; their work is in scene_joins.py).
+«echo» takes the room's echo out of a piece (D318; anvuew's dereverb_room, whose network code is in bs_roformer/ under MIT), with a model
+that is only in the store when the option was turned on, so the engine check does not look for it.
 """
 
 import gc
@@ -187,6 +190,53 @@ def enhance_48k(model, audio):
     return (out[:length] / 32768.0).float().cpu().numpy()
 
 
+# The bands of anvuew's dereverb_room, in STFT bins, as its configuration gives them.
+ECHO_BANDS = (2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+              6, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 13, 14, 15, 16,
+              17, 18, 19, 20, 21, 22, 23, 24, 25, 27, 29, 31, 33, 35, 37, 39, 41, 43, 45, 48,
+              52, 57, 64)
+ECHO_RATE = 44100
+ECHO_WINDOW = 384000
+
+
+def load_echo():
+    """D318: dereverb_room (BS-RoFormer, one channel at 44.1 kHz), its weights only: no pickled code is run."""
+    torch = torch_module()
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    from bs_roformer.bs_roformer import BSRoformer
+
+    model = BSRoformer(dim=128, depth=16, heads=8, dim_head=16, freqs_per_bands=ECHO_BANDS, mask_estimator_depth=3)
+    state = torch.load(MODELS / "audio" / "echo" / "dereverb_room_anvuew_sdr_13.7432.ckpt", map_location="cpu", weights_only=True)
+    model.load_state_dict(state.get("state_dict", state), strict=True)
+    return model.to(DEVICE).eval()
+
+
+def remove_echo(model, audio):
+    """48 kHz samples without the room's echo: windows of 8.7 s at the model's 44.1 kHz, half over each other. Up to that length the piece
+    goes in the middle of one window."""
+    import numpy as np
+    import torchaudio
+
+    torch = torch_module()
+    change = lambda x, a, b: torchaudio.functional.resample(x, a, b, lowpass_filter_width=64, rolloff=0.98)
+    samples = change(torch.from_numpy(np.asarray(audio, dtype="float32")), 48000, ECHO_RATE)
+    count, half = len(samples), ECHO_WINDOW // 2
+    length = max(ECHO_WINDOW, int(np.ceil(max(0, count - ECHO_WINDOW) / half)) * half + ECHO_WINDOW)
+    offset = (length - count) // 2 if count < ECHO_WINDOW else 0
+    padded = torch.zeros(length)
+    padded[offset:offset + count] = samples
+    window = torch.hann_window(ECHO_WINDOW, periodic=True) + 1e-4
+    out, weight = torch.zeros(length), torch.zeros(length)
+    for start in range(0, length - ECHO_WINDOW + 1, half):
+        with torch.inference_mode(), torch.autocast(DEVICE, dtype=torch.float16):
+            piece = model(padded[start:start + ECHO_WINDOW].unsqueeze(0).to(DEVICE))[0]
+        out[start:start + ECHO_WINDOW] += piece.float().cpu() * window
+        weight[start:start + ECHO_WINDOW] += window
+    result = change((out / weight)[offset:offset + count], ECHO_RATE, 48000).numpy()
+    return np.pad(result, (0, max(0, len(audio) - len(result))))[:len(audio)]
+
+
 MODEL_LOADERS = {
     "transcription": (load_transcription, run_transcription),
     "voices": (load_voices, run_voices),
@@ -236,10 +286,12 @@ _loaded = {}
 def use_model(name):
     """One model in GPU memory at a time (S4): asking for another releases the one loaded, so the
     transcription model and the voice model never wait side by side, and an 8 GB card keeps room
-    for the language model (D62)."""
+    for the language model (D62). The two that clean the same piece one after the other stay together (D318): their weights are
+    small, and they never run at once."""
     if name not in _loaded:
         for other in list(_loaded):
-            del _loaded[other]
+            if {name, other} != {"denoise", "echo"}:
+                del _loaded[other]
         release()
         if name == "transcription":
             _loaded[name] = whisper_class()(str(MODELS / "audio" / "transcription"), device=DEVICE, compute_type="float16",
@@ -250,6 +302,8 @@ def use_model(name):
             _loaded[name] = load_sounds()
         elif name == "denoise":
             _loaded[name] = load_denoise()
+        elif name == "echo":
+            _loaded[name] = load_echo()
         else:
             raise ValueError(f"unknown model {name}")
     return _loaded[name]
@@ -426,6 +480,47 @@ def denoise(request):
     return {"samples": int(len(out))}
 
 
+def echo(request):
+    """D318: takes the room's echo out of a 48 kHz WAV and writes the stretch «keep» (seconds) of it: the model hears the scene around a
+    clip, the noise reduction and the clip do not."""
+    import numpy as np
+    import soundfile
+
+    audio, rate = soundfile.read(request["input"], dtype="float32", always_2d=True)
+    if rate != 48000:
+        raise ValueError(f"{request['input']}: {rate} Hz, expected 48000")
+    out = remove_echo(use_model("echo"), audio.mean(axis=1))
+    start, end = (min(max(int(round(at * 48000)), 0), len(out)) for at in request["keep"])
+    out = np.asarray(out[start:end], dtype="float32")
+    soundfile.write(request["output"], out, 48000, subtype="FLOAT")
+    return {"samples": int(len(out))}
+
+
+def scene_joins():
+    if str(HERE) not in sys.path:
+        sys.path.insert(0, str(HERE))
+    import scene_joins as module
+
+    return module
+
+
+def scene_fit(request):
+    """D317: how alike the parts of each possible join of a file sound, and where in a shared word they are most alike. No model."""
+    return scene_joins().fit(request)
+
+
+def scene_join(request):
+    """D317: one line from two parts or more of one scene, cleaned in one go and written as a 48 kHz WAV, with what the Host judges it by. With «echo»,
+    the scene loses its room first (D318)."""
+    import soundfile
+
+    model = use_model("denoise")
+    line, details = scene_joins().join(request, lambda audio: enhance_long(model, audio),
+                                         (lambda audio: remove_echo(use_model("echo"), audio)) if request.get("echo") else None)
+    soundfile.write(request["output"], line.astype("float32"), 48000, subtype="FLOAT")
+    return {"samples": int(len(line)), **details}
+
+
 NOISE_FRAME = 0.02
 
 
@@ -477,7 +572,8 @@ def progress(request, fraction):
 
 
 OPERATIONS = {"verify": verify, "detect_language": detect_language, "transcribe": transcribe, "embed": embed,
-              "sounds": sounds, "denoise": denoise, "noise": noise, "warm": warm, "ping": lambda _r: {"pid": os.getpid()}}
+              "sounds": sounds, "denoise": denoise, "echo": echo, "noise": noise, "scene_fit": scene_fit, "scene_join": scene_join, "warm": warm,
+              "ping": lambda _r: {"pid": os.getpid()}}
 
 
 def protocol_stream():

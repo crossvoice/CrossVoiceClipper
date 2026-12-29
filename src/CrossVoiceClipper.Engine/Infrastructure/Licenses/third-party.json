@@ -78,6 +78,13 @@
    "notice": "By the ClearerVoice-Studio authors (Shengkui Zhao and contributors); layer_norm.py Copyright 2018 Northwestern Polytechnical University (Ke Wang); mossformer2_block.py based on lucidrains/FLASH-pytorch (MIT License) and modified as its header notes. Vendored from github.com/modelscope/ClearerVoice-Studio (clearvoice/clearvoice/models/mossformer2_se) for the noise reduction; its license is also in inference/mossformer2_se/LICENSE."
   },
   {
+   "name": "BS-RoFormer network code (Music-Source-Separation-Training)",
+   "license": "MIT",
+   "does": "the code that runs the model that takes out a room's echo",
+   "text": "MIT",
+   "notice": "Copyright (c) 2023 Phil Wang (lucidrains/BS-RoFormer); Copyright (c) 2024 Roman Solovyev (ZFTurbo/Music-Source-Separation-Training). Reduced to what that model runs, for «Quitar el eco de la sala en los clips»; its license is also in inference/bs_roformer/LICENSE."
+  },
+  {
    "name": "Language flags (Flagpedia)",
    "license": "Public domain",
    "does": "the flags beside the languages",
@@ -196,6 +203,14 @@
    "package": "audio.denoise",
    "url": "https://huggingface.co/alibabasglab/MossFormer2_SE_48K",
    "notice": "The noise reduction model's weights, by the ClearerVoice-Studio authors."
+  },
+  {
+   "name": "dereverb_room",
+   "license": "GPL-3.0",
+   "does": "the model that takes a room's echo out of the clips, downloaded only when that option is turned on",
+   "package": "audio.echo",
+   "url": "https://huggingface.co/anvuew/dereverb_room",
+   "notice": "The weights, by anvuew, under the GNU General Public License, version 3, as they are published. Clipper does not ship them: it downloads them from their author's page."
   },
   {
    "name": "Qwen4 35B A3B (GGUF)",

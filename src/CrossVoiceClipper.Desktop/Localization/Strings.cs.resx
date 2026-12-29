@@ -2047,12 +2047,12 @@ Vaše klipy.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Pro postavu {voice} v kategorii {category} se nepodařilo složit žádné fráze; zkusí se to znovu, až přibudou nová slova</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Složená fráze přešla do Knihovny</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automatické skládání</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Po skončení extrakce složí fráze pro každou postavu a kategorii; do Knihovny přicházejí jako nejisté. Každý projekt to může změnit.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Po skončení extrakce spojí věty, které každá postava říká v téže scéně, do nových frází pro její kategorie; do Knihovny přicházejí jako nejisté. Každý projekt to může změnit.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Zapnuto</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Vypnuto</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Skládání</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automatické skládání</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Po skončení extrakce složí fráze pro každou postavu a kategorii; do Knihovny přicházejí jako nejisté.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Po skončení extrakce spojí věty, které každá postava říká v téže scéně, do nových frází pro její kategorie; do Knihovny přicházejí jako nejisté.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Jako v Nastavení ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>zapnuto</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>vypnuto</value></data>
@@ -2200,7 +2200,6 @@ Vaše klipy.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Už navržena, zamítnuta nebo odebrána</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Příliš dlouhá</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Téměř stejná jako jiná</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Nehodí se do své kategorie</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Nebyla potřeba: vět už bylo dost</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Okraje</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Přetáhněte modré okraje; po puštění se věta znovu sestaví. „S kontextem“ umožní část prodloužit až o 0,5 s na každou stranu.</value></data>
@@ -3689,4 +3688,20 @@ Vaše klipy.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Už můžete extrahovat; ostatní postavy se dalšími odpověďmi ještě zlepší.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Vyrovnat zabarvení klipů</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Klipy téže postavy znějí v Knihovně i při exportu podobněji, i když pocházejí z různých scén, z nichž jedna zní tence a druhá dunivě. Ozvěnu místnosti to neodstraní. Původní zvuk se nemění: po vypnutí znějí klipy opět tak, jak byly vystřiženy.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>spojeno pauzou</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>spojeno uvnitř „{word}“</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Čte se jako jedna věta</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Hodí se do této kategorie</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Nehodí se do žádné kategorie</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Příliš mnoho šumu za hlasem</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Spoj by byl slyšet</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Při novém poslechu to neříká</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Odstranit z klipů ozvěnu místnosti</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Klipy vystřižené od této chvíle znějí sušeji, jako nahrané zblízka, takže si klipy z různých míst jsou podobnější. Ty, které už máte, se nemění. Poprvé se stáhne model o velikosti 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Model pro tuto možnost v tomto počítači ještě není. Do té doby se klipy stříhají i s ozvěnou. Stahování najdete v části Modely.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Ozvěna místnosti</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Odstraňuje z klipů ozvěnu místnosti</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Jen to, co lze sestavit (celé věty: {whole}, úseky: {runs}, spojené: {joined})</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>spojené nejdřív</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Přidáno do inventáře Kompozitoru</value></data>
 </root>

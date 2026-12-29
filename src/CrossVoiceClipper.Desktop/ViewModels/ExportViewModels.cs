@@ -279,6 +279,8 @@ public sealed class ExportViewModel : ObservableObject
 
     void PreviewSoon()
     {
+        // One still on its way answers for what was chosen before: it must not put that back.
+        _previewVersion++;
         _preview.Stop();
         _preview.Start();
     }

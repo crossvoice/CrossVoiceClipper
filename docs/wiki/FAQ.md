@@ -33,7 +33,7 @@ When you want to report a problem, «Report on GitHub» copies the diagnostics, 
 
 ## Are composed lines marked, and are they made on my PC?
 
-Yes to both. A composed line is built only from runs of words the character really said between pauses, and it is always marked: **Composed** in the Library, `composed` in the catalog and `_compuesta` in the file name. It arrives doubtful and is never published by itself. The local language model proposes it on your PC; nothing is sent anywhere. Don't present composed lines as things the person said. See [The Compositor](The-Compositor).
+Yes to both. A composed line is built only from parts of what the character really said, and it is always marked: **Composed** in the Library, `composed` in the catalog and `_compuesta` in the file name. It arrives doubtful and is never published by itself. The local language model proposes it on your PC; nothing is sent anywhere. Don't present composed lines as things the person said. See [The Compositor](The-Compositor).
 
 ## Which languages does the interface have?
 

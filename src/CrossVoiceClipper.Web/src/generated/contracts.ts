@@ -646,6 +646,7 @@ export interface ClipLibraryDto {
   changedClips: string[] | null;
   changedComposed: boolean;
   order: LibraryOrderDto | null;
+  removesEcho: boolean;
 }
 
 export interface ClipOptionDto {
@@ -689,8 +690,14 @@ export const ComposeOutcomes = {
   Proposed: "proposed",
   TooLong: "tooLong",
   NearRepeat: "nearRepeat",
-  NotFit: "notFit",
   NotNeeded: "notNeeded",
+  Reads: "reads",
+  Fits: "fits",
+  NoCategory: "noCategory",
+  Inventory: "inventory",
+  Noisy: "noisy",
+  Join: "join",
+  Heard: "heard",
 } as const;
 
 export interface ComposedLineDto {
@@ -718,6 +725,7 @@ export interface ComposedPieceDto {
   take: number;
   takes: ComposedTakeDto[];
   key: string;
+  join: string | null;
 }
 
 export interface ComposedPieceRef {
@@ -1465,6 +1473,13 @@ export interface InventoryDto {
   whole: number;
   phrases: InventoryRunDto[] | null;
   version: string;
+  joined: number;
+}
+
+export interface InventoryJoinDto {
+  places: JoinPlaceDto[];
+  durationMs: number;
+  pieces: ComposedPieceRef[];
 }
 
 export interface InventoryRunDto {
@@ -1473,6 +1488,7 @@ export interface InventoryRunDto {
   itemId: string;
   startMs: number;
   endMs: number;
+  join: InventoryJoinDto | null;
 }
 
 export interface InventoryWordDto {
@@ -1486,6 +1502,11 @@ export interface ItemVoicesDto {
   speechMs: number;
   unrecognizedMs: number;
   askForVoices: boolean;
+}
+
+export interface JoinPlaceDto {
+  kind: string;
+  word: string | null;
 }
 
 export interface LanguageRequest {
@@ -1843,6 +1864,7 @@ export const ProcessingLimits = {
   DefaultNoiseReduction: true,
   DefaultLevelVolume: true,
   DefaultEvenTone: false,
+  DefaultRemoveEcho: false,
   DefaultMinSimilarity: 0.35,
   DefaultMargin: 0.1,
   DefaultClipMaxSeconds: 10,
@@ -1867,6 +1889,7 @@ export interface ProcessingSettingsDto {
   compositionPerCategory: number;
   levelVolume: boolean;
   evenTone: boolean;
+  removeEcho: boolean;
 }
 
 export interface ProjectAudioRequest {
@@ -2055,6 +2078,11 @@ export interface ReportSystemDto {
 export interface RevealRequest {
   path: string;
 }
+
+export const SceneJoinKinds = {
+  Pause: "pause",
+  Word: "word",
+} as const;
 
 export interface SettingsDto {
   language: string | null;

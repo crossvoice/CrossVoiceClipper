@@ -515,6 +515,18 @@ public sealed class SettingsViewModel : ObservableObject
 
     public string EvenToneState => Loc.Text(EvenTone ? "Settings.Level.On" : "Settings.Level.Off");
 
+    /// <summary>D318: the room's echo taken out of the clips as they are cut, off by default.</summary>
+    public bool RemoveEcho
+    {
+        get => _processing.RemoveEcho;
+        set => ChangeProcessing(_processing with { RemoveEcho = value });
+    }
+
+    public string RemoveEchoState => Loc.Text(RemoveEcho ? "Settings.Level.On" : "Settings.Level.Off");
+
+    /// <summary>The models, for the note that the echo's is not on the PC yet.</summary>
+    public ModelsState Models => _shell.Models;
+
     /// <summary>N2 (161 A, D212): automatic composition after extraction, off by default. Turning it on the first time shows
     /// «Antes de componer frases» (160, D213); it stays on however the notice is closed.</summary>
     public bool Composition
@@ -637,7 +649,7 @@ public sealed class SettingsViewModel : ObservableObject
 
     void RaiseProcessing()
     {
-        foreach (var name in new[] { nameof(NoiseReduction), nameof(NoiseReductionState), nameof(LevelVolume), nameof(LevelVolumeState), nameof(EvenTone), nameof(EvenToneState), nameof(Composition), nameof(CompositionState), nameof(PerCategoryText), nameof(SimilarityPercent), nameof(MarginPercent),
+        foreach (var name in new[] { nameof(NoiseReduction), nameof(NoiseReductionState), nameof(LevelVolume), nameof(LevelVolumeState), nameof(EvenTone), nameof(EvenToneState), nameof(RemoveEcho), nameof(RemoveEchoState), nameof(Composition), nameof(CompositionState), nameof(PerCategoryText), nameof(SimilarityPercent), nameof(MarginPercent),
                      nameof(ClipSeconds), nameof(ClipSecondsText), nameof(SimilarityText), nameof(MarginText), nameof(StrictnessSummary) })
             Raise(name);
         foreach (var step in Steps) step.Refresh();

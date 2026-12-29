@@ -40,6 +40,11 @@ internal sealed class InferenceSoundDetector(InferenceHost host) : ISoundDetecto
     }
 }
 
+/// <summary>D317: what to compare in one file: the stretches of the words and of the sentences (milliseconds), and the pairs of each, by
+/// their place in those lists.</summary>
+internal sealed record SceneFitRequest(IReadOnlyList<(long StartMs, long EndMs)> Words, IReadOnlyList<(int First, int Second)> WordPairs,
+    IReadOnlyList<(long StartMs, long EndMs)> Phrases, IReadOnlyList<(int First, int Second)> PhrasePairs);
+
 /// <summary>The audio work of extraction (S5): cutting masters from the project's audio copy, cleaning a
 /// clip of noise and taking its voice fingerprint again. The real one runs FFmpeg and the inference
 /// process; tests use a fake.</summary>
@@ -57,6 +62,23 @@ internal interface IClipAudio
     /// <summary>MossFormer2_SE_48K over a 48 kHz WAV (D103).</summary>
     Task DenoiseAsync(string inputWav, string outputWav, CancellationToken cancellation);
 
+    /// <summary>D318: whether the model that takes out a room's echo is on the PC.</summary>
+    bool EchoReady { get; }
+
+    /// <summary>D318: a stretch of a 48 kHz WAV without the room's echo; the model hears the whole WAV.</summary>
+    Task RemoveEchoAsync(string inputWav, long startMs, long lengthMs, string outputWav, CancellationToken cancellation);
+
+    /// <summary>D317: how alike the parts of each possible join of a file sound; null for one that could not be measured.</summary>
+    Task<(IReadOnlyList<SceneWordFit?> Words, IReadOnlyList<ScenePhraseFit?> Phrases)> SceneFitAsync(string flac, SceneFitRequest request, CancellationToken cancellation);
+
+    /// <summary>D317: makes a line of parts of one scene as a 48 kHz float WAV, cleaned when <paramref name="clean"/> and
+    /// without the room's echo when <paramref name="echo"/>.
+    /// <paramref name="pauseMs"/> is the character's usual pause.</summary>
+    Task<SceneJoinResult> SceneJoinAsync(string flac, SceneLine line, long pauseMs, bool clean, bool echo, string outputWav, CancellationToken cancellation);
+
+    /// <summary>D317: what the transcription hears in each 48 kHz WAV.</summary>
+    Task<IReadOnlyList<string>> HeardAsync(IReadOnlyList<string> wavs, string? language, CancellationToken cancellation);
+
     /// <summary>How far the voice of each stretch of an audio file stands over what is behind it, in dB (D313), or null when it is too short to tell.</summary>
     Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation);
 
@@ -70,9 +92,10 @@ internal interface IClipAudio
     Task<IReadOnlyList<float[]?>> FingerprintsAsync(IReadOnlyList<string> wavs, CancellationToken cancellation);
 }
 
-internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host, Func<bool> ready) : IClipAudio
+internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host, Func<bool> ready, Func<bool> echoReady) : IClipAudio
 {
     public bool Ready => ready() && File.Exists(ffmpeg());
+    public bool EchoReady => echoReady();
 
     static string Seconds(long ms) => (ms / 1000.0).ToString("0.000", CultureInfo.InvariantCulture);
 
@@ -118,6 +141,16 @@ internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host
         if (!File.Exists(outputWav)) throw new ClipperException(ErrorCodes.ExtractionFailed, $"no cleaned audio at {outputWav}", ClipperException.Arg("reason", "denoise"));
     }
 
+    public async Task RemoveEchoAsync(string inputWav, long startMs, long lengthMs, string outputWav, CancellationToken cancellation)
+    {
+        var request = new JsonObject
+        {
+            ["op"] = "echo", ["input"] = inputWav, ["output"] = outputWav, ["keep"] = new JsonArray(startMs / 1000.0, (startMs + lengthMs) / 1000.0),
+        };
+        await host.RequestAsync(request, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(3), cancellation).ConfigureAwait(false);
+        if (!File.Exists(outputWav)) throw new ClipperException(ErrorCodes.ExtractionFailed, $"no audio without echo at {outputWav}", ClipperException.Arg("reason", "audio"));
+    }
+
     public async Task<IReadOnlyList<double?>> VoiceOverNoiseAsync(string flac, IReadOnlyList<(long StartMs, long EndMs)> spans, CancellationToken cancellation)
     {
         var request = new JsonObject
@@ -131,6 +164,77 @@ internal sealed class InferenceClipAudio(Func<string> ffmpeg, InferenceHost host
         if (over.Count == spans.Count) return over;
         await host.DiscardAsync().ConfigureAwait(false);
         throw new ClipperException(ErrorCodes.ExtractionFailed, $"{over.Count} noise levels for {spans.Count} clips", ClipperException.Arg("reason", "audio"));
+    }
+
+    public async Task<(IReadOnlyList<SceneWordFit?> Words, IReadOnlyList<ScenePhraseFit?> Phrases)> SceneFitAsync(string flac, SceneFitRequest request,
+        CancellationToken cancellation)
+    {
+        static JsonArray Spans(IReadOnlyList<(long StartMs, long EndMs)> spans) =>
+            new([.. spans.Select(s => (JsonNode)new JsonArray(s.StartMs / 1000.0, s.EndMs / 1000.0))]);
+        static JsonArray Pairs(IReadOnlyList<(int First, int Second)> pairs) => new([.. pairs.Select(p => (JsonNode)new JsonArray(p.First, p.Second))]);
+        var body = new JsonObject
+        {
+            ["op"] = "scene_fit", ["audio"] = flac, ["words"] = Spans(request.Words), ["wordPairs"] = Pairs(request.WordPairs),
+            ["phrases"] = Spans(request.Phrases), ["phrasePairs"] = Pairs(request.PhrasePairs),
+        };
+        var limit = TimeSpan.FromMinutes(2) + TimeSpan.FromSeconds((request.Words.Count + request.Phrases.Count) * 0.5);
+        var reply = await host.RequestAsync(body, ErrorCodes.ExtractionFailed, limit, cancellation).ConfigureAwait(false);
+        var words = reply["words"]?.AsArray().Select(v => v is null ? null
+            : new SceneWordFit((double)v["cost"]!, (double)v["first"]!, (double)v["second"]!, (double?)v["pitch"])).ToList() ?? [];
+        var phrases = reply["phrases"]?.AsArray().Select(v => v is null ? null
+            : new ScenePhraseFit((double)v["tone"]!, (double)v["pitch"]!, (double)v["loudness"]!, (double)v["background"]!)).ToList() ?? [];
+        if (words.Count == request.WordPairs.Count && phrases.Count == request.PhrasePairs.Count) return (words, phrases);
+        await host.DiscardAsync().ConfigureAwait(false);
+        throw new ClipperException(ErrorCodes.ExtractionFailed, $"{words.Count} and {phrases.Count} joins measured", ClipperException.Arg("reason", "audio"));
+    }
+
+    public async Task<SceneJoinResult> SceneJoinAsync(string flac, SceneLine line, long pauseMs, bool clean, bool echo, string outputWav, CancellationToken cancellation)
+    {
+        static JsonArray Span(double start, double end) => new(start / 1000, end / 1000);
+        static JsonNode Join(SceneLine join)
+        {
+            var (a, b) = (join.First, join.Second);
+            return new JsonObject
+            {
+                ["kind"] = join.Kind,
+                // In a word join each part holds the whole word: the cut is somewhere inside it.
+                ["first"] = Span(a.StartMs, join.Kind == SceneJoinKinds.Word ? a.Words[join.FirstEnd].EndMs : a.EndMs),
+                ["second"] = Span(b.Words[join.SecondStart].StartMs, b.EndMs),
+                ["firstLimit"] = Span(a.PreviousEnd, Math.Min(a.NextStart, MaxFileMs)), ["secondLimit"] = Span(b.PreviousEnd, Math.Min(b.NextStart, MaxFileMs)),
+                ["cut"] = join.Cut is { } cut ? new JsonArray(cut.First, cut.Second) : null,
+                ["letters"] = new JsonArray(SceneJoins.Letters(join.FirstText), SceneJoins.Letters(join.SecondText)),
+            };
+        }
+        var body = new JsonObject
+        {
+            ["op"] = "scene_join", ["audio"] = flac, ["output"] = outputWav, ["clean"] = clean, ["echo"] = echo, ["pause"] = pauseMs / 1000.0,
+            ["joins"] = new JsonArray([.. line.Joins.Select(Join)]),
+        };
+        var reply = await host.RequestAsync(body, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(5), cancellation).ConfigureAwait(false);
+        if (!File.Exists(outputWav)) throw new ClipperException(ErrorCodes.ExtractionFailed, $"no line at {outputWav}", ClipperException.Arg("reason", "audio"));
+        static (long, long) Edges(JsonNode? node) => ((long)Math.Round((double)node![0]! * 1000), (long)Math.Round((double)node[1]! * 1000));
+        return new SceneJoinResult([.. reply["noise"]!.AsArray().Select(v => (double)v!)], [.. reply["likes"]!.AsArray().Select(v => (double?)v)], (bool?)reply["runsOn"] ?? false,
+            [.. reply["parts"]!.AsArray().Select(Edges)], ((double?)reply["pause"] ?? 0) * 1000, ((double?)reply["missing"] ?? 0) * 1000);
+    }
+
+    /// <summary>Longer than any file: a sentence with nothing after it.</summary>
+    const long MaxFileMs = 1_000_000_000;
+
+    public async Task<IReadOnlyList<string>> HeardAsync(IReadOnlyList<string> wavs, string? language, CancellationToken cancellation)
+    {
+        var result = new List<string>();
+        foreach (var wav in wavs)
+        {
+            var low = Path.ChangeExtension(wav, ".16k.wav");
+            await RunAsync(["-nostdin", "-hide_banner", "-nostats", "-v", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-c:a", "pcm_f32le", "-f", "wav", "-y", low],
+                $"resampling {wav}", cancellation).ConfigureAwait(false);
+            // The whole line as one stretch: the voice detector could leave a short word out.
+            var request = new JsonObject { ["op"] = "transcribe", ["wav"] = low, ["language"] = language, ["windows"] = new JsonArray(new JsonArray(0, MaxFileMs / 1000)) };
+            var reply = await host.RequestAsync(request, ErrorCodes.ExtractionFailed, TimeSpan.FromMinutes(3), cancellation).ConfigureAwait(false);
+            result.Add(string.Join(' ', reply["segments"]?.AsArray().Select(s => ((string?)s?["text"] ?? "").Trim()) ?? []));
+            try { File.Delete(low); } catch (IOException) { }
+        }
+        return result;
     }
 
     public Task ReadyCleaningAsync(CancellationToken cancellation) =>

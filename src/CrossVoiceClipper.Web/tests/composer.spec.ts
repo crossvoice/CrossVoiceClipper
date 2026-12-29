@@ -167,12 +167,14 @@ for (const language of ['es', 'en'] as const) {
       await expect(consoleBox.getByTestId('ComposerConsoleEntry').first()).toContainText('Mando · ');
       const used = consoleBox.locator('[data-testid="ComposerConsoleLine"][data-outcome="used"]').first();
       await expect(used).toContainText(es ? 'Usada' : 'Used');
-      // The model's idea for the next line is an aside, not a line: its text in italics, its reason in a neutral colour.
-      const idea = consoleBox.locator('[data-testid="ComposerConsoleLine"][data-outcome="idea"]').first();
-      await expect(idea).toContainText('Mando thanks a friend and asks him to follow');
-      await expect(idea).toContainText(es ? 'Idea del modelo para la frase siguiente' : "The model's idea for the next line");
-      await expect(idea.locator('span').first()).toHaveCSS('font-style', 'italic');
       await expect(used.locator('span').first()).toHaveCSS('font-style', 'normal');
+      // D317: the pass writes no lines, so it has no ideas: it says which ones read well.
+      await expect(consoleBox.locator('[data-testid="ComposerConsoleLine"][data-outcome="idea"]')).toHaveCount(0);
+      await expect(consoleBox.locator('[data-testid="ComposerConsoleLine"][data-outcome="reads"]').first()).toContainText(es ? 'Se lee como una sola frase' : 'Reads as one line');
+      // D319: one with no place in the Library is kept for the Compositor, said as the good news it is.
+      const kept = consoleBox.locator('[data-testid="ComposerConsoleLine"][data-outcome="inventory"]').first().locator('span').last();
+      await expect(kept).toHaveText(es ? 'Añadida al inventario del Compositor' : "Added to the Compositor's inventory");
+      await expect(kept).toHaveAttribute('style', /--active/);
       await shot(page, `219-composer-model-${language}`);
       await page.getByTestId('ShowComposerModel').click();
       await expect(consoleBox).toHaveCount(0);
@@ -196,6 +198,8 @@ for (const language of ['es', 'en'] as const) {
         await expect(page.getByTestId('CompositionRow'), `${rewritten} answers rewritten`).toHaveAttribute('data-stage', stage);
         await expect(page.getByTestId('CompositionBar')).toHaveAttribute('data-state', bar);
         if (state) await expect(page.getByTestId('CompositionState')).toHaveText(state);
+        // «Volver a componer» is there too: the lines an earlier Clipper made are replaced without composing beside them first.
+        await expect(page.getByTestId('Recompose')).toBeVisible();
         await expect(page.getByTestId('ExtractionComposed')).toHaveText(exact('\\d+'));
         // While the pass still has work, the time left shows, not the total.
         await expect(page.getByTestId('ExtractionTimeLeft')).toBeVisible();
@@ -400,6 +404,12 @@ for (const language of ['es', 'en'] as const) {
       await pass.locator('.clip-title').click();
       await expect(page.getByTestId('ClipDetailMeta')).toContainText(es ? 'propuesta por' : 'proposed by');
       await expect(page.getByTestId('ComposedCategory')).toHaveCount(0);
+      // D317: its two parts are of one scene: the second says how it is joined, and neither has other takes or edges to drag.
+      await expect(page.getByTestId('PieceRow')).toHaveCount(2);
+      await expect(page.getByTestId('PieceJoin')).toHaveCount(1);
+      await expect(page.getByTestId('PieceJoin')).toHaveText(es ? /^unida (con una pausa|dentro de «.+»)$/ : /^joined (with a pause|inside «.+»)$/);
+      await expect(page.getByTestId('PieceNextTake')).toHaveCount(0);
+      await expect(page.getByTestId('PieceEdges')).toHaveCount(0);
       await page.getByTestId('EditorReject').click();
       await expect(page.getByTestId('LibraryNotice')).toContainText(es ? 'Clip rechazado.' : 'Clip rejected.');
       await expect(page.getByTestId('LibraryNoticeUndo')).toHaveCount(0);
@@ -511,7 +521,7 @@ for (const language of ['es', 'en'] as const) {
       await openProject(page);
       await page.getByTestId('ProjectTabComposer').click();
       const inventory = page.getByTestId('ComposerInventory');
-      await expect(page.getByTestId('ComposerInventorySummary')).toHaveText(es ? /^Solo lo que se puede montar: \d+ frases enteras, \d+ tramos$/ : /^Only what can be montaged: \d+ whole lines, \d+ runs$/);
+      await expect(page.getByTestId('ComposerInventorySummary')).toHaveText(es ? /^Solo lo que se puede montar: \d+ frases enteras, \d+ tramos, \d+ unidas$/ : /^Only what can be montaged: \d+ whole lines, \d+ runs, \d+ joined$/);
       // «Frases» first: one row per run the montage can cut, shortest first; the fluent line is one run as a whole, its words are not.
       const phrasesTab = page.getByTestId('ComposerInventoryPhrases');
       await expect(phrasesTab).toHaveAttribute('aria-checked', 'true');
@@ -522,7 +532,7 @@ for (const language of ['es', 'en'] as const) {
       const lengths = async () => (await runs.evaluateAll(rows => rows.map(r => Number(r.getAttribute('data-ms')))));
       const shortest = await lengths();
       expect(shortest).toEqual([...shortest].sort((a, b) => a - b));
-      await expect(page.getByTestId('ComposerInventorySort')).toContainText(es ? 'Ordenar: más cortas primero · más largas · A–Z' : 'Sort: shortest first · longest · A–Z');
+      await expect(page.getByTestId('ComposerInventorySort')).toContainText(es ? 'Ordenar: más cortas primero · más largas · A–Z · unidas primero' : 'Sort: shortest first · longest · A–Z · joined first');
       await page.locator('[data-testid="ComposerInventorySortOption"][data-sort="longest"]').click();
       const longest = await lengths();
       expect(longest).toEqual([...shortest].sort((a, b) => b - a));
@@ -536,8 +546,9 @@ for (const language of ['es', 'en'] as const) {
       await shot(page, `169A-inventory-${language}`);
       // The search keeps the rows with every word searched; ▶ plays a run; + opens «Escribir la frase» with the run in the line.
       await page.getByTestId('ComposerInventorySearch').fill('talking');
-      await expect(runs).toHaveCount(1);
-      const talking = runs.first();
+      const talking = page.locator('[data-testid="ComposerRun"]:not([data-join])');
+      await expect(talking).toHaveCount(1);
+      await expect(runs.filter({ hasNotText: /talking/i })).toHaveCount(0);
       await talking.getByTestId('ComposerRunPlay').click();
       await expect(talking.getByTestId('ComposerRunPlay')).toHaveClass(/on/);
       await talking.getByTestId('ComposerRunPlay').click();
@@ -603,6 +614,62 @@ for (const language of ['es', 'en'] as const) {
       await page.getByTestId('ComposerMontage').click();
       await expect(page.getByTestId('MissingWord')).toContainText(es ? 'Cámbiala por otra palabra' : 'Change it for another word');
       await expect(page.getByTestId('MissingSwap')).toHaveCount(0);
+    } finally {
+      await clipper.stop();
+    }
+  });
+
+  test(`composer (${language}): the lines joined inside a scene are rows of the inventory, marked, with ▶ and +, and go into a line as one piece (D319)`, async ({ page }) => {
+    const clipper = await startClipper('composer', language);
+    try {
+      await page.goto(clipper.launch);
+      await openProject(page);
+      await page.getByTestId('ProjectTabComposer').click();
+      const runs = page.getByTestId('ComposerRun');
+      const joined = page.locator('[data-testid="ComposerRun"][data-join]');
+      const summary = await page.getByTestId('ComposerInventorySummary').innerText();
+      const [, , total] = summary.match(/\d+/g)!.map(Number);
+      await expect(joined).toHaveCount(total!);
+      await expect(page.getByTestId('ComposerRunJoin')).toHaveCount(total!);
+      // «unidas primero» puts them before the loose runs; the search finds them by their words.
+      await page.locator('[data-testid="ComposerInventorySortOption"][data-sort="joined"]').click();
+      await expect(runs.nth(total! - 1)).toHaveAttribute('data-join', /^(pause|word)( (pause|word))*$/);
+      await expect(runs.nth(total!)).not.toHaveAttribute('data-join', /.+/);
+      const pause = page.locator('[data-testid="ComposerRun"][data-join="pause"]').first();
+      await expect(pause.getByTestId('ComposerRunJoin')).toHaveText(es ? 'unida con una pausa' : 'joined with a pause');
+      const word = page.locator('[data-testid="ComposerRun"][data-join="word"]').first();
+      await expect(word.getByTestId('ComposerRunJoin')).toHaveText(es ? /^unida dentro de «\S+»$/ : /^joined inside «\S+»$/);
+      await shot(page, `D319-inventory-${language}`);
+      await word.getByTestId('ComposerRunPlay').click();
+      await expect(word.getByTestId('ComposerRunPlay')).toHaveClass(/on/);
+      await word.getByTestId('ComposerRunPlay').click();
+      // One of three parts says its two joins (D320), and plays whole too.
+      const three = page.locator('[data-testid="ComposerRun"][data-join="word pause"]').first();
+      await expect(three.getByTestId('ComposerRunJoin')).toHaveText(es ? /^unida dentro de «\S+» · unida con una pausa$/ : /^joined inside «\S+» · joined with a pause$/);
+      await three.getByTestId('ComposerRunPlay').click();
+      await expect(three.getByTestId('ComposerRunPlay')).toHaveClass(/on/);
+      await three.getByTestId('ComposerRunPlay').click();
+
+      // + writes it in the line; montaged with a loose word, its two parts have no other takes nor edges, and the word does.
+      const says = (await word.getAttribute('data-key'))!;
+      await word.getByTestId('ComposerRunInsert').click();
+      const line = page.getByTestId('ComposerEditorLine');
+      await line.press('End');
+      await line.pressSequentially(' thanks');
+      await page.getByTestId('ComposerMontage').click();
+      const pieces = page.getByTestId('PieceRow');
+      await expect(pieces).toHaveCount(3);
+      await expect(page.getByTestId('MissingWord')).toHaveCount(0);
+      await expect(pieces.nth(1).getByTestId('PieceJoin')).toHaveAttribute('data-join', 'word');
+      for (const i of [0, 1]) {
+        await expect(pieces.nth(i).getByTestId('PieceEdges')).toHaveCount(0);
+        await expect(pieces.nth(i).getByTestId('PieceReplacements')).toHaveCount(0);
+      }
+      await expect(pieces.nth(2).getByTestId('PieceEdges')).toHaveCount(1);
+      await shot(page, `D319-line-${language}`);
+      expect(says.split(' ').length).toBeGreaterThan(3);
+      await page.getByTestId('ComposerSave').click();
+      await expect(page.getByTestId('ComposerEditorSaved')).toBeVisible({ timeout: 15_000 });
     } finally {
       await clipper.stop();
     }
@@ -705,6 +772,15 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('Proposal')).toHaveCount(1);
       await expect(page.getByTestId('Proposal').first()).toContainText('Follow me now');
       await expect(page.getByTestId('Proposal').first().getByTestId('ProposalScore')).toHaveText('8/10 · a natural line for him');
+      // In «Ver el modelo», the model's idea for the next line is an aside, not a line: its text in italics, its reason in a neutral colour.
+      await page.getByTestId('ProjectTabExtraction').click();
+      await page.getByTestId('ShowComposerModel').click();
+      const idea = page.getByTestId('ComposerConsole').locator('[data-testid="ComposerConsoleLine"][data-outcome="idea"]').first();
+      await expect(idea).toContainText('Mando thanks a friend and asks him to follow');
+      await expect(idea).toContainText(es ? 'Idea del modelo para la frase siguiente' : "The model's idea for the next line");
+      await expect(idea.locator('span').first()).toHaveCSS('font-style', 'italic');
+      await page.getByTestId('ShowComposerModel').click();
+      await page.getByTestId('ProjectTabComposer').click();
 
       await page.getByTestId('ComposerRequest').fill(es ? 'Algo para despedirse' : 'Something to say goodbye');
       await page.route('**/api/projects/*/composer/propose', async route => { await new Promise(r => setTimeout(r, 1000)); await route.continue(); });

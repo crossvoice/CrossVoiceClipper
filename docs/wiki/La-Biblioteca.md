@@ -109,8 +109,9 @@ Al guardar un recorte o una división de un clip al que se le limpió el ruido d
 Una frase compuesta lleva la marca **Compuesta** en la tabla y llega como dudosa, con el motivo «Compuesta: escúchala antes de publicarla». Su editor muestra:
 
 - **Frase compuesta · N piezas**, y si la propuso el modelo, se pidió en el Compositor o se escribió allí.
-- Cada pieza con su fuente, su momento y la frase de la que se cortó. Las flechas (**Toma anterior** / **Toma siguiente**) cambian de toma, la más limpia primero, y ▶ escucha la pieza sola.
-- **Bordes**, en una pieza, para arrastrar sus bordes sobre la forma de onda, como en el Compositor: hacia dentro con libertad, hacia fuera como mucho 0,5 s en **Con contexto**. Al soltar, la frase se vuelve a montar.
+- Cada pieza con su fuente, su momento y la frase de la que se cortó. En las que salen del Compositor, las flechas (**Toma anterior** / **Toma siguiente**) cambian de toma, la más limpia primero. ▶ escucha la pieza sola.
+- En una frase de la composición automática, cada pieza después de la primera dice cómo se unió: con una pausa, o dentro de una palabra. Todas son de la misma escena, así que no tienen otras tomas ni bordes que arrastrar.
+- **Bordes**, en una pieza de las demás, para arrastrar sus bordes sobre la forma de onda, como en el Compositor: hacia dentro con libertad, hacia fuera como mucho 0,5 s en **Con contexto**. Al soltar, la frase se vuelve a montar.
 - Un recordatorio de que el personaje nunca dijo la frase entera y de que se exporta con `composed` en el catálogo y `_compuesta` en el nombre.
 - **Categoría**: una frase enviada desde el Compositor no tiene («Compuesta: elige su categoría al publicarla»); elige una antes de **Aprobar y siguiente**.
 - **Ajustar en el Compositor** la abre en el editor del Compositor.

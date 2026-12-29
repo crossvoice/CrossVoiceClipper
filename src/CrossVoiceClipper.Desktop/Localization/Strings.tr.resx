@@ -1988,12 +1988,12 @@ Klipleriniz.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>{category} kategorisinde {voice} için cümle birleştirilemedi; yeni kelimeler olduğunda yeniden denenecek</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Birleştirilmiş bir cümle Kitaplık'a eklendi</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Otomatik birleştirme</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Çıkarma bittiğinde her karakter ve kategori için cümle birleştirir; bunlar Kitaplık'a şüpheli olarak gelir. Her proje bunu değiştirebilir.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Çıkarma bittiğinde her karakterin aynı sahnede söylediği cümleleri birleştirip kategorileri için yeni cümleler oluşturur; bunlar Kitaplık'a şüpheli olarak gelir. Her proje bunu değiştirebilir.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Açık</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Kapalı</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Birleştirme</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Otomatik birleştirme</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Çıkarma bittiğinde her karakter ve kategori için cümle birleştirir; bunlar Kitaplık'a şüpheli olarak gelir.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Çıkarma bittiğinde her karakterin aynı sahnede söylediği cümleleri birleştirip kategorileri için yeni cümleler oluşturur; bunlar Kitaplık'a şüpheli olarak gelir.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Ayarlar'daki gibi ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>açık</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>kapalı</value></data>
@@ -2137,7 +2137,6 @@ Klipleriniz.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Zaten önerilmiş, reddedilmiş veya kaldırılmış</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Çok uzun</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Bir başkasıyla neredeyse aynı</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Kategorisine uymuyor</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Gerekmedi: bu sefer yeterli cümle vardı</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Kenarlar</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Mavi kenarları sürükleyin; bıraktığınızda cümlenin montajı yeniden yapılır. “Bağlamlı”, parçanın her iki yönde en fazla 0,5 s uzamasına izin verir.</value></data>
@@ -3506,4 +3505,20 @@ Klipleriniz.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Şimdiden çıkarabilirsiniz; diğerleri daha fazla yanıtla hâlâ iyileşir.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Kliplerin tınısını eşitle</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Aynı karakterin klipleri, biri ince biri boğuk duyulan farklı sahnelerden geldiğinde, Kitaplık'ta ve dışa aktarıldığında birbirine daha çok benzer. Odanın yankısını gidermez. Orijinal ses değişmez: kapatıldığında klipler yeniden kesildikleri gibi duyulur.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>bir duraklamayla birleştirildi</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>“{word}” içinde birleştirildi</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Tek bir cümle gibi okunuyor</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Bu kategoriye uyuyor</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Hiçbir kategoriye uymuyor</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Sesin arkasında çok fazla gürültü var</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Birleşme yeri duyulurdu</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Yeniden dinlendiğinde bunu söylemiyor</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Odanın yankısını kliplerden kaldır</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Bundan sonra kesilen klipler yakından kaydedilmiş gibi daha kuru duyulur; böylece farklı yerlerden gelenler birbirine daha çok benzer. Elindekiler değişmez. İlk seferde 118 MB'lık bir model indirilir.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Modeli henüz bu bilgisayarda değil. O zamana kadar klipler yankılarıyla kesilir. İndirme, Modeller sayfasındadır.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Oda yankısı</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Odanın yankısını kliplerden kaldırır</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Yalnızca montajı yapılabilenler: {whole} tam cümle, {runs} kesit, {joined} birleştirilmiş</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>önce birleştirilmişler</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Birleştirici envanterine eklendi</value></data>
 </root>

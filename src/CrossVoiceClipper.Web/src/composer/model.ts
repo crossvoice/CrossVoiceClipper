@@ -13,7 +13,7 @@ import {
 import { useConnection, useHostEvents } from '../live';
 import { t } from '../i18n';
 import { voiceError } from '../voices/text';
-import { MontageMaxMs, montageSource, refOf, takeOf, withinReach, type Edges } from './text';
+import { MontageMaxMs, montageSource, refOf, runMs, takeOf, withinReach, type Edges } from './text';
 import { plain } from '../library/text';
 
 export type Editor = {
@@ -38,7 +38,7 @@ type Sent = { saving: boolean; saved: boolean; error: string | null };
 
 /** D233 (169 A): the inventory's two tabs and the «Frases» tab's orders. */
 export type InventoryTab = 'phrases' | 'words';
-export type InventorySort = 'shortest' | 'longest' | 'az';
+export type InventorySort = 'shortest' | 'longest' | 'az' | 'joined';
 
 export class ComposerModel {
   data: ComposerDto | null = null;
@@ -244,8 +244,8 @@ export class ComposerModel {
     if (memo && memo.inventory === this.inventory && memo.search === this.search && memo.sort === this.sort) return memo.rows;
     const terms = this.terms;
     const all = (this.inventory?.phrases ?? []).filter(p => { const text = plain(p.text); return terms.every(term => text.includes(term)); });
-    const length = (p: InventoryRunDto) => p.endMs - p.startMs;
-    const rows = this.sort === 'longest' ? [...all].sort((a, b) => length(b) - length(a) || a.key.localeCompare(b.key))
+    const rows = this.sort === 'longest' ? [...all].sort((a, b) => runMs(b) - runMs(a) || a.key.localeCompare(b.key))
+      : this.sort === 'joined' ? [...all.filter(p => p.join), ...all.filter(p => !p.join)]
       : this.sort === 'az' ? [...all].sort((a, b) => plain(a.text).localeCompare(plain(b.text))) : all;
     this.phrasesMemo = { inventory: this.inventory, search: this.search, sort: this.sort, rows };
     return rows;
@@ -274,7 +274,7 @@ export class ComposerModel {
 
   /** ▶ of a run of the inventory. */
   playRun(run: InventoryRunDto) {
-    this.play('run:' + run.key, [{ itemId: run.itemId, startMs: run.startMs, endMs: run.endMs, key: run.key }], 'Typed', null);
+    this.play('run:' + run.key, run.join?.pieces ?? [{ itemId: run.itemId, startMs: run.startMs, endMs: run.endMs, key: run.key }], 'Typed', null);
   }
 
   /** ▶ of a run offered for a missing word. */

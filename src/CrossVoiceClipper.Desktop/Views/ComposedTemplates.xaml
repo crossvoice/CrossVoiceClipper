@@ -114,7 +114,8 @@
           <StackPanel Orientation="Horizontal"><ui:Icon Data="{x:Static ui:Icons.Puzzle}" Size="13" Margin="0,0,6,0"/><TextBlock Text="{l:Loc Composer.Editor.Replacements}" FontSize="12"/></StackPanel>
         </ToggleButton>
         <!-- D219: the piece's edges by hand. -->
-        <ToggleButton Grid.Column="4" Style="{StaticResource ReplacementsToggle}" IsChecked="{Binding ShowEdges}" Margin="0,0,10,0" VerticalAlignment="Center" AutomationProperties.AutomationId="PieceEdges">
+        <ToggleButton Grid.Column="4" Style="{StaticResource ReplacementsToggle}" IsChecked="{Binding ShowEdges}" Margin="0,0,10,0" VerticalAlignment="Center"
+                      Visibility="{Binding HasEdges, Converter={x:Static ui:Converters.TrueToVisible}}" AutomationProperties.AutomationId="PieceEdges">
           <TextBlock Text="{l:Loc Clips.Composed.Edges}" FontSize="12"/>
         </ToggleButton>
         <Button Grid.Column="5" Style="{StaticResource ComposedPlay}" Command="{Binding PlayCommand}"/>

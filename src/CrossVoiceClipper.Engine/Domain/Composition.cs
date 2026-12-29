@@ -37,7 +37,10 @@ internal sealed record CutRule(double LocalDipDb = 0, bool PhraseEdges = false, 
 internal sealed record CutRun(Guid ItemId, string PhraseId, string PhraseText, int First, int Last, string Text, string Key, long StartMs, long EndMs,
     double Probability, int Clean = 0)
 {
-    public long DurationMs => EndMs - StartMs;
+    /// <summary>D319: set when this is two sentences joined inside a scene: it has its own sound, and the edges here are its first piece's.</summary>
+    public JoinedLine? Joined { get; init; }
+
+    public long DurationMs => Joined?.DurationMs ?? EndMs - StartMs;
 }
 
 /// <summary>A word of the inventory: how often the character said it and whether it can be cut on its own (both edges on a pause);
@@ -550,8 +553,9 @@ internal static class Composition
     // ------------------------------------------------------------------ a line split into runs
 
     /// <summary>The fewest runs of the inventory that say <paramref name="line"/> in order (longer runs first on ties), with each
-    /// word no run covers: those are listed in <c>Missing</c> and the line cannot be montaged.</summary>
-    public static (IReadOnlyList<string> Pieces, IReadOnlyList<string> Missing) Segment(string line, IReadOnlySet<string> runKeys)
+    /// word no run covers: those are listed in <c>Missing</c> and the line cannot be montaged. <paramref name="maxWords"/>: the longest run's
+    /// words, more than <see cref="MaxRunWords"/> with the lines joined inside a scene (D319).</summary>
+    public static (IReadOnlyList<string> Pieces, IReadOnlyList<string> Missing) Segment(string line, IReadOnlySet<string> runKeys, int maxWords = MaxRunWords)
     {
         var words = LineKey(line).Split(' ', StringSplitOptions.RemoveEmptyEntries);
         var n = words.Length;
@@ -563,7 +567,7 @@ internal static class Composition
         for (var i = n - 1; i >= 0; i--)
         {
             (best[i], missingCount[i], next[i]) = (int.MaxValue, int.MaxValue, i + 1);
-            for (var j = Math.Min(n, i + MaxRunWords); j > i; j--)
+            for (var j = Math.Min(n, i + maxWords); j > i; j--)
             {
                 var key = string.Join(' ', words[i..j]);
                 var covered = runKeys.Contains(key);

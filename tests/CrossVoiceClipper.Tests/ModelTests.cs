@@ -705,8 +705,9 @@ static class ModelTests
 
         /// <param name="withQwen4">M1: the catalog as since M1, Qwen4 recommended before the 4B, which is not.</param>
         /// <param name="withProjector">D295: Qwen4 with its image reader in the catalog.</param>
+        /// <param name="withEcho">D318: with the model only an option uses.</param>
         public Fixture(GpuStatus gpu = GpuStatus.Compatible, long? freeSpace = null, long cardBytes = 34_000_000_000, long llmGpuBytes = 3_500_000_000,
-            bool withQwen4 = false, AssistantOptions? assistant = null, bool withProjector = false)
+            bool withQwen4 = false, AssistantOptions? assistant = null, bool withProjector = false, bool withEcho = false)
         {
             _assistant = assistant ?? new AssistantOptions();
             _gpu = gpu;
@@ -721,6 +722,7 @@ static class ModelTests
                 Package(ModelCatalog.WheelsPackage, ModelGroups.Engine, ("engine/downloads/wheels/a.whl", 5000), ("engine/downloads/wheels/b.whl", 2000)),
                 Package("audio.transcription", ModelGroups.Audio, ("audio/transcription/model.bin", 120_000), ("audio/transcription/config.json", 300)),
                 Package("audio.voices", ModelGroups.Audio, ("audio/voices/embedding_model.ckpt", 20_000)),
+                .. withEcho ? [Package(ModelCatalog.EchoPackage, ModelGroups.Audio, ("audio/echo/room.ckpt", 9_000)) with { Optional = true }] : Array.Empty<CatalogPackage>(),
             ],
             withQwen4
                 ? [new CatalogLlm("qwen4-35b-a3b-ud-iq2_m", "Qwen4 35B A3B", "UD-IQ2_M", 15_600_000_000, 4096, true,
@@ -902,7 +904,7 @@ static class ModelTests
     {
         readonly Dictionary<string, byte[]> _files = [];
         readonly Dictionary<string, long> _cuts = [];
-        public readonly Dictionary<string, HttpStatusCode> Status = [];
+        public readonly System.Collections.Concurrent.ConcurrentDictionary<string, HttpStatusCode> Status = [];
         public readonly HashSet<string> RangeRequests = [];
         public int Requests;
         public TimeSpan Delay = TimeSpan.Zero;

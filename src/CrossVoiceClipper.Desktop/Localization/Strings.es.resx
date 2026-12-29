@@ -1991,12 +1991,12 @@ Tus clips.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>No se pudieron componer frases para {voice} en {category}; se intentará cuando haya palabras nuevas</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Una frase compuesta pasó a la Biblioteca</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Composición automática</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan a la Biblioteca como dudosas. Cada proyecto puede cambiarlo.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Al terminar la extracción, une frases que cada personaje dice en una misma escena y hace otras nuevas para sus categorías; llegan a la Biblioteca como dudosas. Cada proyecto puede cambiarlo.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Activada</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Desactivada</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Composición</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Composición automática</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Compone frases para cada personaje y categoría al terminar la extracción; llegan a la Biblioteca como dudosas.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Al terminar la extracción, une frases que cada personaje dice en una misma escena y hace otras nuevas para sus categorías; llegan a la Biblioteca como dudosas.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Como en Ajustes ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>activada</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>desactivada</value></data>
@@ -2140,7 +2140,6 @@ Tus clips.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Ya propuesta, rechazada o quitada</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Demasiado larga</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Casi igual que otra</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>No encaja en su categoría</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>No hizo falta: ya había frases suficientes</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Bordes</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Arrastra los bordes azules; al soltar, la frase se vuelve a montar. «Con contexto» deja alargar la pieza hasta 0,5 s a cada lado.</value></data>
@@ -3511,4 +3510,20 @@ Tus clips.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Puedes extraer ya; los demás aún mejoran con más respuestas.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Igualar el tono de los clips</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Los clips de un mismo personaje suenan más parecidos entre sí cuando salen de escenas distintas, unas agudas y otras graves, en la Biblioteca y al exportarlos. No quita el eco de la sala. El audio original no cambia: al desactivarlo vuelven a sonar como se cortaron.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>unida con una pausa</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>unida dentro de «{word}»</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Se lee como una sola frase</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Encaja en esta categoría</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>No encaja en ninguna categoría</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Demasiado ruido detrás de la voz</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Se notaría la unión</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Al volver a oírla, no dice esto</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Quitar el eco de la sala en los clips</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Los clips que se corten a partir de ahora suenan más secos, como grabados de cerca, y así se parecen más los de sitios distintos. Los que ya tienes no cambian. La primera vez descarga un modelo de 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Su modelo aún no está en este PC. Hasta que esté, los clips se cortan con su eco. La descarga está en Modelos.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Eco de la sala</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Quita el eco de la sala en los clips</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Solo lo que se puede montar: {whole} frases enteras, {runs} tramos, {joined} unidas</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>unidas primero</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Añadida al inventario del Compositor</value></data>
 </root>

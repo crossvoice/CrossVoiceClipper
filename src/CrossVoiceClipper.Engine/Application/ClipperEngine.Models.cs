@@ -75,6 +75,8 @@ public sealed partial class ClipperEngine
     GpuDto? _gpu;
     Task? _provisioning;
     CancellationTokenSource? _provisioningStop;
+    /// <summary>D318: stops only an option's download, the last thing of a run; null while there is none.</summary>
+    CancellationTokenSource? _optionalStop;
     bool _paused;
     readonly Dictionary<string, (PackageState State, string? Error)> _packageState = [];
     string? _provisioningError;
@@ -147,7 +149,7 @@ public sealed partial class ClipperEngine
         _modelsTidied = Task.Run(() =>
         {
             lock (_llmChanges) TidyModelStore();
-            if (resume && !AllReady()) StartModelsSafely();
+            if (resume && (!AllReady() || OptionalMissing())) StartModelsSafely();
         });
     }
 
@@ -262,8 +264,58 @@ public sealed partial class ClipperEngine
         .. _catalog.Packages.Where(p => p.Group == ModelGroups.Tools),
         _catalog.Package(ModelCatalog.PythonPackage), _catalog.Package(ModelCatalog.LlamaPackage),
         _catalog.Package(ModelCatalog.WheelsPackage),
-        .. _catalog.Packages.Where(p => p.Group == ModelGroups.Audio),
+        .. AudioPackages(),
     ];
+
+    /// <summary>The audio models of this PC: an optional one only while its option is on (D318).</summary>
+    IEnumerable<CatalogPackage> AudioPackages() =>
+        _catalog.Packages.Where(p => p.Group == ModelGroups.Audio && (!p.Optional || p.Id == ModelCatalog.EchoPackage && RemoveEchoOn()));
+
+    /// <summary>What the engine and the queues wait for; an optional model is used once it is there.</summary>
+    IEnumerable<CatalogPackage> RequiredPackages() => PackageOrder().Where(p => !p.Optional);
+
+    bool OptionalMissing() => PackageOrder().Any(p => p.Optional && !PackageReady(p));
+
+    // ------------------------------------------------------------------ the room echo model (D318)
+
+    bool RemoveEchoOn() => _app.Get(AppStore.KeyRemoveEcho) is { } value ? value == "true" : ProcessingLimits.DefaultRemoveEcho;
+
+    bool EchoModelReady() => _catalog.Packages.FirstOrDefault(p => p.Id == ModelCatalog.EchoPackage) is { } package && PackageReady(package);
+
+    /// <summary>Whether what is cut now loses the room's echo: the option is on and its model is on the PC.</summary>
+    bool EchoNow() => RemoveEchoOn() && _clipAudio.EchoReady;
+
+    /// <summary>The option was turned on: its model is downloaded now, unless it is there, or the PC has not finished with the models it needs, which
+    /// it then comes with. A model waiting to be used (D247) and paused stays paused.</summary>
+    void FetchEchoModel()
+    {
+        if (EchoModelReady()) return;
+        bool running;
+        lock (_modelsSync) running = _provisioning is { IsCompleted: false } && !_paused;
+        if (running || AllReady() && PendingLlm() is null) _ = Task.Run(StartModelsSafely);
+    }
+
+    /// <summary>The option was turned off: its download stops where it is, and its failure or its pause is not the models' any more.</summary>
+    void LeaveEchoModel()
+    {
+        CancellationTokenSource? stop;
+        var alone = AllReady() && PendingLlm() is null;
+        lock (_modelsSync)
+        {
+            stop = _optionalStop;
+            if (_packageState.Remove(ModelCatalog.EchoPackage, out var was) && was.State == PackageState.Failed)
+            {
+                _provisioningError = null;
+                _provisioningErrorArgs = new Dictionary<string, string>();
+            }
+            if (_paused && alone)
+            {
+                _paused = false;
+                _app.Set((AppStore.KeyModelsWanted, "true"));
+            }
+        }
+        stop?.Cancel();
+    }
 
     /// <summary>The wheels are installed into Python's own folder, so a new Python means
     /// installing them again: their marker includes Python's fingerprint.</summary>
@@ -284,7 +336,7 @@ public sealed partial class ClipperEngine
 
     /// <summary>The tools are not part of the engine check, so adding them (S3) never checks the
     /// engine again.</summary>
-    string EngineFingerprint() => string.Concat(PackageOrder().Where(p => p.Group != ModelGroups.Tools).Select(p => p.Fingerprint));
+    string EngineFingerprint() => string.Concat(RequiredPackages().Where(p => p.Group != ModelGroups.Tools).Select(p => p.Fingerprint));
 
     bool EngineChecked() => _store.IsInstalled(EngineCheckId, EngineFingerprint());
 
@@ -292,7 +344,7 @@ public sealed partial class ClipperEngine
 
     static string LlmFingerprint(CatalogLlm llm) => string.Join("", llm.Files.Select(f => f.Sha256));
 
-    bool AllReady() => PackageOrder().All(PackageReady) && EngineChecked() && ActiveLlmReady() && ProjectorReady(ProjectorOf(ActiveLlmId()));
+    bool AllReady() => RequiredPackages().All(PackageReady) && EngineChecked() && ActiveLlmReady() && ProjectorReady(ProjectorOf(ActiveLlmId()));
 
     /// <summary>D295 (250 A): a model's image reader is on the PC whole, or it has none.</summary>
     bool ProjectorReady(CatalogFile? projector) => projector is null || ProjectorPath(projector) is not null;
@@ -366,7 +418,7 @@ public sealed partial class ClipperEngine
             used = _usedBytes;
         }
         var installed = InstallBytes.Values.Sum()
-            + _catalog.Packages.Where(p => p.Group == ModelGroups.Audio).Sum(p => p.DownloadBytes)
+            + AudioPackages().Sum(p => p.DownloadBytes)
             + (_catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId())?.Package.Sum(f => f.Size) ?? 0);
         return new ModelStorageDto(_store.Root, used, drive, free, Math.Max(0, remainingDownload) + installPending, installed);
     }
@@ -381,6 +433,7 @@ public sealed partial class ClipperEngine
         if (!GpuRequirement.IsUsable(gpu.Status))
             throw new ClipperException(ErrorCodes.ModelsGpuUnavailable, $"{gpu.Name ?? "no NVIDIA GPU"}: {gpu.Status}",
                 ClipperException.Arg("reason", gpu.Status.ToString()));
+        CancellationTokenSource? optional = null;
         lock (_modelsSync)
         {
             _app.Set((AppStore.KeyModelsWanted, "true"));
@@ -390,26 +443,34 @@ public sealed partial class ClipperEngine
                 // A pause winding down, or something the running pass may already have passed
                 // (a newly active LLM): run again as soon as this run ends.
                 _restartRequested = true;
-                return GetModels();
+                optional = _optionalStop;
             }
-            _provisioningError = null;
-            _provisioningErrorArgs = new Dictionary<string, string>();
-            _retryAt = null;
-            foreach (var key in _packageState.Where(p => p.Value.State == PackageState.Failed).Select(p => p.Key).ToList())
-                _packageState[key] = (PackageState.Missing, null);
-            _provisioningStop = new CancellationTokenSource();
-            var stop = _provisioningStop.Token;
-            // S9: the start's store sweep finishes first, so it never meets a download or an install.
-            var tidied = _modelsTidied;
-            _provisioning = Task.Run(async () =>
-            {
-                // The sweep may be what started this run: it ends as soon as StartModels returns.
-                await tidied.ConfigureAwait(false);
-                await ProvisionAsync(stop).ConfigureAwait(false);
-            }, CancellationToken.None);
+            else BeginProvisioning();
         }
+        // An option's download, the last thing of a run, does not hold up what was asked for: it goes on after it (D318).
+        optional?.Cancel();
         RaiseModelsChanged();
         return GetModels();
+    }
+
+    /// <summary>Called inside <see cref="_modelsSync"/>, with no run going on.</summary>
+    void BeginProvisioning()
+    {
+        _provisioningError = null;
+        _provisioningErrorArgs = new Dictionary<string, string>();
+        _retryAt = null;
+        foreach (var key in _packageState.Where(p => p.Value.State == PackageState.Failed).Select(p => p.Key).ToList())
+            _packageState[key] = (PackageState.Missing, null);
+        _provisioningStop = new CancellationTokenSource();
+        var stop = _provisioningStop.Token;
+        // S9: the start's store sweep finishes first, so it never meets a download or an install.
+        var tidied = _modelsTidied;
+        _provisioning = Task.Run(async () =>
+        {
+            // The sweep may be what started this run: it ends as soon as StartModels returns.
+            await tidied.ConfigureAwait(false);
+            await ProvisionAsync(stop).ConfigureAwait(false);
+        }, CancellationToken.None);
     }
 
     public ModelsDto PauseModels()
@@ -438,14 +499,9 @@ public sealed partial class ClipperEngine
         string? current = null;
         try
         {
-            var remaining = GetModels().Storage;
-            if (remaining.FreeBytes is { } free && free < remaining.RequiredBytes)
-                throw new ClipperException(ErrorCodes.ModelsDiskSpaceInsufficient, $"{remaining.DriveName}: {free} free, {remaining.RequiredBytes} needed",
-                    new Dictionary<string, string>
-                    {
-                        ["drive"] = remaining.DriveName ?? "", ["free"] = free.ToString(), ["needed"] = remaining.RequiredBytes.ToString(),
-                    });
-            foreach (var package in PackageOrder())
+            // An option's model is not what keeps the PC from what it needs (D318): it is counted when its turn comes.
+            RequireSpace(PackageOrder().Where(p => p.Optional).Select(PackageDto).Sum(p => p.DownloadBytes - p.DoneBytes));
+            foreach (var package in RequiredPackages())
             {
                 if (PackageReady(package)) continue;
                 current = package.Id;
@@ -464,12 +520,7 @@ public sealed partial class ClipperEngine
                         try { File.Delete(_store.FilePath(file)); }
                         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
                     }
-                    KickAcquisition();
-                    // S4: files that waited for the models are prepared (review 3).
-                    KickPreparation();
-                    KickStyle();
-                    // S5: and prepared files waiting for the audio work are extracted (review 12).
-                    KickExtraction();
+                    KickWaiting();
                 }
             }
             var llm = _catalog.Llms.FirstOrDefault(l => l.Id == ActiveLlmId());
@@ -519,6 +570,37 @@ public sealed partial class ClipperEngine
                 Log(DiagnosticLevels.Info, EventCodes.ModelsEngineVerified, detail: detail);
                 RemoveInstalledArchives();
             }
+            // D318: an option's model comes last, so nothing the PC needs waits for it or stops at its failure, and neither do the waiting files.
+            var optional = PackageOrder().Where(p => p.Optional && !PackageReady(p)).ToList();
+            if (optional.Count > 0) KickWaiting();
+            foreach (var package in optional)
+            {
+                var own = CancellationTokenSource.CreateLinkedTokenSource(stop);
+                lock (_modelsSync)
+                {
+                    if (_restartRequested) break;
+                    _optionalStop = own;
+                }
+                current = package.Id;
+                try
+                {
+                    RequireSpace();
+                    await DownloadFilesAsync(package.Id, package.Files, own.Token).ConfigureAwait(false);
+                }
+                catch (Exception) when (own.IsCancellationRequested && !stop.IsCancellationRequested)
+                {
+                    // Turned off, or something else was asked for: the next run takes it up where it stopped, if it is still wanted.
+                    SetPackageState(package.Id, PackageState.Missing);
+                    break;
+                }
+                finally
+                {
+                    lock (_modelsSync) _optionalStop = null;
+                }
+                _store.MarkInstalled(package.Id, Fingerprint(package));
+                SetPackageState(package.Id, PackageState.Ready);
+                Log(DiagnosticLevels.Info, EventCodes.ModelsPackageReady, ClipperException.Arg("package", package.Id));
+            }
             Log(DiagnosticLevels.Info, EventCodes.ModelsProvisioningCompleted);
         }
         catch (Exception) when (stop.IsCancellationRequested)
@@ -547,26 +629,40 @@ public sealed partial class ClipperEngine
         }
         finally
         {
+            lock (_modelsSync) _retryAt = null;
+            RaiseModelsChanged();
+            KickWaiting();
+            // Read last, so what is asked for while this run ends is not lost.
             bool again;
             Task? self;
             lock (_modelsSync)
             {
-                _retryAt = null;
                 again = _restartRequested && !_paused;
                 _restartRequested = false;
                 self = _provisioning;
             }
-            RaiseModelsChanged();
             if (again && self is not null)
                 _ = self.ContinueWith(_ => StartModelsSafely(), CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
-            // Tools or audio models that just became ready let waiting sources go on (S3).
-            KickAcquisition();
-            // S4: files that waited for the models are prepared (review 3).
-            KickPreparation();
-            KickStyle();
-            // S5: and prepared files waiting for the audio work are extracted (review 12).
-            KickExtraction();
         }
+    }
+
+    /// <summary>What waited for the tools or the models goes on: sources (S3), files to prepare (S4) and prepared files to extract (S5).</summary>
+    void KickWaiting()
+    {
+        KickAcquisition();
+        KickPreparation();
+        KickStyle();
+        KickExtraction();
+    }
+
+    /// <summary>Fails when the disk has no room for what is left to download, but for <paramref name="later"/> bytes of it.</summary>
+    void RequireSpace(long later = 0)
+    {
+        var storage = GetModels().Storage;
+        var needed = Math.Max(0, storage.RequiredBytes - later);
+        if (storage.FreeBytes is { } free && free < needed)
+            throw new ClipperException(ErrorCodes.ModelsDiskSpaceInsufficient, $"{storage.DriveName}: {free} free, {needed} needed",
+                new Dictionary<string, string> { ["drive"] = storage.DriveName ?? "", ["free"] = free.ToString(), ["needed"] = needed.ToString() });
     }
 
     const string VerifiedSuffix = ".verified";
@@ -963,7 +1059,8 @@ public sealed partial class ClipperEngine
         var llm = ListLlms().FirstOrDefault(l => l.Id == id) ?? throw new ClipperException(ErrorCodes.ModelsLlmNotFound, id, ClipperException.Arg("id", id));
         if (llm.Active || _llmId == id) throw new ClipperException(ErrorCodes.ModelsLlmInUse, id, ClipperException.Arg("name", llm.Name));
         bool provisioning;
-        lock (_modelsSync) provisioning = _provisioning is { IsCompleted: false };
+        // An option's download, the last thing of a run, has nothing to do with the language models (D318).
+        lock (_modelsSync) provisioning = _provisioning is { IsCompleted: false } && _optionalStop is null;
         if (provisioning && llm.Source == LlmSource.Recommended)
             throw new ClipperException(ErrorCodes.ModelsLlmInUse, $"{id}: the download is running", ClipperException.Arg("name", llm.Name));
         if (llm.Source == LlmSource.Imported)

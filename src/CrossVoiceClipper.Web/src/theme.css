@@ -844,6 +844,8 @@ table.sources-table tr.window-spacer td { padding: 0; border: 0; }
 .inventory-run { display: grid; grid-template-columns: minmax(0, 1fr) 34px 34px; gap: 6px; align-items: center; padding-block: 6px; padding-inline: 12px 8px; border: 1px solid var(--border);
   border-radius: 8px; background: var(--surface); flex: none; content-visibility: auto; contain-intrinsic-size: auto 48px; }
 .phrase-play.add { color: var(--accent); }
+/* D319: under a line joined inside a scene, how it is joined. */
+.inventory-join { display: block; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; }
 .composer-inventory .word-groups { flex: 1; overflow: auto; min-height: 0; }
 /* D242 (171 A with colours): nouns blue, verbs green, adjectives amber, pronouns violet. */
 .word-group + .word-group { margin-top: 12px; }

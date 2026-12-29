@@ -114,7 +114,7 @@ try {
     $desktopExe = Join-Path $install 'CrossVoiceClipper.Desktop.exe'
     Check ((Test-Path -LiteralPath $desktopExe) -and (Test-Path -LiteralPath (Join-Path $install 'CrossVoiceClipper.Host.exe'))) 'both programs installed'
     Check ((Get-Item -LiteralPath $desktopExe).VersionInfo.ProductVersion -like "$OldVersion*") "the Desktop is $OldVersion"
-    foreach ($f in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'web\index.html', 'inference\clipper_inference.py', 'hostfxr.dll', 'coreclr.dll') {
+    foreach ($f in 'LICENSE', 'NOTICE', 'THIRD-PARTY-NOTICES.txt', 'web\index.html', 'inference\clipper_inference.py', 'inference\scene_joins.py', 'inference\bs_roformer\LICENSE', 'hostfxr.dll', 'coreclr.dll') {
         Check (Test-Path -LiteralPath (Join-Path $install $f)) "installed: $f"
     }
     Check (-not (Get-ChildItem -LiteralPath $install -Recurse -Filter '*.pdb')) 'no .pdb files'

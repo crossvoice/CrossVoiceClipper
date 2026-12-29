@@ -30,6 +30,8 @@ static class ExtractionTests
         public bool FailCategory { get; set; }
         /// <summary>S7: the verification confirms every category, «maybe» included.</summary>
         public bool VerifyAll { get; set; }
+        /// <summary>D319: no category takes anything.</summary>
+        public bool FitsNone { get; set; }
         public TaskCompletionSource? Gate { get; set; }
         /// <summary>Calls that pass before <see cref="Gate"/> holds the rest.</summary>
         public int GateAfter { get; set; }
@@ -44,11 +46,6 @@ static class ExtractionTests
         public int Prepared;
         /// <summary>Called at the start of each request, in its own flow.</summary>
         public Action? Asked { get; set; }
-        /// <summary>N2 (D219): the composed lines the category check refuses.</summary>
-        public Func<string, bool>? CheckRefuses { get; set; }
-
-        public Task<IReadOnlyList<bool>> CheckLinesAsync(IReadOnlyList<string> lines, ClassifyCategory category, CancellationToken cancellation) =>
-            Task.FromResult<IReadOnlyList<bool>>(lines.Select(l => CheckRefuses?.Invoke(l) != true).ToList());
 
         ClipperException LoadError(string reason) => new(ErrorCodes.ModelsLlmLoadFailed, "fake", ClipperException.Arg("reason", reason));
 
@@ -77,7 +74,7 @@ static class ExtractionTests
                 var text = string.Join(" ", unit.Words).ToLowerInvariant();
                 if (text.Contains("crash")) { result.Add(new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "", false, Failed: true)); continue; }
                 var category = text.Contains("follow") ? "follow" : text.Contains("thanks") ? "thanks" : null;
-                if (category is null || categories.All(c => c.Id != category)) { result.Add(new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "none", false)); continue; }
+                if (FitsNone || category is null || categories.All(c => c.Id != category)) { result.Add(new ClassifyMatch(unit.Id, null, 0, unit.Words.Count - 1, "none", false)); continue; }
                 var fits = VerifyAll || !text.Contains("maybe");
                 result.Add(new ClassifyMatch(unit.Id, category, 0, unit.Words.Count - 1, "keyword", fits, CheckReason: fits ? "fits" : "does not fit"));
             }
@@ -128,6 +125,58 @@ static class ExtractionTests
         {
             lock (Measured) Measured.AddRange(spans);
             return Task.FromResult<IReadOnlyList<double?>>(spans.Select(s => OverNoise(s.StartMs, s.EndMs)).ToList());
+        }
+
+        /// <summary>D318: whether the echo model is there, and each piece asked without echo, with the seconds the model heard.</summary>
+        public bool EchoReady { get; set; }
+        public readonly List<(long StartMs, long LengthMs, double Heard)> WithoutEcho = [];
+
+        public Task RemoveEchoAsync(string inputWav, long startMs, long lengthMs, string outputWav, CancellationToken cancellation)
+        {
+            lock (WithoutEcho) WithoutEcho.Add((startMs, lengthMs, (new FileInfo(inputWav).Length - 44) / 96_000.0));
+            WriteWav(outputWav, lengthMs, 700);
+            return Task.CompletedTask;
+        }
+
+        /// <summary>D317: how alike the parts of a join sound, by its place in the request; alike by default. And each file asked about.</summary>
+        public Func<int, SceneWordFit?>? WordFits { get; set; }
+        public Func<int, ScenePhraseFit?>? PhraseFits { get; set; }
+        public readonly List<(string Flac, SceneFitRequest Request)> Compared = [];
+        /// <summary>D317: what comes out of making a line, and what is heard in it (its own words by default).</summary>
+        public Func<SceneLine, SceneJoinResult>? Joins { get; set; }
+        public Func<string, string>? Hears { get; set; }
+        public readonly List<(SceneLine Line, long PauseMs, bool Clean, bool Echo)> Joined = [];
+        readonly Dictionary<string, string> _says = [];
+
+        /// <summary>Awaited while a file's joins are measured, to hold it as a long file does.</summary>
+        public Func<CancellationToken, Task>? Measuring { get; set; }
+
+        public async Task<(IReadOnlyList<SceneWordFit?> Words, IReadOnlyList<ScenePhraseFit?> Phrases)> SceneFitAsync(string flac, SceneFitRequest request,
+            CancellationToken cancellation)
+        {
+            if (Measuring is { } measuring) await measuring(cancellation);
+            lock (Compared) Compared.Add((flac, request));
+            return (
+                request.WordPairs.Select((p, i) => WordFits is { } f ? f(i)
+                    : new SceneWordFit(5, request.Words[p.First].StartMs / 1000.0 + 0.1, request.Words[p.Second].StartMs / 1000.0 + 0.1, 0.5)).ToList(),
+                request.PhrasePairs.Select((_, i) => PhraseFits is { } f ? f(i) : new ScenePhraseFit(3, 1, 1, 1)).ToList());
+        }
+
+        public Task<SceneJoinResult> SceneJoinAsync(string flac, SceneLine line, long pauseMs, bool clean, bool echo, string outputWav, CancellationToken cancellation)
+        {
+            lock (Joined) Joined.Add((line, pauseMs, clean, echo));
+            var parts = line.Parts.Select((p, i) => (p.Sentence.Words[p.From].StartMs + (p.Join == SceneJoinKinds.Word ? 100 : 0),
+                line.Joins.ElementAtOrDefault(i) is { Kind: SceneJoinKinds.Word } next ? next.First.Words[next.FirstEnd].StartMs + 100 : p.Sentence.Words[p.To - 1].EndMs)).ToList();
+            WriteWav(outputWav, parts.Sum(p => p.Item2 - p.Item1));
+            // The master is trimmed from this file into one beside it, without «.raw».
+            lock (_says) _says[outputWav.Replace(".raw.wav", ".wav", StringComparison.Ordinal)] = line.Text;
+            return Task.FromResult(Joins?.Invoke(line) ?? new SceneJoinResult([.. parts.Select(_ => 0.2)],
+                [.. line.Joins.Select(j => j.Kind == SceneJoinKinds.Word ? 0.9 : (double?)null)], false, parts));
+        }
+
+        public Task<IReadOnlyList<string>> HeardAsync(IReadOnlyList<string> wavs, string? language, CancellationToken cancellation)
+        {
+            lock (_says) return Task.FromResult<IReadOnlyList<string>>(wavs.Select(w => Hears?.Invoke(_says[w]) ?? _says[w]).ToList());
         }
 
         public static void WriteWav(string path, long lengthMs, double amplitude = 1000)

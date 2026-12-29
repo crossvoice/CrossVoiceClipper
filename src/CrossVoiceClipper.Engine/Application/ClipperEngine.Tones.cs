@@ -25,8 +25,17 @@ public sealed partial class ClipperEngine
         public bool Enough(int clips) => Clips >= ClipTone.MaxClips || clips < 2 * Clips;
     }
 
-    /// <summary>The pieces of a composed line, evened out one by one; none in a real clip.</summary>
-    internal static List<(long StartMs, long EndMs)>? PiecesToEven(ComposedRecord? line) => line?.Pieces.Select(p => (p.StartMs, p.EndMs)).ToList();
+    /// <summary>The pieces of a composed line that are evened out one by one: none in a real clip, nor in a line joined inside a scene (D317),
+    /// whose parts have one tone already and are one stretch among the others (D319).</summary>
+    internal static List<(long StartMs, long EndMs)>? PiecesToEven(ComposedRecord? line)
+    {
+        if (line is null || IsScene(line)) return null;
+        var stretches = new List<(long StartMs, long EndMs)>();
+        foreach (var piece in line.Pieces)
+            if (piece is { Join: not null, JoinMs: { } length } && stretches.Count > 0) stretches[^1] = (0, length);
+            else stretches.Add((piece.StartMs, piece.EndMs));
+        return stretches;
+    }
 
     /// <summary>What it takes to even out one clip: its character's tone and, in a composed line, the pieces it was joined from.</summary>
     internal sealed record Evening(UsualTone Tone, IReadOnlyList<(long StartMs, long EndMs)>? Pieces);

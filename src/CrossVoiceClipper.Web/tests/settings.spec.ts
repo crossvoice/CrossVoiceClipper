@@ -60,6 +60,11 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('SettingsEvenTone')).not.toBeChecked();
       await page.locator('.toggle-row').filter({ has: page.getByTestId('SettingsEvenTone') }).click();
       await expect(page.getByTestId('SettingsEvenTone')).toBeChecked();
+      // D318: «Quitar el eco de la sala en los clips», off by default.
+      await expect(page.getByTestId('SettingsRemoveEcho')).not.toBeChecked();
+      await expect(page.getByTestId('SettingsEchoWaiting')).toHaveCount(0);
+      await page.locator('.toggle-row').filter({ has: page.getByTestId('SettingsRemoveEcho') }).click();
+      await expect(page.getByTestId('SettingsRemoveEcho')).toBeChecked();
       await shot(page, `35B-processing-${language}`);
       await page.waitForTimeout(800);
       await page.reload();
@@ -69,6 +74,7 @@ for (const language of ['es', 'en'] as const) {
       await expect(page.getByTestId('SettingsNoiseReduction')).not.toBeChecked();
       await expect(page.getByTestId('SettingsLevelVolume')).not.toBeChecked();
       await expect(page.getByTestId('SettingsEvenTone')).toBeChecked();
+      await expect(page.getByTestId('SettingsRemoveEcho')).toBeChecked();
 
       // D152: the library changes from Ajustes; Projects' panel only opens it.
       await page.getByTestId('NavProjects').click();

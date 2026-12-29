@@ -98,6 +98,8 @@ export function ExportTab({ project }: { project: ProjectDto }) {
   }, [projectId, shell]);
 
   const previewSoon = useCallback(() => {
+    // One still on its way answers for what was chosen before: it must not put that back.
+    previewTicket.current++;
     if (previewTimer.current !== null) window.clearTimeout(previewTimer.current);
     previewTimer.current = window.setTimeout(() => { previewTimer.current = null; void preview(); }, PreviewAfterMs);
   }, [preview]);

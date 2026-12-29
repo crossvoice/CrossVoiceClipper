@@ -1,12 +1,13 @@
 ![Animación: pedir frases y montar una en el Compositor](images/demo-compositor-es.gif)
 
-El Compositor hace **frases compuestas**: frases nuevas que un personaje nunca dijo enteras, montadas solo con tramos de palabras que sí dijo entre dos pausas en tus fuentes. Clipper puede componerlas solo al final de una extracción, o puedes pedirlas tú en la pestaña **Compositor** del proyecto. Todo pasa en tu equipo, con el modelo de lenguaje local.
+El Compositor hace **frases compuestas**: frases nuevas que un personaje nunca dijo enteras, montadas solo con trozos de lo que sí dijo en tus fuentes. Clipper puede componerlas solo al final de una extracción, o puedes pedirlas tú en la pestaña **Compositor** del proyecto. Todo pasa en tu equipo, con el modelo de lenguaje local.
 
 ![El Compositor con tres propuestas y el inventario del personaje](images/157C-composer-es.png)
 
 ## Qué es una frase compuesta
 
-- Cada **pieza** de una frase compuesta es un tramo de palabras que el personaje dijo en una de tus fuentes, cortado donde hay una pausa real antes y después. Clipper nunca pone en boca de un personaje una palabra que no dijo entre pausas.
+- Cada **pieza** de una frase compuesta es algo que el personaje dijo en una de tus fuentes. Clipper nunca pone en su boca una palabra que no dijo.
+- La composición automática une partes de una misma escena que suenan parecido, de dos a cuatro. En el Compositor, las piezas son tramos cortados donde hay una pausa real antes y después, y pueden venir de cualquier fuente.
 - Solo se usan las frases cuya voz Clipper reconoce con seguridad como del personaje, además de los clips que publicaste con ese personaje. Una frase con la voz dudosa se queda fuera, para que no acaben en su boca palabras de otro personaje.
 - Una frase compuesta siempre va marcada como compuesta: **Compuesta** en la Biblioteca, `composed` en el catálogo exportado y `_compuesta` en el nombre del archivo.
 - Llega a la Biblioteca como **dudosa** y nunca se publica sola. La escuchas y la apruebas o la rechazas como cualquier clip (consulta [La Biblioteca](La-Biblioteca)).
@@ -20,10 +21,15 @@ Con la **Composición automática** activada, Clipper compone frases para cada p
 ![La fila Frases compuestas después de los archivos en la pestaña Extracción](images/155A-composition-es.png)
 
 - En la pestaña [Extracción](Extraccion), la fila **Frases compuestas** va después de los archivos, con sus etapas **Inventario**, **Proponer**, **Montar** y **A la Biblioteca**. Debajo, **Composición por personaje** muestra las palabras, los tramos cortables y las frases de cada personaje.
-- Clipper compone para cada personaje y categoría hasta las **Frases por categoría** de Ajustes, mientras el modelo siga encontrando nuevas. Se descartan las frases casi iguales a otra, y cada frase se comprueba con la descripción de su categoría, igual que un clip real.
+- Clipper busca frases de un personaje dichas en una misma escena, a menos de un minuto una de otra, y se queda con las parejas que suenan parecido en tono, altura, volumen y fondo. Las une de dos maneras: dos frases enteras con una pausa en medio, tan larga como las que hace ese personaje, o dos frases que comparten una palabra, pasando de una a otra dentro de ella.
+- Una frase puede llevar hasta cuatro partes y también una palabra que el personaje dijo sola, como *Absolutely*, antes, después o en medio de sus frases. Todas las partes tienen que sonar parecido entre sí, no solo las que se tocan. Una frase hecha solo de palabras sueltas no se compone.
+- El modelo de lenguaje lee las posibles frases y elige las que tienen sentido. Las de más de dos partes las lee dos veces, y solo quedan las que da por buenas las dos. De las mismas palabras en otro orden, se hace una. Cada una va a la categoría cuya descripción cumple o, si no cumple ninguna, a la que ya tenga una de las frases que la forman. Las que no encajan en ninguna, o no caben en la suya, no van a la Biblioteca: se quedan en el [inventario](#el-inventario) del Compositor.
+- Al montarlas se quedan fuera las que se dijeron con mucho ruido detrás, las uniones que se notarían y las que, al volver a escucharlas, ya no dicen su texto.
+- Hace hasta las **Frases por categoría** de Ajustes para cada personaje y categoría. Se descartan las frases casi iguales a otra.
+- Un proyecto hecho de audios sueltos de una sola frase no tiene escenas, así que no recibe frases automáticas. En el Compositor puedes montarlas tú.
 - Rechazar una frase compuesta deja libre su sitio, y Clipper compone otra para ese personaje y esa categoría.
-- **Volver a componer**, en la fila **Frases compuestas**, quita las frases dudosas de la composición automática y compone otras. En **De quién** eliges **Todos los personajes** o uno solo. Las aprobadas, las rechazadas, las que enviaste desde el Compositor y todos los clips reales se quedan.
-- **Ver el modelo**, en esa fila, muestra lo que escribió el modelo local en esta sesión y por qué cada frase se usó o se quedó fuera.
+- **Volver a componer**, en la fila **Frases compuestas**, quita las frases dudosas de la composición automática, también las que hizo una versión anterior de Clipper, y compone otras. En **De quién** eliges **Todos los personajes** o uno solo. Las aprobadas, las rechazadas, las que enviaste desde el Compositor y todos los clips reales se quedan. Puedes pedirlo cuando todos los archivos están extraídos, también mientras Clipper compone o en pausa; en pausa, se reanuda solo.
+- **Ver el modelo**, en esa fila, muestra las frases que el modelo local leyó en esta sesión, con su nota, y por qué cada una se usó o se quedó fuera.
 
 ## Pedir frases
 
@@ -80,9 +86,11 @@ Componer y extraer se turnan la tarjeta gráfica. Mientras **Proponer** trabaja,
 
 ![El inventario con sus pestañas Frases y Palabras](images/169A-inventory-es.png)
 
-El panel de la derecha, o el de debajo en una ventana estrecha (**Colocación** lo cambia), es el inventario del personaje: solo lo que se puede montar, en frases enteras y tramos.
+El panel de la derecha, o el de debajo en una ventana estrecha (**Colocación** lo cambia), es el inventario del personaje: solo lo que se puede montar, en frases enteras, tramos y, con la composición automática, frases unidas.
 
 - **Frases** muestra todos los tramos, con ▶ y **+** para añadirlo a la frase donde está el cursor. Ordénalos por **más cortas primero**, **más largas** o **A–Z**.
+- Con la composición automática activada, en **Frases** están también las **unidas**: de dos a cuatro partes que el personaje dijo en una misma escena, juntas con una pausa o dentro de una palabra. Una marca debajo dice cómo está hecha cada unión, y **unidas primero** las pone arriba. Son las de la Biblioteca, menos las que rechaces, y las que suenan bien pero no encajaban en ninguna categoría.
+- Una unida se añade con **+** como cualquier otra y suena entera, tal como se hizo: no tiene otras tomas ni bordes. **Proponer** no las usa.
 - **Palabras** muestra las palabras cortadas entre pausas; un clic añade una a la frase.
 - La búsqueda filtra la pestaña que se ve.
 - **Mostrar también las N palabras que solo dijo en habla seguida**, al pie, añade atenuadas las palabras que el personaje solo dijo dentro del habla seguida. No se pueden usar solas.

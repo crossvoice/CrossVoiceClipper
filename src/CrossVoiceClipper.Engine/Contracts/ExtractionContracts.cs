@@ -230,7 +230,9 @@ public sealed record ClipLibraryDto(Guid ProjectId, int Total, int Published, in
     IReadOnlyList<string>? ChangedClips = null,
     bool ChangedComposed = false,
     // 227 A: the project's order of the Library's table; null (or no column) is «Más recientes primero», the order of Clips.
-    LibraryOrderDto? Order = null);
+    LibraryOrderDto? Order = null,
+    // D318: clips lose the room's echo as they are cut now, so the editor plays a draft and its context without it.
+    bool RemovesEcho = false);
 
 /// <summary>227 A: the columns of the Library's table that order it.</summary>
 public static class LibraryColumns

@@ -254,14 +254,14 @@ function Row({ projectId, item, extraction }: { projectId: string; item: Extract
   );
 }
 
-/** «Frases compuestas» after the files (155 A): the pass's four stages and what it does now; «Volver a componer» (D217) once it waits or is
- * done, asked first. */
+/** «Frases compuestas» after the files (155 A): the pass's four stages and what it does now; «Volver a componer» (D217) once every file is done
+ * and it has lines of its own pending or is done, also while it composes or is paused, asked first. */
 function CompositionRow({ projectId, composition, extraction }: { projectId: string; composition: CompositionDto; extraction: ProjectExtraction }) {
   const [confirm, ask] = useConfirm();
   const [modelOpen, setModelOpen] = useState(false);
   // While a file is still to extract (a long re-extraction), the row waits in line as the files do, and «Volver a componer» waits too.
   const filesDone = (extraction.data?.items ?? []).every(i => i.stage === 'Done' || i.stage === 'Failed');
-  const canRecompose = filesDone && composition.enabled && (composition.stage === 'Done' || (composition.stage === 'Waiting' && composition.pendingPass > 0));
+  const canRecompose = filesDone && composition.enabled && (composition.stage === 'Done' || composition.pendingPass > 0);
   // «De quién»: every character (the default) or one, each with its own pending lines; the text counts what the choice removes.
   const All = '';
   const pendingOf = (voice: string) => (voice === All ? composition.pendingPass : composition.characters.find(c => c.voiceId === voice)?.pendingPass ?? 0);
@@ -316,7 +316,7 @@ function ComposerConsoleBox({ projectId }: { projectId: string }) {
   useEffect(() => { read(); }, [read]);
   useHostEvents([HostEventKinds.ExtractionChanged], event => { if (event.data.project === projectId) read(); });
   const entries = [...(data?.entries ?? [])].sort((a, b) => b.sequence - a.sequence);
-  const color = (outcome: string) => (outcome === 'used' ? 'var(--active)' : outcome === 'notFit' || outcome === 'lowScore' ? 'var(--warning)' : outcome === 'idea' ? 'var(--secondary)' : 'var(--muted)');
+  const color = (outcome: string) => (outcome === 'used' || outcome === 'inventory' ? 'var(--active)' : ['lowScore', 'noisy', 'join', 'heard'].includes(outcome) ? 'var(--warning)' : outcome === 'idea' ? 'var(--secondary)' : 'var(--muted)');
   return (
     <div className="model-console" data-testid="ComposerConsole">
       <div className="spread"><span className="strong small">{t('Composer.Console.Title')}</span></div>

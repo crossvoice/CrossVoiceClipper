@@ -49,11 +49,11 @@ Los cambios que hagas después en Voces o en las categorías no vuelven a extrae
 
 ![La fila Frases compuestas después de los archivos](images/155A-composition-es.png)
 
-Con la composición automática activada (consulta [Ajustes](Ajustes)), después de los archivos aparece la fila **Frases compuestas**. Cuando los archivos están extraídos, Clipper compone frases nuevas para cada personaje y categoría activa con tramos de palabras que de verdad dijo entre pausas, y las manda a la Biblioteca como dudosas. Hasta entonces la fila dice **Después de los archivos** o **En cola**, y al final **Terminada**.
+Con la composición automática activada (consulta [Ajustes](Ajustes)), después de los archivos aparece la fila **Frases compuestas**. Cuando los archivos están extraídos, Clipper compone frases nuevas para cada personaje y categoría activa uniendo partes que dijo en una misma escena y que suenan parecido, y las manda a la Biblioteca como dudosas. Hasta entonces la fila dice **Después de los archivos** o **En cola**, y al final **Terminada**.
 
 - **Composición por personaje**, debajo, muestra las palabras, los tramos cortables y las frases compuestas de cada personaje.
 - **Volver a componer** quita las frases dudosas de la composición automática, de todos los personajes o de uno, y compone otras.
-- **Ver el modelo** muestra lo que escribió el modelo local y por qué cada frase se usó o se quedó fuera.
+- **Ver el modelo** muestra las frases que el modelo local leyó, con su nota, y por qué cada frase se usó o se quedó fuera.
 
 Consulta [El Compositor](El-Compositor) para saber qué son las frases compuestas y cómo pedirlas tú. Mientras pides frases en el Compositor, o [el asistente](El-asistente) escribe el borrador de una plantilla, la extracción espera en pausa y sigue sola después.
 

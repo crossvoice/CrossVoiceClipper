@@ -1929,12 +1929,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>无法为 {voice} 在 {category} 类别中合成句子；有新词时会再次尝试</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>一个组成的句子已加入资料库</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>自动组句</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>提取结束后，为每个角色和类别合成句子；这些句子以存疑状态进入资料库。每个项目都可以单独更改此设置。</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>提取结束后，将每个角色在同一场景中说的句子拼接成适合其类别的新句子；这些句子以存疑状态进入资料库。每个项目都可以单独更改此设置。</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>开启</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>关闭</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>组句</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>自动组句</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>提取结束后，为每个角色和类别合成句子；这些句子以存疑状态进入资料库。</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>提取结束后，将每个角色在同一场景中说的句子拼接成适合其类别的新句子；这些句子以存疑状态进入资料库。</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>跟随设置（{state}）</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>开启</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>关闭</value></data>
@@ -2074,7 +2074,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>已提议过、已拒绝或已移除</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>太长</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>与另一句几乎相同</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>不符合其类别</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>无需使用：本次句子已足够</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>边缘</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>拖动蓝色边缘；松开后，句子会重新拼接。“含上下文”允许音段向两侧各延长最多 0.5 秒。</value></data>
@@ -3323,4 +3322,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>现在就可以提取；其余角色有更多回答后还会更好。</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>统一片段音色</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>同一角色的片段即使来自不同场景，有的声音单薄，有的声音沉闷，在资料库中播放和导出时听起来也会更加相近。它不会去除房间的回声。原始音频不会改变：关闭后，片段将恢复为剪切时的原样。</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>以停顿拼接</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>在“{word}”内拼接</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>读起来像一句话</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>符合此类别</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>不符合任何类别</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>语音背后的噪音太大</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>会听出拼接处</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>重新听时，说的不是这句</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>去除片段中的房间回声</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>从现在起剪切的片段听起来混响更少，像近距离录制的一样，因此来自不同地点的片段会更加相近。已有的片段不会改变。首次使用时会下载一个 118 MB 的模型。</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>它的模型尚未下载到此电脑。在此之前，剪切的片段会保留回声。可在“模型”中查看下载。</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>房间回声</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>去除片段中的房间回声</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>仅显示可拼接的内容：{whole} 个完整句子，{runs} 个语段，{joined} 个拼接句</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>拼接句优先</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>已加入组句器的素材清单</value></data>
 </root>

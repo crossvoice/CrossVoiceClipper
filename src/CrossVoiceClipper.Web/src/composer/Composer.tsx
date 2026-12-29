@@ -12,7 +12,7 @@ import { number, plural, t, tf, useLanguage } from '../i18n';
 import { Icon } from '../icons';
 import { seconds } from '../library/text';
 import { PieceRow } from './parts';
-import { liveCounts, liveRows, liveShare, liveStage } from './text';
+import { inScene, joinsText, liveCounts, liveRows, liveShare, liveStage, runMs } from './text';
 import type { ComposerModel } from './model';
 
 /** While «Proponer» runs, the project banner is the request's, in the extraction's place and style: the GPU does one thing at a time,
@@ -233,8 +233,9 @@ function EditorView({ model }: { model: ComposerModel }) {
             {line.pieces.map((piece, i) => (
               <PieceRow key={i} index={i} piece={piece} take={editor.takes[i] ?? piece.take} playing={model.isPlaying(`piece:${i}`)}
                 busy={editor.saving || editor.montaging} onTake={take => model.setTake(i, take)} onPlay={() => model.playPiece(i)}
-                replacements={{ playing: take => model.isPlaying(`take:${i}:${take}`), onPlay: take => model.playTake(i, take) }}
-                edges={{ projectId: model.projectId, value: model.edgesOf(i), onCommit: next => model.setEdges(i, next), playedMs: () => model.playedMs }} />
+                scene={inScene(line.pieces, i)}
+                replacements={inScene(line.pieces, i) ? undefined : { playing: take => model.isPlaying(`take:${i}:${take}`), onPlay: take => model.playTake(i, take) }}
+                edges={inScene(line.pieces, i) ? undefined : { projectId: model.projectId, value: model.edgesOf(i), onCommit: next => model.setEdges(i, next), playedMs: () => model.playedMs }} />
             ))}
             {missing.map((word, i) => {
               // D233 (169 A): the runs that hold the word, each with ▶ and «Usar»; the help as before when none does.
@@ -288,14 +289,17 @@ function EditorView({ model }: { model: ComposerModel }) {
 }
 
 /** D233 (169 A): the orders of the «Frases» tab. */
-const Sorts = [['shortest', 'Composer.Inventory.Sort.Shortest'], ['longest', 'Composer.Inventory.Sort.Longest'], ['az', 'Composer.Inventory.Sort.Alphabetical']] as const;
+const Sorts = [['shortest', 'Composer.Inventory.Sort.Shortest'], ['longest', 'Composer.Inventory.Sort.Longest'], ['az', 'Composer.Inventory.Sort.Alphabetical'],
+  ['joined', 'Composer.Inventory.Sort.Joined']] as const;
 
-/** One run of the «Frases» tab: its words as said and how long it lasts, ▶ and + (into the line). */
+/** One run of the «Frases» tab: its words as said and how long it lasts, ▶ and + (into the line); under a line joined inside a scene, how it is
+ * joined (D319). */
 function RunRow({ model, run }: { model: ComposerModel; run: InventoryRunDto }) {
   const on = model.isPlaying('run:' + run.key);
   return (
-    <div className="inventory-run" data-testid="ComposerRun" data-key={run.key} data-ms={run.endMs - run.startMs}>
-      <span className="ellipsis" title={run.text}>{tf('Voices.Quote', { text: run.text })}<span className="small muted"> · {seconds(run.endMs - run.startMs)}</span></span>
+    <div className="inventory-run" data-testid="ComposerRun" data-key={run.key} data-ms={runMs(run)} data-join={run.join?.places.map(p => p.kind).join(' ')}>
+      <span className="ellipsis" title={run.text}>{tf('Voices.Quote', { text: run.text })}<span className="small muted"> · {seconds(runMs(run))}</span>
+        {run.join && <span className="small violet-text inventory-join" data-testid="ComposerRunJoin">{joinsText(run.join.places)}</span>}</span>
       <button type="button" className={'phrase-play' + (on ? ' on' : '')} onClick={() => model.playRun(run)} title={on ? t('Voices.Stop') : t('Voices.Play')}
         aria-label={on ? t('Voices.Stop') : t('Voices.Play')} data-testid="ComposerRunPlay">
         <Icon name={on ? 'stop' : 'play'} size={12} color={on ? 'var(--accent)' : 'var(--text)'} />
@@ -322,12 +326,14 @@ function Inventory({ model }: { model: ComposerModel }) {
       <div className="subhead" data-testid="ComposerInventoryTitle">{tf('Composer.Inventory.Title', { voice: character?.name ?? '' })}</div>
       {inventory && (
         <div className="small secondary" style={{ marginTop: 3 }} data-testid="ComposerInventorySummary">
-          {tf('Composer.Inventory.Usable', { whole: number(inventory.whole), runs: number(inventory.runs) })}
+          {inventory.joined > 0
+            ? tf('Composer.Inventory.UsableJoined', { whole: number(inventory.whole), runs: number(inventory.runs), joined: number(inventory.joined) })
+            : tf('Composer.Inventory.Usable', { whole: number(inventory.whole), runs: number(inventory.runs) })}
         </div>
       )}
       <div className="segment" role="radiogroup" style={{ alignSelf: 'flex-start', marginTop: 12 }}>
         <button type="button" role="radio" aria-checked={phrasesTab} className={phrasesTab ? 'on' : ''} onClick={() => model.setInventoryTab('phrases')}
-          data-testid="ComposerInventoryPhrases">{tf('Composer.Inventory.PhrasesTab', { count: number(inventory?.runs ?? 0) })}</button>
+          data-testid="ComposerInventoryPhrases">{tf('Composer.Inventory.PhrasesTab', { count: number((inventory?.runs ?? 0) + (inventory?.joined ?? 0)) })}</button>
         <button type="button" role="radio" aria-checked={!phrasesTab} className={!phrasesTab ? 'on' : ''} onClick={() => model.setInventoryTab('words')}
           data-testid="ComposerInventoryWords">{tf('Composer.Inventory.WordsTab', { count: number(model.cuttableCount) })}</button>
       </div>
@@ -339,7 +345,7 @@ function Inventory({ model }: { model: ComposerModel }) {
       {phrasesTab && (
         <div className="small secondary inventory-sort" data-testid="ComposerInventorySort">
           {t('Composer.Inventory.Sort')}{' '}
-          {Sorts.map(([sort, key], i) => (
+          {Sorts.filter(([sort]) => sort !== 'joined' || (inventory?.joined ?? 0) > 0).map(([sort, key], i) => (
             <span key={sort}>
               {i > 0 && ' · '}
               <button type="button" className={'inventory-sort-option' + (model.sort === sort ? ' on' : '')} aria-pressed={model.sort === sort} onClick={() => model.setSort(sort)}

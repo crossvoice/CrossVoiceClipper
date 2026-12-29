@@ -19,7 +19,10 @@ public sealed record ComposedTakeDto(Guid ItemId, string ItemName, long StartMs,
 public sealed record ComposedPieceDto(Guid ItemId, string ItemName, string SourceName, long StartMs, long EndMs, string Text, string Context,
     bool SourceRemoved, int Take, IReadOnlyList<ComposedTakeDto> Takes,
     // D220: the run's words as compared, sent back with its edges so a dragged edge never resolves to another run of the same file.
-    string Key = "");
+    string Key = "",
+    // D317: how the second piece of a line joined inside a scene follows the first, "pause" or "word" (they share a word). Such a line has no
+    // other takes nor edges to drag: its two pieces are one take of the scene. Null in every other piece.
+    string? Join = null);
 
 /// <summary>A line made of runs of a character's words: its text, its key (its words as compared), its pieces and the words no
 /// cuttable run says (a typed line), which keep it from being montaged.</summary>
@@ -45,7 +48,16 @@ public sealed record ComposerDto(Guid ProjectId, IReadOnlyList<ComposerCharacter
 public sealed record InventoryWordDto(string Text, int Count, bool Cuttable);
 
 /// <summary>D233 (169 A): a cuttable run as the inventory's «Frases» tab lists it: its words as said, as compared, and its best take for ▶.</summary>
-public sealed record InventoryRunDto(string Text, string Key, Guid ItemId, long StartMs, long EndMs);
+public sealed record InventoryRunDto(string Text, string Key, Guid ItemId, long StartMs, long EndMs,
+    // D319: set when it is several parts of one scene joined; its edges are then its first piece's.
+    InventoryJoinDto? Join = null);
+
+/// <summary>D319: a row of the inventory joined inside one scene: where it is joined, one place between each piece and the next (D320), how long it lasts, and
+/// its pieces, which are played and sent back together.</summary>
+public sealed record InventoryJoinDto(IReadOnlyList<JoinPlaceDto> Places, long DurationMs, IReadOnlyList<ComposedPieceRef> Pieces);
+
+/// <summary>One join (<see cref="SceneJoinKinds"/>), with the word both sentences share when it is inside one.</summary>
+public sealed record JoinPlaceDto(string Kind, string? Word);
 
 /// <summary>A character's inventory (157 C's right panel): every word it said in phrases recognized as its own with a sure voice,
 /// each marked cuttable when a run between pauses holds it. D233 (169 A): its cuttable runs (shortest first), how many of them are a
@@ -66,7 +78,9 @@ public static class WordKinds
 public sealed record WordKindsDto(Guid VoiceId, IReadOnlyDictionary<string, string> Kinds, bool Tagged);
 
 public sealed record InventoryDto(Guid VoiceId, string Name, IReadOnlyList<InventoryWordDto> Words, int Runs,
-    int Whole = 0, IReadOnlyList<InventoryRunDto>? Phrases = null, string Version = "");
+    int Whole = 0, IReadOnlyList<InventoryRunDto>? Phrases = null, string Version = "",
+    // D319: how many of Phrases are joined inside a scene; Runs and Whole do not count them.
+    int Joined = 0);
 
 /// <summary>«Proponer»: what the character should say; the lines already shown are left out of the next proposals.</summary>
 public sealed record ComposerProposeRequest(Guid VoiceId, string Request, IReadOnlyList<string>? Exclude);
@@ -95,7 +109,7 @@ public enum CompositionStage
     Proposing,
     Montaging,
     Storing,
-    /// <summary>Every character and category was composed for the inventory as it is.</summary>
+    /// <summary>Every character's scenes were looked at, with the phrases and the categories as they are.</summary>
     Done,
     /// <summary>The queue is paused with lines still to compose: nothing moves until «Reanudar» (my check of `n2.8`).</summary>
     Paused,
@@ -119,6 +133,15 @@ public sealed record CompositionDto(bool Enabled, CompositionStage Stage, int? P
 /// <summary>The project's override of automatic composition: null follows Ajustes (D212, like noise reduction, D14).</summary>
 public sealed record ProjectCompositionRequest(bool? Composition);
 
+/// <summary>D317: how two parts of one scene are joined, as it is kept on the second of the two pieces.</summary>
+public static class SceneJoinKinds
+{
+    /// <summary>Two whole sentences with the character's own pause between them.</summary>
+    public const string Pause = "pause";
+    /// <summary>The line changes from one sentence to the other inside a word both have.</summary>
+    public const string Word = "word";
+}
+
 /// <summary>What happened to a line the model wrote (D219): used, or why it was left out.</summary>
 public static class ComposeOutcomes
 {
@@ -140,10 +163,22 @@ public static class ComposeOutcomes
     public const string TooLong = "tooLong";
     /// <summary>Nearly the same as another line of the same character and category.</summary>
     public const string NearRepeat = "nearRepeat";
-    /// <summary>The check found it does not do what its category says.</summary>
-    public const string NotFit = "notFit";
     /// <summary>Usable, but the pair already had the lines it needed from this answer.</summary>
     public const string NotNeeded = "notNeeded";
+    /// <summary>D317: the model finds that a line joined from two sentences of a scene reads as one.</summary>
+    public const string Reads = "reads";
+    /// <summary>D317: the category the model gave it, the entry's one.</summary>
+    public const string Fits = "fits";
+    /// <summary>D317: it reads well, but it is of none of the project's categories.</summary>
+    public const string NoCategory = "noCategory";
+    /// <summary>D319: made, listened to again and kept in the Compositor's inventory, with no place in the Library.</summary>
+    public const string Inventory = "inventory";
+    /// <summary>D317: a part was said over so much noise that cleaning it makes the voice robotic.</summary>
+    public const string Noisy = "noisy";
+    /// <summary>D317: its two parts do not run into each other: the join would be heard.</summary>
+    public const string Join = "join";
+    /// <summary>D317: listened to again once made, it does not say its words.</summary>
+    public const string Heard = "heard";
 }
 
 /// <summary>A line the model wrote and what happened to it.</summary>

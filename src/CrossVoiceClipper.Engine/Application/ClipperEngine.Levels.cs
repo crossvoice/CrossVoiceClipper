@@ -56,7 +56,7 @@ public sealed partial class ClipperEngine
         if (Composition.IsComposedId(clipId))
         {
             if (ProjectStore.ReadComposedClip(folder, clipId) is { } composed)
-                return (Full(composed.MasterFile), composed.VoiceId, [.. composed.Pieces.Select(p => (p.StartMs, p.EndMs))]);
+                return (Full(composed.MasterFile), composed.VoiceId, PiecesToEven(composed));
         }
         else if (ProjectStore.ReadClip(folder, clipId) is { } clip) return (Full(clip.MasterFile), clip.Kind == ClipKind.Speech ? clip.VoiceId : null, null);
         throw new ClipperException(ErrorCodes.ClipNotFound, clipId, ClipperException.Arg("id", clipId));

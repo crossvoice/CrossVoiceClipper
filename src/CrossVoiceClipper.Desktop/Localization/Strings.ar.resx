@@ -2224,12 +2224,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>تعذّر تركيب أي عبارة للشخصية {voice} في الفئة {category}؛ ستُعاد المحاولة عند ظهور كلمات جديدة</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>انتقلت عبارة مُركَّبة إلى المكتبة</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>التركيب التلقائي</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>يركّب عبارات لكل شخصية وفئة عند انتهاء الاستخراج؛ وتصل إلى المكتبة كغير مؤكدة. يمكن لكل مشروع تغيير ذلك.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>عند انتهاء الاستخراج، يصل بين جمل تقولها كل شخصية في المشهد نفسه ليصنع منها عبارات جديدة لفئاتها؛ وتصل إلى المكتبة كغير مؤكدة. يمكن لكل مشروع تغيير ذلك.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>مفعّل</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>معطّل</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>التركيب</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>التركيب التلقائي</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>يركّب عبارات لكل شخصية وفئة عند انتهاء الاستخراج؛ وتصل إلى المكتبة كغير مؤكدة.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>عند انتهاء الاستخراج، يصل بين جمل تقولها كل شخصية في المشهد نفسه ليصنع منها عبارات جديدة لفئاتها؛ وتصل إلى المكتبة كغير مؤكدة.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>كما في الإعدادات ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>مفعّل</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>معطّل</value></data>
@@ -2389,7 +2389,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>مقترحة أو مرفوضة أو مُزالة مسبقًا</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>طويلة جدًا</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>تكاد تطابق أخرى</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>لا تناسب فئتها</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>غير ضرورية: كانت العبارات كافية هذه المرة</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>الحواف</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>اسحب الحواف الزرقاء؛ عند الإفلات يُعاد تجميع العبارة. «مع السياق» يسمح بإطالة القطعة حتى 0.5 ث من كل جانب.</value></data>
@@ -4238,4 +4237,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>يمكنك الاستخراج الآن؛ أما البقية فتتحسّن بمزيد من الإجابات.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>توحيد نبرة صوت المقاطع</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>تُسمع مقاطع الشخصية الواحدة أكثر تشابهًا حين تأتي من مشاهد مختلفة، بعضها حادّ وبعضها غليظ، في المكتبة وعند تصديرها. لا يزيل هذا صدى الغرفة. لا يتغيّر الصوت الأصلي: عند إيقاف الخيار، تعود المقاطع لتُسمع كما قُطعت.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>موصولة بوقفة</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>موصولة داخل «{word}»</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>تُقرأ كعبارة واحدة</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>تناسب هذه الفئة</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>لا تناسب أي فئة</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>ضوضاء كثيرة خلف الصوت</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>سيُسمع موضع الوصل</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>عند سماعها من جديد، لا تقول هذا</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>إزالة صدى الغرفة من المقاطع</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>المقاطع التي تُقطع من الآن فصاعدًا تُسمع أكثر جفافًا، كأنها سُجّلت من قرب، فتتشابه أكثر مقاطع الأماكن المختلفة. المقاطع الموجودة لديك لا تتغيّر. في المرة الأولى ينزّل نموذجًا بحجم 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>نموذجه ليس على هذا الحاسوب بعد. وإلى أن يتوفر، تُقطع المقاطع مع صداها. التنزيل في صفحة النماذج.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>صدى الغرفة</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>يزيل صدى الغرفة من المقاطع</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>ما يمكن تجميعه فقط: {whole} من العبارات الكاملة و{runs} من الامتدادات و{joined} من العبارات الموصولة</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>الموصولة أولًا</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>أُضيفت إلى مخزون المُركِّب</value></data>
 </root>

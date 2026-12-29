@@ -111,6 +111,7 @@ public sealed partial class ClipperEngine
             }
         }
 
+        var echo = clip.Kind == ClipKind.Speech && EchoNow();
         var now = _time.GetUtcNow();
         var work = Path.Combine(_extractFolder, "edit-" + Guid.NewGuid().ToString("N"));
         var produced = new List<ClipRecord>();
@@ -134,7 +135,7 @@ public sealed partial class ClipperEngine
                 if (audioChanged)
                 {
                     var wav = Path.Combine(work, $"{id}.wav");
-                    await CutMasterAsync(flac, start, end, clean, work, wav, cancellation).ConfigureAwait(false);
+                    await CutMasterAsync(flac, start, end, clean, echo, work, wav, cancellation).ConfigureAwait(false);
                     hash = Sha256Of(wav);
                 }
                 var category = choice.CategoryId!;
@@ -186,14 +187,14 @@ public sealed partial class ClipperEngine
     /// <summary>A stretch of the copy cleaned as a save cleans a clip, by the same steps, as 48 kHz mono 16-bit samples: what the
     /// Library's editor plays for a cleaned clip's context or draft (2026-12-22: it played the copy as it is, so a cleaned clip
     /// did not sound as it would be saved).</summary>
-    async Task<byte[]> CleanedPieceAsync(string flac, long startMs, long lengthMs, CancellationToken cancellation)
+    async Task<byte[]> CleanedPieceAsync(string flac, long startMs, long lengthMs, bool clean, bool echo, CancellationToken cancellation)
     {
         var work = Path.Combine(_extractFolder, "listen-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(work);
         try
         {
             var output = Path.Combine(work, "piece.wav");
-            await CutMasterAsync(flac, startMs, startMs + lengthMs, clean: true, work, output, cancellation).ConfigureAwait(false);
+            await CutMasterAsync(flac, startMs, startMs + lengthMs, clean, echo, work, output, cancellation).ConfigureAwait(false);
             using var stream = File.OpenRead(output);
             var (start, length) = WavData(stream);
             var bytes = new byte[length - length % 2];
@@ -229,21 +230,56 @@ public sealed partial class ClipperEngine
         catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { }
     }
 
-    /// <summary>A master cut from the project's audio copy; a cleaned clip is cut with context, cleaned and trimmed, as
-    /// extraction does (D103).</summary>
-    async Task CutMasterAsync(string flac, long start, long end, bool clean, string work, string output, CancellationToken cancellation)
+    /// <summary>A stretch of the audio copy as samples to work on; without the room's echo, the model hears the scene around it (D318).</summary>
+    async Task CutPieceAsync(string flac, long startMs, long lengthMs, bool echo, string output, CancellationToken cancellation)
     {
-        if (!clean)
+        if (!echo)
+        {
+            await _clipAudio.CutRawAsync(flac, startMs, lengthMs, output, cancellation).ConfigureAwait(false);
+            return;
+        }
+        await CutSceneAsync(flac, startMs, lengthMs, output, cancellation).ConfigureAwait(false);
+        await TakeEchoAsync(startMs, lengthMs, output, cancellation).ConfigureAwait(false);
+    }
+
+    static string SceneOf(string piece) => Path.ChangeExtension(piece, ".scene.wav");
+
+    /// <summary>The stretch a piece is in with the scene around it, for <see cref="TakeEchoAsync"/>, which no longer needs the audio copy.</summary>
+    Task CutSceneAsync(string flac, long startMs, long lengthMs, string piece, CancellationToken cancellation)
+    {
+        var lead = Math.Min(ExtractionRules.EchoContextMs, startMs);
+        return _clipAudio.CutRawAsync(flac, startMs - lead, lead + lengthMs + ExtractionRules.EchoContextMs, SceneOf(piece), cancellation);
+    }
+
+    async Task TakeEchoAsync(long startMs, long lengthMs, string piece, CancellationToken cancellation)
+    {
+        await _clipAudio.RemoveEchoAsync(SceneOf(piece), Math.Min(ExtractionRules.EchoContextMs, startMs), lengthMs, piece, cancellation).ConfigureAwait(false);
+        TryDelete(SceneOf(piece));
+    }
+
+    /// <summary>A master cut from the project's audio copy. One that is cleaned is cut with context, loses the room's echo (D318) and then the
+    /// noise (D103), and is trimmed: extraction, a save and what the editor plays go through here.</summary>
+    async Task CutMasterAsync(string flac, long start, long end, bool clean, bool echo, string work, string output, CancellationToken cancellation)
+    {
+        if (!clean && !echo)
         {
             await _clipAudio.CutAsync(flac, start, end - start, output, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
             return;
         }
-        var lead = Math.Min(ExtractionRules.CleanContextMs, start);
+        var around = clean ? ExtractionRules.CleanContextMs : 0;
+        var lead = Math.Min(around, start);
         var raw = Path.Combine(work, Path.GetFileNameWithoutExtension(output) + ".raw.wav");
-        var cleaned = Path.Combine(work, Path.GetFileNameWithoutExtension(output) + ".clean.wav");
-        await _clipAudio.CutRawAsync(flac, start - lead, end - start + lead + ExtractionRules.CleanContextMs, raw, cancellation).ConfigureAwait(false);
-        await _clipAudio.DenoiseAsync(raw, cleaned, cancellation).ConfigureAwait(false);
+        await CutPieceAsync(flac, start - lead, end - start + lead + around, echo, raw, cancellation).ConfigureAwait(false);
+        var cleaned = raw;
+        if (clean)
+        {
+            cleaned = Path.Combine(work, Path.GetFileNameWithoutExtension(output) + ".clean.wav");
+            await _clipAudio.DenoiseAsync(raw, cleaned, cancellation).ConfigureAwait(false);
+        }
         await _clipAudio.TrimAsync(cleaned, lead, end - start, output, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
+        // Every clip of a file passes through here: its steps do not wait for the last one.
+        TryDelete(raw);
+        if (clean) TryDelete(cleaned);
     }
 
     /// <summary>Stores a decision with its masters: the new masters go into «clips», the replaced ones are kept in

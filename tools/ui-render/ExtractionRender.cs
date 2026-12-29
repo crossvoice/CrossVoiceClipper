@@ -51,6 +51,7 @@ sealed partial class Renderer
                 Loc.Instance.SetLanguage(language);
                 await Settle(1200);
                 await ShootExtractionAsync(language, mandalorian);
+                await ShootJoinedAsync(language, mandalorian);
                 await ShootLibraryAsync(language, mandalorian);
 
                 // The Models page with the noise reduction package (D103).
@@ -84,6 +85,42 @@ sealed partial class Renderer
         return project;
     }
 
+    /// <summary>D319: the Compositor's inventory with lines joined inside a scene among its runs, and a line typed with one.</summary>
+    async Task ShootJoinedAsync(string language, Guid id)
+    {
+        var composer = (await ProjectTabAsync(id, p => p.IsComposerTab = true)).Composer;
+        var (voice, item) = (Guid.NewGuid(), Guid.NewGuid());
+        InventoryRunDto Run(string text, long start, long end) => new(text, text.ToLowerInvariant().TrimEnd('.'), item, start, end);
+        InventoryRunDto Joined(string text, long duration, params JoinPlaceDto[] places) => Run(text, 40_000, 41_000) with
+        {
+            Join = new InventoryJoinDto(places, duration, [.. Enumerable.Range(0, places.Length + 1).Select(i => new ComposedPieceRef(item, 40_000 + i * 12_000, 41_000 + i * 12_000, "abc"[i..(i + 1)]))]),
+        };
+        List<InventoryRunDto> phrases =
+        [
+            Run("Thanks.", 1_000, 1_700), Run("Follow me.", 5_000, 6_100), Joined("Thanks for the river.", 1_900, new JoinPlaceDto(SceneJoinKinds.Word, "the")),
+            Run("Stay away from the ship.", 9_000, 11_200), Joined("Follow me now. I can pay handsomely.", 4_000, new JoinPlaceDto(SceneJoinKinds.Pause, null)),
+            Joined("Thanks for the money. I can pay handsomely.", 5_000, new JoinPlaceDto(SceneJoinKinds.Word, "the"), new JoinPlaceDto(SceneJoinKinds.Pause, null)),
+        ];
+        var inventory = new InventoryDto(voice, "Mando", [new InventoryWordDto("thanks", 2, true)], 3, 2, phrases, "v1", 3);
+        composer.InventorySource = _ => Task.FromResult(inventory);
+        composer.Apply(new ComposerDto(id, [new ComposerCharacterDto(voice, "Mando", 1, 3, "v1")], "Qwen3.5 4B", null, true));
+        await Settle(600);
+        if (!composer.HasJoined || composer.Phrases.Count != 6 || composer.Phrases.Count(r => r.IsJoined) != 3 || composer.Phrases[2].DurationMs != 1_900)
+            _problems.Add($"D319 ({language}): the joined lines are not in the inventory by their length ({composer.Phrases.Count})");
+        if (composer.Phrases.Count == 6 && (composer.Phrases[2].Refs.Count != 2 || composer.Phrases[5].Refs.Count != 3 || !composer.Phrases[5].JoinText.Contains(" · ", StringComparison.Ordinal) || composer.Phrases[0].Refs.Count != 1 || composer.Phrases[2].JoinText.Length == 0))
+            _problems.Add($"D319 ({language}): ▶ does not play a joined line's pieces");
+        composer.SortJoined = true;
+        await Settle(300);
+        if (composer.Phrases.Count != 6 || !composer.Phrases.Take(3).All(p => p.IsJoined) || composer.Phrases[3].IsJoined) _problems.Add($"D319 ({language}): «joined first» does not sort them");
+        Shot($"D319-inventario-{language}");
+        // Without any, neither the count nor the order is there.
+        composer.ShowInventory(inventory with { Phrases = [.. phrases.Where(p => p.Join is null)], Joined = 0, Version = "v2" });
+        await Settle(300);
+        if (composer.HasJoined || composer.Phrases.Count != 3) _problems.Add($"D319 ({language}): an inventory without joined lines offers their order");
+        Shot($"D319-inventario-sin-unidas-{language}");
+        composer.SortShortest = true;
+    }
+
     async Task ShootExtractionAsync(string language, Guid id)
     {
         var project = await ProjectTabAsync(id, p => p.IsExtractionTab = true);
@@ -108,6 +145,20 @@ sealed partial class Renderer
         await Settle(400);
         if (!extraction.BlockedIsError) _problems.Add($"61 sheet 9 ({language}): no error banner");
         Shot($"61-sin-tarjeta-{language}");
+
+        // D217: «Volver a componer» with every file done, whatever the pass is doing, while it has lines to replace; not with a file left.
+        foreach (var (stage, pending, left, shown) in new[]
+                 {
+                     (CompositionStage.Paused, 288, false, true), (CompositionStage.Montaging, 288, false, true), (CompositionStage.Done, 0, false, true),
+                     (CompositionStage.Paused, 0, false, false), (CompositionStage.Paused, 288, true, false),
+                 })
+        {
+            extraction.Apply(S5Data.Composing(id, stage, pending, left));
+            await Settle(400);
+            if (extraction.ShowRecompose != shown || extraction.RecomposeCommand.CanExecute(null) != shown)
+                _problems.Add($"D217 ({language}): «Volver a componer» is {(shown ? "missing" : "offered")} at {stage} with {pending} lines{(left ? " and a file left" : "")}");
+            if (pending > 0 && !left) await TallShotAsync($"D217-{stage}-{language}");
+        }
 
         // 61 A: running.
         extraction.Apply(S5Data.Running(id));
@@ -279,9 +330,9 @@ static class S5Data
 
     static IReadOnlyList<ExtractionVoiceDto> Voices(bool recognized = true) =>
     [
-        new(Mando, "Mando", 12, recognized ? 0.97 : null, recognized),
-        new(Greef, "Greef Karga", 8, recognized ? 0.91 : null, recognized),
-        new(Cara, "Cara Dune", 5, recognized ? 0.76 : null, recognized),
+        new(Mando, "Mando", 12, recognized ? 1 : null, recognized),
+        new(Greef, "Greef Karga", 13, recognized ? 0.92 : null, recognized),
+        new(Cara, "Cara Dune", 5, recognized ? 0.5 : null, recognized),
         new(Kuiil, "Kuiil", 0, null, false),
     ];
 
@@ -294,6 +345,15 @@ static class S5Data
 
     public static ExtractionDto Before(Guid project) =>
         Dto(project, ExtractionRun.Stopped, [.. Enumerable.Range(1, 8).Select(e => Row(e, ExtractionStage.Queued)), Row(9, ExtractionStage.Preparing)], 1500);
+
+    /// <summary>The files done and the composed lines at a stage, with lines of an earlier pass to replace.</summary>
+    public static ExtractionDto Composing(Guid project, CompositionStage stage, int pending, bool fileLeft) =>
+        Dto(project, stage == CompositionStage.Paused ? ExtractionRun.Paused : ExtractionRun.Running,
+            [.. Enumerable.Range(1, 3).Select(e => Row(e, e == 3 && fileLeft ? ExtractionStage.Queued : ExtractionStage.Done, published: 10, pending: 20))], null) with
+        {
+            Composition = new CompositionDto(true, stage, stage == CompositionStage.Montaging ? 40 : null, stage == CompositionStage.Montaging ? "Mando" : null, pending, 900, "Qwen",
+                [new CompositionCharacterDto(Mando, "Mando", 4_209, 8_167, pending, 900, pending)], pending, 50),
+        };
 
     public static ExtractionDto NoVoices(Guid project) =>
         Dto(project, ExtractionRun.Stopped, [.. Enumerable.Range(1, 8).Select(e => Row(e, ExtractionStage.Queued))], 1500, "noVoices", recognized: false);

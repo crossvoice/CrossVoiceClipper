@@ -62,6 +62,12 @@ sealed partial class Renderer
         await Settle(900);
         if (!_shell.Settings.LevelVolume) _problems.Add($"180A1 ({language}): «Igualar el volumen de los clips» is not on by default");
         if (_shell.Settings.LevelVolumeState != Loc.Text("Settings.Level.On")) _problems.Add($"180A1 ({language}): the switch reads «{_shell.Settings.LevelVolumeState}»");
+        // D316: «Igualar el tono de los clips», under it and off by default.
+        if (_shell.Settings.EvenTone || _shell.Settings.EvenToneState != Loc.Text("Settings.Level.Off"))
+            _problems.Add($"D316 ({language}): the tone's switch reads «{_shell.Settings.EvenToneState}»");
+        // D318: «Quitar el eco de la sala en los clips», under it and off by default, without its note.
+        if (_shell.Settings.RemoveEcho || _shell.Settings.RemoveEchoState != Loc.Text("Settings.Level.Off") || _shell.Settings.Models.EchoMissing)
+            _problems.Add($"D318 ({language}): the echo's switch reads «{_shell.Settings.RemoveEchoState}»");
         Shot($"180A1-ajustes-{language}");
 
         // 180 A2: the project's choice.

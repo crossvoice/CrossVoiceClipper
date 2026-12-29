@@ -24,7 +24,7 @@ Después de cambiarlo, la siguiente exportación vuelve a escribir los archivos 
 
 Hace que los clips de un mismo personaje se parezcan más entre sí al escucharlos en la Biblioteca y al exportarlos. Cada escena colorea la voz a su manera: en una suena aguda y fina, en otra grave y retumbante. Clipper mide el tono de cada clip y lo acerca, con un ecualizador, al tono habitual del personaje. En una frase compuesta lo hace trozo a trozo. Viene **Desactivado** y vale para todos los proyectos.
 
-- No quita el eco de una habitación ni convierte un susurro en un grito.
+- No quita el eco de una habitación (para eso está el ajuste de abajo) ni convierte un susurro en un grito.
 - Un clip muy corto se corrige menos, porque dice poco de cómo suena su escena.
 - Hace falta que el personaje tenga al menos cinco frases de un segundo o más. Los sonidos especiales, como una risa, se quedan como están.
 - El audio original de cada clip no cambia: al desactivarlo vuelven a sonar como se cortaron.
@@ -32,13 +32,21 @@ Hace que los clips de un mismo personaje se parezcan más entre sí al escucharl
 
 La primera vez que escuchas o exportas a un personaje, Clipper tarda un momento en medir su tono. Después de activarlo o desactivarlo, la siguiente exportación vuelve a escribir los archivos con los mismos nombres.
 
+### Quitar el eco de la sala en los clips
+
+Los clips que se corten a partir de ahora suenan más secos, como grabados de cerca, y así se parecen más los de sitios distintos. Viene **Desactivado** y vale para todos los proyectos.
+
+- La primera vez que lo activas, Clipper descarga su modelo (118 MB). Hasta que esté en tu equipo, los clips se cortan con su eco; la descarga está en **Modelos**.
+- Funciona al cortar: al extraer, al mover los bordes de un clip y en las frases que se compongan. Los clips que ya tienes no cambian. Para rehacer los automáticos sin eco, usa **Volver a extraer toda la Biblioteca** (consulta [La Biblioteca](La-Biblioteca)); **Volver a extraer** en una sola fuente rehace los dudosos y conserva los publicados.
+- La diferencia suele ser pequeña. Se nota más cuanto más retumba la sala.
+
 ### Composición automática
 
-Compone frases nuevas para cada personaje y categoría al terminar una extracción, con tramos de palabras que el personaje dijo de verdad entre pausas. Llegan a la Biblioteca como dudosas y siempre van marcadas como compuestas (consulta [El Compositor](El-Compositor)). Viene **Desactivada**, y cada proyecto puede seguirla o cambiarla (más abajo). La primera vez que la activas, Clipper te explica qué son las frases compuestas antes de seguir.
+Compone frases nuevas para cada personaje y categoría al terminar una extracción, uniendo partes que el personaje dijo en una misma escena y que suenan parecido. Llegan a la Biblioteca como dudosas y siempre van marcadas como compuestas (consulta [El Compositor](El-Compositor)). Viene **Desactivada**, y cada proyecto puede seguirla o cambiarla (más abajo). La primera vez que la activas, Clipper te explica qué son las frases compuestas antes de seguir.
 
 ### Frases por categoría
 
-Cuántas frases compuestas como mucho para cada personaje y categoría, mientras el modelo siga encontrando nuevas. Mínimo 3; 100 por defecto. Solo está disponible con la composición automática activada, y también fija cuántas frases propone una petición en el Compositor.
+Cuántas frases compuestas como mucho para cada personaje y categoría. Mínimo 3; 100 por defecto. Solo está disponible con la composición automática activada, y también fija cuántas frases propone una petición en el Compositor.
 
 ### Exigencia al reconocer una voz
 

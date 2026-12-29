@@ -191,6 +191,19 @@
       ],
       "target": "audio/denoise",
       "note": "D103: MossFormer2_SE_48K (Alibaba ClearerVoice-Studio, Apache-2.0), 48 kHz noise reduction on the GPU; its network code is vendored in src/inference/mossformer2_se."
+    },
+    {
+      "id": "audio.echo",
+      "group": "audio",
+      "optional": true,
+      "kind": "hf",
+      "repo": "anvuew/dereverb_room",
+      "revision": "0b85f5b80b7f779b2dfe80f33a1b35b38af9376d",
+      "files": [
+        "dereverb_room_anvuew_sdr_13.7432.ckpt"
+      ],
+      "target": "audio/echo",
+      "note": "D318: takes the room's echo out of the clips (BS-RoFormer, one channel, 44.1 kHz; GPL-3.0). Optional: it is downloaded when «Quitar el eco de la sala» is turned on. Its network code is in src/inference/bs_roformer (MIT)."
     }
   ],
   "llms": [

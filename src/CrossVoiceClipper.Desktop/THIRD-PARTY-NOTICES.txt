@@ -43,6 +43,9 @@ React, React DOM and scheduler 19.3.1 · MIT
 MossFormer2_SE_48K network code (ClearerVoice-Studio) · Apache-2.0
   By the ClearerVoice-Studio authors (Shengkui Zhao and contributors); layer_norm.py Copyright 2018 Northwestern Polytechnical University (Ke Wang); mossformer2_block.py based on lucidrains/FLASH-pytorch (MIT License) and modified as its header notes. Vendored from github.com/modelscope/ClearerVoice-Studio (clearvoice/clearvoice/models/mossformer2_se) for the noise reduction; its license is also in inference/mossformer2_se/LICENSE.
 
+BS-RoFormer network code (Music-Source-Separation-Training) · MIT
+  Copyright (c) 2023 Phil Wang (lucidrains/BS-RoFormer); Copyright (c) 2024 Roman Solovyev (ZFTurbo/Music-Source-Separation-Training). Reduced to what that model runs, for «Quitar el eco de la sala en los clips»; its license is also in inference/bs_roformer/LICENSE.
+
 Language flags (Flagpedia) · Public domain
   Flag images from Flagpedia / Flagcdn (https://flagpedia.net), the same ones CrossVoice Overlay bundles. The national flag designs are in the public domain.
 
@@ -100,6 +103,10 @@ AST (ast-finetuned-audioset-10-10-0.4593) · BSD-3-Clause
 MossFormer2_SE_48K · Apache-2.0
   The noise reduction model's weights, by the ClearerVoice-Studio authors.
   https://huggingface.co/alibabasglab/MossFormer2_SE_48K
+
+dereverb_room · GPL-3.0
+  The weights, by anvuew, under the GNU General Public License, version 3, as they are published. Clipper does not ship them: it downloads them from their author's page.
+  https://huggingface.co/anvuew/dereverb_room
 
 Qwen4 35B A3B (GGUF) · Apache-2.0
   Copyright (c) Alibaba Cloud (Qwen team); quantized to GGUF by Unsloth. The recommended language model; one the user imports keeps its own license.
@@ -222,7 +229,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
-MIT (.NET, ASP.NET Core and WPF, Microsoft.Data.Sqlite, Bouncy Castle Cryptography for .NET, SharpCompress, React, React DOM and scheduler)
+MIT (.NET, ASP.NET Core and WPF, Microsoft.Data.Sqlite, Bouncy Castle Cryptography for .NET, SharpCompress, React, React DOM and scheduler, BS-RoFormer network code (Music-Source-Separation-Training))
 ====================================================================================================
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

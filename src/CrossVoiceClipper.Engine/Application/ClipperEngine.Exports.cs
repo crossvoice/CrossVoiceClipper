@@ -383,7 +383,7 @@ public sealed partial class ClipperEngine
                 + (isComposed ? ExportNames.ComposedSuffix : "") + extension;
             var master = Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar));
             var evening = clip.Kind == ClipKind.Speech && tones.GetValueOrDefault(who.Id) is { } tone
-                ? new Evening(tone, composedClip?.Pieces.Select(p => (p.StartMs, p.EndMs)).ToList()) : null;
+                ? new Evening(tone, PiecesToEven(composedClip)) : null;
             var encoding = spec.Key + (evening is null ? "" : ":" + evening.Tone.Key);
             var action = PlannedAction.Add;
             if (previous is not null)

@@ -78,11 +78,15 @@ if (args.Length >= 5 && args[0] == "--live-assistant-engine") return await LiveA
 // S9: «--live-recycle evidence» checks the real Recycle Bin: a temporary folder recycled with no window, one on a share refused.
 if (args.Length >= 2 && args[0] == "--live-recycle") return LiveRecycle.Run(args[1]);
 // N2: «--live-compose server key evidence [runs.txt]» asks a running llama-server with the composer's grammar.
-// N2: «--live-compose-project store data evidence project [voice]» runs the pass on a copied project with the real store.
+// N2: «--live-compose-project store data evidence project [voice] [recompose]» runs the pass on a copied project with the real store.
 // N2 (D220): «--live-compose-request store data evidence project voice rounds request…» asks the Compositor on a copied project.
 if (args.Length >= 8 && args[0] == "--live-compose-request")
     return await LiveComposeRequest.RunAsync(args[1], args[2], args[3], args[4], args[5], int.Parse(args[6], System.Globalization.CultureInfo.InvariantCulture), args[7..]);
-if (args.Length >= 5 && args[0] == "--live-compose-project") return await LiveComposeProject.RunAsync(args[1], args[2], args[3], args[4], args.Length > 5 ? args[5] : null);
+// D317: «--live-scenes store data evidence project judge|no» lists each character's possible lines on a copied project.
+if (args.Length >= 6 && args[0] == "--live-scenes") return await LiveScenes.RunAsync(args[1], args[2], args[3], args[4], args[5] == "judge");
+// D320: «--live-scene-chains store data evidence project parts» lists, reads and makes a copied project's lines of up to that many parts.
+if (args.Length >= 6 && args[0] == "--live-scene-chains") return await LiveSceneChains.RunAsync(args[1], args[2], args[3], args[4], int.Parse(args[5], System.Globalization.CultureInfo.InvariantCulture));
+if (args.Length >= 5 && args[0] == "--live-compose-project") return await LiveComposeProject.RunAsync(args[1], args[2], args[3], args[4], args.Length > 5 && args[5] != "recompose" ? args[5] : null, args.Contains("recompose"));
 // D242: «--live-word-kinds store data evidence project voice…» tags each voice's loose words on a copied project.
 if (args.Length >= 6 && args[0] == "--live-word-kinds") return await LiveWordKinds.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
 // N2: «--live-import-llm store data gguf» imports and activates a language model in an isolated data folder.
@@ -118,6 +122,8 @@ if (args.Length >= 5 && args[0] == "--live-transcribe") return await LiveLook.Tr
 if (args.Length >= 5 && args[0] == "--live-extract-copy") return await LiveExtractCopy.RunAsync(args[1], args[2], args[3], args[4], args[5..]);
 // Live check of D312 on a copy: a file prepared before the second pass is extracted again; store, data copy, evidence folder, project, file.
 if (args.Length >= 6 && args[0] == "--live-second-pass") return await LiveSecondPass.RunAsync(args[1], args[2], args[3], args[4], args[5]);
+// D318: one file of a copied project extracted again with and without «Quitar el eco de la sala en los clips».
+if (args.Length >= 6 && args[0] == "--live-echo") return await LiveEcho.RunAsync(args[1], args[2], args[3], args[4], args[5]);
 if (args.Length >= 5 && args[0] == "--live-extraction") return await LiveExtraction.RunAsync(args[1], args[2], args[3], args[4..]);
 
 var runner = new TestRunner();
@@ -151,6 +157,9 @@ CoverTests.Register(runner);
 ComposerTests.Register(runner);
 // D232: the grounded Compositor's pieces that need no model.
 GroundedComposerTests.Register(runner);
+SceneJoinsTests.Register(runner);
+// D318: the room's echo taken out of the clips.
+EchoTests.Register(runner);
 LlmClassifierTests.Register(runner);
 RobustnessTests.Register(runner);
 ReportTests.Register(runner);

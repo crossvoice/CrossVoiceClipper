@@ -11,7 +11,7 @@ import { layoutFor, readSize, useArrangement, useRoom, writeSize } from '../arra
 import { Button, ErrorText, Pill, type PillKind } from '../components';
 import { LibraryColumns, type ClipDto } from '../generated/contracts';
 import { ComposedMark, ComposedWave, PieceRow } from '../composer/parts';
-import { composedMeta, piecesChip } from '../composer/text';
+import { composedMeta, inScene, piecesChip } from '../composer/text';
 import { bytes } from '../display';
 import { locale, plural, t, textDirection, tf, number, useLanguage } from '../i18n';
 import { Icon } from '../icons';
@@ -419,7 +419,8 @@ function ComposedEditor({ model, draft, onAdjust }: { model: LibraryModel; draft
           {pieces.map((piece, i) => (
             <PieceRow key={i} index={i} piece={piece} take={piece.take} playing={model.isPlaying(`piece:${clip.id}:${i}`)} busy={draft.saving || !draft.isPending}
               onTake={take => void model.setTake(i, take)} onPlay={() => model.playPiece(clip, i)}
-              edges={draft.isPending ? {
+              scene={inScene(pieces, i)}
+              edges={draft.isPending && !inScene(pieces, i) ? {
                 projectId: model.projectId, value: model.pieceEdges(clip, i), onCommit: next => model.setPieceEdges(i, next), playedMs: () => model.playedMs,
                 panel: model.edgePanel(clip, i), onPanel: state => model.setEdgePanel(clip, i, state),
               } : undefined} />

@@ -10,7 +10,9 @@ internal sealed record CatalogFile(string Url, string Path, long Size, string Sh
 /// <param name="Os">L1: «windows» or «linux» for a package built for one OS (the interpreter, the wheels, llama-server and
 /// the tools); null for a package every OS shares (the audio models, the LLMs). It is not part of the fingerprint, so the
 /// Windows packages keep the fingerprints they had before Linux was added.</param>
-internal sealed record CatalogPackage(string Id, string Group, IReadOnlyList<CatalogFile> Files, long DownloadBytes, IReadOnlyList<string>? Lock, string? Os = null)
+/// <param name="Optional">D318: a model only an option uses: it is downloaded when the option is turned on, and nothing waits for it.</param>
+internal sealed record CatalogPackage(string Id, string Group, IReadOnlyList<CatalogFile> Files, long DownloadBytes, IReadOnlyList<string>? Lock, string? Os = null,
+    bool Optional = false)
 {
     /// <summary>Changes when any pinned file changes, so an installed package from an older
     /// catalog is not taken as current.</summary>
@@ -41,6 +43,7 @@ internal sealed record ModelCatalog(int Schema, string CatalogVersion, IReadOnly
     public const string FfmpegPackage = "tools.ffmpeg";
     public const string DenoPackage = "tools.deno";
     public const string YtDlpPackage = "tools.ytdlp";
+    public const string EchoPackage = "audio.echo";
 
     static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web) { NumberHandling = JsonNumberHandling.Strict };
 

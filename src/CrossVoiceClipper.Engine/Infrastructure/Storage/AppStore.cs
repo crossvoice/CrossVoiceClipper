@@ -21,6 +21,7 @@ internal sealed class AppStore(string dataDirectory)
     /// <summary>D251: one loudness for the clips when they are played and exported, on by default.</summary>
     public const string KeyLevelVolume = "level_volume";
     public const string KeyEvenTone = "even_tone";
+    public const string KeyRemoveEcho = "remove_echo";
     /// <summary>N2: automatic composition after extraction (D212), off by default; and the composer's first-use notice, once seen.</summary>
     public const string KeyComposition = "composition";
     public const string KeyComposerNotice = "composer_notice_seen";

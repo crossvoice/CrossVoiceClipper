@@ -2,7 +2,7 @@
 // take as a reference the Host cuts again, where it comes from, «toma k de n», how a composed clip was made and its meta line.
 import { api } from '../api';
 import type { PieceSource } from '../audio';
-import { ComposeOutcomes, ComposerStages, type ClipDto, type ComposedPieceDto, type ComposedPieceRef, type ComposedTakeDto, type ComposerMontageRequest, type ComposerProgressDto } from '../generated/contracts';
+import { ComposeOutcomes, ComposerStages, type ClipDto, type ComposedPieceDto, type ComposedPieceRef, type ComposedTakeDto, type ComposerMontageRequest, type ComposerProgressDto, type InventoryRunDto, type JoinPlaceDto } from '../generated/contracts';
 import { number, plural, t, tf } from '../i18n';
 import { clock } from '../sources/text';
 import { seconds } from '../library/text';
@@ -40,6 +40,24 @@ export const cleanText = (take: ComposedTakeDto) => tf('Clips.Composed.Clean', {
 export function takeText(piece: ComposedPieceDto, take: number): string {
   return piece.takes.length > 1 ? tf('Clips.Composed.Take', { take: number(take + 1), takes: number(piece.takes.length) }) : t('Clips.Composed.OneTake');
 }
+
+/** D317, D319: a piece that is one of a line joined inside one scene, with a pause or inside a word both sentences have. They are
+ * one piece of audio: they have no other takes and their edges are not moved. */
+export const inScene = (pieces: readonly ComposedPieceDto[], index: number) => !!pieces[index]?.join || !!pieces[index + 1]?.join;
+
+/** «unida con una pausa», «unida dentro de «money»»: how a part joins the one before; nothing for the first one. */
+export function joinText(piece: ComposedPieceDto): string {
+  if (!piece.join) return '';
+  return joinLabel(piece.join, (piece.text.trim().split(/\s+/)[0] ?? '').replace(/[.,;:!?…]+$/, ''));
+}
+
+export const joinLabel = (kind: string, word: string | null) => (kind === 'pause' ? t('Clips.Composed.JoinPause') : tf('Clips.Composed.JoinWord', { word: word ?? '' }));
+
+/** «unida dentro de «the» · unida con una pausa»: each join of a line in order, and one said once (D320). */
+export const joinsText = (places: readonly JoinPlaceDto[]) => [...new Set(places.map(p => joinLabel(p.kind, p.word)))].join(' · ');
+
+/** How long a row of the inventory lasts: a line joined inside a scene, whose edges are its first piece's, says it (D319). */
+export const runMs = (run: InventoryRunDto) => run.join?.durationMs ?? run.endMs - run.startMs;
 
 /** «propuesta por Qwen 3.5 4B», «pedida en el Compositor» or «escrita en el Compositor». */
 export function originText(clip: ClipDto): string {

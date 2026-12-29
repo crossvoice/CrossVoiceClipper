@@ -1988,12 +1988,12 @@ Leikkeesi.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Hahmolle {voice} ei voitu koostaa lauseita luokassa {category}; yritetään uudelleen, kun uusia sanoja tulee</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>Koostettu lause siirtyi Kirjastoon</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Automaattinen koostaminen</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Koostaa lauseita jokaiselle hahmolle ja luokalle, kun poiminta päättyy; ne saapuvat Kirjastoon epävarmoina. Jokainen projekti voi muuttaa tämän.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>Kun poiminta päättyy, liittää kunkin hahmon samassa kohtauksessa sanomia lauseita uusiksi lauseiksi sen luokkiin; ne saapuvat Kirjastoon epävarmoina. Jokainen projekti voi muuttaa tämän.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Päällä</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Pois päältä</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Koostaminen</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Automaattinen koostaminen</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Koostaa lauseita jokaiselle hahmolle ja luokalle, kun poiminta päättyy; ne saapuvat Kirjastoon epävarmoina.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>Kun poiminta päättyy, liittää kunkin hahmon samassa kohtauksessa sanomia lauseita uusiksi lauseiksi sen luokkiin; ne saapuvat Kirjastoon epävarmoina.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Kuten Asetuksissa ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>päällä</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>pois päältä</value></data>
@@ -2137,7 +2137,6 @@ Leikkeesi.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Jo ehdotettu, hylätty tai poistettu</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Liian pitkä</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Lähes sama kuin toinen</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Ei sovi luokkaansa</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Ei tarvittu: lauseita oli jo tarpeeksi</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Reunat</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Vedä sinisiä reunoja; kun päästät irti, lause kootaan uudelleen. ”Kontekstin kanssa” antaa palan pidentyä enintään 0,5 s kumpaankin suuntaan.</value></data>
@@ -3506,4 +3505,20 @@ Leikkeesi.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Voit jo poimia; muut paranevat vielä uusien vastausten myötä.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Tasaa leikkeiden sointi</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Saman hahmon leikkeet kuulostavat Kirjastossa ja vietäessä enemmän toisiltaan, kun ne ovat eri kohtauksista, joista yksi soi ohuena ja toinen kumeana. Huoneen kaikua se ei poista. Alkuperäinen ääni ei muutu: kun asetus on pois päältä, leikkeet kuulostavat taas siltä kuin ne leikattiin.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>liitetty tauolla</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>liitetty sanan ”{word}” sisällä</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Toimii yhtenä lauseena</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Sopii tähän luokkaan</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Ei sovi mihinkään luokkaan</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Liikaa kohinaa puheäänen taustalla</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>Liitos kuuluisi</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>Uudelleen kuunneltuna se ei sano tätä</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Poista huoneen kaiku leikkeistä</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Tästä eteenpäin leikatut leikkeet kuulostavat kuivemmilta, kuin läheltä äänitetyiltä, joten eri paikoista otetut muistuttavat enemmän toisiaan. Nykyiset leikkeesi eivät muutu. Ensimmäisellä kerralla ladataan 118 MB:n malli.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Sen malli ei ole vielä tällä tietokoneella. Siihen asti leikkeet leikataan kaikuineen. Lataus näkyy kohdassa Mallit.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Huoneen kaiku</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Poistaa huoneen kaiun leikkeistä</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Vain koottavissa olevat: {whole} kokonaista lausetta, {runs} osuutta, {joined} liitettyä</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>liitetyt ensin</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Lisätty Koostajan sanavarastoon</value></data>
 </root>

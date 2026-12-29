@@ -44,6 +44,29 @@ static class ComposerTests
                 .Select(i => $"{several[(call * 7 + i * 3) % several.Count]} {singles[(call * 5 + i * 11 + 1) % singles.Count]}").ToList();
         }
 
+        /// <summary>D317: every line of the automatic pass read, in order, and the score of each: 10 unless set.</summary>
+        public readonly List<string> Judged = [];
+        public Func<string, int>? Senses { get; set; }
+
+        public Task<IReadOnlyList<(int Score, string Reason)>> JudgeAsync(string character, IReadOnlyList<string> lines, CancellationToken cancellation)
+        {
+            Interlocked.Increment(ref Calls);
+            if (LoadFailure is { } reason)
+                throw new ClipperException(ErrorCodes.ModelsLlmLoadFailed, "fake", ClipperException.Arg("reason", reason));
+            lock (Judged) Judged.AddRange(lines);
+            return Task.FromResult<IReadOnlyList<(int, string)>>(lines.Select(l => (Senses?.Invoke(l) ?? 10, "fake")).ToList());
+        }
+
+        /// <summary>D320: every line read a second time, and how sure of it: all of it unless set.</summary>
+        public readonly List<string> Again = [];
+        public Func<string, double?>? Whole { get; set; }
+
+        public Task<IReadOnlyList<double?>> WholeAsync(IReadOnlyList<string> lines, CancellationToken cancellation)
+        {
+            lock (Again) Again.AddRange(lines);
+            return Task.FromResult<IReadOnlyList<double?>>(lines.Select(l => Whole is { } whole ? whole(l) : 1).ToList());
+        }
+
         /// <summary>D220: the review's score of each line; every line 10 unless set.</summary>
         public Func<string, int>? Scores { get; set; }
         /// <summary>D232: the review's reason of each line; <see cref="DefaultReason"/> unless set.</summary>
@@ -119,7 +142,18 @@ static class ComposerTests
         new(25, 27, "Talking all at once", "Mando"),
     ];
 
-    sealed class Composing : IDisposable
+    /// <summary>D317: five sentences of one scene. «Follow» and «thanks» have a category for the fake classifier; «the» and «ship» are words the
+    /// second one and the third one share.</summary>
+    internal static readonly List<Line> SceneLines =
+    [
+        new(5, 7, "Follow me right now", "Mando"),
+        new(10, 12, "Thanks for the best ship", "Mando"),
+        new(15, 17, "Stay away from the ship over there", "Mando"),
+        new(20, 22, "I can pay you handsomely", "Mando"),
+        new(25, 27, "It is my only way home", "Mando"),
+    ];
+
+    internal sealed class Composing : IDisposable
     {
         public readonly ExtractionTests.Setup S;
         public readonly FakeComposer Composer = new();
@@ -131,8 +165,10 @@ static class ComposerTests
         {
             S = new ExtractionTests.Setup(composer: Composer, perCategory: perCategory);
             S.English();
-            (_, Item, Mando) = S.MandoFile("ep1", MandoLines);
-            QuietBetweenWords(S, MandoLines, 600_000, fluent);
+            // The automatic pass joins the sentences of a scene (D317); the Compositor's lines are of loose pieces.
+            var lines = composition ? SceneLines : MandoLines;
+            (_, Item, Mando) = S.MandoFile("ep1", lines);
+            QuietBetweenWords(S, lines, 600_000, fluent);
             if (composition)
             {
                 var settings = S.Engine.GetProcessingSettings();
@@ -413,7 +449,7 @@ static class ComposerTests
         });
 
         // ------------------------------------------------------------------ the automatic pass (D212)
-        t.Add("composer pass: off by default; on, it composes 3 pending lines per character and active category, stored apart", () =>
+        t.Add("composer pass: off by default; on, it joins up to 3 pending lines per character and active category, stored apart (D317)", () =>
         {
             using (var off = new Composing(composition: false))
             {
@@ -435,7 +471,7 @@ static class ComposerTests
                 && x.VoiceId == c.Mando && x.CategoryId is not null && x.Origin == ComposedOrigin.Pass), "pending, marked, with character and category");
             Assert.True(composed.GroupBy(x => x.CategoryId).All(g => g.Count() <= 3), "at most 3 per category");
             Assert.True(library.Composed == composed.Count && library.Pending >= composed.Count, "counted in the Library");
-            Assert.True(done.Characters.Single().Name == "Mando" && done.Characters.Single().Words == 20 && done.Characters.Single().Runs > 20,
+            Assert.True(done.Characters.Single().Name == "Mando" && done.Characters.Single().Words == 25 && done.Characters.Single().Runs > 20,
                 $"the character's box: {done.Characters.Single()}");
             Assert.Equal(composed.Count, done.Composed, "155 A's tile");
             Assert.Equal(3, done.PerCategory, "the box's note says the lines per category in use");
@@ -444,16 +480,18 @@ static class ComposerTests
             Assert.Equal(tile.Published, tile.Voices.Single(v => v.Id == c.Mando).Published, "the «Clips publicados» tile, per character (D228)");
             Assert.True(ProjectStore.ReadClips(c.S.W.ProjectFolder).All(x => !Composition.IsComposedId(x.Id)), "never in the clips table");
             var first = composed[0];
-            Assert.True(first.Pieces!.Count is >= 1 and <= 6 && first.Pieces.All(p => p.ItemId == c.Item && p.Takes.Count >= 1 && !p.SourceRemoved), "its pieces with their takes");
+            Assert.True(first.Pieces!.Count == 2 && first.Pieces.All(p => p.ItemId == c.Item && p.Takes.Count == 1 && !p.SourceRemoved)
+                && first.Pieces[1].Join is SceneJoinKinds.Pause or SceneJoinKinds.Word, "its two parts and how they are joined");
             Assert.True(File.Exists(Path.Combine(c.S.W.ProjectFolder, "composed", first.Id + ".wav")), "its rendered master");
             Assert.True(c.Engine.ReadClipAudio(c.Project, first.Id, 0, 100).Length > 0, "it plays");
-            Assert.True(c.Composer.Asks.All(a => a.Category is not null && a.Request is null && a.RunKeys.Count == done.Characters.Single().Runs), "asked per category with every run");
-            // A second pass with the same inventory composes nothing more.
+            Assert.True(c.Composer.Asks.Count == 0 && c.Composer.Judged.Count == c.Composer.Judged.Distinct().Count() && c.Composer.Judged.Count > composed.Count,
+                "the model writes no line: it reads each possible one, once");
+            // A second pass with the same phrases composes nothing more.
             var calls = c.Composer.Calls;
             c.Engine.PauseExtraction(c.Project);
             c.Engine.ResumeExtraction(c.Project);
             Thread.Sleep(400);
-            Assert.Equal(calls, c.Composer.Calls, "every character and category tried with this inventory");
+            Assert.Equal(calls, c.Composer.Calls, "the character's scenes were looked at already");
         });
 
         t.Add("composer pass: with Qwen 3.5 4B its lines are translated only into the languages it does well (D296)", () =>
@@ -472,41 +510,31 @@ static class ComposerTests
             c.S.WaitUntil(() => Lines().All(x => x.Translation == $"IT: {x.Text}"), "into Italian it is");
         });
 
-        t.Add("composer pass: a rejected line is never proposed again; a word said only in fluent speech is never a piece", () =>
+        t.Add("composer pass: a rejected line never comes back and another takes its place; new phrases are looked at (D317)", () =>
         {
-            using var c = new Composing(true, "Talking all at once");
-            c.Composer.Lines = ask => ["follow me now stay down", "talking all at once follow me now", "talking follow", "stay down womp rat thanks",
-                "thanks for the help friend follow me now"];
+            using var c = new Composing(perCategory: 1, composition: true);
             c.Engine.StartExtraction(c.Project);
             c.S.WaitDone();
             c.WaitComposed();
-            var composed = c.Engine.GetClips(c.Project).Clips.Where(x => x.Composed).ToList();
-            Assert.True(composed.All(x => !x.Text.StartsWith("Talking, follow", StringComparison.Ordinal)), "«talking» alone was said in fluent speech: never a piece");
-            Assert.True(composed.Select(x => x.Text).Distinct().Count() == composed.Count, "each line once per character");
-            var inventory = c.Engine.GetInventory(c.Project, c.Mando);
-            Assert.True(inventory.Words.Single(w => w.Text == "talking").Cuttable == false && inventory.Words.Single(w => w.Text == "follow").Cuttable, "157 C's inventory marks");
-            var rejected = composed[0];
-            var callsBefore = c.Composer.Calls;
+            IReadOnlyList<ClipDto> Lines(ClipState state) => [.. c.Engine.GetClips(c.Project).Clips.Where(x => x.Composed && x.State == state)];
+            Assert.True(Lines(ClipState.Pending).Count == 2 && Lines(ClipState.Pending).Select(x => x.CategoryId).Order().SequenceEqual(["follow", "thanks"]), "one per category");
+            var rejected = Lines(ClipState.Pending).Single(x => x.CategoryId == "follow");
+            var read = c.Composer.Judged.Count;
             c.Engine.RejectClip(c.Project, rejected.Id);
-            Assert.True(c.Engine.GetClips(c.Project).Clips.Single(x => x.Id == rejected.Id).State == ClipState.Rejected, "rejected, kept");
-            // Its character and category are composed again at once, without it (my check of the candidate).
-            c.S.WaitUntil(() => c.Composer.Calls > callsBefore, "the pair composed again after a rejection");
+            // Its place is taken at once by the next one (my check of the N2 candidate).
+            c.S.WaitUntil(() => Lines(ClipState.Pending).Any(x => x.CategoryId == "follow"), "another line in its place");
             c.WaitComposed();
-            Assert.True(c.Composer.Asks.Last().Avoid.Contains(Composition.LineKey(rejected.Text)) && c.Composer.Asks.Last().CategoryName == rejected.CategoryName,
-                "the same category asked again, the rejected line to avoid");
-            // New words in the inventory let the pass try again; the rejected line stays out.
-            c.S.W.Time.Now = c.S.W.Time.Now.AddMinutes(5);
-            var more = new List<Line> { new(5, 7, "Here we go", "Mando") };
-            c.S.W.AddFile("ep2", more);
+            Assert.True(Lines(ClipState.Rejected).Single().Id == rejected.Id && Lines(ClipState.Pending).All(x => x.Text != rejected.Text) && c.Composer.Judged.Count == read,
+                "without reading again the lines it knows");
+            // New phrases give new lines; the rejected one stays out.
+            c.S.MandoFile("ep2", [new(5, 7, "Follow the old road home", "Mando"), new(12, 14, "You will find me there", "Mando")]);
+            // An answer about whose a file is starts no work by itself, and the file may have been extracted before it.
+            c.Engine.StartExtraction(c.Project);
             c.S.WaitDone(2);
-            QuietBetweenWords(c.S, [.. MandoLines, .. more], 600_000, "Talking all at once");
-            c.S.W.Engine.PauseExtraction(c.Project);
-            c.S.W.Engine.ResumeExtraction(c.Project);
-            Thread.Sleep(500);
+            c.S.WaitUntil(() => c.Composer.Judged.Contains("Follow the old road home. You will find me there."), "the new scene read", 30);
             c.WaitComposed();
-            Assert.True(c.Composer.Asks.Last().Avoid.Contains(Composition.LineKey(rejected.Text)), "the rejected line is in what the model must avoid");
-            Assert.True(c.Engine.GetClips(c.Project).Clips.Count(x => x.Composed && Composition.LineKey(x.Text) == Composition.LineKey(rejected.Text)) == 1,
-                "and it never comes back as a new clip");
+            Assert.True(c.Composer.Judged.Count == c.Composer.Judged.Distinct().Count(), "each line read once");
+            Assert.True(c.Engine.GetClips(c.Project).Clips.Count(x => x.Composed && x.Text == rejected.Text) == 1, "and the rejected one never comes back as a new clip");
         });
 
         t.Add("composer recompose: «Volver a componer» replaces only the pass's pending lines; nothing is extracted again (D217)", () =>
@@ -525,64 +553,91 @@ static class ComposerTests
             c.WaitComposed();
             var pending = c.Engine.GetExtraction(c.Project).Composition!.PendingPass;
             Assert.True(pending > 0, "pending lines of the pass, counted for the dialog");
-            var classified = c.S.Classifier.Classified;
             // D225: another character's recompose leaves Mando's lines alone; his own counts them.
             Assert.Equal(pending, c.Engine.Recompose(c.Project, Guid.NewGuid()).Composition!.PendingPass, "another character's recompose removes none of Mando's");
             Assert.Equal(pending, c.Engine.GetExtraction(c.Project).Composition!.Characters.Single().PendingPass, "the character's own pending lines, for the dialog");
             c.Engine.Recompose(c.Project, c.Mando);
-            // 42 lines montaged again: more than the default 10 s when the PC is busy.
             c.S.WaitUntil(() => c.Engine.GetExtraction(c.Project).Composition is { Stage: CompositionStage.Done, Composed: > 0 } done && done.Composed >= first.Composed - 1, "composed again", 30);
+            // D317: the lines of a scene are read again by the model of now, and the good ones come back; one of loose pieces, made before, does not.
+            Assert.True(c.Composer.Judged.Count > c.Composer.Judged.Distinct().Count(), "read again");
             var after = c.Engine.GetClips(c.Project).Clips;
             Assert.True(after.Single(x => x.Id == approved.Id).State == ClipState.Published && after.Single(x => x.Id == rejected.Id).State == ClipState.Rejected,
                 "the approved and the rejected lines stay");
-            Assert.True(after.Where(x => !x.Composed).Select(x => x.Id).Order().SequenceEqual(realBefore) && c.S.Classifier.Classified == classified,
-                "real clips untouched, nothing classified again");
+            Assert.True(after.Where(x => !x.Composed).Select(x => x.Id).Order().SequenceEqual(realBefore), "real clips untouched");
             foreach (var group in after.Where(x => x.Composed && x.State != ClipState.Rejected).GroupBy(x => x.CategoryId))
                 foreach (var x in group)
                     Assert.True(group.All(y => y.Id == x.Id || !Composition.NearDuplicate(x.Text, y.Text)), $"no near repeats in {group.Key}");
         });
 
-        t.Add("composer pass: up to 100 lines per category while the model finds new ones, every pair growing together; then done (D218)", () =>
+        t.Add("composer recompose: asked for in pause it goes on, as «Reanudar» does, and with files left it stays paused; cancelled, it waits for «Extraer» (D217)", () =>
+        {
+            using var c = new Composing();
+            c.Engine.StartExtraction(c.Project);
+            c.S.WaitDone();
+            var first = c.WaitComposed();
+            Assert.True(first.PendingPass > 0, "lines to replace");
+            var folder = c.S.W.ProjectFolder;
+            CompositionDto Now() => c.Engine.GetExtraction(c.Project).Composition!;
+
+            // Lines of loose pieces an earlier Clipper made, and the pass still to look at the scenes: paused as soon as it is opened.
+            var old = ProjectStore.ReadComposed(folder)[0];
+            ProjectStore.SaveComposed(folder, old with { Id = "k" + new string('0', 19), Text = "Follow, ship.", LineKey = "follow ship", Pieces = [.. old.Pieces.Select(p => p with { Join = null })] });
+            c.Engine.PauseWork(c.Project);
+            ProjectStore.WriteSetting(folder, "composition_tried", null);
+            Assert.True(Now() is { Stage: CompositionStage.Paused, PendingPass: > 0 }, $"paused with its lines counted: {Now().Stage}");
+            var after = c.Engine.Recompose(c.Project);
+            Assert.True(after is { Run: ExtractionRun.Running, WorkPaused: false }, $"it goes on: {after.Run}");
+            c.WaitComposed();
+            var lines = ProjectStore.ReadComposed(folder);
+            Assert.True(lines.Count > 0 && lines.All(l => l.LineKey != "follow ship"), "new lines, without the old one");
+
+            // Cancelled: nothing starts by itself.
+            c.Engine.CancelExtraction(c.Project);
+            var calls = c.Composer.Calls;
+            Assert.True(c.Engine.Recompose(c.Project) is { Run: ExtractionRun.Stopped } stopped && stopped.Composition!.PendingPass == 0, "its lines go");
+            Thread.Sleep(300);
+            Assert.Equal(calls, c.Composer.Calls, "and it waits for «Extraer»");
+            c.Engine.StartExtraction(c.Project);
+            c.WaitComposed();
+
+            // A file left to extract: the pause is the user's.
+            c.Engine.PauseWork(c.Project);
+            c.Engine.Reextract(c.Project, c.Item);
+            Assert.Equal(ExtractionRun.Paused, c.Engine.Recompose(c.Project).Run, "with a file left it stays paused");
+        });
+
+        t.Add("composer pass: as many lines per category as Ajustes says while there are new ones, one sentence in three at most; then done (D218, D317)", () =>
         {
             using var c = new Composing(perCategory: 6, composition: true);
-            // Only four usable lines in all: the pass takes them where they fit, then finds nothing new and stops.
-            c.Composer.Lines = ask => ["follow me now thanks", "stay down womp rat follow", "i can pay handsomely thanks", "talking all at once stay"];
             c.Engine.StartExtraction(c.Project);
             c.S.WaitDone();
             var done = c.WaitComposed();
             var composed = c.Engine.GetClips(c.Project).Clips.Where(x => x.Composed).ToList();
-            Assert.True(composed.Count == 4 && composed.Select(x => x.Text).Distinct().Count() == 4, $"each line once, no loop: {composed.Count}");
+            Assert.True(composed.Count is > 3 and < 12 && composed.Select(x => x.Text).Distinct().Count() == composed.Count, $"each line once, fewer than the most: {composed.Count}");
+            Assert.True(composed.SelectMany(x => x.Pieces!.Select(p => p.Context)).GroupBy(p => p).All(g => g.Count() <= SceneJoins.MaxPerSentence),
+                "no sentence in more than three: " + string.Join(" | ", composed.Select(x => x.Text)));
             Assert.True(done.Target == c.Engine.GetClips(c.Project).CategoryChoices!.Count(x => x.Kind != CategoryKinds.Sound) * 6, $"the target is 6 per category: {done.Target}");
             var calls = c.Composer.Calls;
             Thread.Sleep(300);
             Assert.Equal(calls, c.Composer.Calls, "done: nothing more asked");
-            // «Volver a componer» never proposes the removed lines again.
-            c.Composer.Lines = ask => ["follow me now thanks", "stay down womp rat follow", "i can pay handsomely thanks", "talking all at once stay", "follow me now stay down"];
+            // A pending line of loose pieces, as the pass made them before D317, goes with «Volver a componer» and never comes back.
+            var folder = c.S.W.ProjectFolder;
+            var old = ProjectStore.ReadComposed(folder)[0];
+            ProjectStore.SaveComposed(folder, old with { Id = "k" + new string('0', 19), Text = "Follow, ship.", LineKey = "follow ship", Pieces = [.. old.Pieces.Select(p => p with { Join = null })] });
             c.Engine.Recompose(c.Project);
-            c.S.WaitUntil(() => c.Engine.GetExtraction(c.Project).Composition is { Stage: CompositionStage.Done } d && c.Composer.Calls > calls, "composed again");
-            c.WaitComposed();
-            var again = c.Engine.GetClips(c.Project).Clips.Where(x => x.Composed).Select(x => Composition.LineKey(x.Text)).ToList();
-            Assert.True(again.SequenceEqual([Composition.LineKey("Follow me now, stay down.")]), "only the new line: " + string.Join(" | ", again));
+            c.S.WaitUntil(() => c.Engine.GetExtraction(c.Project).Composition is { Stage: CompositionStage.Done } d && c.Composer.Calls > calls, "composed again", 30);
+            var again = c.Engine.GetClips(c.Project).Clips.Where(x => x.Composed).Select(x => x.Text).Order(StringComparer.Ordinal).ToList();
+            Assert.True(again.SequenceEqual(composed.Select(x => x.Text).Order(StringComparer.Ordinal)), "the scenes' lines come back, the old one does not: " + string.Join(" | ", again));
+            Assert.True(ProjectStore.ReadSetting(folder, "composition_retired")!.Contains("follow ship", StringComparison.Ordinal), "the old one is kept out for good");
         });
 
-        t.Add("composer check, box and edges: a line that does not fit its category is left out and logged so; edges nudged by hand (D219)", () =>
+        t.Add("composer edges: a line of the Compositor is montaged again with its edges nudged by hand (D219)", () =>
         {
             using var c = new Composing(composition: false);
-            c.S.Classifier.CheckRefuses = line => line.Contains("Talking", StringComparison.OrdinalIgnoreCase);
-            c.Composer.Lines = ask => ["follow me now thanks", "talking all at once stay", "follow me now follow me now", "cookies please"];
-            c.Engine.SetProjectComposition(c.Project, true);
-            c.Engine.StartExtraction(c.Project);
-            c.S.WaitDone();
-            c.WaitComposed();
-            var composed = c.Engine.GetClips(c.Project).Clips.Where(x => x.Composed).ToList();
-            Assert.True(composed.Count > 0 && composed.All(x => !x.Text.StartsWith("Talking", StringComparison.Ordinal)), "the refused line is never stored");
-            var console = c.Engine.GetComposerConsole(c.Project);
-            var first = console.Entries.First();
-            Assert.True(first.VoiceName == "Mando" && first.CategoryName is not null && first.Lines.Count == 4, "one entry per request, every line");
-            Assert.True(first.Lines.Single(l => l.Line.StartsWith("talking", StringComparison.Ordinal)).Outcome == ComposeOutcomes.NotFit
-                && first.Lines.Single(l => l.Line == "follow me now follow me now").Outcome == ComposeOutcomes.OnePiece
-                && first.Lines.Single(l => l.Line == "cookies please").Outcome == ComposeOutcomes.Missing
-                && first.Lines.Single(l => l.Line == "follow me now thanks").Outcome == ComposeOutcomes.Used, "each line's outcome: " + string.Join(", ", first.Lines));
+            var typed = c.Engine.CoverLine(c.Project, new ComposerLineRequest(c.Mando, "follow me now thanks"));
+            var saved = c.Engine.SaveComposedAsync(c.Project, new ComposerMontageRequest(c.Mando,
+                typed.Pieces.Select(p => new ComposedPieceRef(p.ItemId, p.StartMs, p.EndMs, p.Key)).ToList(), ComposedOrigin.Typed, null), CancellationToken.None).GetAwaiter().GetResult();
+            var composed = saved.Library.Clips.Where(x => x.Composed).ToList();
             // Nudging a piece's edges by hand montages it again with them; past 500 ms it is refused.
             var clip = composed[0];
             var refs = clip.Pieces!.Select(p => new ComposedPieceRef(p.ItemId, p.StartMs, p.EndMs)).ToList();

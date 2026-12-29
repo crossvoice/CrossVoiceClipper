@@ -9,7 +9,11 @@ namespace CrossVoiceClipper.Engine.Infrastructure.Storage;
 /// <summary>A piece of a composed clip (N2): the file it was cut from, its edges in that file's audio copy, the words it says and the
 /// phrase they come from.</summary>
 internal sealed record ComposedPieceRecord(Guid ItemId, long StartMs, long EndMs, string Text, string Key, string PhraseId, string PhraseText,
-    string ItemName, string SourceName, string Origin);
+    string ItemName, string SourceName, string Origin,
+    // D317: on each piece of a line joined inside a scene but its first, how it is joined to the one before (SceneJoinKinds).
+    string? Join = null,
+    // D319: on those same pieces, how long the whole joined line sounds, which their edges do not say: a line of the Compositor can hold it among others.
+    long? JoinMs = null);
 
 /// <summary>A composed clip (N2, D212): kept apart from <c>clips</c>, always marked as composed.</summary>
 internal sealed record ComposedRecord(

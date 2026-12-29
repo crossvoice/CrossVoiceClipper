@@ -2047,12 +2047,12 @@ Clipurile tale.</value></data>
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>Nu s-au putut compune fraze pentru {voice} în {category}; se va reîncerca atunci când vor exista cuvinte noi</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>O frază compusă a ajuns în Bibliotecă</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>Compunere automată</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>Compune fraze pentru fiecare personaj și categorie la sfârșitul extragerii; ajung în Bibliotecă ca îndoielnice. Fiecare proiect poate schimba asta.</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>La sfârșitul extragerii, unește propoziții pe care fiecare personaj le spune în aceeași scenă și face altele noi pentru categoriile lui; ajung în Bibliotecă ca îndoielnice. Fiecare proiect poate schimba asta.</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>Activată</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>Dezactivată</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>Compunere</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>Compunere automată</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>Compune fraze pentru fiecare personaj și categorie la sfârșitul extragerii; ajung în Bibliotecă ca îndoielnice.</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>La sfârșitul extragerii, unește propoziții pe care fiecare personaj le spune în aceeași scenă și face altele noi pentru categoriile lui; ajung în Bibliotecă ca îndoielnice.</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>Ca în Setări ({state})</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>activată</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>dezactivată</value></data>
@@ -2200,7 +2200,6 @@ Clipurile tale.</value></data>
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>Deja propusă, respinsă sau eliminată</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>Prea lungă</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>Aproape la fel cu alta</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>Nu se potrivește cu categoria sa</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>Nu a fost nevoie: erau destule fraze de data asta</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>Margini</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>Trage de marginile albastre; când le eliberezi, fraza se montează din nou. „Cu context” permite bucății să se extindă până la 0,5 s în fiecare parte.</value></data>
@@ -3689,4 +3688,20 @@ Clipurile tale.</value></data>
   <data name="Voices.Ready.Others" xml:space="preserve"><value>Poți extrage deja; celelalte se mai îmbunătățesc cu alte răspunsuri.</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>Egalizarea timbrului clipurilor</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>Clipurile aceluiași personaj sună mai asemănător, în Bibliotecă și la export, când provin din scene diferite, una subțire și alta înfundată. Nu elimină ecoul încăperii. Sunetul original nu se schimbă: dacă o dezactivezi, clipurile sună din nou ca atunci când au fost tăiate.</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>unită printr-o pauză</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>unită în interiorul cuvântului „{word}”</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>Se citește ca o singură frază</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>Se potrivește în această categorie</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>Nu se potrivește în nicio categorie</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>Prea mult zgomot în spatele vocii</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>S-ar auzi îmbinarea</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>La reascultare, nu spune asta</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>Elimină ecoul încăperii din clipuri</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>Clipurile tăiate de acum înainte sună mai sec, ca înregistrate de aproape, așa că cele din locuri diferite se aseamănă mai mult. Cele pe care le ai deja nu se schimbă. Prima dată descarcă un model de 118 MB.</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>Modelul ei nu este încă pe acest PC. Până atunci, clipurile se taie cu tot cu ecou. Descărcarea este în Modele.</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>Ecoul încăperii</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>Elimină ecoul încăperii din clipuri</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>Doar ce se poate monta: fraze întregi ({whole}), secvențe ({runs}), unite ({joined})</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>cele unite întâi</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>Adăugată în inventarul Compozitorului</value></data>
 </root>

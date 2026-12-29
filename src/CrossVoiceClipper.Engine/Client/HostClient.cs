@@ -279,9 +279,10 @@ public sealed class HostClient : IDisposable
 
     public Task<byte[]> AudioAsync(Guid id, Guid itemId, long startMs, long lengthMs, CancellationToken ct = default) =>
         Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/audio?start={startMs}&length={lengthMs}"), ct);
-    /// <summary>A piece of the copy cleaned as a save cleans a clip, in one piece up to two minutes (§13).</summary>
-    public Task<byte[]> CleanAudioAsync(Guid id, Guid itemId, long startMs, long lengthMs, CancellationToken ct = default) =>
-        Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/audio?start={startMs}&length={lengthMs}&clean=true"), ct);
+    /// <summary>A piece of the copy cleaned as a save cleans a clip, or, not <paramref name="clean"/>, only without the room's echo (D318), in
+    /// one piece up to two minutes (§13).</summary>
+    public Task<byte[]> CleanAudioAsync(Guid id, Guid itemId, long startMs, long lengthMs, bool clean = true, CancellationToken ct = default) =>
+        Get<byte[]>(FormattableString.Invariant($"api/projects/{id:D}/sources/items/{itemId:D}/audio?start={startMs}&length={lengthMs}&{(clean ? "clean" : "echo")}=true"), ct);
     /// <summary>No time limit: reading a link can wait for yt-dlp to update itself first (D77).</summary>
     public Task<LinkCheckDto> CheckLinkAsync(string url, CancellationToken ct = default) =>
         Send<LinkCheckDto>(HttpMethod.Post, "api/links/check", new LinkCheckRequest(url), ct, _stream);

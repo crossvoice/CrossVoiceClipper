@@ -9,16 +9,13 @@ using CrossVoiceClipper.Engine.Infrastructure.Storage;
 namespace CrossVoiceClipper.Engine.Application;
 
 /// <summary>Slice N2, the phrase composer (D212, Technical Architecture §31): each character's inventory of words with the runs that can
-/// be cut between real pauses; the automatic pass that, after a project's files are extracted, composes up to 3 lines for every
-/// character and active category and stores them pending; the Compositor's requests and typed lines; and composed clips in the
-/// Library. Composed clips live in their own table and folder, apart from <c>clips</c>: extraction, reclassification, «Volver a
+/// be cut between real pauses; the Compositor's requests and typed lines; and composed clips in the Library. The automatic pass, which joins
+/// two parts of one scene after a project's files are extracted, is in ClipperEngine.Scenes.cs (D317). Composed clips live in their own table and folder, apart from <c>clips</c>: extraction, reclassification, «Volver a
 /// extraer» and retention never touch them.</summary>
 public sealed partial class ClipperEngine
 {
     const string ComposedFolder = "composed";
     const string CompositionKey = "composition";
-    /// <summary>Per character and category, the inventory signature the pass last composed it for (so it is not tried again until the
-    /// inventory changes).</summary>
     const string CompositionTriedKey = "composition_tried";
 
     IPhraseComposer _composer = null!;
@@ -28,9 +25,8 @@ public sealed partial class ClipperEngine
 
     /// <summary>The automatic pass while it runs (guarded by <see cref="_extractSync"/>).</summary>
     (Guid Project, CompositionStage Stage, string? Voice, int Done, int Total)? _composing;
-    int _composeDone;
-    /// <summary>Pairs whose request to the model failed in this session (an HTTP error, a timeout): not asked again until Clipper starts
-    /// again or the inventory changes, but not marked tried for good (review of N2). Guarded by <see cref="_extractSync"/>.</summary>
+    /// <summary>Characters whose pass failed in this session (an HTTP error, a timeout): not tried again until Clipper starts again or they say
+    /// something new, but not marked tried for good (review of N2). Guarded by <see cref="_extractSync"/>.</summary>
     readonly HashSet<string> _composeFailed = [];
     /// <summary>The Compositor's own use of the language model: a load it causes is not the queue's, and the queue does not release the
     /// model while one of its requests runs (review of N2).</summary>
@@ -267,36 +263,57 @@ public sealed partial class ClipperEngine
     static HashSet<string> DoubtfulPhrases(IReadOnlyList<ClipRecord> clips) =>
         clips.Where(c => c.State == ClipState.Pending && c.Reasons.Contains(ClipReasons.Voice)).SelectMany(c => c.PhraseIds).ToHashSet(StringComparer.Ordinal);
 
-    /// <summary>D230: the automatic pass's pending lines with a piece from a doubtful-voice phrase are removed (not retired: their pairs
-    /// are composed again from the inventory as it is now). Returns how many. Called inside the Engine's lock.</summary>
-    int DropDoubtfulComposed(Guid projectId, string folder)
+    /// <summary>D230: the doubtful phrases for each character: a phrase of a clip published with it is its sure voice (D222), even when another clip
+    /// that has it still waits as doubtful. The pass makes no line of the ones it would take away here, or it would make it again at every step.</summary>
+    sealed class DoubtfulVoices(IReadOnlyList<ClipRecord> clips, Recognition r)
     {
-        var doubtful = DoubtfulPhrases(ProjectStore.ReadClips(folder));
-        if (doubtful.Count == 0) return 0;
+        readonly HashSet<string> _doubtful = DoubtfulPhrases(clips);
+        readonly Dictionary<Guid, HashSet<string>> _published = clips.Where(c => c is { State: ClipState.Published, VoiceId: not null })
+            .GroupBy(c => c.VoiceId!.Value).ToDictionary(g => g.Key, g => g.SelectMany(c => c.PhraseIds).ToHashSet(StringComparer.Ordinal));
+        ILookup<Guid, PhraseRecord>? _places;
+
+        public bool Any => _doubtful.Count > 0;
+
+        public bool Has(Guid? voiceId, string phraseId) =>
+            _doubtful.Contains(phraseId) && !(voiceId is { } v && _published.TryGetValue(v, out var sure) && sure.Contains(phraseId));
+
+        /// <summary>Whether a stretch of a file runs over one.</summary>
+        public bool Over(Guid? voiceId, Guid itemId, long startMs, long endMs)
+        {
+            if (!Any) return false;
+            _places ??= _doubtful.Select(id => r.InventoryOrder.TryGetValue(id, out var known) ? known.Phrase : null).OfType<PhraseRecord>().ToLookup(p => p.ItemId);
+            return _places[itemId].Any(d => d.StartMs + SceneJoins.EdgeMs < endMs && d.EndMs - SceneJoins.EdgeMs > startMs && Has(voiceId, d.Id));
+        }
+    }
+
+    /// <summary>D230: the automatic pass's pending lines with a piece from a doubtful-voice phrase are removed (not retired: the character's
+    /// phrases changed, so its scenes are looked at again). A sentence can go on into another phrase, so a line joined in a scene goes too when
+    /// a piece of it runs over one. Returns how many. Called inside the Engine's lock.</summary>
+    int DropDoubtfulComposed(string folder, Recognition r)
+    {
+        var doubtful = new DoubtfulVoices(ProjectStore.ReadClipVoices(folder), r);
+        if (!doubtful.Any) return 0;
         var gone = ProjectStore.ReadComposed(folder).Where(c => c.Origin == ComposedOrigin.Pass && c.State == ClipState.Pending
-            && c.Pieces.Any(p => doubtful.Contains(p.PhraseId))).ToList();
-        if (gone.Count == 0) return 0;
-        var tried = ReadTried(folder);
+            && c.Pieces.Where((p, i) => doubtful.Has(c.VoiceId, p.PhraseId) || InScene(c.Pieces, i) && doubtful.Over(c.VoiceId, p.ItemId, p.StartMs, p.EndMs)).Any()).ToList();
         foreach (var clip in gone)
         {
             ProjectStore.DeleteComposed(folder, clip.Id);
             TryDelete(Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar)));
-            if (clip.VoiceId is { } v && clip.CategoryId is { } cat) tried.Remove(CellKey(v, cat));
         }
-        ProjectStore.WriteSetting(folder, CompositionTriedKey, JsonSerializer.Serialize(tried));
         return gone.Count;
     }
 
     /// <summary>The pieces of a line by their keys, each with its best take.</summary>
     static List<CutRun> TakesFor(Inventory inventory, IEnumerable<string> keys) => keys.Select(k => inventory.Runs[k][0]).ToList();
 
-    ComposedPieceDto PieceDto(Inventory inventory, Recognition r, ComposedPieceRecord piece)
+    /// <param name="scene">D317: the piece is part of a line joined inside a scene, which no other take can take the place of.</param>
+    ComposedPieceDto PieceDto(Inventory inventory, Recognition r, ComposedPieceRecord piece, bool scene = false)
     {
         var items = r.Sources.Items.ToDictionary(i => i.Id);
         var sources = r.Sources.Sources.ToDictionary(s => s.Id);
         string ItemName(Guid id) => items.TryGetValue(id, out var item) ? item.Name : "";
         var removed = !items.ContainsKey(piece.ItemId);
-        var takes = inventory.Runs.TryGetValue(piece.Key, out var runs) ? runs.ToList() : [];
+        var takes = !scene && inventory.Runs.TryGetValue(piece.Key, out var runs) ? runs.ToList() : [];
         // The take this piece is, its edges nudged or not (D219).
         var index = takes.Select((t, i) => (t, i)).Where(x => x.t.ItemId == piece.ItemId && Math.Abs(x.t.StartMs - piece.StartMs) <= Composition.NudgeMs
             && Math.Abs(x.t.EndMs - piece.EndMs) <= Composition.NudgeMs).OrderBy(x => Math.Abs(x.t.StartMs - piece.StartMs) + Math.Abs(x.t.EndMs - piece.EndMs))
@@ -309,7 +326,7 @@ public sealed partial class ClipperEngine
         }
         var sourceName = items.TryGetValue(piece.ItemId, out var it) && sources.TryGetValue(it.SourceId, out var source) ? source.Name : piece.SourceName;
         return new ComposedPieceDto(piece.ItemId, removed ? piece.ItemName : ItemName(piece.ItemId), sourceName, piece.StartMs, piece.EndMs, piece.Text,
-            piece.PhraseText, removed, index, list, piece.Key);
+            piece.PhraseText, removed, index, list, piece.Key, piece.Join);
     }
 
     static ComposedPieceRecord PieceRecord(CutRun run, Recognition r)
@@ -321,9 +338,12 @@ public sealed partial class ClipperEngine
             source?.Name ?? "", origin);
     }
 
+    /// <summary>What a run is stored as: one piece, or the two of a line joined inside a scene (D319).</summary>
+    static IEnumerable<ComposedPieceRecord> PieceRecords(CutRun run, Recognition r) => run.Joined?.Pieces ?? [PieceRecord(run, r)];
+
     ComposedLineDto LineDto(Inventory inventory, Recognition r, IReadOnlyList<CutRun> runs, IReadOnlyList<string>? missing = null) =>
         new(Composition.DisplayText(runs.Select(x => x.Text)), string.Join(' ', runs.Select(x => x.Key)),
-            runs.Select(x => PieceDto(inventory, r, PieceRecord(x, r))).ToList(), missing ?? []);
+            runs.SelectMany(x => PieceRecords(x, r).Select(p => PieceDto(inventory, r, p, x.Joined is not null))).ToList(), missing ?? []);
 
     /// <summary>The model's lines that can be montaged: split into two to four different runs, none missing, within the duration limit, not in
     /// <paramref name="avoid"/> and each once.</summary>
@@ -400,28 +420,11 @@ public sealed partial class ClipperEngine
                 : new ComposerConsoleDto(projectId, false, []);
     }
 
-    /// <summary>The usable lines of one answer checked against the category (D219): the ones that do not fit are left out and logged so.</summary>
-    async Task<List<List<CutRun>>> CheckedAsync(List<List<CutRun>> usable, ClassifyCategory category, List<ComposerLogLineDto> log, CancellationToken cancellation)
-    {
-        if (usable.Count == 0) return usable;
-        var texts = usable.Select(runs => Composition.DisplayText(runs.Select(x => x.Text))).ToList();
-        var fits = await _classifier.CheckLinesAsync(texts, category, cancellation).ConfigureAwait(false);
-        var kept = new List<List<CutRun>>();
-        for (var i = 0; i < usable.Count; i++)
-        {
-            if (i < fits.Count && fits[i]) { kept.Add(usable[i]); continue; }
-            var key = string.Join(' ', usable[i].Select(x => x.Key));
-            var at = log.FindIndex(l => l.Outcome == ComposeOutcomes.Used && Composition.LineKey(l.Line) == key);
-            if (at >= 0) log[at] = log[at] with { Outcome = ComposeOutcomes.NotFit };
-        }
-        return kept;
-    }
-
     // ------------------------------------------------------------------ the montage
 
     /// <summary>Cuts each piece from its file's 48 kHz copy, joins them with a short crossfade into one master, and cleans the whole
     /// montage when the project cleans noise, so cleaned and raw pieces never meet (audit §2). Returns the master's duration.</summary>
-    async Task<long> MontageAsync(IReadOnlyList<(string Flac, long StartMs, long EndMs)> pieces, bool clean, string work, string master, CancellationToken cancellation,
+    async Task<long> MontageAsync(IReadOnlyList<PieceCut> pieces, bool clean, bool echo, string work, string master, CancellationToken cancellation,
         Action? cut = null)
     {
         if (!_clipAudio.Ready) throw new ClipperException(ErrorCodes.ModelsNotReady, "the audio work is not ready");
@@ -430,18 +433,23 @@ public sealed partial class ClipperEngine
         for (var i = 0; i < pieces.Count; i++)
         {
             var piece = Path.Combine(work, $"piece{i}.wav");
-            await _clipAudio.CutRawAsync(pieces[i].Flac, pieces[i].StartMs, pieces[i].EndMs - pieces[i].StartMs, piece, cancellation).ConfigureAwait(false);
+            var length = pieces[i].EndMs - pieces[i].StartMs;
+            await (echo && !pieces[i].Joined ? CutSceneAsync(pieces[i].Flac, pieces[i].StartMs, length, piece, cancellation)
+                : _clipAudio.CutRawAsync(pieces[i].Flac, pieces[i].StartMs, length, piece, cancellation)).ConfigureAwait(false);
             cuts.Add(piece);
         }
         // The copies are no longer read: a move or a removal need not wait for the rest (review of N2).
         cut?.Invoke();
+        if (echo)
+            for (var i = 0; i < cuts.Count; i++)
+                if (!pieces[i].Joined) await TakeEchoAsync(pieces[i].StartMs, pieces[i].EndMs - pieces[i].StartMs, cuts[i], cancellation).ConfigureAwait(false);
         // D222: each piece is cleaned on its own: cleaned as one line, MossFormer2 took a last piece said in another voice for noise
         // and erased it («… you look so... Fat.», my check of `n2.11`).
         var samples = new List<float[]>();
         for (var i = 0; i < cuts.Count; i++)
         {
             var input = cuts[i];
-            if (clean)
+            if (clean && !pieces[i].Cleaned)
             {
                 input = Path.Combine(work, $"piece{i}.clean.wav");
                 await _clipAudio.DenoiseAsync(cuts[i], input, cancellation).ConfigureAwait(false);
@@ -452,9 +460,9 @@ public sealed partial class ClipperEngine
         var joined = Composition.Join(Composition.MatchLoudness(samples), Composition.CrossfadeMs * 48);
         var raw = Path.Combine(work, "joined.wav");
         WriteFloatWav(raw, joined);
-        var length = Math.Max(1, joined.Length / 48);
-        await _clipAudio.TrimAsync(raw, 0, length, master, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
-        return length;
+        var duration = Math.Max(1, joined.Length / 48);
+        await _clipAudio.TrimAsync(raw, 0, duration, master, ExtractionRules.FadeMs, cancellation).ConfigureAwait(false);
+        return duration;
     }
 
     /// <summary>The samples of a mono PCM16 or float32 WAV as floats.</summary>
@@ -530,13 +538,17 @@ public sealed partial class ClipperEngine
         stream.Write(bytes);
     }
 
+    /// <summary>A stretch of an audio file to montage. A line joined inside a scene (D319) is its own whole sound: its echo was dealt with when it was
+    /// made, and it is not cleaned twice.</summary>
+    readonly record struct PieceCut(string Flac, long StartMs, long EndMs, bool Joined = false, bool Cleaned = false);
+
     /// <summary>The audio copies of the pieces' files, counted as decodes so a move or a removal waits for the montage (S3 review 3).
     /// Called inside the Engine's lock.</summary>
-    List<(string Flac, long StartMs, long EndMs)> PieceAudio(string folder, Recognition r, IReadOnlyList<CutRun> runs)
+    List<PieceCut> PieceAudio(string folder, Recognition r, IReadOnlyList<CutRun> runs)
     {
         var items = r.Sources.Items.ToDictionary(i => i.Id);
-        return runs.Select(x => items.TryGetValue(x.ItemId, out var item) && item.AudioFile is not null
-            ? (AudioPath(folder, item.AudioFile), x.StartMs, x.EndMs)
+        return runs.Select(x => x.Joined is { } joined ? new PieceCut(InProject(folder, joined.MasterFile), 0, joined.DurationMs, true, joined.Cleaned)
+            : items.TryGetValue(x.ItemId, out var item) && item.AudioFile is not null ? new PieceCut(AudioPath(folder, item.AudioFile), x.StartMs, x.EndMs)
             : throw new ClipperException(ErrorCodes.ComposerLineInvalid, $"{x.ItemId:D} has no audio copy", ClipperException.Arg("reason", "pieces"))).ToList();
     }
 
@@ -555,19 +567,21 @@ public sealed partial class ClipperEngine
         CancellationToken cancellation, Func<bool>? stillWanted = null)
     {
         string folder;
-        List<(string Flac, long StartMs, long EndMs)> audio;
+        List<PieceCut> audio;
         List<ComposedPieceRecord> pieces;
         bool clean;
+        // D319: a line joined inside a scene, sent as it is, is its own sound and not a montage.
+        var whole = runs is [{ Joined: { } joined }] ? joined : null;
         lock (_sync)
         {
             folder = ProjectFolder(projectId);
             var r = RecognitionFor(projectId, folder);
             audio = PieceAudio(folder, r, runs);
-            pieces = runs.Select(x => PieceRecord(x, r)).ToList();
-            clean = NoiseReductionFor(folder);
+            pieces = runs.SelectMany(x => PieceRecords(x, r)).ToList();
+            clean = whole?.Cleaned ?? NoiseReductionFor(folder);
             lock (_decodeSync) _decodes++;
         }
-        var id = Composition.ClipId(voiceId, runs.Select(x => (x.ItemId, x.StartMs, x.EndMs)));
+        var id = Composition.ClipId(voiceId, pieces.Select(x => (x.ItemId, x.StartMs, x.EndMs)));
         var work = Path.Combine(_extractFolder, "compose-" + Guid.NewGuid().ToString("N"));
         try
         {
@@ -578,7 +592,20 @@ public sealed partial class ClipperEngine
             {
                 if (Interlocked.Exchange(ref ended, 1) == 0) EndDecode();
             }
-            try { duration = await MontageAsync(audio, clean, work, wav, cancellation, End).ConfigureAwait(false); }
+            try
+            {
+                if (whole is null) duration = await MontageAsync(audio, clean, EchoNow(), work, wav, cancellation, End).ConfigureAwait(false);
+                else
+                {
+                    Directory.CreateDirectory(work);
+                    File.Copy(audio[0].Flac, wav);
+                    duration = whole.DurationMs;
+                }
+            }
+            catch (Exception ex) when (whole is not null && ex is FileNotFoundException or DirectoryNotFoundException)
+            {
+                throw new ClipperException(ErrorCodes.ComposerLineInvalid, $"{whole!.Id} has no sound", ClipperException.Arg("reason", "pieces"));
+            }
             finally { End(); }
             lock (_sync)
             {
@@ -588,7 +615,7 @@ public sealed partial class ClipperEngine
                 var existing = ProjectStore.ReadComposedClip(folder, id);
                 if (existing is not null && (existing.State != ClipState.Rejected || origin == ComposedOrigin.Pass)) return existing;
                 var record = new ComposedRecord(id, voiceId, categoryId ?? existing?.CategoryId, Composition.DisplayText(runs.Select(x => x.Text)),
-                    string.Join(' ', runs.Select(x => x.Key)), null, null, ClipState.Pending, origin, model, clean, $"{ComposedFolder}/{id}.wav", Sha256Of(wav),
+                    whole?.LineKey ?? string.Join(' ', runs.Select(x => x.Key)), null, null, ClipState.Pending, origin, model, clean, $"{ComposedFolder}/{id}.wav", Sha256Of(wav),
                     duration, pieces, false, _time.GetUtcNow());
                 var target = Path.Combine(folder, ComposedFolder);
                 ProjectStore.SaveComposed(folder, record, () =>
@@ -635,248 +662,26 @@ public sealed partial class ClipperEngine
 
     // ------------------------------------------------------------------ the automatic pass
 
-    sealed record Cell(Guid VoiceId, string VoiceName, CategoryDto Category, int Missing, Inventory Inventory, string Key, int Have = 0);
-
-    static string CellKey(Guid voiceId, string categoryId) => voiceId.ToString("N") + "|" + categoryId;
-
+    /// <summary>What the pass last finished with, by character (<see cref="SceneDue.Signature"/>), so that nothing is looked at again until the
+    /// character says something new or the categories change. Before D317 it was by character and category, and those entries say nothing.</summary>
     static Dictionary<string, string> ReadTried(string folder)
     {
-        try { return JsonSerializer.Deserialize<Dictionary<string, string>>(ProjectStore.ReadSetting(folder, CompositionTriedKey) ?? "{}") ?? []; }
+        try
+        {
+            var all = JsonSerializer.Deserialize<Dictionary<string, string>>(ProjectStore.ReadSetting(folder, CompositionTriedKey) ?? "{}") ?? [];
+            return all.Where(t => !t.Key.Contains('|')).ToDictionary();
+        }
         catch (JsonException) { return []; }
     }
 
-    void MarkTried(Guid projectId, Cell cell)
-    {
-        lock (_sync)
-        {
-            var folder = ProjectFolder(projectId);
-            var tried = ReadTried(folder);
-            tried[cell.Key] = cell.Inventory.Signature;
-            ProjectStore.WriteSetting(folder, CompositionTriedKey, JsonSerializer.Serialize(tried));
-        }
-    }
+    static void WriteTried(string folder, Dictionary<string, string> tried) => ProjectStore.WriteSetting(folder, CompositionTriedKey, JsonSerializer.Serialize(tried));
 
-    /// <summary>The characters and active speech categories still short of their lines (D218) and not yet found done with the
-    /// character's inventory as it is. Called inside the Engine's lock.</summary>
-    List<Cell> DueCells(Guid projectId, ScannedProject project, Recognition r, IReadOnlyList<ClipRecord>? clips = null,
-        IReadOnlyList<ComposedRecord>? composed = null)
+    /// <summary>A character's pass is looked at again: a place of its lines was freed. Returns whether it had finished.</summary>
+    static bool ReopenPass(string folder, Guid voiceId)
     {
-        var folder = project.Folder;
-        var (_, speech) = ActiveCategories(project);
-        composed ??= ProjectStore.ReadComposed(folder);
         var tried = ReadTried(folder);
-        // D231: Ajustes' value is read once, not twice per character and category.
-        var perCategory = PerCategory;
-        var due = new List<Cell>();
-        foreach (var voice in r.Voices.Values.OrderBy(v => v.Position))
-        {
-            var inventory = InventoryOf(projectId, folder, r, voice.Id, clips);
-            if (inventory.Runs.Count == 0) continue;
-            foreach (var category in speech)
-            {
-                var have = composed.Count(c => c.VoiceId == voice.Id && c.CategoryId == category.Id && c.State != ClipState.Rejected);
-                var key = CellKey(voice.Id, category.Id);
-                bool failed;
-                lock (_extractSync) failed = _composeFailed.Contains(key + "|" + inventory.Signature);
-                if (have < perCategory && tried.GetValueOrDefault(key) != inventory.Signature && !failed)
-                    due.Add(new Cell(voice.Id, voice.Name, category, Math.Min(Composition.PerStep, perCategory - have), inventory, key, have));
-            }
-        }
-        // Round every pair, the ones with fewest lines first, so they all grow together (D218).
-        return due.OrderBy(c => c.Have).ToList();
-    }
-
-    void SetComposing(Guid projectId, CompositionStage stage, string? voice, int done, int total)
-    {
-        lock (_extractSync) _composing = (projectId, stage, voice, done, total);
-        RaiseExtraction(projectId);
-    }
-
-    /// <summary>One step of the automatic pass (D212): once the open project's running queue has no file left to extract, the first
-    /// character and category still due is composed (the model proposes, Clipper montages, the lines are stored pending). Returns
-    /// whether it did any work, so the worker looks again.</summary>
-    async Task<bool> ComposeStepAsync()
-    {
-        Guid? open;
-        lock (_acquisitionSync) open = _openProject;
-        if (open is not { } projectId || !_clipAudio.Ready) return false;
-        Cell cell;
-        int total;
-        HashSet<string> avoid;
-        List<string> siblings;
-        long maxMs;
-        string model;
-        try
-        {
-            lock (_sync)
-            {
-                var folder = ProjectFolder(projectId);
-                if (ReadRun(folder) != ExtractionRun.Running || !CompositionFor(folder)) return false;
-                if (ExtractionWorkAhead()) return false;
-                var project = Readable(Find(RequireRoot(), projectId));
-                var r = RecognitionFor(projectId, folder);
-                if (r.Current.Count == 0) return false;
-                // D230: lines built from a doubtful voice go before the pass looks for what is due.
-                if (DropDoubtfulComposed(projectId, folder) > 0) RaiseClips(projectId, ClipSelection.AllComposed());
-                var due = DueCells(projectId, project, r);
-                if (due.Count == 0)
-                {
-                    bool wasRunning;
-                    lock (_extractSync)
-                    {
-                        wasRunning = _composing is { } c && c.Project == projectId && c.Stage != CompositionStage.Done;
-                        if (wasRunning) _composing = (projectId, CompositionStage.Done, null, _composeDone, _composeDone);
-                        _composeDone = 0;
-                    }
-                    if (wasRunning) RaiseExtraction(projectId);
-                    return false;
-                }
-                cell = due[0];
-                lock (_extractSync) total = _composeDone + due.Count;
-                var mine = ProjectStore.ReadComposed(folder).Where(c => c.VoiceId == cell.VoiceId).ToList();
-                avoid = mine.Select(c => c.LineKey).ToHashSet();
-                foreach (var retired in ReadRetired(folder).GetValueOrDefault(cell.VoiceId.ToString("N")) ?? []) avoid.Add(retired);
-                foreach (var line in ProjectStore.ReadDeletedLines(folder, cell.VoiceId)) avoid.Add(line);
-                siblings = mine.Where(c => c.CategoryId == cell.Category.Id && c.State != ClipState.Rejected).Select(c => c.LineKey).ToList();
-                maxMs = Composition.MaxComposedMs;
-                model = ActiveLlmName();
-            }
-        }
-        catch (ClipperException)
-        {
-            return false;
-        }
-
-        using var stop = new CancellationTokenSource();
-        lock (_extractSync)
-        {
-            _extractJob = stop;
-            _extractProject = projectId;
-        }
-        var jobLlm = ActiveLlmId();
-        // A pause between the check above and the job being published found nothing to stop (review of N2).
-        try
-        {
-            lock (_sync)
-                if (ReadRun(ProjectFolder(projectId)) != ExtractionRun.Running)
-                {
-                    lock (_extractSync) (_extractJob, _extractProject) = (null, null);
-                    return false;
-                }
-        }
-        catch (ClipperException)
-        {
-            lock (_extractSync) (_extractJob, _extractProject) = (null, null);
-            return false;
-        }
-        int done;
-        lock (_extractSync) done = _composeDone;
-        SetComposing(projectId, CompositionStage.Proposing, cell.VoiceName, done, total);
-        try
-        {
-            var text = ExtractionRules.ClassificationText(cell.Category)!;
-            if (!cell.Category.Texts.ContainsKey(Languages.English) || string.IsNullOrWhiteSpace(cell.Category.Texts[Languages.English].Definition))
-                text = await EnglishTextAsync(text, stop.Token).ConfigureAwait(false);
-            var keys = cell.Inventory.Runs.Keys.ToList();
-            var chosen = new List<List<CutRun>>();
-            for (var attempt = 0; attempt < 2 && chosen.Count < cell.Missing; attempt++)
-            {
-                var lines = await _composer.ProposeAsync(new ComposeAsk(cell.VoiceName, cell.Category.Name, text, null, keys, avoid.ToList(), Composition.LinesAsked),
-                    stop.Token).ConfigureAwait(false);
-                var log = new List<ComposerLogLineDto>();
-                var usable = await CheckedAsync(Usable(cell.Inventory, lines, avoid, maxMs, siblings: siblings, log: log),
-                    new ClassifyCategory(cell.Category.Id, text), log, stop.Token).ConfigureAwait(false);
-                foreach (var extra in usable.Skip(cell.Missing - chosen.Count))
-                {
-                    var key = string.Join(' ', extra.Select(x => x.Key));
-                    var at = log.FindIndex(l => l.Outcome == ComposeOutcomes.Used && Composition.LineKey(l.Line) == key);
-                    if (at >= 0) log[at] = log[at] with { Outcome = ComposeOutcomes.NotNeeded };
-                }
-                chosen.AddRange(usable.Take(cell.Missing - chosen.Count));
-                AddLog(projectId, cell.VoiceName, cell.Category.Name, null, model, log);
-            }
-            SetComposing(projectId, CompositionStage.Montaging, cell.VoiceName, done, total);
-            var stored = new List<ComposedRecord>();
-            foreach (var runs in chosen)
-            {
-                var record = await ComposeClipAsync(projectId, cell.VoiceId, cell.Category.Id, runs, ComposedOrigin.Pass, model, stop.Token,
-                    () => !stop.IsCancellationRequested && ReadRun(ProjectFolder(projectId)) == ExtractionRun.Running).ConfigureAwait(false);
-                if (record is not null) stored.Add(record);
-            }
-            SetComposing(projectId, CompositionStage.Storing, cell.VoiceName, done, total);
-            await TranslateComposedAsync(projectId, stored, stop.Token).ConfigureAwait(false);
-            // Paused or cancelled meanwhile: the pair is composed again later, never marked tried with nothing stored (review of N2).
-            stop.Token.ThrowIfCancellationRequested();
-            lock (_sync)
-                if (ReadRun(ProjectFolder(projectId)) != ExtractionRun.Running) throw new OperationCanceledException();
-            // A step that gave no new line means the model has no more for this pair with this inventory (D218).
-            if (stored.Count == 0) MarkTried(projectId, cell);
-            lock (_extractSync) _composeDone++;
-            SafeLog(DiagnosticLevels.Info, EventCodes.CompositionDone, new Dictionary<string, string>
-            {
-                ["voice"] = cell.VoiceName, ["category"] = cell.Category.Name, ["count"] = stored.Count.ToString(CultureInfo.InvariantCulture),
-            });
-            RaiseClips(projectId, ClipSelection.AllComposed());
-        }
-        catch (Exception) when (stop.IsCancellationRequested)
-        {
-            // Paused, cancelled or the project closed: the character and category are composed again later.
-        }
-        catch (OperationCanceledException)
-        {
-        }
-        catch (ClipperException ex) when (ex.Code == ErrorCodes.ModelsLlmLoadFailed)
-        {
-            // The language model did not load (s8.1): the queue pauses with the reason, as extraction does.
-            if (_llmFailure?.LlmId != jobLlm) _llmFailure = new LlmFailure(jobLlm, LoadReason(ex));
-            SafeLog(DiagnosticLevels.Error, ex.Code, ex.Args, ex.ToString());
-            try
-            {
-                lock (_sync)
-                {
-                    var folder = ProjectFolder(projectId);
-                    if (ReadRun(folder) == ExtractionRun.Running)
-                    {
-                        ProjectStore.WriteSetting(folder, ExtractionKey, ExtractionPausedValue);
-                        Log(DiagnosticLevels.Info, EventCodes.ExtractionPaused, new Dictionary<string, string>
-                        {
-                            ["project"] = projectId.ToString("D"), ["reason"] = _llmFailure?.Reason ?? "start",
-                        });
-                    }
-                }
-            }
-            catch (ClipperException store)
-            {
-                SafeLog(DiagnosticLevels.Error, ErrorCodes.StorageFailed, null, store.ToString());
-            }
-        }
-        catch (Exception ex) when (ex is ClipperException or IOException or UnauthorizedAccessException or InvalidDataException)
-        {
-            // Anything else: this character and category wait for the inventory to change, so the pass never loops on a failure.
-            SafeLog(DiagnosticLevels.Warning, EventCodes.CompositionFailed, new Dictionary<string, string>
-            {
-                ["voice"] = cell.VoiceName, ["category"] = cell.Category.Name,
-            }, ex.ToString());
-            try
-            {
-                // A request the model did not answer is asked again at the next start; anything else waits for new words.
-                if (ex is ClipperException { Code: ErrorCodes.ComposerFailed } failed && failed.Args.GetValueOrDefault("reason") == "llm")
-                    lock (_extractSync) _composeFailed.Add(cell.Key + "|" + cell.Inventory.Signature);
-                else MarkTried(projectId, cell);
-                lock (_extractSync) _composeDone++;
-            }
-            catch (ClipperException) { }
-        }
-        finally
-        {
-            lock (_extractSync)
-            {
-                _extractJob = null;
-                _extractProject = null;
-                if (_composing is { } c && c.Project == projectId && c.Stage != CompositionStage.Done) _composing = (projectId, CompositionStage.Waiting, null, c.Done, c.Total);
-            }
-            RaiseExtraction(projectId);
-        }
+        if (!tried.Remove(voiceId.ToString("N"))) return false;
+        WriteTried(folder, tried);
         return true;
     }
 
@@ -905,20 +710,22 @@ public sealed partial class ClipperEngine
         (Guid Project, CompositionStage Stage, string? Voice, int Done, int Total)? state;
         lock (_extractSync) state = _composing is { } s && s.Project == projectId ? s : null;
         var stage = state?.Stage ?? CompositionStage.Waiting;
+        var due = enabled && characters.Count > 0 ? DueScenes(project, r, clips) : [];
         if (stage is CompositionStage.Waiting or CompositionStage.Done && enabled && characters.Count > 0)
-            stage = DueCells(projectId, project, r, clips, composed).Count == 0 ? CompositionStage.Done : CompositionStage.Waiting;
+            stage = due.Count == 0 ? CompositionStage.Done : CompositionStage.Waiting;
         // Paused with lines still due: the row says so, instead of waiting for files that are all done (my check of `n2.8`).
         if (stage == CompositionStage.Waiting && enabled && characters.Count > 0 && ReadRun(folder) == ExtractionRun.Paused) stage = CompositionStage.Paused;
         var idle = stage is CompositionStage.Waiting or CompositionStage.Done or CompositionStage.Paused;
-        var target = characters.Sum(c => c.Target);
-        int? percent = target > 0 && !idle ? characters.Sum(c => c.Composed) * 100 / target : null;
+        // The characters already looked at and, of the one being looked at, its possible lines already decided (D317).
+        var part = state is { Total: > 0 } at ? (double)at.Done / at.Total : 0;
+        int? percent = !idle && characters.Count > 0 ? (int)Math.Clamp((characters.Count - due.Count + part) * 100 / characters.Count, 0, 99) : null;
         return new CompositionDto(enabled, stage, percent, idle ? null : state?.Voice,
             characters.Sum(c => c.Composed), characters.Sum(c => c.Target), ActiveModelOrNull(), characters,
             composed.Count(c => c.Origin == ComposedOrigin.Pass && c.State == ClipState.Pending), perCategory);
     }
 
     /// <summary>«Volver a componer» (D217): the automatic pass's pending lines go with their masters, the inventory is built again, and
-    /// every character and category is composed again; approved and rejected lines, and the Compositor's, stay; real clips are not touched and nothing is extracted again.</summary>
+    /// every character's scenes are looked at again from the start, by the language model of now (D317); approved and rejected lines, and the Compositor's, stay; real clips are not touched and nothing is extracted again.</summary>
     public ExtractionDto Recompose(Guid projectId, Guid? voiceId = null)
     {
         // D225: one character's lines alone, when a character is given: the others' pending lines stay (my check of `n2.15`: Zoiberg
@@ -930,9 +737,10 @@ public sealed partial class ClipperEngine
             var folder = ProjectFolder(projectId);
             var gone = ProjectStore.ReadComposed(folder).Where(c => c.Origin == ComposedOrigin.Pass && c.State == ClipState.Pending
                 && (voiceId is null || c.VoiceId == voiceId)).ToList();
-            // The removed lines are never proposed again (D218).
+            // The lines of loose pieces it removes are never proposed again (D218). A line joined inside a scene can come back (D317): a character
+            // has only so many of them, and what is asked for here is to choose among them again.
             var retired = ReadRetired(folder);
-            foreach (var clip in gone.Where(c => c.VoiceId is not null))
+            foreach (var clip in gone.Where(c => c.VoiceId is not null && !IsScene(c)))
             {
                 var list = retired.TryGetValue(clip.VoiceId!.Value.ToString("N"), out var l) ? l : retired[clip.VoiceId.Value.ToString("N")] = [];
                 if (!list.Contains(clip.LineKey)) list.Add(clip.LineKey);
@@ -943,12 +751,11 @@ public sealed partial class ClipperEngine
                 ProjectStore.DeleteComposed(folder, clip.Id);
                 TryDelete(Path.Combine(folder, clip.MasterFile.Replace('/', Path.DirectorySeparatorChar)));
             }
-            if (only is null) ProjectStore.WriteSetting(folder, CompositionTriedKey, null);
-            else
+            foreach (var voice in ProjectStore.ReadVoiceList(folder).Where(v => voiceId is null || v.Id == voiceId))
             {
-                var tried = ReadTried(folder);
-                foreach (var key in tried.Keys.Where(k => k.StartsWith(only + "|", StringComparison.Ordinal)).ToList()) tried.Remove(key);
-                ProjectStore.WriteSetting(folder, CompositionTriedKey, JsonSerializer.Serialize(tried));
+                WriteScenes(folder, voice.Id, null);
+                DropJoined(folder, voice.Id);
+                ReopenPass(folder, voice.Id);
             }
             removed = gone.Count;
             // The inventory is built again too, with the cut rules of the Clipper that runs.
@@ -958,7 +765,8 @@ public sealed partial class ClipperEngine
             {
                 if (only is null) _composeFailed.Clear();
                 else _composeFailed.RemoveWhere(k => k.StartsWith(only + "|", StringComparison.Ordinal));
-                _composeDone = 0;
+                if (only is null) _sceneSkipped.Clear();
+                else _sceneSkipped.RemoveWhere(k => k.VoiceId == voiceId);
                 if (_composing is { } c && c.Project == projectId) _composing = null;
             }
         }
@@ -968,6 +776,12 @@ public sealed partial class ClipperEngine
             ["voice"] = voiceId?.ToString("D") ?? "",
         });
         RaiseClips(projectId, ClipSelection.AllComposed());
+        // Asked for while the queue is paused and every file is done, it goes on as «Reanudar» does: composing is all that is left. With files
+        // left it stays paused.
+        ExtractionDto now;
+        lock (_sync) now = GetExtraction(projectId);
+        if (now is { Run: ExtractionRun.Paused, Composition.Enabled: true } && now.Items.All(i => i.Stage is ExtractionStage.Done or ExtractionStage.Failed))
+            return ResumeWork(projectId);
         RaiseExtraction(projectId);
         KickExtraction();
         lock (_sync) return GetExtraction(projectId);
@@ -990,10 +804,12 @@ public sealed partial class ClipperEngine
             // M2: the clips are read once for every character's inventory, only what an inventory reads.
             var clips = r.Voices.Count > 0 ? ProjectStore.ReadClipVoices(project.Folder) : [];
             PrefetchInventories(projectId, project.Folder, r, r.Voices.Keys, clips);
+            var composed = ProjectStore.ReadComposed(project.Folder);
             var characters = r.Voices.Values.OrderBy(v => v.Position)
                 .Select(v => (Voice: v, Inventory: InventoryOf(projectId, project.Folder, r, v.Id, clips)))
                 .Where(x => x.Inventory.Words.Count > 0)
-                .Select(x => new ComposerCharacterDto(x.Voice.Id, x.Voice.Name, x.Inventory.Words.Count, x.Inventory.Runs.Count, x.Inventory.Version)).ToList();
+                .Select(x => new ComposerCharacterDto(x.Voice.Id, x.Voice.Name, x.Inventory.Words.Count, x.Inventory.Runs.Count,
+                    VersionOf(x.Inventory, ListedJoins(project.Folder, r, x.Voice.Id, x.Inventory, clips, composed)))).ToList();
             return new ComposerDto(projectId, characters, ActiveModelOrNull(), ComposerBlocked(), ReadProcessing().ComposerNoticeSeen);
         }
     }
@@ -1010,12 +826,14 @@ public sealed partial class ClipperEngine
     {
         lock (_sync)
         {
-            var (_, inventory, name) = Character(projectId, voiceId);
-            // D233 (169 A): each run with its best take, shortest first; a client reads this again only when the Version changes.
-            var phrases = inventory.Runs.Values.Select(takes => takes[0]).OrderBy(t => t.DurationMs).ThenBy(t => t.Key, StringComparer.Ordinal)
-                .Select(t => new InventoryRunDto(t.Text.Trim(), t.Key, t.ItemId, t.StartMs, t.EndMs)).ToList();
+            var (r, inventory, name) = Character(projectId, voiceId);
+            var joined = ListedJoins(ProjectFolder(projectId), r, voiceId, inventory);
+            // D233 (169 A): each run with its best take, shortest first; a client reads this again only when the Version changes. The lines joined
+            // inside a scene are among them (D319).
+            var phrases = inventory.Runs.Values.Select(takes => takes[0]).Concat(joined.Select(j => j.Run())).OrderBy(t => t.DurationMs).ThenBy(t => t.Key, StringComparer.Ordinal)
+                .Select(t => new InventoryRunDto(t.Text.Trim(), t.Key, t.ItemId, t.StartMs, t.EndMs, t.Joined is { } j ? JoinDto(j) : null)).ToList();
             return new InventoryDto(voiceId, name, inventory.Words.Select(w => new InventoryWordDto(w.Text, w.Count, w.Cuttable)).ToList(), inventory.Runs.Count,
-                inventory.Whole, phrases, inventory.Version);
+                inventory.Whole, phrases, VersionOf(inventory, joined), joined.Count);
         }
     }
 
@@ -1414,8 +1232,10 @@ public sealed partial class ClipperEngine
         lock (_sync)
         {
             var (r, inventory, _) = Character(projectId, request.VoiceId);
-            var (pieces, missing) = Composition.Segment(request.Text ?? "", inventory.Runs.Keys.ToHashSet());
-            var runs = TakesFor(inventory, pieces.Where(p => !missing.Contains(p)));
+            var joined = ListedJoins(ProjectFolder(projectId), r, request.VoiceId, inventory).ToDictionary(j => j.Key, StringComparer.Ordinal);
+            var longest = joined.Keys.Select(k => k.Count(c => c == ' ') + 1).DefaultIfEmpty(0).Max();
+            var (pieces, missing) = Composition.Segment(request.Text ?? "", inventory.Runs.Keys.Concat(joined.Keys).ToHashSet(), Math.Max(Composition.MaxRunWords, longest));
+            var runs = pieces.Where(p => !missing.Contains(p)).Select(p => inventory.Runs.TryGetValue(p, out var takes) ? takes[0] : joined[p].Run()).ToList();
             var line = LineDto(inventory, r, runs, missing);
             if (missing.Count == 0) return line;
             // D233 (169 A): the runs that say a missing word, for «Usar».
@@ -1425,7 +1245,8 @@ public sealed partial class ClipperEngine
         }
     }
 
-    /// <summary>The runs a client sent back, each one of the character's current cuttable runs.</summary>
+    /// <summary>The runs a client sent back, each one of the character's current cuttable runs, or a line joined inside a scene: its pieces in a
+    /// row are its one sound (D319), and one of them alone is a piece like the others (D317).</summary>
     List<CutRun> Resolve(Guid projectId, Guid voiceId, IReadOnlyList<ComposedPieceRef> pieces)
     {
         var (_, inventory, _) = Character(projectId, voiceId);
@@ -1433,8 +1254,14 @@ public sealed partial class ClipperEngine
         if (pieces.Count > Composition.MaxPieces) throw new ClipperException(ErrorCodes.ComposerLineInvalid, "too many pieces", ClipperException.Arg("reason", "long"));
         // A piece is one of the character's runs, its edges moved out by hand at most NudgeMs (D219) and in as far as it still keeps voice (D239).
         var all = inventory.Runs.Values.SelectMany(x => x).ToList();
-        var runs = pieces.Select(p =>
+        var folder = ProjectFolder(projectId);
+        var joins = Joins(folder, voiceId, ProjectStore.ReadComposed(folder));
+        static bool Is(ComposedPieceRecord s, ComposedPieceRef p) =>
+            s.ItemId == p.ItemId && s.StartMs == p.StartMs && s.EndMs == p.EndMs && (string.IsNullOrEmpty(p.Key) || s.Key == p.Key);
+        CutRun One(ComposedPieceRef p)
         {
+            if (joins.SelectMany(j => j.Pieces).FirstOrDefault(s => Is(s, p)) is { } said)
+                return new CutRun(said.ItemId, said.PhraseId, said.PhraseText, 0, 0, said.Text, said.Key, said.StartMs, said.EndMs, 1);
             // A piece's own words first: an edge dragged 500 ms can be nearer another, longer run of the same file (D220).
             var run = all.Where(x => x.ItemId == p.ItemId && p.StartMs >= x.StartMs - Composition.NudgeMs && p.StartMs < x.EndMs
                     && p.EndMs <= x.EndMs + Composition.NudgeMs && p.EndMs > x.StartMs)
@@ -1442,7 +1269,16 @@ public sealed partial class ClipperEngine
             if (run is null || p.StartMs < 0 || p.EndMs - p.StartMs < Composition.MinVoiceMs)
                 throw new ClipperException(ErrorCodes.ComposerLineInvalid, $"{p.ItemId:D} {p.StartMs}–{p.EndMs}", ClipperException.Arg("reason", "pieces"));
             return run with { StartMs = p.StartMs, EndMs = p.EndMs };
-        }).ToList();
+        }
+        var runs = new List<CutRun>();
+        for (var i = 0; i < pieces.Count; i++)
+            // The start of a line of three parts can be another line, of two.
+            if (joins.Where(j => i + j.Pieces.Count <= pieces.Count && j.Pieces.Zip(pieces.Skip(i)).All(p => Is(p.First, p.Second))).MaxBy(j => j.Pieces.Count) is { } joined)
+            {
+                runs.Add(joined.Run());
+                i += joined.Pieces.Count - 1;
+            }
+            else runs.Add(One(pieces[i]));
         // A composed line may be longer than the clip duration limit (a joke), up to Overlay's 10 minutes (D167).
         if (runs.Sum(x => x.DurationMs) > Composition.MaxComposedMs)
             throw new ClipperException(ErrorCodes.ComposerLineInvalid, "longer than the clip limit", ClipperException.Arg("reason", "long"));
@@ -1453,17 +1289,21 @@ public sealed partial class ClipperEngine
     /// Library would play it (D251), and with the character's tone when Ajustes evens it out (D316).</summary>
     public async Task<byte[]> PreviewMontageAsync(Guid projectId, ComposerMontageRequest request, CancellationToken cancellation)
     {
-        List<(string Flac, long StartMs, long EndMs)> audio;
+        List<PieceCut> audio;
         bool level;
-        string? toned;
+        string? toned, scene;
         lock (_sync) toned = EvenToneOn() ? ProjectFolder(projectId) : null;
         // Before the montage, not after it: a project renamed meanwhile no longer has this folder.
         var tone = toned is null ? null : ToneOf(toned, request.VoiceId);
         lock (_sync)
         {
-            level = LevelFor(ProjectFolder(projectId));
-            var runs = Resolve(projectId, request.VoiceId, request.Pieces);
-            audio = PieceAudio(ProjectFolder(projectId), RecognitionFor(projectId, ProjectFolder(projectId)), runs);
+            var folder = ProjectFolder(projectId);
+            level = LevelFor(folder);
+            // A line joined inside a scene sounds as its master: its pieces one after the other are not that line (D317).
+            scene = SceneLineOf(folder, request.VoiceId, request.Pieces) is { } line ? Path.Combine(folder, line.MasterFile.Replace('/', Path.DirectorySeparatorChar)) : null;
+            audio = scene is not null ? [] : PieceAudio(folder, RecognitionFor(projectId, folder), Resolve(projectId, request.VoiceId, request.Pieces));
+            // And so does one of the inventory (D319).
+            if (audio is [{ Joined: true } whole]) (scene, audio) = (whole.Flac, []);
             lock (_decodeSync) _decodes++;
         }
         var work = Path.Combine(_extractFolder, "preview-" + Guid.NewGuid().ToString("N"));
@@ -1475,12 +1315,16 @@ public sealed partial class ClipperEngine
             {
                 if (Interlocked.Exchange(ref ended, 1) == 0) EndDecode();
             }
-            try { await MontageAsync(audio, false, work, wav, cancellation, End).ConfigureAwait(false); }
+            float[] samples;
+            try
+            {
+                if (scene is null) await MontageAsync(audio, false, false, work, wav, cancellation, End).ConfigureAwait(false);
+                samples = ReadWavSamples(scene ?? wav);
+            }
             finally { End(); }
-            var samples = ReadWavSamples(wav);
             if (tone is not null)
             {
-                var evened = Evened(samples, new Evening(tone, [.. audio.Select(p => (p.StartMs, p.EndMs))]), level);
+                var evened = Evened(samples, new Evening(tone, scene is null ? [.. audio.Select(p => (p.StartMs, p.EndMs))] : null), level);
                 return evened.Length <= Composition.MaxComposedMs * 96 ? evened : evened[..(int)(Composition.MaxComposedMs * 96)];
             }
             if (level) ClipLevel.Apply(samples.AsSpan(), ClipLevel.GainDb(samples));
@@ -1501,7 +1345,18 @@ public sealed partial class ClipperEngine
     public async Task<ClipChangeDto> SaveComposedAsync(Guid projectId, ComposerMontageRequest request, CancellationToken cancellation)
     {
         List<CutRun> runs;
-        lock (_sync) runs = Resolve(projectId, request.VoiceId, request.Pieces);
+        lock (_sync)
+        {
+            var folder = ProjectFolder(projectId);
+            // Sent back as it is, a line joined inside a scene is itself (D317), waiting again if it was rejected.
+            if (SceneLineOf(folder, request.VoiceId, request.Pieces) is { } scene)
+            {
+                if (scene.State == ClipState.Rejected) ProjectStore.SaveComposed(folder, scene with { State = ClipState.Pending, Reviewed = false });
+                RaiseClips(projectId, ClipSelection.Of([scene.Id]));
+                return new ClipChangeDto(GetClips(projectId), [scene.Id]);
+            }
+            runs = Resolve(projectId, request.VoiceId, request.Pieces);
+        }
         var origin = request.Origin == ComposedOrigin.Pass ? ComposedOrigin.Request : request.Origin;
         var model = origin == ComposedOrigin.Typed ? "" : request.Model ?? "";
         var record = await ComposeClipAsync(projectId, request.VoiceId, null, runs, origin, model, cancellation).ConfigureAwait(false)
@@ -1528,10 +1383,14 @@ public sealed partial class ClipperEngine
             old = ProjectStore.ReadComposedClip(ProjectFolder(projectId), clipId) ?? throw NotFound(clipId);
             if (old.VoiceId is not { } voice) throw Invalid("voice", $"{clipId} has no character");
             // A stored line's pieces keep their words: a client that sends no key gets the stored one, piece by piece.
+            // Its two parts are one take of a scene: another take, or another edge, would not go with the other one (D317).
+            if (IsScene(old))
+                return SceneLineOf(ProjectFolder(projectId), voice, request.Pieces)?.Id == old.Id ? new ClipChangeDto(GetClips(projectId), [old.Id])
+                    : throw Invalid("pieces", $"{clipId} is joined inside a scene");
             var pieces = request.Pieces.Select((p, i) => string.IsNullOrEmpty(p.Key) && i < old.Pieces.Count ? p with { Key = old.Pieces[i].Key } : p).ToList();
             runs = Resolve(projectId, voice, pieces);
             if (string.Join(' ', runs.Select(x => x.Key)) != old.LineKey) throw Invalid("pieces", "the pieces say another line");
-            var target = Composition.ClipId(voice, runs.Select(x => (x.ItemId, x.StartMs, x.EndMs)));
+            var target = Composition.ClipId(voice, pieces.Select(x => (x.ItemId, x.StartMs, x.EndMs)));
             if (target != old.Id && ProjectStore.ReadComposedClip(ProjectFolder(projectId), target) is { State: ClipState.Rejected })
                 throw Invalid("rejected", $"{target} is rejected");
         }
@@ -1570,7 +1429,7 @@ public sealed partial class ClipperEngine
                 var inventory = c.VoiceId is { } v && r.Voices.ContainsKey(v)
                     ? inventories.TryGetValue(v, out var known) ? known : inventories[v] = InventoryOf(projectId, folder, r, v, clips)
                     : Inventory.Empty;
-                pieces = c.Pieces.Select(p => PieceDto(inventory, r, p)).ToList();
+                pieces = c.Pieces.Select((p, i) => PieceDto(inventory, r, p, InScene(c.Pieces, i))).ToList();
             }
             return new ClipDto(c.Id, Guid.Empty, "", "", ClipKind.Speech, 0, c.DurationMs, c.Text, c.TranslationLanguage == language ? c.Translation : null,
                 c.VoiceId, c.VoiceId is { } id && voices.TryGetValue(id, out var voice) ? voice.Name : null, false,
@@ -1584,6 +1443,7 @@ public sealed partial class ClipperEngine
     /// has none until then).</summary>
     ClipChangeDto ApproveComposed(Guid projectId, string clipId, ClipSaveRequest request)
     {
+        var freed = false;
         lock (_sync)
         {
             var project = Readable(Find(RequireRoot(), projectId));
@@ -1597,7 +1457,10 @@ public sealed partial class ClipperEngine
             var category = (choice.CategoryId ?? clip.CategoryId) is { } k && active.FirstOrDefault(c => c.Id == k) is { } dto && Fits(dto.Kind, ClipKind.Speech) ? k
                 : throw Invalid("category", $"{clipId} needs a category");
             ProjectStore.SaveComposed(project.Folder, clip with { VoiceId = who, CategoryId = category, State = ClipState.Published, Reviewed = true });
+            // With another character or category, a place is free in the ones it had (D317).
+            if (clip is { Origin: ComposedOrigin.Pass, VoiceId: { } had } && (had != who || clip.CategoryId != category)) freed = ReopenPass(project.Folder, had);
         }
+        if (freed) KickExtraction();
         SafeLog(DiagnosticLevels.Info, EventCodes.ClipEdited, ClipperException.Arg("id", clipId));
         RaiseClips(projectId, ClipSelection.Of([clipId]));
         return Change(projectId, [clipId], [clipId]);
@@ -1611,13 +1474,9 @@ public sealed partial class ClipperEngine
             var clip = ProjectStore.ReadComposedClip(folder, clipId) ?? throw NotFound(clipId);
             if (state == ClipState.Pending && clip.State != ClipState.Rejected) return Change(projectId, [clipId], [clipId]);
             ProjectStore.SaveComposed(folder, clip with { State = state, Reviewed = state == ClipState.Rejected });
-            // A rejected line of a character and category frees its place: the pair is composed again, without it (my check of the N2
-            // candidate: rejected lines were not replaced while the inventory stayed the same).
-            if (state == ClipState.Rejected && clip.VoiceId is { } voice && clip.CategoryId is { } category)
-            {
-                var tried = ReadTried(folder);
-                if (tried.Remove(CellKey(voice, category))) ProjectStore.WriteSetting(folder, CompositionTriedKey, JsonSerializer.Serialize(tried));
-            }
+            // A rejected line of a character and category frees its place: the character's scenes are looked at again, without it (my check of
+            // the N2 candidate: rejected lines were not replaced while the inventory stayed the same).
+            if (state == ClipState.Rejected && clip.VoiceId is { } voice) ReopenPass(folder, voice);
         }
         SafeLog(DiagnosticLevels.Info, state == ClipState.Rejected ? EventCodes.ClipRejected : EventCodes.ClipRecovered, ClipperException.Arg("id", clipId));
         RaiseClips(projectId, ClipSelection.Of([clipId]));
@@ -1631,7 +1490,7 @@ public sealed partial class ClipperEngine
         var composed = Path.Combine(folder, ComposedFolder);
         if (!Directory.Exists(composed)) return 0;
         var kept = ProjectStore.ReadComposed(folder).Select(c => Path.GetFileName(c.MasterFile)).ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var removed = 0;
+        var removed = SweepJoined(folder);
         foreach (var file in Directory.EnumerateFiles(composed, "*.wav"))
         {
             if (kept.Contains(Path.GetFileName(file))) continue;

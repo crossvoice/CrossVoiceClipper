@@ -1929,12 +1929,12 @@
   <data name="Event.composer.pass_failed" xml:space="preserve"><value>{category} で {voice} のフレーズを合成できなかったため、新しい単語が増えたときに再試行します</value></data>
   <data name="Event.composer.saved" xml:space="preserve"><value>合成したフレーズをライブラリに追加しました</value></data>
   <data name="Settings.Composition.Title" xml:space="preserve"><value>自動合成</value></data>
-  <data name="Settings.Composition.Text" xml:space="preserve"><value>抽出の終了時に、キャラクターとカテゴリごとにフレーズを合成します。合成したフレーズは要確認としてライブラリに追加されます。プロジェクトごとに変更できます。</value></data>
+  <data name="Settings.Composition.Text" xml:space="preserve"><value>抽出の終了時に、各キャラクターが同じシーンで言った文をつなぎ、そのカテゴリ向けの新しいフレーズを作ります。作ったフレーズは要確認としてライブラリに追加されます。プロジェクトごとに変更できます。</value></data>
   <data name="Settings.Composition.On" xml:space="preserve"><value>オン</value></data>
   <data name="Settings.Composition.Off" xml:space="preserve"><value>オフ</value></data>
   <data name="Project.Composition.Group" xml:space="preserve"><value>合成</value></data>
   <data name="Project.Composition.Title" xml:space="preserve"><value>自動合成</value></data>
-  <data name="Project.Composition.Text" xml:space="preserve"><value>抽出の終了時に、キャラクターとカテゴリごとにフレーズを合成します。合成したフレーズは要確認としてライブラリに追加されます。</value></data>
+  <data name="Project.Composition.Text" xml:space="preserve"><value>抽出の終了時に、各キャラクターが同じシーンで言った文をつなぎ、そのカテゴリ向けの新しいフレーズを作ります。作ったフレーズは要確認としてライブラリに追加されます。</value></data>
   <data name="Project.Composition.Global" xml:space="preserve"><value>設定に従う（{state}）</value></data>
   <data name="Project.Composition.On" xml:space="preserve"><value>オン</value></data>
   <data name="Project.Composition.Off" xml:space="preserve"><value>オフ</value></data>
@@ -2074,7 +2074,6 @@
   <data name="Composer.Outcome.proposed" xml:space="preserve"><value>すでに提案済み、不採用、または削除済み</value></data>
   <data name="Composer.Outcome.tooLong" xml:space="preserve"><value>長すぎます</value></data>
   <data name="Composer.Outcome.nearRepeat" xml:space="preserve"><value>ほかとほぼ同じ</value></data>
-  <data name="Composer.Outcome.notFit" xml:space="preserve"><value>カテゴリに合いません</value></data>
   <data name="Composer.Outcome.notNeeded" xml:space="preserve"><value>不要：今回は十分なフレーズがありました</value></data>
   <data name="Clips.Composed.Edges" xml:space="preserve"><value>端</value></data>
   <data name="Clips.Composed.EdgesHelp" xml:space="preserve"><value>青い端をドラッグしてください。離すとフレーズが再び組み立てられます。「前後を含む」では、断片を前後それぞれ最大 0.5 秒まで延ばせます。</value></data>
@@ -3323,4 +3322,20 @@
   <data name="Voices.Ready.Others" xml:space="preserve"><value>もう抽出できます。残りのキャラクターは、回答を増やすとさらに良くなります。</value></data>
   <data name="Settings.Tone.Title" xml:space="preserve"><value>クリップの音色を揃える</value></data>
   <data name="Settings.Tone.Text" xml:space="preserve"><value>同じキャラクターのクリップは、細く聞こえるシーンやこもって聞こえるシーンなど別々のシーンから切り出したものでも、ライブラリでもエクスポート時も似た音色で聞こえます。部屋の反響は取り除きません。元の音声は変更されないため、オフにするとクリップは切り出したときの音に戻ります。</value></data>
+  <data name="Clips.Composed.JoinPause" xml:space="preserve"><value>間を置いて接続</value></data>
+  <data name="Clips.Composed.JoinWord" xml:space="preserve"><value>「{word}」の中で接続</value></data>
+  <data name="Composer.Outcome.reads" xml:space="preserve"><value>ひとつの文として読めます</value></data>
+  <data name="Composer.Outcome.fits" xml:space="preserve"><value>このカテゴリに合っています</value></data>
+  <data name="Composer.Outcome.noCategory" xml:space="preserve"><value>どのカテゴリにも合いません</value></data>
+  <data name="Composer.Outcome.noisy" xml:space="preserve"><value>声の背後のノイズが大きすぎます</value></data>
+  <data name="Composer.Outcome.join" xml:space="preserve"><value>つなぎ目が聞こえてしまいます</value></data>
+  <data name="Composer.Outcome.heard" xml:space="preserve"><value>聞き直すと、この言葉になっていません</value></data>
+  <data name="Settings.Echo.Title" xml:space="preserve"><value>クリップから部屋の反響を取り除く</value></data>
+  <data name="Settings.Echo.Text" xml:space="preserve"><value>これから切り出すクリップは、近くで録音したような響きの少ない音になり、別々の場所のクリップ同士が似て聞こえます。すでにあるクリップは変わりません。初回は118 MBのモデルをダウンロードします。</value></data>
+  <data name="Settings.Echo.Waiting" xml:space="preserve"><value>このモデルはまだこのPCにありません。届くまでは、クリップは反響が残ったまま切り出されます。ダウンロードの状況は「モデル」で確認できます。</value></data>
+  <data name="Models.Echo.Name" xml:space="preserve"><value>部屋の反響</value></data>
+  <data name="Models.Echo.Text" xml:space="preserve"><value>クリップから部屋の反響を取り除きます</value></data>
+  <data name="Composer.Inventory.UsableJoined" xml:space="preserve"><value>組み立て可能なもののみ：フレーズ全体 {whole} 件、区間 {runs} 個、接続した行 {joined} 件</value></data>
+  <data name="Composer.Inventory.Sort.Joined" xml:space="preserve"><value>接続した行を先に</value></data>
+  <data name="Composer.Outcome.inventory" xml:space="preserve"><value>コンポジターの素材一覧に追加</value></data>
 </root>
