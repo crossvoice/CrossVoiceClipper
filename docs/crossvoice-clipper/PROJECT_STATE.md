@@ -1,15 +1,17 @@
 # Project state
 
-## 1.3.0 · prepared · 2026-12-29
+## 1.3.0 · 2026-12-29 · published
 
-Everything since 1.2.0 in one version (D321): what the candidates below bring, D311 to D320 and D322, and the corrections noted after 1.2.0. Its files were built before D322, so they are built again; the checks listed here are of that build. It is on this PC only: `main`, the tag, the release, the wiki and the website are still to do, in that order (NEXT_STEPS).
+The public version (D321), tag `v1.3.0` on `98fa357`: everything since 1.2.0, that is, what the candidates below bring, D311 to D320 and D322, and the corrections noted after 1.2.0.
 
 - **What I have to do on an update:** nothing. The projects keep the format of 1.2.0 and nothing is downloaded. What acts when a clip is cut reaches an earlier project with «Volver a extraer», and the new cut also with «Solo volver a cortar», which does not extract.
 - **Updating from the published 1.2.0** (EXPERIMENT_LOG, 2026-12-29): five made-up sets of projects open in 1.3.0 with the same clips, sources and voices, and 1.2.0 opens them again afterwards, also one with joined lines. A test build of the setup, installed with the published program and updated, passes its whole check.
-- **On Windows:** the Engine's 744 tests, 737 pass and 7 are for the other system; the web client's 226, all pass in Firefox; the drawings of the Desktop for the Library, the Compositor, Voces, Ajustes and the narrow windows.
-- **On Linux,** on the Kubuntu PC: 716 of the Engine's tests pass, 25 are for the other system and three look for the repository, which a package does not carry (CI has it); the web client's 226 pass in Chromium; and the package installed, updated and removed in a folder of its own, 55 checks.
-- **The guide** has the new screenshots of Voces, Ajustes and the Library, and two more: a character that needs no more answers, and the joined lines of the inventory.
-- **Not checked:** the signed setup, not built yet, over my own 1.2.0; an extraction on Linux with this version; the new texts by a native reader of the 28 languages translated by a language model; and what each candidate below lists.
+- **Published:** the signed setup, built here from the tagged commit, and the Linux package from Actions, each equal to its `.sha256` after a download without an account. The setup's signature is valid and dated, and none of the program's own files is left unsigned. CI passed on both systems, and so did the draft, at the first try.
+- **On Windows:** the Engine's 752 tests, 745 pass and 7 are for the other system; the web client's 228, all pass in Firefox; the drawings of the Desktop for the Library, the Compositor, Voces, Ajustes and the narrow windows.
+- **On Linux,** on the Kubuntu PC: the published package installed, updated and removed in a folder of its own, 55 checks. The suites ran there before D322; with the final code, on GitHub's Linux machine.
+- **The guide,** in the wiki since the same day, has the new screenshots of Voces, Ajustes and the Library, and two more: a character that needs no more answers, and the joined lines of the inventory.
+- **The CrossVoice website:** offers 1.3.0 since website28 (2026-12-29), in its 30 languages, with its changes. From outside, the 60 changed files are the ones built and both downloads answer.
+- **Not checked:** the published setup over my own 1.2.0; an extraction on Linux with this version; the new texts by a native reader of the 28 languages translated by a language model; and what each candidate below lists.
 
 ## Candidate `corte.2` · one cut for every clip, found in its sound (D322) · in 1.3.0 · 2026-12-29
 

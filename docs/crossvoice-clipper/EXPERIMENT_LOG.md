@@ -45,6 +45,7 @@ This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.
 - **There is a way back:** 1.2.0 opens the projects after 1.3.0 and reads them as before. Also one with joined lines made by 1.3.0, whose lines it shows as made of loose pieces.
 - **The setup:** a test build, with its own name, installed with the program published as 1.2.0 and updated to 1.3.0 while its Host ran: it closed that Host and not another one from a different folder, kept the shortcuts, the language, the data and the library, and uninstalled
   whole. The first time two checks failed, both the check's own: it looked in 1.2.0 for files that are new in 1.3.0, and its second Host, with no browser, ended by itself before a run that a busy PC made longer. Corrected, all pass.
+- **Repeated with the published code** (`98fa357`, after D322): the five sets and the setup's 58 checks pass again.
 
 **Limits:** made-up data, on my own PC. A project extracted by an earlier version was not extracted again for this check.
 
