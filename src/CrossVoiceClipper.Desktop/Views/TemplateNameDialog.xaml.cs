@@ -22,12 +22,14 @@ public partial class TemplateNameDialog : Window
     static readonly HashSet<string> NameCodes = [ErrorCodes.TemplateNameEmpty, ErrorCodes.TemplateNameTooLong, ErrorCodes.TemplateNameTaken];
 
     readonly ShellViewModel _shell;
+    readonly TemplateSummaryDto? _copyFrom;
     readonly TemplateSummaryDto? _rename;
     bool _busy;
 
     public TemplateNameDialog(ShellViewModel shell, TemplateSummaryDto? copyFrom, TemplateSummaryDto? rename)
     {
         _shell = shell;
+        _copyFrom = copyFrom;
         _rename = rename;
         InitializeComponent();
         var key = rename is not null ? "Rename" : copyFrom is not null ? "Duplicate" : "New";
@@ -49,11 +51,21 @@ public partial class TemplateNameDialog : Window
             }
             catch (HostApiException ex) { ShowError(ex); }
         };
+        SourceBox.SelectionChanged += (_, _) => UpdateConfirm();
+        CopyOption.Checked += (_, _) => UpdateConfirm();
+        CopyOption.Unchecked += (_, _) => UpdateConfirm();
+        UpdateConfirm();
         SourceBox.SelectionChanged += (_, _) => { if (SourceBox.IsDropDownOpen || SourceBox.IsKeyboardFocusWithin) CopyOption.IsChecked = true; };
         Closing += (_, e) => e.Cancel = _busy && DialogResult != true;
     }
 
     public TemplateDetailDto? Result { get; private set; }
+
+    /// <summary>The template to copy: the one to duplicate is known before the list arrives.</summary>
+    string? Source => (SourceBox.SelectedItem as TemplateSource)?.Dto.Id ?? _copyFrom?.Id;
+
+    /// <summary>A copy waits until there is one to copy: without it the Host would make an empty template.</summary>
+    void UpdateConfirm() => Confirm.IsEnabled = !_busy && (_rename is not null || CopyOption.IsChecked != true || Source is not null);
 
     void NameChanged(object sender, System.Windows.Controls.TextChangedEventArgs e) => ShowError(null);
 
@@ -61,13 +73,13 @@ public partial class TemplateNameDialog : Window
     {
         if (_busy) return;
         _busy = true;
-        Confirm.IsEnabled = false;
+        UpdateConfirm();
         try
         {
             if (_rename is not null) Result = await _shell.Client.RenameTemplateAsync(_rename.Id, NameBox.Text);
             else
             {
-                var source = CopyOption.IsChecked == true ? (SourceBox.SelectedItem as TemplateSource)?.Dto.Id : null;
+                var source = CopyOption.IsChecked == true ? Source : null;
                 Result = await _shell.Client.CreateTemplateAsync(new TemplateCreateRequest(NameBox.Text, source));
             }
             _busy = false;
@@ -79,7 +91,7 @@ public partial class TemplateNameDialog : Window
             ShowError(ex);
         }
         _busy = false;
-        Confirm.IsEnabled = true;
+        UpdateConfirm();
     }
 
     void ShowError(HostApiException? ex)

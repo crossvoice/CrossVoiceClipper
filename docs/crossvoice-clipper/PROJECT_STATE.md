@@ -1,5 +1,10 @@
 # Project state
 
+## Corrected after 1.3.0 · in no version yet · 2026-12-29
+
+- **A template copied too soon came out empty.** «Duplicar» and «Nueva plantilla» ask for the list of templates when their dialog opens; confirmed before it arrived, the copy was made of nothing, without a word. «Duplicar» knows at once what it copies now, and «Nueva plantilla» cannot be confirmed as a copy until there is one to copy; an empty one still can. In both clients. The published 1.3.0 has it, and so do the versions before it: the original template and the projects are not touched, and the empty copy can be deleted.
+- **Checked:** each client has a check that holds the list back, seen to fail without the correction and to pass with it (EXPERIMENT_LOG, 2026-12-29). The other dialogs that wait for a list already waited.
+
 ## 1.3.0 · 2026-12-29 · published
 
 The public version (D321), tag `v1.3.0` on `98fa357`: everything since 1.2.0, that is, what the candidates below bring, D311 to D320 and D322, and the corrections noted after 1.2.0.

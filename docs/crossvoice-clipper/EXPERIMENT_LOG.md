@@ -10,6 +10,17 @@ Chronology of experiments, measurements and results, by date. Each entry states:
 
 This is not the current state: the state lives in [PROJECT_STATE](PROJECT_STATE.md).
 
+## 2026-12-29 · A template duplicated before its list arrives
+
+**What:** why the web client's checks failed twice on GitHub's Windows machine on `ea4ed40`, which changes documents only and passed on Linux.
+
+- **The first time** a page did not open: `ERR_NO_BUFFER_SPACE`, Windows without room for connections. The same check passed the second time, so I take it for that machine's own.
+- **The second time** a duplicated template had 0 categories, not 18. The dialog asks for the list of templates when it opens, and confirmed before the answer it asked the Host for a copy of nothing, which is an empty template.
+- **Repeated here** with the list held 1.5 s: the request goes out with no template to copy, and the copy is empty. In the Desktop, confirmed as soon as the dialog is loaded, the same: 0 categories of 18.
+- **Corrected in both clients.** The new check of each (`categories.spec.ts`, and `--template-copy` in ui-render) fails without the correction and passes with it. The web client's 229 checks pass in Firefox: 225 in four parts at once, and four of the assistant's, whose made-up answer took more than their 5 s with the PC that busy, when their file was run alone. The Desktop's screens draw with no problems.
+
+**Limits:** I did not open the recording of GitHub's failure; what it shows on the page is what the delay gives here. The correction has not run on GitHub yet.
+
 ## 2026-12-29 · One cut for every clip, found in its sound (D322)
 
 **What:** whether the clips of one phrase can be cut as the composed lines are, and what each rule leaves at the edges. All on copies, with the echo out and the noise reduction on, and an RTX 5090.

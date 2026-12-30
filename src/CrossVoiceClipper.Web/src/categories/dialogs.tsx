@@ -20,7 +20,8 @@ export function TemplateNameDialog({ copyFrom, rename, onDone, onClose }: {
   const key = rename ? 'Rename' : copyFrom ? 'Duplicate' : 'New';
   const [name, setName] = useState(rename?.name ?? (copyFrom ? tf('Templates.NameDialog.CopyName', { name: copyFrom.name }) : ''));
   const [sources, setSources] = useState<TemplateSummaryDto[]>([]);
-  const [source, setSource] = useState<string | null>(null);
+  // The one to duplicate is known before the list arrives.
+  const [source, setSource] = useState<string | null>(copyFrom?.id ?? null);
   const [copy, setCopy] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,8 +38,10 @@ export function TemplateNameDialog({ copyFrom, rename, onDone, onClose }: {
     return () => { cancelled = true; };
   }, [rename, copyFrom]);
 
+  // A copy waits until there is one to copy: without it the Host would make an empty template.
+  const ready = rename !== null || !copy || source !== null;
   const confirm = async () => {
-    if (busy) return;
+    if (busy || !ready) return;
     setBusy(true);
     try {
       const result = rename ? await api.renameTemplate(rename.id, name) : await api.createTemplate(name, copy ? source : null);
@@ -81,7 +84,7 @@ export function TemplateNameDialog({ copyFrom, rename, onDone, onClose }: {
       )}
       <div className="dialog-actions">
         <Button onClick={onClose} disabled={busy}>{t('Common.Cancel')}</Button>
-        <Button kind="primary" onClick={confirm} disabled={busy} testId="TemplateNameConfirm">{t(`Templates.NameDialog.${key}.Action`)}</Button>
+        <Button kind="primary" onClick={confirm} disabled={busy || !ready} testId="TemplateNameConfirm">{t(`Templates.NameDialog.${key}.Action`)}</Button>
       </div>
     </Dialog>
   );

@@ -235,3 +235,10 @@ V3 adds every other page, project tab and state (Categorías, Proyectos, Modelos
 without a file open, a character in Voces, Extracción before it starts and running, «Cobertura», the Compositor, the project's settings and
 the first start) at 1080 × 2512, 1280 × 900, 800 × 900 and 720 × 600, each failing on any cut that is not already there at 1600, and the
 licences drawn at a monitor turned upright's width less the dialogs' margin, with their two lists one above the other.
+
+`--template-copy` confirms the dialog that copies a template before its list of templates arrives (`TemplateCopyRender.cs`): «Duplicar» must
+make the whole copy, and «Nueva plantilla» must wait for the list unless it starts empty. It draws nothing and reads the result from the Host.
+
+```powershell
+tools\ui-render\bin\Debug\net10.0-windows\UiRender.exe .local\evidence\template-copy --template-copy
+```

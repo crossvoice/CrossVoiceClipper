@@ -77,6 +77,8 @@ static class Program
         var filesCard = args.Contains("--files-card");
         // 227 A: «--library-order» orders the Library of 70.000 clips by each header, times it and renders it ordered by Personaje.
         var libraryOrder = args.Contains("--library-order");
+        // 31: a template copied before the dialog's list arrives.
+        var templateCopy = args.Contains("--template-copy");
         // M6.2 (D272, D273): «--m62» renders the assistant's requests to wikis (217 as chosen, 218 A, 219 A, 220) and the internet's permission; it takes «--es» or «--en» too.
         var m62 = args.Contains("--m62");
         // M7.3 (D276, D277): «--m73» renders 222 A, the assistant looking at my project by itself; it takes «--es» or «--en» too.
@@ -128,6 +130,7 @@ static class Program
                 else if (filesCard) code = await new Renderer(output).RunFilesCardAsync(languages);
                 else if (m74) code = await new Renderer(output).RunRepeatsAsync(languages);
                 else if (libraryOrder) code = await new Renderer(output).RunLibraryOrderAsync();
+                else if (templateCopy) code = await new Renderer(output).RunTemplateCopyAsync();
                 else if (voicesNamed) code = await new Renderer(output).RunVoicesNamedAsync(languages);
                 else if (voicesEnough) code = await new Renderer(output).RunVoicesEnoughAsync(languages);
                 else if (narrow) code = await new Renderer(output).RunNarrowAsync(languages, shellOnly: args.Contains("--shell"));

@@ -137,6 +137,48 @@ for (const language of ['es', 'en'] as const) {
   });
 }
 
+test('categories: a template duplicated before the dialog has its list is copied whole, and a new one waits for what it copies', async ({ page }) => {
+  const clipper = await startClipper('templates', 'es');
+  try {
+    await openCategories(page, clipper.launch);
+    await page.getByTestId('Template_game-communication').click();
+    await expect(page.getByTestId('CategoryCount')).toContainText('18');
+    // The list the dialog asks for is held until it is let go.
+    let held = Promise.resolve();
+    let letGo = () => {};
+    const hold = () => { held = new Promise<void>(done => { letGo = done; }); };
+    await page.route('**/api/templates', async route => { if (route.request().method() === 'GET') await held; await route.continue(); });
+    const dialog = page.getByTestId('TemplateNameDialog');
+    const confirm = dialog.getByTestId('TemplateNameConfirm');
+
+    hold();
+    await page.getByTestId('DuplicateTemplate').click();
+    const created = page.waitForResponse(r => r.request().method() === 'POST' && r.url().endsWith('/api/templates'));
+    await confirm.click();
+    expect((await created).request().postDataJSON()).toMatchObject({ copyFrom: 'game-communication' });
+    letGo();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByTestId('TemplateTitle')).toHaveText('Game communication (copia)');
+    await expect(page.getByTestId('CategoryCount')).toContainText('18');
+
+    hold();
+    await page.getByTestId('NewTemplate').click();
+    await dialog.getByTestId('TemplateNameBox').fill('Otra');
+    await expect(confirm).toBeDisabled();
+    await dialog.getByTestId('TemplateNameBox').press('Enter');
+    await dialog.getByTestId('TemplateStartEmpty').click();
+    await expect(confirm).toBeEnabled();
+    await dialog.getByTestId('TemplateStartCopy').click({ position: { x: 12, y: 12 } });
+    await expect(confirm).toBeDisabled();
+    letGo();
+    await expect(confirm).toBeEnabled();
+    await expect(dialog.getByTestId('TemplateCopySource')).toHaveValue('squire-boy');
+    await expect(dialog).toBeVisible();
+  } finally {
+    await clipper.stop();
+  }
+});
+
 test('categories: a pending edit is kept when the tab reloads, and two tabs follow each other', async ({ context }) => {
   const clipper = await startClipper('templates', 'es');
   try {
